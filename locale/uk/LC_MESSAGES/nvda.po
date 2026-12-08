@@ -1,0 +1,4029 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-24 12:00+0000\n"
+"PO-Revision-Date: 2026-12-08 09:42+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.10\n"
+"X-Poedit-Basepath: ../advanced_audio_themes/globalPlugins\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid " - Copy"
+msgstr " — копія"
+
+msgid "&About"
+msgstr "&Про тему"
+
+msgid "&Add"
+msgstr "&Додати"
+
+msgid "&Add Profile"
+msgstr "&Додати профіль"
+
+msgid "&Add..."
+msgstr "&Додати..."
+
+msgid "&Attributes (space separated list):"
+msgstr "&Атрибути (список через пробіл):"
+
+msgid "&Audio Themes Studio"
+msgstr "&Студія аудіотем"
+
+msgid "&Beep"
+msgstr "Звуковий &сигнал"
+
+msgid "&Bookmark"
+msgstr "&Закладка"
+
+msgid "&Bookmarks"
+msgstr "&Закладки"
+
+msgid "&Browse"
+msgstr "&Вибрати файл"
+
+msgid "&Browse..."
+msgstr "Ви&брати файл..."
+
+msgid "&Built in wave"
+msgstr "&Вбудований звук"
+
+msgid "&Category:"
+msgstr "&Категорія:"
+
+msgid "&Change..."
+msgstr "&Змінити..."
+
+msgid "&Close"
+msgstr "&Закрити"
+
+msgid "&Comment"
+msgstr "&Коментар"
+
+msgid "&Display name (optional)"
+msgstr "&Назва для показу (необов’язково)"
+
+msgid "&Download & Install"
+msgstr "&Завантажити та встановити"
+
+msgid "&Edit"
+msgstr "&Редагувати"
+
+msgid "&Edit site"
+msgstr "&Редагувати сайт"
+
+msgid "&Focus mode"
+msgstr "Режим &фокуса"
+
+msgid "&Import website from file"
+msgstr "&Імпортувати вебсайт із файла"
+
+msgid "&Keep original"
+msgstr "Зберегти &оригінал"
+
+msgid "&Live Preview"
+msgstr "&Прослухати онлайн"
+
+msgid "&Live region mode"
+msgstr "Режим &динамічних областей"
+
+msgid "&Match type"
+msgstr "&Тип збігу"
+
+msgid "&Pattern"
+msgstr "&Шаблон"
+
+msgid "&Preview"
+msgstr "&Прослухати"
+
+msgid "&Prosody"
+msgstr "&Просодія"
+
+msgid "&Prosody name:"
+msgstr "&Назва параметра просодії:"
+
+msgid "&Record from Microphone"
+msgstr "&Записати з мікрофона"
+
+msgid "&Refresh"
+msgstr "&Оновити"
+
+msgid "&Remove"
+msgstr "&Видалити"
+
+msgid "&Remove Profile"
+msgstr "&Видалити профіль"
+
+msgid "&Remove bookmark"
+msgstr "&Видалити закладку"
+
+msgid "&Remove site"
+msgstr "&Видалити сайт"
+
+msgid "&Replacement pattern"
+msgstr "&Шаблон заміни"
+
+msgid "&Rules"
+msgstr "&Правила"
+
+msgid "&Save"
+msgstr "&Зберегти"
+
+msgid "&Search rules:"
+msgstr "&Пошук правил:"
+
+msgid "&Site this bookmark belongs to:"
+msgstr "&Сайт, до якого належить закладка:"
+
+msgid "&Sites"
+msgstr "&Сайти"
+
+msgid "&Sort"
+msgstr "&Сортувати"
+
+msgid "&Stop Recording"
+msgstr "&Зупинити запис"
+
+msgid "&Test, press twice for repeated sound"
+msgstr "&Перевірити, натисніть двічі для повторюваного звуку"
+
+msgid "&Text"
+msgstr "&Текст"
+
+msgid "&Tone"
+msgstr "&Висота тону"
+
+msgid "&Type"
+msgstr "&Тип"
+
+msgid "&URL"
+msgstr "&URL"
+
+msgid "&Version (optional for exported bookmarks)"
+msgstr "&Версія (необов’язково для експортованих закладок)"
+
+msgid "&Wave file"
+msgstr "&Файл WAV"
+
+msgid "&Wave:"
+msgstr "&Звук:"
+
+msgid "&Website"
+msgstr "&Вебсайт"
+
+msgid "&Website name"
+msgstr "&Назва вебсайту"
+
+msgid "&Websites"
+msgstr "&Вебсайти"
+
+msgid "3D Spatial (Stereo)"
+msgstr "Просторовий 3D-звук (стерео)"
+
+msgid "A pattern is required."
+msgstr "Потрібно вказати шаблон."
+
+msgid "About Audio Theme"
+msgstr "Про аудіотему"
+
+msgid "Add &New..."
+msgstr "Додати &нову..."
+
+msgid "Add &audio rule"
+msgstr "Додати &звукове правило"
+
+msgid "Add App Profile"
+msgstr "Додати профіль програми"
+
+msgid "Add Sound"
+msgstr "Додати звук"
+
+msgid "Add audio rule"
+msgstr "Додати звукове правило"
+
+msgid "Added '{item} to matched attributes edit box.'"
+msgstr "«{item}» додано до поля редагування відповідних атрибутів."
+
+msgid "Adjusts BrowserNav rotor"
+msgstr "Змінює режим навігації BrowserNav"
+
+msgid "Advanced Audio Themes"
+msgstr "Розширені аудіотеми"
+
+msgid "Advanced Browser Navigation (BrowserNav)"
+msgstr "Розширена навігація в браузері (BrowserNav)"
+
+msgid "All Supported Audio Formats"
+msgstr "Усі підтримувані аудіоформати"
+
+msgid "All of the fields are required. Exiting..."
+msgstr "Усі поля обов’язкові. Вихід..."
+
+msgid "All rules disabled"
+msgstr "Усі правила вимкнено"
+
+msgid "All rules enabled"
+msgstr "Усі правила ввімкнено"
+
+msgid "Always"
+msgstr "Завжди"
+
+msgid "Another website with this name already exists. Please choose a different name."
+msgstr "Вебсайт із такою назвою вже існує. Виберіть іншу назву."
+
+msgid "App Profiles"
+msgstr "Профілі програм"
+
+msgid "Application (e.g. chrome.exe)"
+msgstr "Програма (наприклад, chrome.exe)"
+
+msgid "Application executable name (e.g. notepad.exe):"
+msgstr "Назва виконуваного файла програми (наприклад, notepad.exe):"
+
+msgid "Audio Ducking (lower volume when NVDA speaks)"
+msgstr "Приглушення звуку (зменшувати гучність під час мовлення NVDA)"
+
+msgid "Audio Engine"
+msgstr "Звуковий рушій"
+
+msgid "Audio Output Mode:"
+msgstr "Режим виведення звуку:"
+
+msgid "Audio Sonar"
+msgstr "Звуковий сонар"
+
+msgid "Audio Sonar: Sweeps the active window to create an audio map of its elements."
+msgstr "Звуковий сонар: сканує активне вікно, створюючи звукову карту його елементів."
+
+msgid "Audio Theme"
+msgstr "Аудіотема"
+
+msgid "Audio Theme Package (*.atp)|*.atp"
+msgstr "Пакет аудіотеми (*.atp)|*.atp"
+
+msgid "Audio Theme Packages"
+msgstr "Пакети аудіотем"
+
+msgid "Audio Theme:"
+msgstr "Аудіотема:"
+
+msgid "Audio Themes Commands"
+msgstr "Команди аудіотем"
+
+msgid "Audio Themes Configuration (*.atcfg)|*.atcfg"
+msgstr "Конфігурація аудіотем (*.atcfg)|*.atcfg"
+
+msgid "Audio Themes NG"
+msgstr "Аудіотеми NG"
+
+msgid "Audio Themes Studio"
+msgstr "Студія аудіотем"
+
+msgid "Audio Themes: Earcons & Speech Rules"
+msgstr "Аудіотеми: звукові сигнали та правила мовлення"
+
+msgid "Audio beacon dropped at current location"
+msgstr "Звуковий маяк встановлено в поточному місці"
+
+msgid "Audio beacon removed"
+msgstr "Звуковий маяк прибрано"
+
+msgid "Audio preview failed."
+msgstr "Не вдалося прослухати зразок звуку."
+
+msgid "Audio rule Error"
+msgstr "Помилка звукового правила"
+
+msgid "Audio theme successfully installed. You can now select it from the themes menu."
+msgstr "Аудіотему успішно встановлено. Тепер її можна вибрати в меню тем."
+
+msgid "Audio theme: {theme}"
+msgstr "Аудіотема: {theme}"
+
+msgid "Audio themes"
+msgstr "Аудіотеми"
+
+msgid "Audio themes command layer. Press this then a command key (e.g. h for help)."
+msgstr "Командний шар аудіотем. Натисніть цю комбінацію, а потім клавішу команди (наприклад, h для довідки)."
+
+msgid "Audio themes disabled"
+msgstr "Аудіотеми вимкнено"
+
+msgid "Audio themes enabled"
+msgstr "Аудіотеми ввімкнено"
+
+msgid "Audio themes volume"
+msgstr "Гучність аудіотем"
+
+msgid "Audio themes volume:"
+msgstr "Гучність аудіотем:"
+
+msgid ""
+"AutoClick  according to BrowserNav AutoClick bookmark; please check browserNav configuration panel for the "
+"list of bookmarks."
+msgstr ""
+"Автоматичний клік за закладкою «Швидкий клік» у BrowserNav. Список закладок доступний у налаштуваннях "
+"BrowserNav."
+
+msgid ""
+"AutoClick  according to BrowserNav AutoClick2 bookmark; please check browserNav configuration panel for the "
+"list of bookmarks."
+msgstr ""
+"Автоматичний клік за закладкою «Швидкий клік 2» у BrowserNav. Список закладок доступний у налаштуваннях "
+"BrowserNav."
+
+msgid ""
+"AutoClick  according to BrowserNav AutoClick3 bookmark; please check browserNav configuration panel for the "
+"list of bookmarks."
+msgstr ""
+"Автоматичний клік за закладкою «Швидкий клік 3» у BrowserNav. Список закладок доступний у налаштуваннях "
+"BrowserNav."
+
+msgid "AutoSpeak disabled"
+msgstr "Автоматичне озвучення вимкнено"
+
+msgid "AutoSpeak mode"
+msgstr "Режим автоматичного озвучення"
+
+msgid "Automatically detect and speak changes to this bookmark"
+msgstr "Автоматично виявляти й озвучувати зміни, пов’язані з цією закладкою"
+
+msgid "Available BrowserNav websites"
+msgstr "Доступні вебсайти BrowserNav"
+
+msgid "Available attributes in current paragraph (press space to add to current bookmark):"
+msgstr "Доступні атрибути поточного абзацу (натисніть пробіл, щоб додати до поточної закладки):"
+
+msgid "Beep on every focus event"
+msgstr "Звуковий сигнал під час кожної події фокуса"
+
+msgid "Beep on every successful autoClick"
+msgstr "Звуковий сигнал після кожного успішного автоматичного кліку"
+
+msgid "Beep on every update from live region"
+msgstr "Сигнал за кожного оновлення динамічної області"
+
+msgid "Beeping sound volume:"
+msgstr "Гучність звукових сигналів:"
+
+msgid "Beeping volume (Beeping)"
+msgstr "Гучність звукових сигналів (Beeping)"
+
+msgid "Blacklist applications for sentence navigation (comma separated):"
+msgstr "Чорний список програм для навігації реченнями (через кому):"
+
+msgid "Blank announcement"
+msgstr "Повідомлення про порожній рядок"
+
+msgid "Bold"
+msgstr "Напівжирний"
+
+msgid "Bookmark Entry Error"
+msgstr "Помилка запису закладки"
+
+msgid "Bookmark Entry error"
+msgstr "Помилка запису закладки"
+
+msgid "Bookmark Entry warning"
+msgstr "Попередження щодо запису закладки"
+
+msgid "Bookmark Error"
+msgstr "Помилка закладки"
+
+msgid "Bookmark enabled"
+msgstr "Закладку ввімкнено"
+
+msgid "Bookmark entry error"
+msgstr "Помилка запису закладки"
+
+msgid "Bookmark points to non-focusable NVDA object, cannot click it."
+msgstr "Закладка вказує на об’єкт NVDA, який не може отримати фокус. Клацнути його неможливо."
+
+msgid "Bookmark store communication error"
+msgstr "Помилка зв’язку з магазином закладок"
+
+msgid ""
+"Bookmarks that span across paragraphs is not supported by BrowserNav. Please clear the selection or select "
+"something within a single paragraph."
+msgstr ""
+"BrowserNav не підтримує закладки, що охоплюють кілька абзаців. Зніміть виділення або виділіть текст у межах "
+"одного абзацу."
+
+msgid ""
+"Both hierarchical and numeric script bookmarks are configured for this website. This is not supported; "
+"please disable either hierarchical or numeric script bookmarks."
+msgstr ""
+"Для цього сайту налаштовано ієрархічні закладки та закладки скриптів із числовим аргументом. Це не "
+"підтримується; вимкніть один із цих типів закладок."
+
+msgid "Browser state has changed. Different element on the page is now focused."
+msgstr "Стан браузера змінився. У фокусі тепер інший елемент сторінки."
+
+msgid "Browser state has changed. Focused element is not an edit box. Role: %d."
+msgstr "Стан браузера змінився. Елемент у фокусі не є полем редагування. Роль: %d."
+
+msgid "BrowserNav"
+msgstr "BrowserNav"
+
+msgid "BrowserNav QuickSearch websites and bookmarks"
+msgstr "Вебсайти й закладки швидкого пошуку в BrowserNav"
+
+msgid "BrowserNav Settings"
+msgstr "Налаштування BrowserNav"
+
+msgid "BrowserNav error: inconsistent indents in the document. Recomputing indents, please try again."
+msgstr ""
+"Помилка BrowserNav: неузгоджені відступи в документі. Відступи обчислюються повторно, спробуйте ще раз."
+
+msgid "BrowserNav navigates by "
+msgstr "BrowserNav переміщується за: "
+
+msgid "BrowserNav temporary action configured only for this website."
+msgstr "Тимчасову дію BrowserNav налаштовано лише для цього вебсайту."
+
+msgid ""
+"BrowserNav warning: Two or more sites matching this URL are configured to perform autoClick on load. This is "
+"not supported."
+msgstr ""
+"Попередження BrowserNav: для двох або більше сайтів, що відповідають цій URL-адресі, налаштовано "
+"автоматичний клік під час завантаження. Це не підтримується."
+
+msgid "BrowserNav website import conflict"
+msgstr "Конфлікт імпорту вебсайту BrowserNav"
+
+msgid "C&hime:"
+msgstr "&Звуковий сигнал:"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Cannot combine tilde with digits for numeric script!"
+msgstr "Не можна поєднувати тильду з цифрами для скрипта з числовим аргументом!"
+
+msgid "Cannot copy text out of edit box. Please make sure edit box is not empty and not read-only!"
+msgstr ""
+"Не вдалося скопіювати текст із поля редагування. Переконайтеся, що поле не порожнє й доступне для "
+"редагування!"
+
+msgid "Cannot edit in this window."
+msgstr "У цьому вікні редагування неможливе."
+
+msgid "Cannot go back any more"
+msgstr "Більше не можна повернутися назад"
+
+msgid "Capital letters (no spaces):"
+msgstr "Великі літери (без пробілів):"
+
+msgid "Category"
+msgstr "Категорія"
+
+msgid "Centered (Mono)"
+msgstr "По центру (моно)"
+
+msgid "Character"
+msgstr "Символ"
+
+msgid "Characters"
+msgstr "Символи"
+
+msgid "Chime &category:"
+msgstr "&Категорія звукового сигналу:"
+
+msgid "Choose an audio file"
+msgstr "Виберіть аудіофайл"
+
+msgid "Choose an audio theme package"
+msgstr "Виберіть пакет аудіотеми"
+
+msgid "Clicked {n} objects."
+msgstr "Клацнуто об’єктів: {n}."
+
+msgid ""
+"Comprehensive export completed successfully!\n"
+"Includes: settings, rules, themes, typing sounds, and earcon sounds."
+msgstr ""
+"Повний експорт успішно завершено!\n"
+"Включено налаштування, правила, теми, звуки введення та звукові сигнали."
+
+msgid "Comprehensive import completed successfully!"
+msgstr "Повний імпорт успішно завершено!"
+
+msgid "Concise state reporting"
+msgstr "Стислі повідомлення про стан"
+
+msgid "Configure specific audio themes to automatically activate when certain applications are focused."
+msgstr "Налаштуйте аудіотеми, які автоматично активуватимуться, коли відповідні програми отримають фокус."
+
+msgid "Confirm Quit"
+msgstr "Підтвердження виходу"
+
+msgid "Connecting to store..."
+msgstr "Підключення до магазину..."
+
+msgid "Copied to clipboard: {}"
+msgstr "Скопійовано до буфера обміну: {}"
+
+msgid "Copy the last text from semi-accessible edit box to clipboard."
+msgstr "Копіювати останній текст із частково доступного поля редагування до буфера обміну."
+
+msgid "Could not copy file {src} to directory {dst}."
+msgstr "Не вдалося скопіювати файл {src} до папки {dst}."
+
+msgid "Could not load website from {}: {}"
+msgstr "Не вдалося завантажити вебсайт із {}: {}"
+
+msgid "Could not save website to {}: {}"
+msgstr "Не вдалося зберегти вебсайт у {}: {}"
+
+msgid "Crackling sound volume (during navigation):"
+msgstr "Гучність потріскування (під час навігації):"
+
+msgid "Crackling volume"
+msgstr "Гучність потріскування"
+
+msgid "Create &New Audio Theme"
+msgstr "Створити &нову аудіотему"
+
+msgid "Create a new audio theme package from scratch"
+msgstr "Створити новий пакет аудіотеми з нуля"
+
+msgid "Create new bookmark from current paragraph for site {site}"
+msgstr "Створити нову закладку з поточного абзацу для сайту {site}"
+
+msgid "Create new website for domain %s"
+msgstr "Створити новий вебсайт для домену %s"
+
+msgid "Create new website with custom URL matching options"
+msgstr "Створити новий вебсайт із власними параметрами збігу URL-адреси"
+
+msgid "Creating New Theme - {name}"
+msgstr "Створення нової теми — {name}"
+
+msgid "Current object has no location"
+msgstr "Поточний об’єкт не має координат"
+
+msgid "Current selection spans across multiple paragraphs."
+msgstr "Поточне виділення охоплює кілька абзаців."
+
+msgid "Custom &Keystroke"
+msgstr "Власна &комбінація клавіш"
+
+msgid "Custom &Keystroke: %s"
+msgstr "Власна &комбінація клавіш: %s"
+
+msgid "Custom Display Name (optional)"
+msgstr "Власна назва (необов’язково)"
+
+msgid "Custom Text"
+msgstr "Власний текст"
+
+msgid "Customize &Existing Audio Theme"
+msgstr "Налаштувати &наявну аудіотему"
+
+msgid "Customize an installed audio theme with your prefered  sounds."
+msgstr "Налаштувати встановлену аудіотему з бажаними звуками."
+
+msgid "Customize announcement format per role:"
+msgstr "Налаштувати формат повідомлення для кожної ролі:"
+
+msgid "Cycle Audio Themes"
+msgstr "Послідовно перемикати аудіотеми"
+
+msgid "Cycle Typing Sounds"
+msgstr "Послідовно перемикати пакети звуків введення"
+
+msgid "Cycles through available audio themes."
+msgstr "Послідовно перемикає доступні аудіотеми."
+
+msgid "Cycles through available typing sound packs."
+msgstr "Послідовно перемикає доступні пакети звуків введення."
+
+msgid "D&uplicate"
+msgstr "&Дублювати"
+
+msgid "Damping"
+msgstr "Загасання високих частот"
+
+msgid "Damping:"
+msgstr "Загасання високих частот:"
+
+msgid "Debug &beep mode"
+msgstr "Режим налагоджувальних &сигналів"
+
+msgid "Decrease Audio Themes Volume"
+msgstr "Зменшити гучність аудіотем"
+
+msgid "Decreases the audio themes volume by 5 percent."
+msgstr "Зменшує гучність аудіотем на 5 відсотків."
+
+msgid "Default &Keystroke: %s"
+msgstr "Початкова &комбінація клавіш: %s"
+
+msgid "Default (name, role then state)"
+msgstr "Початково (назва, роль, потім стан)"
+
+msgid "Delay before initial autoClick in milliseconds:"
+msgstr "Затримка перед першим автоматичним кліком у мілісекундах:"
+
+msgid "Delay between recurring autoClicks  in milliseconds:"
+msgstr "Інтервал між повторними автоматичними кліками в мілісекундах:"
+
+msgid "Deselect All"
+msgstr "Зняти все виділення"
+
+msgid "Dictionary Entry Error"
+msgstr "Помилка запису словника"
+
+msgid "Disable (&toggle)"
+msgstr "Вимкнути (&перемкнути)"
+
+msgid "Disable A&ll"
+msgstr "Вимкнути в&сі"
+
+msgid "Disable Audio Themes in these applications (comma separated):"
+msgstr "Вимкнути аудіотеми в цих програмах (через кому):"
+
+msgid "Disable PhoneticPuntuation in applications (comma-separated list)"
+msgstr "Вимкнути фонетичну пунктуацію в програмах (список через кому)"
+
+msgid "Disable audio themes"
+msgstr "Вимкнути аудіотеми"
+
+msgid "Disable typing sounds"
+msgstr "Вимкнути звуки введення"
+
+msgid "Disabled"
+msgstr "Вимкнено"
+
+msgid "Do not speak anything"
+msgstr "Нічого не озвучувати"
+
+msgid "Domain"
+msgstr "Домен"
+
+msgid "Done."
+msgstr "Готово."
+
+msgid "Download failed."
+msgstr "Не вдалося завантажити."
+
+msgid "Downloading audio preview..."
+msgstr "Завантаження зразка звуку..."
+
+msgid "Downloading... Please wait"
+msgstr "Завантаження... Зачекайте"
+
+msgid "Dry Level"
+msgstr "Рівень необробленого сигналу"
+
+msgid "Dry Level:"
+msgstr "Рівень необробленого сигналу:"
+
+msgid "Ducked Volume (%):"
+msgstr "Гучність після приглушення (%):"
+
+msgid "Duration in milliseconds:"
+msgstr "Тривалість у мілісекундах:"
+
+msgid "E&xport Configuration..."
+msgstr "&Експортувати конфігурацію..."
+
+msgid "E&xport as .atp..."
+msgstr "&Експортувати як .atp..."
+
+msgid "E&xport site and all bookmarks"
+msgstr "&Експортувати сайт і всі закладки"
+
+msgid "Earcons & Speech Rules"
+msgstr "Звукові сигнали та правила мовлення"
+
+msgid "Earcons and Speech Rules add-on"
+msgstr "Додаток «Звукові сигнали та правила мовлення»"
+
+msgid "Earcons and Speech Rules off"
+msgstr "Звукові сигнали та правила мовлення вимкнено"
+
+msgid "Earcons and Speech Rules on"
+msgstr "Звукові сигнали та правила мовлення ввімкнено"
+
+msgid "Earcons and speech rules add-on Error"
+msgstr "Помилка додатка «Звукові сигнали та правила мовлення»"
+
+msgid "Edit &Description"
+msgstr "Редагувати &опис"
+
+msgid "Edit &bookmarks"
+msgstr "Редагувати &закладки"
+
+msgid "Edit &script in new window; press Control+Enter when Done."
+msgstr "Редагувати &скрипт у новому вікні; після завершення натисніть Control+Enter."
+
+msgid "Edit audio rule"
+msgstr "Редагувати звукове правило"
+
+msgid ""
+"Edit bookmark {bookmark} of category {category} that doesn't match formatting for current paragraph from "
+"site {site}"
+msgstr ""
+"Редагувати закладку {bookmark} категорії {category} із сайту {site}, яка не відповідає форматуванню "
+"поточного абзацу"
+
+msgid "Edit bookmarks for %s"
+msgstr "Редагувати закладки для %s"
+
+msgid "Edit browserNav bookmark"
+msgstr "Редагувати закладку BrowserNav"
+
+msgid "Edit existing website %s"
+msgstr "Редагувати наявний вебсайт %s"
+
+msgid "Edit perfect match bookmark {bookmark} of category {category} from site {site}"
+msgstr "Редагувати закладку {bookmark} категорії {category} із точним збігом із сайту {site}"
+
+msgid "Edit semi-accessible edit box."
+msgstr "Редагувати частково доступне поле редагування."
+
+msgid "Edit site configuration"
+msgstr "Редагувати конфігурацію сайту"
+
+msgid "Edit site description"
+msgstr "Редагувати опис сайту"
+
+msgid "Edit spoken text"
+msgstr "Змінити озвучуваний текст"
+
+msgid "Edit text"
+msgstr "Редагувати текст"
+
+msgid "Editing Audio Theme: {name}"
+msgstr "Редагування аудіотеми: {name}"
+
+msgid "Editing script for %s"
+msgstr "Редагування скрипта для %s"
+
+msgid "Effect"
+msgstr "Ефект"
+
+msgid "Enable (&toggle)"
+msgstr "Увімкнути (&перемкнути)"
+
+msgid "Enable A&ll"
+msgstr "Увімкнути &всі"
+
+msgid "Enable Audio Themes"
+msgstr "Увімкнути аудіотеми"
+
+msgid "Enable RAM Caching (Improves performance and latency)"
+msgstr "Увімкнути кешування в оперативній пам’яті (покращує швидкодію та зменшує затримку)"
+
+msgid "Enable Reverb"
+msgstr "Увімкнути реверберацію"
+
+msgid "Enable audio themes"
+msgstr "Увімкнути аудіотеми"
+
+msgid "Enable experimental support for Word and WordPad"
+msgstr "Увімкнути експериментальну підтримку Word і WordPad"
+
+msgid "Enable recurrent auto click"
+msgstr "Увімкнути повторюваний автоматичний клік"
+
+msgid "Enable recurrent auto speak of "
+msgstr "Увімкнути повторюване автоматичне озвучення "
+
+msgid "Enable spatial typing sounds (simulates a physical keyboard)"
+msgstr "Увімкнути просторові звуки введення (імітує фізичну клавіатуру)"
+
+msgid "Enable typing sounds"
+msgstr "Увімкнути звуки введення"
+
+msgid "Enabled"
+msgstr "Увімкнено"
+
+msgid "End adjustment in millis - positive for early cut off, negative for extra pause in the end"
+msgstr "Коригування кінця в мілісекундах: додатне значення обрізає кінець, від’ємне додає паузу в кінці."
+
+msgid "End adjustment must be a number."
+msgstr "Коригування кінця має бути числом."
+
+msgid "Enter Theme Information"
+msgstr "Введіть відомості про тему"
+
+msgid "Error"
+msgstr "Помилка"
+
+msgid "Error during installation."
+msgstr "Помилка під час встановлення."
+
+msgid "Error during switch to window stage, focused element role is %d"
+msgstr "Помилка під час перемикання до вікна, роль елемента у фокусі: %d"
+
+msgid ""
+"Error exporting configuration:\n"
+"{}"
+msgstr ""
+"Помилка експорту конфігурації:\n"
+"{}"
+
+msgid ""
+"Error importing configuration:\n"
+"{}"
+msgstr ""
+"Помилка імпорту конфігурації:\n"
+"{}"
+
+msgid ""
+"Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+"However it is either not installed, or failed to initialize.\n"
+"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+"In the mean time all text rules with URL filter will be disabled.\n"
+msgstr ""
+"Помилка ініціалізації деяких текстових правил додатка «Звукові сигнали та правила мовлення», оскільки вони "
+"містять фільтр URL.\n"
+"Для визначення URL потрібно встановити BrowserNav версії 2.6.2 або новішої.\n"
+"Однак його не встановлено або не вдалося ініціалізувати.\n"
+"Встановіть останню версію BrowserNav із магазину додатків і перезапустіть NVDA.\n"
+"До цього часу всі текстові правила з фільтром URL буде вимкнено.\n"
+
+msgid ""
+"Error retrieving contents of BrowserNav bookmark store: {}.\n"
+"Please check your Internet connectivity and try again.\n"
+msgstr ""
+"Помилка отримання вмісту магазину закладок BrowserNav: {}.\n"
+"Перевірте підключення до Інтернету й спробуйте ще раз.\n"
+
+msgid ""
+"Error! Focused element on the page has changed while pasting updated text. Possibly content of a different "
+"edit box has changed. Please inspect edit boxes manually and undo if needed."
+msgstr ""
+"Помилка! Під час вставлення оновленого тексту елемент у фокусі змінився. Можливо, змінився вміст іншого поля "
+"редагування. Перевірте поля вручну та за потреби скасуйте дію."
+
+msgid "Error! When switching back to browser window, a different edit box is focused."
+msgstr "Помилка! Після повернення до вікна браузера у фокусі інше поле редагування."
+
+msgid ""
+"Error: you have entered URL filter for this rule.\n"
+"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+"However it is either not installed, or failed to initialize.\n"
+"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+"Alternatively, please clear URL regex field to enable this rule on all web sites.\n"
+msgstr ""
+"Помилка: ви ввели фільтр URL для цього правила.\n"
+"Для визначення URL потрібно встановити BrowserNav версії 2.6.2 або новішої.\n"
+"Однак його не встановлено або не вдалося ініціалізувати.\n"
+"Встановіть останню версію BrowserNav із магазину додатків і перезапустіть NVDA.\n"
+"Або очистьте поле регулярного виразу URL, щоб увімкнути правило на всіх вебсайтах.\n"
+
+msgid "Exact URL match"
+msgstr "Точний збіг URL"
+
+msgid "Exact paragraph match"
+msgstr "Точний збіг абзацу"
+
+msgid "Exceptional abbreviations (space separated):"
+msgstr "Виняткові скорочення (розділені пробілами):"
+
+msgid "Experimental: go back to the previous location of cursor in current document"
+msgstr "Експериментально: повернутися до попередньої позиції курсора в поточному документі"
+
+msgid "Export Audio Themes Configuration"
+msgstr "Експорт конфігурації аудіотем"
+
+msgid "Failed to compile regular expression: %s"
+msgstr "Не вдалося скомпілювати регулярний вираз: %s"
+
+msgid "Failed to connect to store. Check your internet connection."
+msgstr "Не вдалося підключитися до магазину. Перевірте підключення до Інтернету."
+
+msgid "Failed to open settings. Please open through NVDA Preferences."
+msgstr "Не вдалося відкрити налаштування. Відкрийте їх через меню «Параметри» NVDA."
+
+msgid "Failed to read clipboard data. Please make sure clipboard is not empty - copy some text to clipboard."
+msgstr "Не вдалося прочитати дані буфера обміну. Переконайтеся, що він не порожній: скопіюйте до нього текст."
+
+msgid "File exists"
+msgstr "Файл існує"
+
+msgid "File {} already exists. Would you like to replace it?"
+msgstr "Файл {} уже існує. Замінити його?"
+
+msgid "Filter URL regex"
+msgstr "Фільтр URL за регулярним виразом"
+
+msgid "Filter applications regex"
+msgstr "Фільтр програм за регулярним виразом"
+
+msgid "Filter window title regex"
+msgstr "Фільтр заголовків вікон за регулярним виразом"
+
+msgid "First Item"
+msgstr "Перший елемент"
+
+msgid "Font size"
+msgstr "Розмір шрифту"
+
+msgid "Format"
+msgstr "Формат"
+
+msgid "Full width phrase breakers:"
+msgstr "Символи повної ширини для розділення фраз:"
+
+msgid "Full width sentence breakers:"
+msgstr "Символи повної ширини для розділення речень:"
+
+msgid "General"
+msgstr "Загальні"
+
+msgid "Global announcement format for all elements:"
+msgstr "Загальний формат повідомлень для всіх елементів:"
+
+msgid "Go to line"
+msgstr "Перейти до рядка"
+
+msgid "Go to line:"
+msgstr "Перейти до рядка:"
+
+msgid "Heading"
+msgstr "Заголовок"
+
+msgid "Heading level"
+msgstr "Заголовок рівня"
+
+msgid "Heading level 1"
+msgstr "Заголовок рівня 1"
+
+msgid "Heading level 2"
+msgstr "Заголовок рівня 2"
+
+msgid "Heading level 3"
+msgstr "Заголовок рівня 3"
+
+msgid "Heading level 4"
+msgstr "Заголовок рівня 4"
+
+msgid "Heading level 5"
+msgstr "Заголовок рівня 5"
+
+msgid "Heading level 6"
+msgstr "Заголовок рівня 6"
+
+msgid "Hello"
+msgstr "Привіт"
+
+msgid "Hierarchical quick jump"
+msgstr "Ієрархічний швидкий перехід"
+
+msgid "Highlighted"
+msgstr "Виділений"
+
+msgid "I&mport Configuration..."
+msgstr "&Імпортувати конфігурацію..."
+
+msgid "Ignore all focus events - good for websites that misuse focus events"
+msgstr "Ігнорувати всі події фокуса — корисно для сайтів, які неправильно використовують події фокуса"
+
+msgid "Import Audio Themes Configuration"
+msgstr "Імпорт конфігурації аудіотем"
+
+msgid "Import Themes"
+msgstr "Імпорт тем"
+
+msgid "Import website from bookmar&k store"
+msgstr "Імпортувати вебсайт із &магазину закладок"
+
+msgid "Increase Audio Themes Volume"
+msgstr "Збільшити гучність аудіотем"
+
+msgid "Increases the audio themes volume by 5 percent."
+msgstr "Збільшує гучність аудіотем на 5 відсотків."
+
+msgid "Installation successful!"
+msgstr "Успішно встановлено!"
+
+msgid "Invalid keystroke %s: Cannot use keystrokes with shift modifier for quickJump bookmarks!"
+msgstr "Неприпустима комбінація клавіш %s: не можна використовувати Shift для закладок швидкого переходу!"
+
+msgid "Invalid keystroke %s: cannot overload essential  NVDA keystrokes!"
+msgstr "Неприпустима комбінація клавіш %s: не можна перевизначати основні комбінації NVDA!"
+
+msgid "Invalid level for numeric script: '{level}'"
+msgstr "Неприпустимий рівень для скрипта з числовим аргументом: «{level}»"
+
+msgid "Invalid regular expression"
+msgstr "Неприпустимий регулярний вираз"
+
+msgid "Invalid regular expression."
+msgstr "Неприпустимий регулярний вираз."
+
+msgid ""
+"Invalid replacement pattern: {}\n"
+"Plesae use curly braces {} as a format placeholder; please don't use any other curly braces in replacement "
+"string."
+msgstr ""
+"Неприпустимий шаблон заміни: {}\n"
+"Використовуйте фігурні дужки {} як заповнювач формату; не використовуйте інших фігурних дужок у рядку заміни."
+
+msgid "Invalid wav file."
+msgstr "Неприпустимий файл WAV."
+
+msgid "Italic"
+msgstr "Курсив"
+
+msgid ""
+"Jump to next hierarchical bookmark {levelStr}; please check browserNav configuration panel for hierarchical "
+"bookmark configuration."
+msgstr ""
+"Перейти до наступної ієрархічної закладки {levelStr}. Ієрархічні закладки можна налаштувати в BrowserNav."
+
+msgid ""
+"Jump to previous hierarchical bookmark {levelStr}; please check browserNav configuration panel for "
+"hierarchical bookmark configuration."
+msgstr ""
+"Перейти до попередньої ієрархічної закладки {levelStr}. Ієрархічні закладки можна налаштувати в BrowserNav."
+
+msgid "Keep default NVDA focus behavior"
+msgstr "Зберегти початкову поведінку фокуса NVDA"
+
+msgid "Keep existing website definition, but overwrite all &bookmarks"
+msgstr "Зберегти наявну конфігурацію вебсайту, але перезаписати всі &закладки"
+
+msgid "Keep original text"
+msgstr "Зберегти оригінальний текст"
+
+msgid "Keystroke reset to default"
+msgstr "Відновлено початкову комбінацію клавіш"
+
+msgid "Last Item"
+msgstr "Останній елемент"
+
+msgid "Last Jupyter text has been copied to clipboard."
+msgstr "Останній текст Jupyter скопійовано до буфера обміну."
+
+msgid "Last edited text has been copied to the clipboard."
+msgstr "Останній відредагований текст скопійовано до буфера обміну."
+
+msgid "Level {announceLevel}"
+msgstr "Рівень {announceLevel}"
+
+msgid "Line number must be a positive integer!"
+msgstr "Номер рядка має бути додатним цілим числом!"
+
+msgid "Lower case letters (no spaces):"
+msgstr "Малі літери (без пробілів):"
+
+msgid "Match all sites (domain field ignored) "
+msgstr "Усі сайти (поле домену ігнорується) "
+
+msgid "Match domain and its subdomains"
+msgstr "Збіг домену та його піддоменів"
+
+msgid "Match domain name"
+msgstr "Збіг назви домену"
+
+msgid "Match empty URL only, that is pages without URL"
+msgstr "Лише порожні URL, тобто сторінки без URL"
+
+msgid "Match substring in URL"
+msgstr "Збіг частини URL"
+
+msgid "Match type"
+msgstr "Тип збігу"
+
+msgid "Maximum font size or heading level"
+msgstr "Максимальний розмір шрифту або рівень заголовка"
+
+msgid "Maximum prosody offset"
+msgstr "Максимальне зміщення параметра просодії"
+
+msgid "Minimum font size or heading level"
+msgstr "Мінімальний розмір шрифту або рівень заголовка"
+
+msgid "Minimum numeric value must be strictly less than maximum numeric value."
+msgstr "Мінімальне числове значення має бути суворо меншим за максимальне."
+
+msgid "Minimum prosody offset"
+msgstr "Мінімальне зміщення параметра просодії"
+
+msgid "Miscellaneous"
+msgstr "Різне"
+
+msgid "Move &down"
+msgstr "Перемістити в&низ"
+
+msgid "Move &up"
+msgstr "Перемістити в&гору"
+
+msgid "Move to next paragraph containing text."
+msgstr "Перейти до наступного абзацу, що містить текст."
+
+msgid "Move to previous paragraph containing text."
+msgstr "Перейти до попереднього абзацу, що містить текст."
+
+msgid "Moves to next child in browser"
+msgstr "Переміщує до наступного дочірнього елемента в браузері"
+
+msgid "Moves to next parent in browser"
+msgstr "Переміщує до наступного батьківського елемента в браузері"
+
+msgid "Moves to next sibling in browser"
+msgstr "Переміщує до наступного сусіднього елемента в браузері"
+
+msgid "Moves to previous child in browser"
+msgstr "Переміщує до попереднього дочірнього елемента в браузері"
+
+msgid "Moves to previous sibling in browser"
+msgstr "Переміщує до попереднього сусіднього елемента в браузері"
+
+msgid "Mute live regions"
+msgstr "Не озвучувати динамічні області"
+
+msgid "Name"
+msgstr "Назва"
+
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"\n"
+"{summary}"
+msgstr ""
+"Назва: {name}\n"
+"Автор: {author}\n"
+"\n"
+"{summary}"
+
+msgid "Navigate to table cells by pressing T and Shift+T"
+msgstr "Переміщуватися між комірками таблиці клавішами T та Shift+T"
+
+msgid "Negative state"
+msgstr "Заперечний стан"
+
+msgid "Negative states"
+msgstr "Заперечні стани"
+
+msgid "Never"
+msgstr "Ніколи"
+
+msgid "New Notification Sound"
+msgstr "Звук нового сповіщення"
+
+msgid "Next Audio Theme"
+msgstr "Наступна аудіотема"
+
+msgid "Next paragraph not found: current position is at the end of the document."
+msgstr "Наступний абзац не знайдено: поточна позиція наприкінці документа."
+
+msgid "No Audio Themes"
+msgstr "Немає аудіотем"
+
+msgid "No URL"
+msgstr "Немає URL-адреси"
+
+msgid "No audio themes available"
+msgstr "Немає доступних аудіотем"
+
+msgid "No beeps"
+msgstr "Без звукових сигналів"
+
+msgid "No bookmarks matched!"
+msgstr "Немає відповідних закладок!"
+
+msgid "No cursor history available"
+msgstr "Історія позицій курсора недоступна"
+
+msgid "No heading level information"
+msgstr "Немає інформації про рівень заголовка"
+
+msgid ""
+"No hierarchical quickJump bookmarks configured for current website. Please add QuickJump bookmarks in "
+"BrowserNav settings in NVDA settings window."
+msgstr ""
+"Для поточного сайту не налаштовано ієрархічних закладок швидкого переходу. Додайте закладки швидкого "
+"переходу в налаштуваннях BrowserNav у вікні налаштувань NVDA."
+
+msgid ""
+"No hierarchical quickJump bookmarks or numeric script bookmarks configured for current website. Please add "
+"QuickJump bookmarks in BrowserNav settings in NVDA settings window."
+msgstr ""
+"Для поточного сайту не налаштовано ієрархічних закладок швидкого переходу або закладок скриптів із числовим "
+"аргументом. Додайте закладки швидкого переходу в налаштуваннях BrowserNav у вікні налаштувань NVDA."
+
+msgid "No indent announcement"
+msgstr "Повідомлення про відсутність відступу"
+
+msgid "No last Jupyter text., or last Jupyter text is empty."
+msgstr "Останнього тексту Jupyter немає або він порожній."
+
+msgid "No match!"
+msgstr "Збігів немає!"
+
+msgid "No more sentences chime volume:"
+msgstr "Гучність сигналу про відсутність наступних або попередніх речень:"
+
+msgid "No more text units chime volume:"
+msgstr "Гучність сигналу про відсутність інших одиниць тексту:"
+
+msgid ""
+"No next QuickJump result. To configure QuickJump rules, please go to BrowserNav settings in NVDA "
+"configuration window."
+msgstr ""
+"Немає наступного результату швидкого переходу. Щоб налаштувати правила швидкого переходу, відкрийте "
+"налаштування BrowserNav у вікні налаштувань NVDA."
+
+msgid "No next format change!"
+msgstr "Немає наступної зміни форматування!"
+
+msgid "No next hierarchical bookmark {levelStr}"
+msgstr "Немає наступної ієрархічної закладки {levelStr}"
+
+msgid "No next paragraph  with {qualifier} {mode} in the document"
+msgstr "У документі немає наступного абзацу: {qualifier} {mode}"
+
+msgid "No next paragraph with text"
+msgstr "Немає наступного абзацу з текстом"
+
+msgid "No next paragraph with the same {mode} in the document"
+msgstr "У документі немає наступного абзацу з тією самою характеристикою: {mode}"
+
+msgid "No next phrase"
+msgstr "Немає наступної фрази"
+
+msgid "No next sentence"
+msgstr "Немає наступного речення"
+
+msgid "No previous hierarchical bookmark {levelStr}"
+msgstr "Немає попередньої ієрархічної закладки {levelStr}"
+
+msgid "No previous paragraph  with {qualifier} {mode} in the document"
+msgstr "У документі немає попереднього абзацу: {qualifier} {mode}"
+
+msgid "No previous paragraph with text"
+msgstr "Немає попереднього абзацу з текстом"
+
+msgid "No previous paragraph with the same {mode} in the document"
+msgstr "У документі немає попереднього абзацу з тією самою характеристикою: {mode}"
+
+msgid "No previous phrase"
+msgstr "Немає попередньої фрази"
+
+msgid "No previous sentence"
+msgstr "Немає попереднього речення"
+
+msgid ""
+"No quickJump bookmarks configured for current website. Please add QuickJump bookmarks in BrowserNav settings "
+"in NVDA settings window."
+msgstr ""
+"Для поточного сайту не налаштовано закладок швидкого переходу. Додайте їх у налаштуваннях BrowserNav у вікні "
+"налаштувань NVDA."
+
+msgid "No sites are configured for current URL."
+msgstr "Для поточної URL-адреси не налаштовано сайтів."
+
+msgid "No typing sound packs available"
+msgstr "Немає доступних пакетів звуків введення"
+
+msgid ""
+"No {category} bookmarks configured for current website. Please add {category} bookmarks in BrowserNav "
+"settings in NVDA settings window."
+msgstr ""
+"Для поточного сайту не налаштовано закладок {category}. Додайте закладки {category} у налаштуваннях "
+"BrowserNav у вікні налаштувань NVDA."
+
+msgid "Not editable"
+msgstr "Не редагується"
+
+msgid "Note: These settings adjust the audio feedback for SentenceNav, TextNav, and BrowserNav integrations."
+msgstr "Примітка: ці налаштування регулюють звуковий супровід функцій SentenceNav, TextNav і BrowserNav."
+
+msgid "Numeric Script"
+msgstr "Скрипт із числовим аргументом"
+
+msgid "Numeric Script - script that can consume a numeric argument by pressing Alt+digits"
+msgstr "Скрипт із числовим аргументом — скрипт, якому можна передати числовий аргумент клавішами Alt+цифри"
+
+msgid "Numeric format"
+msgstr "Числовий формат"
+
+msgid "Numeric text formatting"
+msgstr "Числові параметри форматування тексту"
+
+msgid "OK"
+msgstr "Гаразд"
+
+msgid ""
+"Offset in paragraphs - select a value to place the cursor on following or preceding paragraph from the "
+"bookmark match:"
+msgstr ""
+"Зміщення в абзацах — виберіть значення, щоб установити курсор у наступному або попередньому абзаці відносно "
+"знайденої закладки:"
+
+msgid "Ogg audio files"
+msgstr "Аудіофайли OGG"
+
+msgid "Other audio rule"
+msgstr "Інше звукове правило"
+
+msgid "Other audio rules"
+msgstr "Інші звукові правила"
+
+msgid "Out of container"
+msgstr "Вихід з контейнера"
+
+msgid "Over&write existing website definition"
+msgstr "&Перезаписати наявну конфігурацію вебсайту"
+
+msgid "P&review"
+msgstr "&Прослухати"
+
+msgid "Paragraph boundary chime volume:"
+msgstr "Гучність сигналу межі абзацу:"
+
+msgid "Paragraph crackle volume:"
+msgstr "Гучність потріскування на межі абзацу:"
+
+msgid ""
+"Pass raw text through to synth. Typically you want to enable this only for punctuation marks and disable for "
+"all other rules."
+msgstr ""
+"Передавати необроблений текст безпосередньо синтезатору. Зазвичай це потрібно вмикати лише для розділових "
+"знаків, а для решти правил — вимикати."
+
+msgid "Pattern"
+msgstr "Шаблон"
+
+msgid "Pattern &match type:"
+msgstr "&Тип збігу шаблону:"
+
+msgid "Pattern cannot be empty!"
+msgstr "Шаблон не може бути порожнім!"
+
+msgid "Perform autoClick on page load automatically:"
+msgstr "Автоматично клікати під час завантаження сторінки:"
+
+msgid "Perform autoSpeak (live region) for:"
+msgstr "Виконувати автоматичне озвучення (динамічна область) для:"
+
+msgid ""
+"Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+"We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no "
+"further action is required.\n"
+"Please feel free to explore add-on settings to discover new features.\n"
+msgstr ""
+"Додаток Phonetic Punctuation перейменовано на Earcons and Speech Rules (Звукові сигнали та правила "
+"мовлення).\n"
+"Усі правила фонетичної пунктуації автоматично перенесено до нового додатка. Додаткових дій не потрібно.\n"
+"Перегляньте налаштування додатка, щоб ознайомитися з новими можливостями.\n"
+
+msgid "Phrase breakers:"
+msgstr "Символи розділення фраз:"
+
+msgid "Plain text not found: tried to search for '{text}' {direction}."
+msgstr "Звичайний текст не знайдено: пошук «{text}» {direction}."
+
+msgid "Play chime when bookmark appears on the page"
+msgstr "Відтворювати сигнал, коли закладка з’являється на сторінці"
+
+msgid "Play chime when bookmark disappears from the page"
+msgstr "Відтворювати сигнал, коли закладка зникає зі сторінки"
+
+msgid "Play chime when text matched by bookmark changes"
+msgstr "Відтворювати сигнал, коли текст, що відповідає закладці, змінюється"
+
+msgid "Play sounds in 3D mode"
+msgstr "Відтворювати звуки в режимі 3D"
+
+msgid "Play typing sounds only in edit boxes"
+msgstr "Відтворювати звуки введення лише в полях редагування"
+
+msgid "Please create a new site configuration in site submenu."
+msgstr "Створіть нову конфігурацію сайту в підменю сайтів."
+
+msgid "Please enter a single character as pattern."
+msgstr "Введіть один символ як шаблон."
+
+msgid ""
+"Please enter a version in order to  export this website.\n"
+"We recommend to use date-based versions, like v2025.01.31.\n"
+msgstr ""
+"Введіть версію для експорту цього вебсайту.\n"
+"Рекомендуємо використовувати версії на основі дати, наприклад v2025.01.31.\n"
+
+msgid "Please enter website name in order to export it."
+msgstr "Введіть назву вебсайту для його експорту."
+
+msgid "Press desired keystroke now"
+msgstr "Натисніть потрібну комбінацію клавіш"
+
+msgid "Pressing it once toggles audio themes on and off. Pressing twice toggles typing sounds."
+msgstr "Одне натискання вмикає або вимикає аудіотеми. Подвійне натискання вмикає або вимикає звуки введення."
+
+msgid "Preview finished."
+msgstr "Прослуховування завершено."
+
+msgid "Previous Audio Theme"
+msgstr "Попередня аудіотема"
+
+msgid "Previous paragraph not found: current position is at the beginning of the document."
+msgstr "Попередній абзац не знайдено: поточна позиція на початку документа."
+
+msgid "Prosody offset cannot be zero."
+msgstr "Зміщення параметра просодії не може дорівнювати нулю."
+
+msgid "Prosody offset:"
+msgstr "Зміщення параметра просодії:"
+
+msgid "Protected Edit Field"
+msgstr "Захищене поле редагування"
+
+msgid "Quick speak"
+msgstr "Швидке озвучення"
+
+msgid "Quick speak 2"
+msgstr "Швидке озвучення 2"
+
+msgid "QuickClick"
+msgstr "Швидкий клік"
+
+msgid "QuickClick2"
+msgstr "Швидкий клік 2"
+
+msgid "QuickClick3"
+msgstr "Швидкий клік 3"
+
+msgid "QuickJump"
+msgstr "Швидкий перехід"
+
+msgid "QuickJump - assigned to J by default"
+msgstr "Швидкий перехід — початково призначено клавішу J"
+
+msgid ""
+"QuickJump back according to BrowserNav QuickJump bookmarks; please check browserNav configuration panel for "
+"the list of bookmarks."
+msgstr ""
+"Швидкий перехід назад за закладками «Швидкий перехід» у BrowserNav. Список закладок доступний у "
+"налаштуваннях BrowserNav."
+
+msgid ""
+"QuickJump forward according to BrowserNav QuickJump bookmarks; please check browserNav configuration panel "
+"for the list of bookmarks."
+msgstr ""
+"Швидкий перехід уперед за закладками «Швидкий перехід» у BrowserNav. Список закладок доступний у "
+"налаштуваннях BrowserNav."
+
+msgid "QuickJump2"
+msgstr "Швидкий перехід 2"
+
+msgid "QuickJump3"
+msgstr "Швидкий перехід 3"
+
+msgid "QuickNav item not found: tried to search for '{text}' {direction}."
+msgstr "Елемент швидкої навігації не знайдено: пошук «{text}» {direction}."
+
+msgid "QuickSearch & Bookmarks"
+msgstr "Швидкий пошук та закладки"
+
+msgid ""
+"QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check browserNav configuration panel for the "
+"list of bookmarks."
+msgstr ""
+"Швидке озвучення за закладкою «Швидке озвучення» у BrowserNav. Список закладок доступний у налаштуваннях "
+"BrowserNav."
+
+msgid "Re&move rule"
+msgstr "&Видалити правило"
+
+msgid "React to focus event, but prevent entering focus mode"
+msgstr "Реагувати на подію фокуса, але не переходити в режим фокуса"
+
+msgid "Read an error message instead of playing a chime"
+msgstr "Читати повідомлення про помилку замість звукового сигналу"
+
+msgid "Reconstruct sentences across paragraphs:"
+msgstr "Відновлювати речення, розділені між абзацами:"
+
+msgid "Regex match of URL"
+msgstr "Збіг URL за регулярним виразом"
+
+msgid "Regex paragraph match"
+msgstr "Збіг абзацу за регулярним виразом"
+
+msgid "Regex search"
+msgstr "Пошук за регулярним виразом"
+
+msgid "Regexp text not found: tried to search for '{text}' {direction}."
+msgstr "Текст за регулярним виразом не знайдено: пошук «{text}» {direction}."
+
+msgid "Regular expression pattern matches empty string. This is not allowed. Please change the pattern."
+msgstr "Шаблон регулярного виразу відповідає порожньому рядку. Це неприпустимо. Змініть шаблон."
+
+msgid "Remove Audio Theme"
+msgstr "Видалити аудіотему"
+
+msgid "Report the object under the cursor with full 3D audio coordinates."
+msgstr "Повідомити про об’єкт під курсором із точними просторовими аудіокоординатами."
+
+msgid "Reverb"
+msgstr "Реверберація"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Role and state, then name"
+msgstr "Роль і стан, потім назва"
+
+msgid "Role and state, then name (Role State Label)"
+msgstr "Роль і стан, потім назва (роль, стан, назва)"
+
+msgid "Roles"
+msgstr "Ролі"
+
+msgid "Room Size"
+msgstr "Розмір приміщення"
+
+msgid "Room Size:"
+msgstr "Розмір приміщення:"
+
+msgid "Rotate global speech order"
+msgstr "Змінити загальний порядок озвучення"
+
+msgid "Rotates the global speech order format."
+msgstr "Циклічно змінює загальний формат порядку озвучення."
+
+msgid "Rule disabled"
+msgstr "Правило вимкнено"
+
+msgid "Rule enabled"
+msgstr "Правило ввімкнено"
+
+msgid "Same indent and style"
+msgstr "Однаковий відступ і стиль"
+
+msgid "Save Audio Theme Package"
+msgstr "Зберегти пакет аудіотеми"
+
+msgid "Save this website under a different &name"
+msgstr "Зберегти вебсайт під іншою &назвою"
+
+msgid "Script"
+msgstr "Скрипт"
+
+msgid "Script compilation failed "
+msgstr "Не вдалося скомпілювати скрипт "
+
+msgid "Script: runs a custom Python script"
+msgstr "Скрипт: запускає власний скрипт Python"
+
+msgid "Scroll to all possible elements backward"
+msgstr "Прокрутити назад до всіх доступних елементів"
+
+msgid "Scroll to all possible elements forward"
+msgstr "Прокрутити вперед до всіх доступних елементів"
+
+msgid "Scrolling backward. This may load more elements on the page."
+msgstr "Прокручування назад. Можуть завантажитися додаткові елементи сторінки."
+
+msgid "Scrolling forward. This may load more elements on the page."
+msgstr "Прокручування вперед. Можуть завантажитися додаткові елементи сторінки."
+
+msgid "Search for a role:"
+msgstr "Пошук ролі:"
+
+msgid "Select All"
+msgstr "Виділити все"
+
+msgid "Select An Audio Theme"
+msgstr "Виберіть аудіотему"
+
+msgid "Select Roles..."
+msgstr "Вибрати ролі..."
+
+msgid "Select Spoken Roles"
+msgstr "Вибрати озвучувані ролі"
+
+msgid "Select a theme to edit or remix:"
+msgstr "Виберіть тему для редагування або створення варіанта:"
+
+msgid "Select an audio themes command to execute:"
+msgstr "Виберіть команду аудіотем для виконання:"
+
+msgid "Select the roles you want NVDA to speak (if the global speak roles setting is enabled):"
+msgstr "Виберіть ролі, які NVDA має озвучувати (якщо загальне налаштування озвучення ролей увімкнено):"
+
+msgid "Select theme:"
+msgstr "Виберіть тему:"
+
+msgid "Select wav file:"
+msgstr "Виберіть файл WAV:"
+
+msgid "Sentence Navigation (Alt+Arrows)"
+msgstr "Навігація реченнями (Alt+стрілки)"
+
+msgid "Sentence breakers:"
+msgstr "Символи розділення речень:"
+
+msgid ""
+"Sets an audio beacon at the current navigator object. Navigate around to hear a sonar ping relative to this "
+"beacon."
+msgstr ""
+"Встановлює звуковий маяк у місці поточного об’єкта навігатора. Переміщуйтеся, щоб чути сигнал сонара "
+"відносно цього маяка."
+
+msgid "Show BrowserNav popup menu."
+msgstr "Показати спливне меню BrowserNav."
+
+msgid "Shows audio themes commands help."
+msgstr "Показує довідку з команд аудіотем."
+
+msgid "Site Entry Error"
+msgstr "Помилка запису сайту"
+
+msgid "Skip Clutter chime volume:"
+msgstr "Гучність сигналу пропуску зайвого вмісту:"
+
+msgid "Skip Wikipedia references in sentence endings"
+msgstr "Пропускати посилання на джерела Вікіпедії в кінці речень"
+
+msgid "Skip clutter off for line navigation"
+msgstr "Пропуск зайвого вмісту під час навігації рядками вимкнено"
+
+msgid "Skip clutter off for paragraph navigation"
+msgstr "Пропуск зайвого вмісту під час навігації абзацами вимкнено"
+
+msgid "Skip clutter on for line navigation"
+msgstr "Пропуск зайвого вмісту під час навігації рядками ввімкнено"
+
+msgid "Skip clutter on for paragraph navigation"
+msgstr "Пропуск зайвого вмісту під час навігації абзацами ввімкнено"
+
+msgid "SkipClutter"
+msgstr "Пропуск зайвого вмісту"
+
+msgid ""
+"SkipClutter - will automatically skip this paragraph or line when navigating via Control+Up/Down or Up/Down "
+"keystrokes; must match the whole paragraph. or "
+msgstr ""
+"Пропуск зайвого вмісту — автоматично пропускає цей абзац або рядок під час навігації клавішами "
+"Control+стрілка вгору/вниз або стрілками вгору/вниз; шаблон має відповідати всьому абзацу. "
+
+msgid "Skippable punctuation:"
+msgstr "Розділові знаки, які можна пропускати:"
+
+msgid "Smart Volume Normalization"
+msgstr "Розумна нормалізація гучності"
+
+msgid "Smart spatial positioning (maps characters to their exact physical keys)"
+msgstr "Розумне просторове позиціювання (зіставляє символи з відповідними фізичними клавішами)"
+
+msgid "Smooth 3D Panning (Glide effect for moving objects)"
+msgstr "Плавне просторове панорамування (плавний перехід під час переміщення об’єктів)"
+
+msgid "Smooth Envelope (Fade In/Out to prevent popping)"
+msgstr "Плавна обвідна (наростання та згасання для усунення клацань)"
+
+msgid "Sound For:"
+msgstr "Звук для:"
+
+msgid "Speak Object 3D Coordinates"
+msgstr "Повідомити 3D-координати об’єкта"
+
+msgid "Speak background color"
+msgstr "Повідомляти колір тла"
+
+msgid "Speak bold and italic text"
+msgstr "Озвучування жирного та курсивного тексту"
+
+msgid "Speak changed paragraphs"
+msgstr "Озвучувати змінені абзаци"
+
+msgid "Speak current URL."
+msgstr "Повідомити поточну URL-адресу."
+
+msgid "Speak current heading level"
+msgstr "Повідомити поточний рівень заголовка"
+
+msgid "Speak current heading level."
+msgstr "Повідомити поточний рівень заголовка."
+
+msgid "Speak font color"
+msgstr "Повідомляти колір шрифту"
+
+msgid "Speak font family"
+msgstr "Повідомляти назву шрифту"
+
+msgid "Speak formatted text"
+msgstr "Озвучувати форматований текст"
+
+msgid "Speak live regions"
+msgstr "Озвучувати динамічні області"
+
+msgid "Speak message when no more text units found"
+msgstr "Озвучувати повідомлення, якщо інших одиниць тексту не знайдено"
+
+msgid "Speak only changed words (diff)"
+msgstr "Озвучувати лише змінені слова (різницю)"
+
+msgid "Speak roles during say all"
+msgstr "Озвучувати ролі під час безперервного читання"
+
+msgid "Speak roles such as button, edit box , link etc. "
+msgstr "Озвучувати ролі, наприклад кнопку, поле редагування, посилання тощо. "
+
+msgid "Speech Action"
+msgstr "Дія мовлення"
+
+msgid "Speech Order"
+msgstr "Порядок озвучення"
+
+msgid "Speech order: Default (Name, Role, State)"
+msgstr "Порядок озвучення: початково (назва, роль, стан)"
+
+msgid "Speech order: Role, State, Name"
+msgstr "Порядок озвучення: роль, стан, назва"
+
+msgid "Speech order: State, Name"
+msgstr "Порядок озвучення: стан, назва"
+
+msgid "Spoken &message when bookmark is found:"
+msgstr "&Повідомлення, яке озвучується після знаходження закладки:"
+
+msgid "Start adjustment in millis - positive to cut off start, negative for extra pause in the beginning."
+msgstr "Коригування початку в мілісекундах: додатне значення обрізає початок, від’ємне додає паузу на початку."
+
+msgid "Start adjustment must be a number."
+msgstr "Коригування початку має бути числом."
+
+msgid "State"
+msgstr "Стан"
+
+msgid "State, then name"
+msgstr "Стан, потім назва"
+
+msgid "State, then name (State Label)"
+msgstr "Стан, потім назва (стан, назва)"
+
+msgid "States"
+msgstr "Стани"
+
+msgid "Status"
+msgstr "Стан"
+
+msgid "Store URL:"
+msgstr "URL магазину:"
+
+msgid "Strikethrough"
+msgstr "Закреслений"
+
+msgid "Substring paragraph match"
+msgstr "Збіг частини абзацу"
+
+msgid "Success"
+msgstr "Успішно"
+
+msgid "Suppress aria label announcements for landmarks and regions"
+msgstr "Не озвучувати мітки ARIA для орієнтирів та областей"
+
+msgid "Suppress aria name announcements for editables and combo boxes"
+msgstr "Не озвучувати назви ARIA для полів редагування та комбінованих списків"
+
+msgid "Suppress aria role text announcements"
+msgstr "Не озвучувати текстові назви ролей ARIA"
+
+msgid "Suppress descriptions"
+msgstr "Не озвучувати описи"
+
+msgid "Suppress this state in non-verbose mode."
+msgstr "Не повідомляти цей стан у режимі стислих повідомлень."
+
+msgid "Suppress tree level announcements"
+msgstr "Не озвучувати рівні дерева"
+
+msgid "Switches to the next audio theme."
+msgstr "Перемикає на наступну аудіотему."
+
+msgid "Switches to the previous audio theme."
+msgstr "Перемикає на попередню аудіотему."
+
+msgid "T&est rule"
+msgstr "Пере&вірити правило"
+
+msgid "Text Navigation (Alt+Shift+Arrows)"
+msgstr "Навігація текстом (Alt+Shift+стрілки)"
+
+msgid "Text formatting"
+msgstr "Форматування тексту"
+
+msgid "Text regular expression pattern"
+msgstr "Шаблон регулярного виразу тексту"
+
+msgid "Text regular expressions"
+msgstr "Регулярні вирази тексту"
+
+msgid "TextNav error: Infinite loop"
+msgstr "Помилка TextNav: нескінченний цикл"
+
+msgid "Theme Author"
+msgstr "Автор теми"
+
+msgid "Theme Description"
+msgstr "Опис теми"
+
+msgid "Theme Name"
+msgstr "Назва теми"
+
+msgid "Theme Sounds"
+msgstr "Звуки теми"
+
+msgid "Theme Studio"
+msgstr "Студія аудіотем"
+
+msgid "Theme Studio - "
+msgstr "Студія аудіотем — "
+
+msgid "Themes Store"
+msgstr "Магазин тем"
+
+msgid "Themes successfully fetched. Select a theme:"
+msgstr "Теми успішно отримано. Виберіть тему:"
+
+msgid "There is already a website with this name. Please enter a different name."
+msgstr "Вебсайт із такою назвою вже існує. Введіть іншу назву."
+
+msgid ""
+"This can not be undone.\n"
+"Are you sure you  want to remove audio theme {name}?"
+msgstr ""
+"Цю дію не можна скасувати.\n"
+"Ви справді хочете видалити аудіотему {name}?"
+
+msgid ""
+"This package contains audio themes.\n"
+"Do you want to overwrite existing themes with the same name?"
+msgstr ""
+"Цей пакет містить аудіотеми.\n"
+"Перезаписати наявні теми з такими самими назвами?"
+
+msgid "This site is a duplicate of another existing site %s"
+msgstr "Цей сайт дублює наявний сайт %s"
+
+msgid "This value is already used in another rule."
+msgstr "Це значення вже використовується в іншому правилі."
+
+msgid "This website doesn't have a name. Cannot import it."
+msgstr "Цей вебсайт не має назви. Імпорт неможливий."
+
+msgid "This website doesn't have a version. Cannot import it."
+msgstr "Цей вебсайт не має версії. Імпорт неможливий."
+
+msgid "Timed out during release modifiers stage"
+msgstr "Вичерпано час очікування відпускання клавіш-модифікаторів"
+
+msgid "Timed out during single-character control+C stage"
+msgstr "Вичерпано час очікування на етапі копіювання одного символу за допомогою Ctrl+C"
+
+msgid "Timed out during switch to browser window stage"
+msgstr "Вичерпано час очікування перемикання до вікна браузера"
+
+msgid "Timed out during switch to window stage"
+msgstr "Вичерпано час очікування перемикання до вікна"
+
+msgid "Timeout while trying to focus current edit box."
+msgstr "Вичерпано час очікування встановлення фокуса в поточне поле редагування."
+
+msgid "Toggle"
+msgstr "Перемкнути"
+
+msgid "Toggle Audio Beacon"
+msgstr "Встановити або прибрати звуковий маяк"
+
+msgid "Toggle Audio Themes"
+msgstr "Увімкнути або вимкнути аудіотеми"
+
+msgid "Toggle Earcons and Speech Rules"
+msgstr "Увімкнути або вимкнути звукові сигнали та правила мовлення"
+
+msgid "Toggle Earcons and Speech Rules."
+msgstr "Увімкнути або вимкнути звукові сигнали та правила мовлення."
+
+msgid "Toggle Typing Sounds"
+msgstr "Увімкнути або вимкнути звуки введення"
+
+msgid "Toggle skip clutter for line navigation"
+msgstr "Перемкнути пропуск зайвого вмісту під час навігації рядками"
+
+msgid "Toggle skip clutter for paragraph navigation"
+msgstr "Перемкнути пропуск зайвого вмісту під час навігації абзацами"
+
+msgid "Toggle state verbosity"
+msgstr "Перемкнути деталізацію повідомлень про стан"
+
+msgid "Toggle state verbosity reporting."
+msgstr "Перемкнути деталізацію повідомлень про стан."
+
+msgid "Toggles typing sounds on and off."
+msgstr "Вмикає або вимикає звуки введення."
+
+msgid "Total: {total} | Enabled: {enabled} | Disabled: {disabled}"
+msgstr "Усього: {total} | Увімкнено: {enabled} | Вимкнено: {disabled}"
+
+msgid "Trim silence from beginning and end of sounds"
+msgstr "Обрізати тишу на початку та в кінці звуків"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Typing Sound Pack"
+msgstr "Пакет звуків введення"
+
+msgid "Typing Sound Pack (optional):"
+msgstr "Пакет звуків введення (необов’язково):"
+
+msgid "Typing Sounds"
+msgstr "Звуки введення"
+
+msgid "Typing sound pack:"
+msgstr "Пакет звуків введення:"
+
+msgid "Typing sounds disabled"
+msgstr "Звуки введення вимкнено"
+
+msgid "Typing sounds enabled"
+msgstr "Звуки введення ввімкнено"
+
+msgid "Typing sounds volume:"
+msgstr "Гучність звуків введення:"
+
+msgid "Typing sounds: {pack}"
+msgstr "Звуки введення: {pack}"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Underline"
+msgstr "Підкреслений"
+
+msgid "Use global setting"
+msgstr "Використовувати загальне налаштування"
+
+msgid "Use speech synthesizer volume"
+msgstr "Використовувати гучність синтезатора мовлення"
+
+msgid "Verbose state reporting"
+msgstr "Докладні повідомлення про стан"
+
+msgid "Version"
+msgstr "Версія"
+
+msgid "Vertical margin between paragraphs"
+msgstr "Вертикальний проміжок між абзацами"
+
+msgid "Volume"
+msgstr "Гучність"
+
+msgid "Volume of Skip Clutter (skipClutter) chime"
+msgstr "Гучність сигналу пропуску зайвого вмісту (skipClutter)"
+
+msgid "Volume of the No Next Text chime"
+msgstr "Гучність сигналу про відсутність наступного тексту"
+
+msgid "Volume {vol}"
+msgstr "Гучність {vol}"
+
+msgid "Warning! While copying text out of edit box, focused elementon the page has changed. Please try again."
+msgstr "Увага! Під час копіювання тексту з поля редагування елемент у фокусі змінився. Спробуйте ще раз."
+
+msgid ""
+"Warning: you are about to create or update a skip clutter bookmark. If your pattern is too generic, it might "
+"hide significant part of your website. For example, if you specify a single whitespace as pattern and "
+"substring match, then all paragraphs containing at least a single whitespace would disappear. Please make "
+"sure you understand how skip clutter works and how to undo this change if you have to. Would you like to "
+"continue?"
+msgstr ""
+"Увага: ви створюєте або оновлюєте закладку пропуску зайвого вмісту. Надто загальний шаблон може приховати "
+"значну частину вебсайту. Наприклад, якщо вказати один пробіл як шаблон і збіг частини абзацу, зникнуть усі "
+"абзаци, що містять хоча б один пробіл. Переконайтеся, що розумієте роботу цієї функції та знаєте, як "
+"скасувати зміну за потреби. Продовжити?"
+
+msgid ""
+"Warning: you are about to move this bookmark to site %(new_site)s. This bookmark will disappear from the old "
+"site %(old_site)s. Would you like to proceed?"
+msgstr ""
+"Увага: ви переміщуєте закладку на сайт %(new_site)s. Вона зникне зі старого сайту %(old_site)s. Продовжити?"
+
+msgid ""
+"Warning: you are trying to  move this bookmark to site %(new_site)s. However it already contains a bookmark "
+"with the same UUID. This is not supported. Please create a new bookmark instead."
+msgstr ""
+"Увага: ви намагаєтеся перемістити закладку на сайт %(new_site)s. Однак він уже містить закладку з таким "
+"самим UUID. Це не підтримується. Створіть нову закладку."
+
+msgid "Wav file"
+msgstr "Файл WAV"
+
+msgid "Wav file not found."
+msgstr "Файл WAV не знайдено."
+
+msgid "Wave audio files"
+msgstr "Аудіофайли WAV"
+
+msgid "Web Page Loaded"
+msgstr "Вебсторінку завантажено"
+
+msgid "Website export Error"
+msgstr "Помилка експорту вебсайту"
+
+msgid ""
+"Welcome To The Audio Themes Studio:\n"
+"Here you can create new audio themes and package them for sharing with others.\n"
+"You can also customize anyone of your installed audio themes with your own sounds."
+msgstr ""
+"Вітаємо у студії аудіотем!\n"
+"Тут можна створювати нові аудіотеми та упаковувати їх для поширення.\n"
+"Також можна налаштувати будь-яку встановлену аудіотему, використовуючи власні звуки."
+
+msgid "Wet Level"
+msgstr "Рівень обробленого сигналу"
+
+msgid "Wet Level:"
+msgstr "Рівень обробленого сигналу:"
+
+msgid "Width"
+msgstr "Ширина реверберації"
+
+msgid "Width:"
+msgstr "Ширина реверберації:"
+
+msgid "Wrong domain format. An example is: en.wikipedia.com "
+msgstr "Неправильний формат домену. Приклад: en.wikipedia.com "
+
+msgid "Wrong line number"
+msgstr "Неправильний номер рядка"
+
+msgid "Wrong regex"
+msgstr "Неправильний регулярний вираз"
+
+msgid ""
+"You already have website {} in your BrowserNav configuration.\n"
+"Existing site version: {}.\n"
+"To be imported site version: {}.\n"
+"What would you like to do?"
+msgstr ""
+"Вебсайт {} уже є в конфігурації BrowserNav.\n"
+"Наявна версія сайту: {}.\n"
+"Версія сайту для імпорту: {}.\n"
+"Що ви хочете зробити?"
+
+msgid ""
+"You do not have any audio themes installed.\n"
+"Please install or create an audio theme first."
+msgstr ""
+"У вас немає встановлених аудіотем.\n"
+"Спочатку встановіть або створіть аудіотему."
+
+msgid "You must specify blank domain for this match option."
+msgstr "Для цього типу збігу поле домену має бути порожнім."
+
+msgid "You must specify non-empty string as domain"
+msgstr "Поле домену не може бути порожнім"
+
+msgid "You must specify prosody offset."
+msgstr "Потрібно вказати зміщення параметра просодії."
+
+msgid ""
+"You will lose all of the changes you have made.\n"
+"Are you sure you want to quit this dialog?"
+msgstr ""
+"Усі внесені зміни буде втрачено.\n"
+"Ви справді хочете закрити цей діалог?"
+
+msgid "at level {level}"
+msgstr "на рівні {level}"
+
+msgid "backward"
+msgstr "назад"
+
+msgid "duration must be an integer between 0 and 60000"
+msgstr "тривалість має бути цілим числом від 0 до 60000"
+
+msgid "font size"
+msgstr "розмір шрифту"
+
+msgid "font size and same style"
+msgstr "розмір шрифту й однаковий стиль"
+
+msgid "forward"
+msgstr "уперед"
+
+msgid "greater"
+msgstr "більший"
+
+msgid "horizontal offset"
+msgstr "горизонтальне зміщення"
+
+msgid "no indent"
+msgstr "без відступу"
+
+msgid "out of"
+msgstr "поза"
+
+msgid "prosody offset must be an integer between -100 and 100"
+msgstr "зміщення параметра просодії має бути цілим числом від -100 до 100"
+
+msgid "smaller"
+msgstr "менший"
+
+msgid "tone must be an integer between 0 and 50000"
+msgstr "висота тону має бути цілим числом від 0 до 50000"
+
+msgid "world"
+msgstr "світе"
+
+msgid "{roleText} level {level}"
+msgstr "{roleText}, рівень {level}"
+
+msgid "Contact on Telegram"
+msgstr "Зв’язатися через Telegram"
+
+msgid "Conflicting Add-ons"
+msgstr "Додатки, що конфліктують"
+
+msgid ""
+"The following add-ons are now included in Advanced Audio Themes.\n"
+"Select the ones you want to remove to prevent conflicts:"
+msgstr ""
+"Наведені нижче додатки тепер входять до Advanced Audio Themes.\n"
+"Виберіть ті, які потрібно видалити, щоб уникнути конфліктів:"
+
+msgid "Remove checked"
+msgstr "Видалити позначені"
+
+msgid "Skip"
+msgstr "Пропустити"
+
+msgid "Do not show this dialog again"
+msgstr "Більше не показувати це діалогове вікно"
+
+msgid "(Plays 3D sound even if 3D mode is disabled)"
+msgstr "(Відтворює просторовий звук, навіть якщо режим 3D вимкнено)"
+
+msgid "About Typing Sound Pack"
+msgstr "Про пакет звуків введення"
+
+msgid "Check for &Updates..."
+msgstr "Перевірити наявність &оновлень..."
+
+msgid "Could not check for updates. Please check your internet connection."
+msgstr "Не вдалося перевірити наявність оновлень. Перевірте підключення до Інтернету."
+
+msgid "Download complete. The add-on installation dialog will now open."
+msgstr "Завантаження завершено. Зараз відкриється діалог встановлення додатка."
+
+msgid "Failed to download the update: {error}"
+msgstr "Не вдалося завантажити оновлення: {error}"
+
+msgid "Move to next phrase."
+msgstr "Перейти до наступної фрази."
+
+msgid "Move to next sentence."
+msgstr "Перейти до наступного речення."
+
+msgid "Move to previous phrase."
+msgstr "Перейти до попередньої фрази."
+
+msgid "Move to previous sentence."
+msgstr "Перейти до попереднього речення."
+
+msgid "Speak current phrase."
+msgstr "Прочитати поточну фразу."
+
+msgid "Speak current sentence."
+msgstr "Прочитати поточне речення."
+
+msgid "Unknown"
+msgstr "Невідомо"
+
+msgid "Unknown error"
+msgstr "Невідома помилка"
+
+msgid "Update Available"
+msgstr "Доступне оновлення"
+
+msgid "Update Check"
+msgstr "Перевірка оновлень"
+
+msgid "You are already running the latest version ({version})."
+msgstr "У вас уже встановлено останню версію ({version})."
+
+msgid "First/Last Item"
+msgstr "Перший/останній елемент"
+
+msgid "When no sound for first/last item:"
+msgstr "Якщо немає звуку першого/останнього елемента:"
+
+msgid "First/Last item fallback"
+msgstr "Запасна дія для першого/останнього елемента"
+
+msgid "First item sound:"
+msgstr "Звук першого елемента:"
+
+msgid "First item fallback role"
+msgstr "Запасна роль першого елемента"
+
+msgid "Last item sound:"
+msgstr "Звук останнього елемента:"
+
+msgid "Last item fallback role"
+msgstr "Запасна роль останнього елемента"
+
+msgid "Enable first/last item detection"
+msgstr "Увімкнути визначення першого/останнього елемента"
+
+msgid "Detect as first item"
+msgstr "Визначати як перший елемент"
+
+msgid "Detect as last item"
+msgstr "Визначати як останній елемент"
+
+msgid "Select the roles that should have first/last item detection:"
+msgstr "Виберіть ролі, для яких потрібно визначати перший і останній елементи:"
+
+msgid "Solo item behavior"
+msgstr "Поведінка для поодиноких елементів"
+
+msgid ""
+"Note: Fallback behavior when no first/last sound exists can be configured in the General tab under \"When no "
+"sound for first/last item\"."
+msgstr ""
+"Примітка: запасну дію за відсутності звуку першого/останнього елемента можна налаштувати на вкладці "
+"«Загальні» в пункті «Якщо немає звуку першого/останнього елемента»."
+
+msgid "Detection scope"
+msgstr "Область визначення"
+
+msgid "Apply to all roles"
+msgstr "Застосовувати до всіх ролей"
+
+msgid "Apply to selected roles only"
+msgstr "Застосовувати лише до вибраних ролей"
+
+msgid "Select roles..."
+msgstr "Вибрати ролі..."
+
+msgid "Solo items"
+msgstr "Поодинокі елементи"
+
+msgid "Solo items are items that have no siblings of the same type."
+msgstr "Поодинокі елементи — це елементи, які не мають сусідніх елементів того самого типу."
+
+msgid "Behavior:"
+msgstr "Поведінка:"
+
+msgid "Don't detect solo items"
+msgstr "Не визначати поодинокі елементи"
+
+msgid "Select roles for first/last detection"
+msgstr "Вибрати ролі для визначення першого/останнього елемента"
+
+msgid "AC Power Connected"
+msgstr "Живлення від мережі підключено"
+
+msgid "AC Power Disconnected"
+msgstr "Живлення від мережі відключено"
+
+msgid "AC power connected/disconnected"
+msgstr "Підключення/відключення живлення від мережі"
+
+msgid "Battery check interval (seconds):"
+msgstr "Інтервал перевірки акумулятора (секунди):"
+
+msgid "Battery Critical"
+msgstr "Критичний заряд акумулятора"
+
+msgid "Battery Fully Charged"
+msgstr "Акумулятор повністю заряджено"
+
+msgid "Battery Low"
+msgstr "Низький заряд акумулятора"
+
+msgid "Battery level changes (low, critical, full)"
+msgstr "Зміни заряду акумулятора (низький, критичний, повний)"
+
+msgid "Battery Thresholds"
+msgstr "Порогові значення заряду акумулятора"
+
+msgid "Check Intervals"
+msgstr "Інтервали перевірок"
+
+msgid "Critical battery threshold (%):"
+msgstr "Поріг критичного заряду акумулятора (%):"
+
+msgid "Custom Sound Files"
+msgstr "Власні звукові файли"
+
+msgid "Enable system status sounds"
+msgstr "Увімкнути звуки стану системи"
+
+msgid "Events"
+msgstr "Події"
+
+msgid "Low battery threshold (%):"
+msgstr "Поріг низького заряду акумулятора (%):"
+
+msgid "Monitor all USB devices (keyboard, mouse, storage, etc.)"
+msgstr "Відстежувати всі USB-пристрої (клавіатуру, мишу, накопичувачі тощо)"
+
+msgid "Network check interval (seconds):"
+msgstr "Інтервал перевірки мережі (секунди):"
+
+msgid "Network Connected"
+msgstr "Мережу підключено"
+
+msgid "Network connect/disconnect"
+msgstr "Підключення/відключення мережі"
+
+msgid "Network Disconnected"
+msgstr "Мережу відключено"
+
+msgid "Storage Volume Mounted"
+msgstr "Том накопичувача підключено"
+
+msgid "Storage volume mount/unmount"
+msgstr "Підключення/відключення тому накопичувача"
+
+msgid "Storage Volume Unmounted"
+msgstr "Том накопичувача відключено"
+
+msgid "System Sleep"
+msgstr "Перехід системи в режим сну"
+
+msgid "System Status"
+msgstr "Стан системи"
+
+msgid "System status sounds volume:"
+msgstr "Гучність звуків стану системи:"
+
+msgid "System Wake"
+msgstr "Вихід системи з режиму сну"
+
+msgid "System wake/sleep"
+msgstr "Вихід системи з режиму сну/перехід у режим сну"
+
+msgid "USB Device Plugged"
+msgstr "USB-пристрій підключено"
+
+msgid "USB device plug/unplug"
+msgstr "Підключення/відключення USB-пристрою"
+
+msgid "USB Device Unplugged"
+msgstr "USB-пристрій відключено"
+
+msgid "USB Monitoring"
+msgstr "Відстеження USB"
+
+msgid "Detection mode"
+msgstr "Режим визначення"
+
+msgid "Controls how first/last items are identified."
+msgstr "Визначає спосіб розпізнавання першого й останнього елементів."
+
+msgid "Smart (Recommended) – ignore separators, fall back to any adjacent item"
+msgstr "Розумний (рекомендовано) — ігнорувати розділювачі, за потреби враховувати будь-який сусідній елемент"
+
+msgid "Strict – same role only"
+msgstr "Суворий — лише елементи тієї самої ролі"
+
+msgid "Any adjacent item – standard"
+msgstr "Будь-який сусідній елемент — стандартний"
+
+msgid "Emoji"
+msgstr "Емодзі"
+
+msgid "Enable emoji sounds and speech prefix"
+msgstr "Увімкнути звуки емодзі та мовленнєві префікси"
+
+msgid "Play sound when emoji is encountered"
+msgstr "Відтворювати звук при виявленні емодзі"
+
+msgid "Speak prefix text before emoji descriptions"
+msgstr "Озвучувати текст префікса перед описами емодзі"
+
+msgid "Prefix text:"
+msgstr "Текст префікса:"
+
+msgid "Emoji prefix text"
+msgstr "Текст префікса емодзі"
+
+msgid "Prefix position:"
+msgstr "Позиція префікса:"
+
+msgid "Before emoji"
+msgstr "Перед емодзі"
+
+msgid "After emoji"
+msgstr "Після емодзі"
+
+msgid "Before and after"
+msgstr "Перед і після"
+
+msgid "No prefix"
+msgstr "Без префікса"
+
+msgid "Repeat mode:"
+msgstr "Режим повторення:"
+
+msgid "Once per emoji character"
+msgstr "Один раз для кожного символу емодзі"
+
+msgid "Once per text block"
+msgstr "Один раз для кожного текстового блоку"
+
+msgid "Emoji sound volume:"
+msgstr "Гучність звуків емодзі:"
+
+msgid "Emoji sound volume"
+msgstr "Гучність звуків емодзі"
+
+msgid "Emoji Categories"
+msgstr "Категорії емодзі"
+
+msgid "Smileys & Emotion"
+msgstr "Обличчя та емоції"
+
+msgid "People & Body"
+msgstr "Люди й тіло"
+
+msgid "Animals & Nature"
+msgstr "Тварини та природа"
+
+msgid "Food & Drink"
+msgstr "Їжа й напої"
+
+msgid "Travel & Places"
+msgstr "Подорожі та місця"
+
+msgid "Activities"
+msgstr "Заняття"
+
+msgid "Objects"
+msgstr "Об’єкти"
+
+msgid "Symbols"
+msgstr "Символи"
+
+msgid "Flags"
+msgstr "Прапори"
+
+msgid "Note"
+msgstr "Примітка"
+
+msgid ""
+"Emoji is now available as a role in the Audio Themes role system.\n"
+"You can assign a custom emoji sound in your theme by creating\n"
+"an emoji.wav file, or configure it via the role selection dialogs\n"
+"in the First/Last and Speech Order tabs."
+msgstr ""
+"Емодзі тепер доступні як окрема роль у системі ролей аудіотем.\n"
+"Ви можете призначити власний звук емодзі, створивши файл emoji.wav\n"
+"у своїй темі, або налаштувати цю роль у діалогах вибору ролей\n"
+"на вкладках «Перший/останній елемент» і «Порядок озвучення»."
+
+msgid "Emoji Sound"
+msgstr "Звук емодзі"
+
+msgid "Emoji repeat mode"
+msgstr "Режим повторення емодзі"
+
+msgid "Toggles audio ducking on and off."
+msgstr "Вмикає або вимикає приглушення звуку."
+
+msgid "Toggles emoji enhancement sounds on and off."
+msgstr "Вмикає або вимикає звуки емодзі."
+
+msgid "Toggles app-specific audio profiles on and off."
+msgstr "Вмикає або вимикає аудіопрофілі окремих програм."
+
+msgid "Toggles 3D spatial audio mode on and off."
+msgstr "Вмикає або вимикає режим просторового 3D-звуку."
+
+msgid "Toggles clipboard announcement sounds on and off."
+msgstr "Вмикає або вимикає звукові повідомлення про дії з буфером обміну."
+
+msgid "Toggles system status monitoring sounds on and off."
+msgstr "Вмикає або вимикає звуки відстеження стану системи."
+
+msgid "Opens the Audio Themes Studio to create and edit themes."
+msgstr "Відкриває студію аудіотем для створення та редагування тем."
+
+msgid "Toggles speaking of object roles on and off."
+msgstr "Вмикає або вимикає озвучення ролей об’єктів."
+
+msgid "Opens the Audio Themes settings panel."
+msgstr "Відкриває панель налаштувань аудіотем."
+
+msgid "Cycles the audio output mode between stereo and mono."
+msgstr "Перемикає режим виведення звуку між стерео та моно."
+
+msgid "Reports current system power status (battery and AC)."
+msgstr "Повідомляє поточний стан живлення системи (акумулятор і мережа)."
+
+msgid "Audio ducking enabled"
+msgstr "Приглушення звуку ввімкнено"
+
+msgid "Audio ducking disabled"
+msgstr "Приглушення звуку вимкнено"
+
+msgid "Emoji sounds enabled"
+msgstr "Звуки емодзі ввімкнено"
+
+msgid "Emoji sounds disabled"
+msgstr "Звуки емодзі вимкнено"
+
+msgid "App profiles enabled"
+msgstr "Профілі програм увімкнено"
+
+msgid "App profiles disabled"
+msgstr "Профілі програм вимкнено"
+
+msgid "3D audio enabled"
+msgstr "Просторовий звук увімкнено"
+
+msgid "3D audio disabled"
+msgstr "Просторовий звук вимкнено"
+
+msgid "Clipboard announcements enabled"
+msgstr "Повідомлення про дії з буфером обміну ввімкнено"
+
+msgid "Clipboard announcements disabled"
+msgstr "Повідомлення про дії з буфером обміну вимкнено"
+
+msgid "System status sounds enabled"
+msgstr "Звуки стану системи ввімкнено"
+
+msgid "System status sounds disabled"
+msgstr "Звуки стану системи вимкнено"
+
+msgid "Speak roles enabled"
+msgstr "Озвучення ролей увімкнено"
+
+msgid "Speak roles disabled"
+msgstr "Озвучення ролей вимкнено"
+
+msgid "Output mode: {mode}"
+msgstr "Режим виведення: {mode}"
+
+msgid "Plugged in"
+msgstr "Живлення від мережі"
+
+msgid "On battery"
+msgstr "Живлення від акумулятора"
+
+msgid "System status: {ac}, battery status unknown"
+msgstr "Стан системи: {ac}, стан акумулятора невідомий"
+
+msgid "System status: {ac}, battery {percent}%"
+msgstr "Стан системи: {ac}, заряд акумулятора {percent}%"
+
+msgid "Unable to retrieve system power status"
+msgstr "Не вдалося отримати стан живлення системи"
+
+msgid "Toggle Audio Ducking"
+msgstr "Увімкнути або вимкнути приглушення звуку"
+
+msgid "Toggle Emoji Sounds"
+msgstr "Увімкнути або вимкнути звуки емодзі"
+
+msgid "Toggle App Profiles"
+msgstr "Увімкнути або вимкнути профілі програм"
+
+msgid "Toggle 3D Audio"
+msgstr "Увімкнути або вимкнути просторовий звук"
+
+msgid "Speak Current URL"
+msgstr "Повідомити поточний URL"
+
+msgid "Toggle Clipboard Announcements"
+msgstr "Увімкнути або вимкнути повідомлення про дії з буфером обміну"
+
+msgid "Toggle System Status Sounds"
+msgstr "Увімкнути або вимкнути звуки стану системи"
+
+msgid "Open Audio Themes Studio"
+msgstr "Відкрити студію аудіотем"
+
+msgid "Toggle Speak Roles"
+msgstr "Увімкнути або вимкнути озвучення ролей"
+
+msgid "Open Audio Themes Settings"
+msgstr "Відкрити налаштування аудіотем"
+
+msgid "Toggle Output Mode (Stereo/Mono)"
+msgstr "Перемкнути режим виведення звуку (стерео/моно)"
+
+msgid "Report System Power Status"
+msgstr "Повідомити стан живлення системи"
+
+msgid "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
+msgstr "Навігаційний шар (стрілки, s — по літерах, r — читати все, c — копіювати)"
+
+msgid "Spell current unit"
+msgstr "Прочитати поточну одиницю тексту по літерах"
+
+msgid "Copy current unit"
+msgstr "Копіювати поточну одиницю тексту"
+
+msgid "Read All"
+msgstr "Читати все"
+
+msgid "Command layer. Press h for commands list, F1 for help."
+msgstr "Командний шар. Натисніть h, щоб отримати список команд, або F1, щоб відкрити довідку."
+
+msgid "Opens the add-on help file for your language."
+msgstr "Відкриває файл довідки додатка вашою мовою."
+
+msgid "Open Help File"
+msgstr "Відкрити файл довідки"
+
+msgid "Help file not found."
+msgstr "Файл довідки не знайдено."
+
+msgid " (and {n} more)"
+msgstr " (і ще {n})"
+
+msgid " (and {n} more; see the NVDA log)"
+msgstr " (та ще {n}; див. журнал NVDA)"
+
+msgid "%d dB"
+msgstr "%d дБ"
+
+msgid "%d Hz"
+msgstr "%d Гц"
+
+msgid "%d%%"
+msgstr "%d%%"
+
+msgid "%d°"
+msgstr "%d°"
+
+msgid "&Cancel"
+msgstr "&Скасувати"
+
+msgid "&Case sensitive pattern matching"
+msgstr "Враховувати &регістр під час пошуку збігів шаблону"
+
+msgid "&Convert all theme sounds now"
+msgstr "&Перетворити всі звуки теми зараз"
+
+msgid "&Download and Install FFmpeg"
+msgstr "&Завантажити та встановити FFmpeg"
+
+msgid "&Export emoji settings..."
+msgstr "&Експортувати налаштування емодзі..."
+
+msgid "&Export rules"
+msgstr "&Експортувати правила"
+
+msgid "&Import emoji settings..."
+msgstr "&Імпортувати налаштування емодзі..."
+
+msgid "&Import rules"
+msgstr "&Імпортувати правила"
+
+msgid "&Test"
+msgstr "&Перевірити"
+
+msgid ""
+"\n"
+"Do you want to import them?"
+msgstr ""
+"\n"
+"Імпортувати їх?"
+
+msgid ""
+"{summary}\n"
+"\n"
+"{detail}"
+msgstr ""
+"{summary}\n"
+"\n"
+"{detail}"
+
+msgid "0 (off)"
+msgstr "0 (вимкнено)"
+
+msgid ""
+"A new version is available: {tag}\n"
+"\n"
+"Current version: {current}\n"
+"\n"
+"Would you like to download and install the update?"
+msgstr ""
+"Доступна нова версія: {tag}\n"
+"\n"
+"Поточна версія: {current}\n"
+"\n"
+"Завантажити та встановити оновлення?"
+
+msgid "AAC audio files"
+msgstr "Аудіофайли AAC"
+
+msgid "AAC/M4A audio files"
+msgstr "Аудіофайли AAC/M4A"
+
+msgid "AC3 audio files"
+msgstr "Аудіофайли AC3"
+
+msgid "Action"
+msgstr "Дія"
+
+msgid "Active Navigation Modes:"
+msgstr "Активні режими навігації:"
+
+msgid "Add Audio Theme"
+msgstr "Додати аудіотему"
+
+msgid "Advanced Settings"
+msgstr "Розширені налаштування"
+
+msgid "After"
+msgstr "Після"
+
+msgid "All files"
+msgstr "Усі файли"
+
+msgid "All roles/states have a sound."
+msgstr "Усі ролі й стани мають звук."
+
+msgid "Annotation"
+msgstr "Анотація"
+
+msgid "Announcement delay (ms):"
+msgstr "Затримка повідомлення (мс):"
+
+msgid "Announcement format"
+msgstr "Формат повідомлення"
+
+msgid "Announcement Mode"
+msgstr "Режим повідомлень"
+
+msgid "Application Profiles"
+msgstr "Профілі програм"
+
+msgid "Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
+msgstr "Програми, у яких відтворюється звук збереження документа (Ctrl+S) (JSON: {app: true/false})"
+
+msgid "Articles"
+msgstr "Статті"
+
+msgid "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
+msgstr "Призначайте звуки дій буфера обміну в студії аудіотем.\n"
+
+msgid "Attack (ms):"
+msgstr "Атака (мс):"
+
+msgid "Audio Ducking Categories"
+msgstr "Категорії приглушення звуку"
+
+msgid "Audio file not found."
+msgstr "Аудіофайл не знайдено."
+
+msgid "Audio files"
+msgstr "Аудіофайли"
+
+msgid "Audio Formats"
+msgstr "Аудіоформати"
+
+msgid "Audio Output Mode"
+msgstr "Режим виведення звуку"
+
+msgid "Audio Theme Conversion"
+msgstr "Перетворення аудіотеми"
+
+msgid "Auto-exit layer after 10 seconds of inactivity"
+msgstr "Автоматично виходити з шару після 10 секунд бездіяльності"
+
+msgid "Bass Boost"
+msgstr "Підсилення низьких частот"
+
+msgid "Bass boost cutoff"
+msgstr "Частота зрізу підсилення низьких частот"
+
+msgid "Bass boost gain"
+msgstr "Рівень підсилення низьких частот"
+
+msgid "Battery check interval"
+msgstr "Інтервал перевірки акумулятора"
+
+msgid "Beeping sound volume"
+msgstr "Гучність звукових сигналів"
+
+msgid "Before"
+msgstr "Перед"
+
+msgid "Blacklist applications"
+msgstr "Чорний список програм"
+
+msgid "Break sentences at element boundaries (links, separators, etc.)"
+msgstr "Розділяти речення на межах елементів (посилань, розділювачів тощо)"
+
+msgid "Browser navigation engine"
+msgstr "Рушій навігації в браузері"
+
+msgid "Browser navigation engine:"
+msgstr "Рушій навігації в браузері:"
+
+msgid "BrowserNav sounds (indentation, navigation)"
+msgstr "Звуки BrowserNav (відступи, навігація)"
+
+msgid "Buttons"
+msgstr "Кнопки"
+
+msgid "Capital letters"
+msgstr "Великі літери"
+
+msgid "Caret move sounds"
+msgstr "Звуки переміщення курсора"
+
+msgid "Categories to Suppress in Disabled Apps"
+msgstr "Категорії звуків, які не відтворюються у програмах, у яких вимкнено аудіотеми"
+
+msgid "Categories to suppress in disabled apps..."
+msgstr "Категорії звуків, які не відтворюються у програмах, у яких вимкнено аудіотеми..."
+
+msgid "Check boxes"
+msgstr "Прапорці"
+
+msgid "Check for updates &automatically"
+msgstr "&Автоматично перевіряти наявність оновлень"
+
+msgid "Checking for updates..."
+msgstr "Перевірка наявності оновлень..."
+
+msgid "Choose a folder containing audio files to import"
+msgstr "Виберіть папку з аудіофайлами для імпорту"
+
+msgid "Choose a folder containing audio theme files"
+msgstr "Виберіть папку з файлами аудіотеми"
+
+msgid "Clipboard"
+msgstr "Буфер обміну"
+
+msgid "Clipboard actions"
+msgstr "Дії буфера обміну"
+
+msgid "Clipboard Alternate Redo"
+msgstr "Альтернативне повторення дії"
+
+msgid "Clipboard announcement delay"
+msgstr "Затримка повідомлень про дії з буфером обміну"
+
+msgid "Clipboard announcement mode"
+msgstr "Режим повідомлень про дії з буфером обміну"
+
+msgid "Clipboard Copy"
+msgstr "Копіювання до буфера обміну"
+
+msgid "Clipboard Cut"
+msgstr "Вирізання до буфера обміну"
+
+msgid "Clipboard Paste"
+msgstr "Вставлення з буфера обміну"
+
+msgid "Clipboard Paste Plain Text"
+msgstr "Вставлення звичайного тексту"
+
+msgid "Clipboard Redo"
+msgstr "Повторення дії"
+
+msgid "Clipboard Select All"
+msgstr "Виділення всього"
+
+msgid "Clipboard sound volume"
+msgstr "Гучність звуків буфера обміну"
+
+msgid "Clipboard Undo"
+msgstr "Скасування дії"
+
+msgid "Combo boxes"
+msgstr "Комбіновані списки"
+
+msgid "Configure each clipboard action individually:"
+msgstr "Налаштуйте кожну дію буфера обміну окремо:"
+
+msgid "Configure per-category prefix text, sound position, and volume.\n"
+msgstr "Налаштуйте текст префікса, позицію та гучність звуку для кожної категорії окремо.\n"
+
+msgid "Conflicting add-ons"
+msgstr "Додатки, що конфліктують"
+
+msgid "Conversion done: {converted} converted, {skipped} skipped, "
+msgstr "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, "
+
+msgid "Conversion finished: {converted} converted, {skipped} skipped, "
+msgstr "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, "
+
+msgid "Convert theme sounds:"
+msgstr "Перетворення звуків теми:"
+
+msgid "Converting theme sounds to {target}..."
+msgstr "Перетворення звуків теми у формат {target}..."
+
+msgid "Converting theme sounds..."
+msgstr "Перетворення звуків теми..."
+
+msgid "Copied"
+msgstr "Скопійовано"
+
+msgid "Copy"
+msgstr "Копіювати"
+
+msgid "Crackling sound volume"
+msgstr "Гучність потріскування"
+
+msgid "Critical battery threshold"
+msgstr "Поріг критичного заряду акумулятора"
+
+msgid "Custom Clipboard Speech Text"
+msgstr "Власний текст повідомлень про дії з буфером обміну"
+
+msgid "Custom descriptions (JSON format, e.g. {\"😊\": \"face smile\"}):"
+msgstr "Власні описи (формат JSON, наприклад {\"😊\": \"усміхнене обличчя\"}):"
+
+msgid "Custom emoji descriptions"
+msgstr "Власні описи емодзі"
+
+msgid "Custom Sounds"
+msgstr "Власні звуки"
+
+msgid "Custom text for %s"
+msgstr "Власний текст для %s"
+
+msgid "Customize speech text..."
+msgstr "Налаштувати текст мовленнєвих повідомлень..."
+
+msgid ""
+"Customize what NVDA speaks for each clipboard action.\n"
+"Leave empty to use defaults."
+msgstr ""
+"Налаштуйте текст, який NVDA озвучує для кожної дії буфера обміну.\n"
+"Залиште поле порожнім, щоб використовувати початковий текст."
+
+msgid "Cut"
+msgstr "Вирізати"
+
+msgid "Cutoff (Hz):"
+msgstr "Частота зрізу (Гц):"
+
+msgid "Delay after emoji sound"
+msgstr "Затримка після звуку емодзі"
+
+msgid "Delay after sound (ms):"
+msgstr "Затримка після звуку (мс):"
+
+msgid "Delay before emoji sound"
+msgstr "Затримка перед звуком емодзі"
+
+msgid "Delay before sound (ms):"
+msgstr "Затримка перед звуком (мс):"
+
+msgid "Disable in applications"
+msgstr "Вимкнути у програмах"
+
+msgid "Disable PhoneticPunctuation in applications (comma-separated list)"
+msgstr "Вимкнути фонетичну пунктуацію в програмах (список через кому)"
+
+msgid "Document Saved"
+msgstr "Документ збережено"
+
+msgid "Don't play any sound"
+msgstr "Не відтворювати звук"
+
+msgid "Don't show this dialog again"
+msgstr "Більше не показувати цей діалог"
+
+msgid "Downloading preview... {}%"
+msgstr "Завантаження зразка... {}%"
+
+msgid "Downloading the latest version..."
+msgstr "Завантаження останньої версії..."
+
+msgid "Downloading Update"
+msgstr "Завантаження оновлення"
+
+msgid "Downloading..."
+msgstr "Завантаження..."
+
+msgid "Downloading... {}%"
+msgstr "Завантаження... {}%"
+
+msgid "Ducked Volume"
+msgstr "Гучність після приглушення"
+
+msgid "Ducking categories..."
+msgstr "Категорії приглушення..."
+
+msgid "Earcons and Speech Rules"
+msgstr "Звукові сигнали та правила мовлення"
+
+msgid "Edit fields"
+msgstr "Поля редагування"
+
+msgid "Edit per-action settings..."
+msgstr "Редагувати налаштування окремих дій..."
+
+msgid "Emoji Activities Sound"
+msgstr "Звук емодзі занять"
+
+msgid "Emoji After Sound"
+msgstr "Звук після емодзі"
+
+msgid "Emoji Animals Sound"
+msgstr "Звук емодзі тварин"
+
+msgid "Emoji Before Sound"
+msgstr "Звук перед емодзі"
+
+msgid "Emoji blacklist"
+msgstr "Список виключених емодзі"
+
+msgid "Emoji blacklist (type or paste emoji characters to exclude):"
+msgstr "Список виключених емодзі (введіть або вставте символи емодзі):"
+
+msgid "Emoji Flags Sound"
+msgstr "Звук емодзі прапорів"
+
+msgid "Emoji Food Sound"
+msgstr "Звук емодзі їжі"
+
+msgid "Emoji Objects Sound"
+msgstr "Звук емодзі предметів"
+
+msgid "Emoji People Sound"
+msgstr "Звук емодзі людей"
+
+msgid "Emoji prefix repeat"
+msgstr "Повторення префікса емодзі"
+
+msgid "Emoji settings exported successfully."
+msgstr "Налаштування емодзі успішно експортовано."
+
+msgid ""
+"Emoji settings imported successfully.\n"
+"Close and reopen settings to see changes."
+msgstr ""
+"Налаштування емодзі успішно імпортовано.\n"
+"Закрийте та знову відкрийте налаштування, щоб побачити зміни."
+
+msgid "Emoji Smileys Sound"
+msgstr "Звук емодзі облич та емоцій"
+
+msgid "Emoji sound position"
+msgstr "Позиція звуку емодзі"
+
+msgid "Emoji sound repeat"
+msgstr "Повторення звуку емодзі"
+
+msgid "Emoji sounds can be assigned in your theme by creating sound files\n"
+msgstr "Звуки емодзі можна призначити в темі, створивши звукові файли\n"
+
+msgid "Emoji suffix text"
+msgstr "Текст суфікса емодзі"
+
+msgid "Emoji Symbols Sound"
+msgstr "Звук емодзі символів"
+
+msgid "Emoji Travel Sound"
+msgstr "Звук емодзі подорожей"
+
+msgid "Enable Bass Boost (enhance low frequencies)"
+msgstr "Увімкнути підсилення низьких частот"
+
+msgid "Enable clipboard announcements"
+msgstr "Увімкнути повідомлення про дії з буфером обміну"
+
+msgid "Enable Noise Gate (remove quiet background noise)"
+msgstr "Увімкнути шумовий гейт (усуває тихий фоновий шум)"
+
+msgid "Enters the navigation layer to move by various text and web units."
+msgstr "Активує навігаційний шар для переміщення за одиницями тексту та елементами вебсторінки."
+
+msgid ""
+"Error exporting emoji settings:\n"
+"%s"
+msgstr ""
+"Помилка експорту налаштувань емодзі:\n"
+"%s"
+
+msgid ""
+"Error importing emoji settings:\n"
+"%s"
+msgstr ""
+"Помилка імпорту налаштувань емодзі:\n"
+"%s"
+
+msgid "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+msgstr ""
+"Помилка ініціалізації деяких текстових правил додатка «Звукові сигнали та правила мовлення», оскільки вони "
+"містять фільтр URL.\n"
+
+msgid "Error retrieving contents of BrowserNav bookmark store: {}.\n"
+msgstr "Помилка отримання вмісту магазину закладок BrowserNav: {}.\n"
+
+msgid "Error saving rules. Check file permissions."
+msgstr "Помилка збереження правил. Перевірте дозволи на доступ до файла."
+
+msgid "Error: you have entered URL filter for this rule.\n"
+msgstr "Помилка: ви ввели фільтр URL для цього правила.\n"
+
+msgid "Event-driven (recommended)"
+msgstr "На основі подій (рекомендовано)"
+
+msgid "Exceptional abbreviations"
+msgstr "Виняткові скорочення"
+
+msgid "Exited navigation layer"
+msgstr "Вихід із навігаційного шару"
+
+msgid "Export Earcons & Speech Rules"
+msgstr "Експорт звукових сигналів та правил мовлення"
+
+msgid "Export Emoji Settings"
+msgstr "Експорт налаштувань емодзі"
+
+msgid "Export Error"
+msgstr "Помилка експорту"
+
+msgid "Failed to export rules: {}"
+msgstr "Не вдалося експортувати правила: {}"
+
+msgid "Failed to import rules: {}"
+msgstr "Не вдалося імпортувати правила: {}"
+
+msgid ""
+"Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\n"
+"Check the NVDA log for details."
+msgstr ""
+"Не вдалося завантажити звукові правила: {count}. Можливо, вони містять неприпустимі поля або пошкоджені.\n"
+"Докладніше в журналі NVDA."
+
+msgid "Failed to open the update file: {error}"
+msgstr "Не вдалося відкрити файл оновлення: {error}"
+
+msgid "Failed to test rule: {}"
+msgstr "Не вдалося перевірити правило: {}"
+
+msgid "Fallback sound:"
+msgstr "Запасний звук:"
+
+msgid "FFmpeg download failed."
+msgstr "Не вдалося завантажити FFmpeg."
+
+msgid ""
+"FFmpeg is required to play {ext} files but is not installed.\n"
+"Please install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
+msgstr ""
+"Для відтворення файлів {ext} потрібен FFmpeg, але його не встановлено.\n"
+"Встановіть FFmpeg у налаштуваннях аудіотем або перетворіть файл у WAV/MP3/OGG/FLAC."
+
+msgid "FFmpeg status: checking..."
+msgstr "Стан FFmpeg: перевірка..."
+
+msgid "FFmpeg: available at {path}"
+msgstr "FFmpeg: доступний за шляхом {path}"
+
+msgid "FFmpeg: not available"
+msgstr "FFmpeg: недоступний"
+
+msgid "FFmpeg: not installed"
+msgstr "FFmpeg: не встановлено"
+
+msgid "File does not contain a valid rules list"
+msgstr "Файл не містить дійсного списку правил"
+
+msgid "FLAC (lossless, smaller)"
+msgstr "FLAC (без втрат, менший розмір)"
+
+msgid "FLAC audio files"
+msgstr "Аудіофайли FLAC"
+
+msgid "Form fields"
+msgstr "Поля форм"
+
+msgid "Format not found."
+msgstr "Формат не знайдено."
+
+msgid ""
+"Found {count} matching file(s):\n"
+"\n"
+msgstr ""
+"Знайдено відповідних файлів: {count}.\n"
+"\n"
+
+msgid "Frames"
+msgstr "Фрейми"
+
+msgid "Full width phrase breakers"
+msgstr "Символи повної ширини для розділення фраз"
+
+msgid "Full width sentence breakers"
+msgstr "Символи повної ширини для розділення речень"
+
+msgid "Gain (dB):"
+msgstr "Підсилення (дБ):"
+
+msgid "General fallback"
+msgstr "Загальна запасна дія"
+
+msgid "General fallback role"
+msgstr "Загальна запасна роль"
+
+msgid "Heading Level 1"
+msgstr "Заголовок рівня 1"
+
+msgid "Heading Level 2"
+msgstr "Заголовок рівня 2"
+
+msgid "Heading Level 3"
+msgstr "Заголовок рівня 3"
+
+msgid "Heading Level 4"
+msgstr "Заголовок рівня 4"
+
+msgid "Heading Level 5"
+msgstr "Заголовок рівня 5"
+
+msgid "Heading Level 6"
+msgstr "Заголовок рівня 6"
+
+msgid "Heading Level 7"
+msgstr "Заголовок рівня 7"
+
+msgid "Heading Level 8"
+msgstr "Заголовок рівня 8"
+
+msgid "Heading Level 9"
+msgstr "Заголовок рівня 9"
+
+msgid "Headings"
+msgstr "Заголовки"
+
+msgid "Hello 😊 world 🌍!"
+msgstr "Привіт 😊 світе 🌍!"
+
+msgid "Images"
+msgstr "Зображення"
+
+msgid "Import &Folder..."
+msgstr "Імпортувати &папку..."
+
+msgid "Import &folder..."
+msgstr "Імпортувати &папку..."
+
+msgid "Import &ZIP or .atp file..."
+msgstr "Імпортувати файл &ZIP або .atp..."
+
+msgid "Import Earcons & Speech Rules"
+msgstr "Імпорт звукових сигналів та правил мовлення"
+
+msgid "Import Emoji Settings"
+msgstr "Імпорт налаштувань емодзі"
+
+msgid "Import Error"
+msgstr "Помилка імпорту"
+
+msgid "Import Folder"
+msgstr "Імпорт папки"
+
+msgid "Import Rules"
+msgstr "Імпорт правил"
+
+msgid "Include &pre-release (beta) versions"
+msgstr "Враховувати &попередні (бета) версії"
+
+msgid "Installation failed."
+msgstr "Не вдалося встановити."
+
+msgid ""
+"Invalid replacement pattern: {}\n"
+"Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement "
+"string."
+msgstr ""
+"Неприпустимий шаблон заміни: {}\n"
+"Використовуйте фігурні дужки {} як заповнювач формату; не використовуйте інших фігурних дужок у рядку заміни."
+
+msgid "Invalid WAV file."
+msgstr "Неприпустимий файл WAV."
+
+msgid "JSON files (*.json)|*.json"
+msgstr "Файли JSON (*.json)|*.json"
+
+msgid "Jupyter cell update in progress!"
+msgstr "Триває оновлення комірки Jupyter!"
+
+msgid "Landmarks"
+msgstr "Орієнтири"
+
+msgid "Lines"
+msgstr "Рядки"
+
+msgid "Links"
+msgstr "Посилання"
+
+msgid "List items"
+msgstr "Елементи списків"
+
+msgid "Lists"
+msgstr "Списки"
+
+msgid "Low battery threshold"
+msgstr "Поріг низького заряду акумулятора"
+
+msgid "Lower case letters"
+msgstr "Малі літери"
+
+msgid "Missing sounds"
+msgstr "Відсутні звуки"
+
+msgid "Mouse hover delay"
+msgstr "Затримка наведення вказівника миші"
+
+msgid "Mouse hover delay (ms):"
+msgstr "Затримка наведення вказівника миші (мс):"
+
+msgid "MP2 audio files"
+msgstr "Аудіофайли MP2"
+
+msgid "MPEG audio files"
+msgstr "Аудіофайли MPEG"
+
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"\n"
+"{summary}"
+msgstr ""
+"Назва: {name}\n"
+"Автор: {author}\n"
+"Кількість звуків: {count}\n"
+"\n"
+"{summary}"
+
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"Location: {path}"
+msgstr ""
+"Назва: {name}\n"
+"Автор: {author}\n"
+"Кількість звуків: {count}\n"
+"Розташування: {path}"
+
+msgid "Navigation Layer (NVDA+Windows+N)"
+msgstr "Навігаційний шар (NVDA+Windows+N)"
+
+msgid "Network check interval"
+msgstr "Інтервал перевірки мережі"
+
+msgid "No"
+msgstr "Ні"
+
+msgid "No focused application."
+msgstr "Немає програми у фокусі."
+
+msgid "No matching audio files found in the selected folder."
+msgstr "У вибраній папці не знайдено відповідних аудіофайлів."
+
+msgid "No more sentences chime volume"
+msgstr "Гучність сигналу про відсутність речень"
+
+msgid "No more text units chime volume"
+msgstr "Гучність сигналу про відсутність інших одиниць тексту"
+
+msgid "No sound"
+msgstr "Без звуку"
+
+msgid "No theme found."
+msgstr "Тему не знайдено."
+
+msgid "No theme selected"
+msgstr "Не вибрано жодної теми"
+
+msgid "Noise Gate"
+msgstr "Шумовий гейт"
+
+msgid "Noise gate attack"
+msgstr "Час атаки шумового гейта"
+
+msgid "Noise gate release"
+msgstr "Час спаду шумового гейта"
+
+msgid "Noise gate threshold"
+msgstr "Поріг шумового гейта"
+
+msgid "Non-Heading Element"
+msgstr "Елемент, що не є заголовком"
+
+msgid "Not supported here"
+msgstr "Тут не підтримується"
+
+msgid "Off"
+msgstr "Вимкнено"
+
+msgid "Open the Audio Theme Studio to create and edit themes"
+msgstr "Відкрити студію аудіотем для створення та редагування тем"
+
+msgid "Opus audio files"
+msgstr "Аудіофайли Opus"
+
+msgid "Pan Mode:"
+msgstr "Режим панорамування:"
+
+msgid "Pan Range:"
+msgstr "Діапазон панорамування:"
+
+msgid "Paragraph"
+msgstr "Абзац"
+
+msgid "Paragraph boundary chime volume"
+msgstr "Гучність сигналу межі абзацу"
+
+msgid "Paragraph crackle volume"
+msgstr "Гучність потріскування на межі абзацу"
+
+msgid "Pass-through unknown keys (Auto-exit on typing)"
+msgstr "Передавати непризначені клавіші системі (автоматичний вихід під час введення)"
+
+msgid "Paste"
+msgstr "Вставити"
+
+msgid "Paste Plain"
+msgstr "Вставити звичайний текст"
+
+msgid "Per field"
+msgstr "Для кожного поля"
+
+msgid "Per field and line"
+msgstr "Для кожного поля й рядка"
+
+msgid "Per-Action Clipboard Settings"
+msgstr "Налаштування окремих дій буфера обміну"
+
+msgid "Per-Action Settings"
+msgstr "Налаштування окремих дій"
+
+msgid "Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
+msgstr "Заміна звуків для окремих програм (JSON: {app: {sound_key: target_key_or_name}})"
+
+msgid "Per-Category Emoji Settings"
+msgstr "Налаштування окремих категорій емодзі"
+
+msgid "Per-category prefix text, sound position, and volume..."
+msgstr "Текст префікса, позиція та гучність звуку для окремих категорій..."
+
+msgid "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+msgstr ""
+"Додаток Phonetic Punctuation перейменовано на Earcons and Speech Rules (Звукові сигнали та правила "
+"мовлення).\n"
+
+msgid "Phonetic punctuation earcons (Alt+P)"
+msgstr "Звукові сигнали фонетичної пунктуації (Alt+P)"
+
+msgid "Phrase breakers"
+msgstr "Символи розділення фраз"
+
+msgid "Pitch shift with progress (higher pitch = more progress)"
+msgstr "Змінювати висоту тону залежно від перебігу (вищий тон — більший відсоток виконання)"
+
+msgid "Place .wav files in your theme folder with these names:\n"
+msgstr "Помістіть файли .wav з такими назвами в папку теми:\n"
+
+msgid "Play Sound"
+msgstr "Відтворювати звук"
+
+msgid "Play sounds for layer actions"
+msgstr "Відтворювати звуки дій шару"
+
+msgid "Play the first available sound"
+msgstr "Відтворити перший доступний звук"
+
+msgid "Play the item's role sound"
+msgstr "Відтворити звук ролі елемента"
+
+msgid "Play the object's role sound"
+msgstr "Відтворити звук ролі об’єкта"
+
+msgid "Play theme sounds during arrow navigation"
+msgstr "Відтворювати звуки теми під час навігації стрілками"
+
+msgid "Play theme sounds when hovering with the mouse"
+msgstr "Відтворювати звуки теми під час наведення вказівника миші"
+
+msgid "Please enter a version in order to  export this website.\n"
+msgstr "Введіть версію вебсайту для його експорту.\n"
+
+msgid "Polling timer (legacy)"
+msgstr "Таймер опитування (застарілий)"
+
+msgid "Prefix position"
+msgstr "Позиція префікса"
+
+msgid "Prefix repeat:"
+msgstr "Повторення префікса:"
+
+msgid "Prefix Text"
+msgstr "Текст префікса"
+
+msgid "Prefix text for %s"
+msgstr "Текст префікса для %s"
+
+msgid "Progress Bar Spatial Audio"
+msgstr "Просторовий звук індикаторів перебігу"
+
+msgid "Progress Pan Mode"
+msgstr "Режим панорамування індикатора перебігу"
+
+msgid "Progress pan range"
+msgstr "Діапазон панорамування індикатора перебігу"
+
+msgid "Progress-based (left to right)"
+msgstr "За відсотком виконання (зліва направо)"
+
+msgid "Quotation"
+msgstr "Цитата"
+
+msgid "Quotes"
+msgstr "Цитати"
+
+msgid "Radio buttons"
+msgstr "Радіокнопки"
+
+msgid "Reconstruct sentences across paragraphs"
+msgstr "Відновлювати речення, розділені між абзацами"
+
+msgid "Redo"
+msgstr "Повторити дію"
+
+msgid "Redo (Alt)"
+msgstr "Повторити дію (альтернативна команда)"
+
+msgid "Release (ms):"
+msgstr "Спад (мс):"
+
+msgid "Remove selected"
+msgstr "Видалити вибрані"
+
+msgid "Report"
+msgstr "Звіт"
+
+msgid "Report roles/states without a sound"
+msgstr "Повідомити про ролі та стани без звуку"
+
+msgid "Restart Required"
+msgstr "Потрібен перезапуск"
+
+msgid "Role not found."
+msgstr "Роль не знайдено."
+
+msgid "Rule not found."
+msgstr "Правило не знайдено."
+
+msgid "Rules exported to {}"
+msgstr "Правила експортовано до {}"
+
+msgid "Rules imported successfully"
+msgstr "Правила успішно імпортовано"
+
+msgid "Same-element sound suppression"
+msgstr "Приглушення повторних звуків елемента"
+
+msgid "Screen position (bar location on screen)"
+msgstr "За розташуванням індикатора на екрані"
+
+msgid "Search for a role"
+msgstr "Пошук ролі"
+
+msgid "Search:"
+msgstr "Пошук:"
+
+msgid "Searches"
+msgstr "Поля пошуку"
+
+msgid "Select audio file:"
+msgstr "Виберіть аудіофайл:"
+
+msgid "Select theme"
+msgstr "Вибір теми"
+
+msgid "Select which sound categories should be ducked when NVDA speaks:"
+msgstr "Виберіть категорії звуків, гучність яких потрібно зменшувати під час мовлення NVDA:"
+
+msgid "Select which sound categories to suppress when the foreground app is in the disabled list:"
+msgstr ""
+"Виберіть категорії звуків, які не потрібно відтворювати, коли активна програма є у списку програм, у яких "
+"вимкнено аудіотеми:"
+
+msgid "Sentence"
+msgstr "Речення"
+
+msgid "Sentence breakers"
+msgstr "Символи розділення речень"
+
+msgid "SentenceNav sounds (Alt+Up/Down)"
+msgstr "Звуки SentenceNav (Alt+стрілка вгору/вниз)"
+
+msgid "Separators"
+msgstr "Розділювачі"
+
+msgid "Silence theme sounds for container elements (documents, panes, windows)"
+msgstr "Не відтворювати звуки теми для елементів-контейнерів (документів, панелей, вікон)"
+
+msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
+msgstr "Не відтворювати звуки теми під час виділення тексту (Shift + клавіші зі стрілками)"
+
+msgid "Skip Clutter chime volume"
+msgstr "Гучність сигналу пропуску зайвого вмісту"
+
+msgid "Skippable punctuation"
+msgstr "Розділові знаки, які можна пропускати"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "Sound For"
+msgstr "Звук для"
+
+msgid "Sound only"
+msgstr "Лише звук"
+
+msgid "Sound Position"
+msgstr "Позиція звуку"
+
+msgid "Sound position for %s"
+msgstr "Позиція звуку для %s"
+
+msgid "Sound position:"
+msgstr "Позиція звуку:"
+
+msgid "Sound repeat:"
+msgstr "Повторення звуку:"
+
+msgid "Sound Settings"
+msgstr "Налаштування звуку"
+
+msgid "Sound volume:"
+msgstr "Гучність звуку:"
+
+msgid "Sounds when the caret moves in text fields:"
+msgstr "Звуки під час переміщення курсора в текстових полях:"
+
+msgid "Speak Message"
+msgstr "Озвучувати повідомлення"
+
+msgid "Speak states such as checked, expanded, selected etc."
+msgstr "Озвучувати стани, наприклад позначено, розгорнуто, вибрано тощо."
+
+msgid "Speech"
+msgstr "Мовлення"
+
+msgid "Speech and Sound"
+msgstr "Мовлення та звук"
+
+msgid "Speech only"
+msgstr "Лише мовлення"
+
+msgid "Speech Prefix Settings"
+msgstr "Налаштування мовленнєвих префіксів"
+
+msgid "State sounds suppress the role sound"
+msgstr "Звуки станів замінюють звуки ролей"
+
+msgid "Suffix Text"
+msgstr "Текст суфікса"
+
+msgid "Suffix text for %s"
+msgstr "Текст суфікса для %s"
+
+msgid "Suffix text:"
+msgstr "Текст суфікса:"
+
+msgid "Suppress repeated sounds for the same element (ms, 0 = off):"
+msgstr "Не відтворювати повторні звуки того самого елемента (мс, 0 — вимкнено):"
+
+msgid "Suppress role sound (e.g. \"list item\") when emoji is present"
+msgstr "Не відтворювати звук ролі (наприклад, «елемент списку»), якщо є емодзі"
+
+msgid "System status sounds volume"
+msgstr "Гучність звуків стану системи"
+
+msgid "Tables"
+msgstr "Таблиці"
+
+msgid "Target format:"
+msgstr "Цільовий формат:"
+
+msgid "Test Emoji Processing"
+msgstr "Перевірка обробки емодзі"
+
+msgid "Test emoji text"
+msgstr "Тестовий текст з емодзі"
+
+msgid "Test Rule"
+msgstr "Перевірка правила"
+
+msgid "text blocks"
+msgstr "текстові блоки"
+
+msgid "TextNav sounds (Alt+Shift+Up/Down)"
+msgstr "Звуки TextNav (Alt+Shift+стрілка вгору/вниз)"
+
+msgid ""
+"The downloaded audio theme could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
+msgstr ""
+"Не вдалося встановити завантажену аудіотему.\n"
+"Можливо, пакет пошкоджений, небезпечний або не є дійсним пакетом теми."
+
+msgid ""
+"The downloaded typing sound pack could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid typing pack."
+msgstr ""
+"Не вдалося встановити завантажений пакет звуків введення.\n"
+"Можливо, пакет пошкоджений, небезпечний або не є дійсним пакетом звуків введення."
+
+msgid ""
+"The following add-ons are now included in Advanced Audio Themes. Select the ones you want to remove to "
+"prevent conflicts:"
+msgstr ""
+"Наведені нижче додатки тепер входять до Advanced Audio Themes. Виберіть ті, які потрібно видалити, щоб "
+"уникнути конфліктів:"
+
+msgid "The following add-ons are now included in Advanced Audio Themes.\n"
+msgstr "Наведені нижче додатки тепер входять до Advanced Audio Themes.\n"
+
+msgid "The following roles/states have no sound in theme '{name}':"
+msgstr "У темі «{name}» немає звуків для таких ролей і станів:"
+
+msgid "The selected conflicting add-ons will be removed after you restart NVDA."
+msgstr "Вибрані додатки, що конфліктують, буде видалено після перезапуску NVDA."
+
+msgid ""
+"The selected file could not be installed as an audio theme.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
+msgstr ""
+"Не вдалося встановити вибраний файл як аудіотему.\n"
+"Можливо, файл пошкоджений, небезпечний або не є дійсним пакетом теми."
+
+msgid "Theme folder missing."
+msgstr "Папка теми відсутня."
+
+msgid "Theme sounds (roles, states, focus)"
+msgstr "Звуки теми (ролі, стани, фокус)"
+
+msgid "This rule type cannot be tested in isolation."
+msgstr "Цей тип правила неможливо перевірити окремо."
+
+msgid ""
+"This will replace ALL current rules with the imported rules.\n"
+"A backup of your current rules will be saved.\n"
+"\n"
+"Continue?"
+msgstr ""
+"УСІ поточні правила буде замінено імпортованими.\n"
+"Буде збережено резервну копію поточних правил.\n"
+"\n"
+"Продовжити?"
+
+msgid "Threshold:"
+msgstr "Поріг:"
+
+msgid "Toggle audio themes on or off"
+msgstr "Увімкнути або вимкнути аудіотеми"
+
+msgid "Trim silence threshold"
+msgstr "Поріг обрізання тиші"
+
+msgid "Type text with emoji to preview:"
+msgstr "Введіть текст з емодзі для перевірки:"
+
+msgid "Typing pack installation successful!"
+msgstr "Пакет звуків введення успішно встановлено!"
+
+msgid "Typing sound pack"
+msgstr "Пакет звуків введення"
+
+msgid "Typing sound pack successfully installed."
+msgstr "Пакет звуків введення успішно встановлено."
+
+msgid "Typing sounds"
+msgstr "Звуки введення"
+
+msgid "Typing sounds volume"
+msgstr "Гучність звуків введення"
+
+msgid "UI feedback beeps (layer, error, beacon)"
+msgstr "Звукові сигнали інтерфейсу (шар, помилка, маяк)"
+
+msgid "Undo"
+msgstr "Скасувати дію"
+
+msgid "Unvisited Link"
+msgstr "Невідвідане посилання"
+
+msgid "Unvisited links"
+msgstr "Невідвідані посилання"
+
+msgid "Update Error"
+msgstr "Помилка оновлення"
+
+msgid "Use custom role sound"
+msgstr "Використовувати власний звук ролі"
+
+msgid "Use custom role sounds"
+msgstr "Використовувати власні звуки ролей"
+
+msgid "Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
+msgstr "Використовувати FFmpeg для відтворення додаткових аудіоформатів (M4A, AAC, OPUS, WMA, MP2, AC3)"
+
+msgid "Visited links"
+msgstr "Відвідані посилання"
+
+msgid "Volume (0-100)"
+msgstr "Гучність (0–100)"
+
+msgid "Volume for %s"
+msgstr "Гучність для %s"
+
+msgid "Volume:"
+msgstr "Гучність:"
+
+msgid "Warning: you are about to move this bookmark to site %(new_site)s. "
+msgstr "Увага: ви збираєтеся перемістити закладку на сайт %(new_site)s. "
+
+msgid "Warning: you are trying to  move this bookmark to site %(new_site)s. "
+msgstr "Увага: ви намагаєтеся перемістити закладку на сайт %(new_site)s. "
+
+msgid "WAV (compatible with everything)"
+msgstr "WAV (сумісний з усім)"
+
+msgid "WAV files"
+msgstr "Файли WAV"
+
+msgid "WAV, OGG, MP3, and FLAC are supported natively.\n"
+msgstr "WAV, OGG, MP3 та FLAC підтримуються без додаткових засобів.\n"
+
+msgid "Welcome To The Audio Themes Studio:\n"
+msgstr "Вітаємо у студії аудіотем!\n"
+
+msgid "When no sound is found for a role or state:"
+msgstr "Якщо не знайдено звуку ролі або стану:"
+
+msgid "WMA audio files"
+msgstr "Аудіофайли WMA"
+
+msgid "Word"
+msgstr "Слово"
+
+msgid "Yes"
+msgstr "Так"
+
+msgid "You already have website {} in your BrowserNav configuration.\n"
+msgstr "Вебсайт {} уже є у вашій конфігурації BrowserNav.\n"
+
+msgid ""
+"Assign sounds for clipboard actions in the Audio Themes Studio.\n"
+"Place sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\n"
+"in your theme folder, or use the Studio to assign any audio file."
+msgstr ""
+"Призначайте звуки дій буфера обміну в студії аудіотем.\n"
+"Помістіть звукові файли з назвами clipboard_copy.wav, clipboard_cut.wav тощо\n"
+"у папку теми або скористайтеся студією, щоб призначити будь-який аудіофайл."
+
+msgid ""
+"Configure per-category prefix text, sound position, and volume.\n"
+"Leave a field empty to use the global setting."
+msgstr ""
+"Налаштуйте текст префікса, позицію та гучність звуку для окремих категорій.\n"
+"Залиште поле порожнім, щоб використовувати загальне налаштування."
+
+msgid "Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
+msgstr "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, помилок — {failed}."
+
+msgid "Conversion done: {converted} converted, {skipped} skipped, {failed} failed. Details in the NVDA log."
+msgstr ""
+"Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, помилок — {failed}. Докладніше в "
+"журналі NVDA."
+
+msgid "Conversion finished: {converted} converted, {skipped} skipped, {failed} failed."
+msgstr "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, помилок — {failed}."
+
+msgid ""
+"Emoji sounds can be assigned in your theme by creating sound files\n"
+"named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
+"Per-category files take priority over the general emoji.wav."
+msgstr ""
+"Звуки емодзі можна призначити в темі, створивши звукові файли\n"
+"з назвами emoji.wav, emoji_smileys.wav, emoji_people.wav тощо.\n"
+"Файли окремих категорій мають пріоритет над загальним файлом emoji.wav."
+
+msgid ""
+"Place .wav files in your theme folder with these names:\n"
+"sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
+"sys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\n"
+"sys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\n"
+"sys_network_connect.wav, sys_network_disconnect.wav,\n"
+"sys_wake.wav, sys_sleep.wav"
+msgstr ""
+"Помістіть файли .wav з такими назвами в папку теми:\n"
+"sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
+"sys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\n"
+"sys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\n"
+"sys_network_connect.wav, sys_network_disconnect.wav,\n"
+"sys_wake.wav, sys_sleep.wav"
+
+msgid ""
+"Revolutionize your screen reading experience with Advanced Audio Themes, the ultimate auditory powerhouse "
+"for NVDA.\n"
+"\n"
+"Immerse yourself in a dynamic 3D soundscape where every UI event—from navigating menus to tracking progress "
+"bars and typing—is brought to life with rich, customizable spatial audio. With the built-in Audio Themes "
+"Studio, you can effortlessly craft, edit, and explore a cloud-based library of community-driven themes.\n"
+"\n"
+"Empower your workflow with groundbreaking features:\n"
+"- Studio-Grade Audio DSP: Elevate your audio with real-time Bass Boost, Noise Gate, and intelligent Audio "
+"Ducking.\n"
+"- System Status Sounds: Stay seamlessly connected to your PC with instant, native audio alerts for battery, "
+"USB, power, and network events.\n"
+"- Smart App Profiles: Enjoy a tailored experience as themes and typing soundscapes adapt automatically to "
+"your active application.\n"
+"- 3D Sonar & Beacons: Visualize your screen spatially by dropping audio beacons and sweeping windows with "
+"radar-like precision.\n"
+"- Lightning-Fast Navigation: Break free from complex keystrokes using the modifier-free Navigation Layer, "
+"alongside deeply integrated BrowserNav and SentenceNav engines.\n"
+"- Phonetic Punctuation: Take total control over speech feedback with pinpoint rules for words, states, and "
+"roles.\n"
+"\n"
+"Step beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!\n"
+msgstr ""
+"Відкрийте нові можливості читача екрана з Advanced Audio Themes — потужним набором звукових інструментів для "
+"NVDA.\n"
+"\n"
+"Пориньте у динамічний тривимірний звуковий простір, де кожна подія інтерфейсу — від переміщення меню до "
+"відстеження індикаторів виконання та введення тексту — супроводжується насиченим просторовим звуком, який "
+"можна налаштовувати. У вбудованій студії аудіотем можна легко створювати й редагувати теми, а також "
+"переглядати хмарну бібліотеку тем, створених спільнотою.\n"
+"\n"
+"Розширте свої можливості завдяки таким функціям:\n"
+"- Цифрове оброблення звуку студійної якості: поліпшуйте звучання в реальному часі за допомогою підсилення "
+"низьких частот, шумового гейта й інтелектуального приглушення звуку.\n"
+"- Звуки стану системи: отримуйте миттєві звукові сповіщення про стан батареї, підключення USB-пристроїв, "
+"зміни живлення та мережевого з’єднання за допомогою системних механізмів Windows.\n"
+"- Інтелектуальні профілі програм: аудіотеми та звуки введення автоматично змінюються залежно від активної "
+"програми.\n"
+"- Тривимірний звуковий сонар і звукові маяки: створюйте просторове уявлення про екран, встановлюючи звукові "
+"маяки та скануючи вікна подібно до радара.\n"
+"- Швидка навігація: відмовтеся від складних комбінацій клавіш завдяки навігаційному шару без клавіш-"
+"модифікаторів та інтегрованим рушіям BrowserNav і SentenceNav.\n"
+"- Фонетична пунктуація: повністю керуйте мовленнєвим зворотним зв’язком за допомогою точних правил для слів, "
+"станів і ролей.\n"
+"\n"
+"Вийдіть за межі звичайної роботи з читачем екрана й відкрийте новий звуковий вимір повсякденних завдань!\n"
+
+msgid "The downloaded file failed its integrity check."
+msgstr "Завантажений файл не пройшов перевірку цілісності."
+
+msgid ""
+"The installed version could not be determined.\n"
+"The latest published version is {tag}."
+msgstr ""
+"Не вдалося визначити встановлену версію.\n"
+"Остання опублікована версія: {tag}."
+
+msgid "The published checksum could not be read."
+msgstr "Не вдалося прочитати опубліковану контрольну суму."
+
+msgid "The store address must start with https://"
+msgstr "Адреса магазину має починатися з https://"
+
+msgid "This theme has an invalid download link."
+msgstr "Ця тема має недійсне посилання для завантаження."
+
+msgid ""
+"WAV, OGG, MP3, and FLAC are supported natively.\n"
+"M4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\n"
+"Conversion permanently rewrites such files to WAV or FLAC inside\n"
+"their theme folder, so FFmpeg is no longer needed for them.\n"
+"FFmpeg is still required to decode the source during conversion.\n"
+"Download size: ~50MB, extracted: ~12MB."
+msgstr ""
+"WAV, OGG, MP3 та FLAC підтримуються без додаткових засобів.\n"
+"Для відтворення M4A, AAC, OPUS, WMA, MP2 та AC3 потрібен FFmpeg.\n"
+"Перетворення остаточно замінює такі файли файлами WAV або FLAC \n"
+"у папці теми, тому FFmpeg для їх відтворення більше не потрібен.\n"
+"Для декодування вихідних файлів під час перетворення FFmpeg усе ще потрібен.\n"
+"Розмір завантаження: близько 50 МБ, після розпакування: близько 12 МБ."
