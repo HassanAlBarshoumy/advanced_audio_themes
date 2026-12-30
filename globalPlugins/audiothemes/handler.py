@@ -127,6 +127,33 @@ def get_active_file_types():
     except Exception:
         log.debug("AudioThemes: swallowed Exception in handler.get_active_file_types")
     return OrderedDict((k, v) for k, v in SUPPORTED_FILE_TYPES.items() if k in NATIVE_FORMATS)
+
+
+def resolve_theme_sound_name(available, sound_name, supported=None):
+    """Return the stored file name a requested sound maps to, or None.
+
+    A theme sound may be stored under a different extension than the requested
+    one after a format conversion (``button.flac`` instead of ``button.wav``),
+    so the lookup falls back to the filename stem across every supported
+    extension. Kept as a pure function so the resolution rule is testable
+    without NVDA.
+    """
+    if supported is None:
+        supported = SUPPORTED_FILE_TYPES
+    if not sound_name:
+        return None
+    available = available or set()
+    if not any(sound_name.endswith('.' + ext) for ext in supported):
+        sound_name += '.wav'
+    resolved = sound_name.lower()
+    if resolved in available:
+        return resolved
+    stem = os.path.splitext(resolved)[0]
+    for ext in supported:
+        candidate = f"{stem}.{ext}"
+        if candidate in available:
+            return candidate
+    return None
 # When the active audio theme is being changed
 audiotheme_changed = extensionPoints.Action()
 
@@ -2016,10 +2043,10 @@ class AudioThemesHandler:
         self.disabled_apps = []
         raw_disabled = user_config.get("disabled_apps", "")
         if raw_disabled:
-            for p in raw_disabled.split(','):
-                p = p.strip().lower().removesuffix('.exe')
-                if p:
-                    self.disabled_apps.append(p)
+            for raw_app in raw_disabled.split(','):
+                app_name = raw_app.strip().lower().removesuffix('.exe')
+                if app_name:
+                    self.disabled_apps.append(app_name)
         # Cache ALL hot-path config values to avoid ~15-20 config.conf lookups per event cycle.
         # Refreshed on every configure() call (post_configSave, post_configProfileSwitch, etc.).
         fl_roles_raw = user_config.get(
@@ -2525,24 +2552,14 @@ class AudioThemesHandler:
         if not theme:
             return False
 
-        if not any(sound_name.endswith('.' + ext) for ext in SUPPORTED_FILE_TYPES):
-            sound_name += '.wav'
-
         available = getattr(theme, 'available_files', set())
 
         # Resolve the actual stored file. After a format conversion the sound
         # may live under a different extension than ".wav" (e.g. button.flac),
         # so match by filename stem against the indexed files when the exact
         # requested name is absent.
-        resolved = sound_name.lower()
-        if resolved not in available:
-            stem = os.path.splitext(resolved)[0]
-            for ext in SUPPORTED_FILE_TYPES:
-                candidate = f"{stem}.{ext}"
-                if candidate in available:
-                    resolved = candidate
-                    break
-        if resolved not in available:
+        resolved = resolve_theme_sound_name(available, sound_name)
+        if resolved is None:
             return False
 
         sound_path = os.path.join(theme.directory, resolved)

@@ -67,7 +67,7 @@ class Paragraph(baseObject.AutoPropertyObject):
         
     def move(self, offset: int, errorMsg=None):
         info = self.textInfo.copy()
-        if self._end == False:
+        if self._end is False:
             # Special handling if we're at home position
             # offset must be positive, and to get to the first paragraph we don't have to move anywhere, so adjusting offset
             if offset < 0:

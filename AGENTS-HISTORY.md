@@ -1000,3 +1000,115 @@ fixed; the systemic-thread audit found 17 `daemon=True` threads (all correct) an
   (the two changelogs stay byte-identical).
 - Working tree: 7 Python files + the two identical readmes + this file. No commit, no push, no local build
   (Rule 1).
+
+### Round 84 (uncommitted): download hardening, fail-closed updates, a wider lint gate, and real tests for the audio engine
+Scope: the twelve-defect audit items 1, 2, 3, 7 and 8. Nothing here changes audio behaviour, theme layout or the build rules.
+
+- **`ruff.toml` (defect 8 — the lint gate was too narrow)** - the old selection only caught syntax and
+  undefined names, so dead locals, mutable defaults, `==` type comparisons and loop variables overwritten
+  inside the body went unnoticed. The new gate adds `F401, F811, F841, E712, E721, B006, B008, B018, B019,
+  B023, B904, PLW2901, RUF012`, and the file documents every deliberate exclusion with its reason
+  (`F403/F405` follow NVDA's own star-import style; `PLW0603` is NVDA's module-cache idiom; `RUF001/RUF003`
+  are intentional Arabic text; `E701/E731/E741/RUF059` are cosmetic). 29 findings were fixed with no
+  behaviour change: `lru_cache` moved under `@staticmethod` in `sentenceNavEngine.py` (both call sites use the
+  class name), `ClassVar` annotations for mutable class attributes, `keyToken`/`item`/`rawLine`/
+  `fieldToAppend` renames that keep the original values, dead `oldSelection` probes replaced with
+  `getattr(self, "selection")`, `title=None` moved into the `AudioRuleDialog` body, `isURLResolutionAvailable`
+  using `hasattr`, and the DLL `argtypes` blocks in `ogg_vorbis.py`/`flac_decode.py`/`mp3_decode.py` wrapped
+  in `if _lib is not None:` so a missing DLL can never raise at import time.
+- **`unspoken/ffmpeg_utils.py` `download_ffmpeg` (defect 1 — unverified 110 MB download)** - the archive was
+  downloaded and extracted with no checksum, so a tampered mirror could install any `ffmpeg.exe`. Now:
+  HTTPS-only address, the SHA-256 published at `<url>.sha256` is mandatory and is read *before* the archive is
+  requested, the download is capped at `FFMPEG_MAX_DOWNLOAD_BYTES = 160 MB`, the archive goes through
+  `validate_archive` with dedicated limits (`400 MB` total, `160 MB` per file), only `ffmpeg.exe` is streamed
+  out (capped again while writing) and its `MZ` header is checked. The shared 64 MB / 32 MB archive limits
+  could NOT be reused: the real package is 114,768,076 bytes, expands to 314 MB and its `ffmpeg.exe` alone is
+  102 MB, so they would have rejected every download. Only `ffmpeg.exe` is written, never `ffplay.exe` or
+  `ffprobe.exe`.
+- **`studio/themes_store.py` (defect 2 — unbounded store downloads)** - the store index, theme packages and
+  previews were read with `response.read()` / a `bytearray` and no limit, so a hostile or broken server could
+  exhaust memory. Added the caps `STORE_JSON_MAX_BYTES = 1 MB`, `THEME_PACKAGE_MAX_BYTES = 96 MB`,
+  `PREVIEW_AUDIO_MAX_BYTES = 16 MB`, a streaming download that writes straight to the temp file, an optional
+  `sha256` field in `store.json` verified before install, and a `_schedule_temp_cleanup` helper that retries
+  the delete every second for at most 120 s instead of the old `threading.Timer(5.0, ...)` (which either
+  deleted a file the player still held, or raised). Closing the dialog during a download now aborts quietly.
+- **`update_checker.py` (defect 3 — fail closed)** - a release without a checksum asset was installed with a
+  log warning. `_require_checksum` now raises before the archive is requested, so no unverified update can be
+  opened, and the warning branch is gone. `if "_" not in globals():` replaces the bare `try: _` statement.
+- **`handler.py`** - the theme-sound lookup inside `play_theme_sound` was extracted verbatim to the pure
+  `resolve_theme_sound_name(available, sound_name, supported=None)` so the "converted to another extension,
+  match by stem" rule can be tested without NVDA. Behaviour is identical.
+- **Tests (defect 7)** - `tests/support.py` gained `StubLog`, `install_stub`, `install_namespace_package` and
+  `load_module`, so a module can be imported with NVDA's `logHandler` stubbed and its relative imports
+  resolved without running the heavy package `__init__`. New `tests/test_audio_engine.py` (30 cases): every
+  WAV variant (PCM 8/16/24/32, float 32/64, WAVE_FORMAT_EXTENSIBLE, A-law and mu-law over all 256 byte
+  values, 3-channel downmix), refusal of garbage/short/missing files, `_write_wav` round trip, `convert_file`
+  (same extension, missing source, unsupported target, empty audio, invalid pre-existing target, FLAC round
+  trip through the real `libFLAC.dll`, valid pre-existing target), OGG/MP3/FLAC garbage handling and
+  `resolve_theme_sound_name`. New `tests/test_download_guards.py` (18 cases) pins the three store caps, the
+  capping helpers, the cleanup thread, the FFmpeg caps and its refusal paths (non-HTTPS, no published
+  checksum, digest mismatch) by stubbing `urlopen`, so no test touches the network. `test_update_checker.py`
+  gained the fail-closed checksum policy. DLL tests skip themselves off Windows.
+- **`.github/workflows/build.yml`** - a second, manual-only job `test-windows` on `windows-latest` runs the
+  suite with Python 3.13 x64 so the DLL-backed tests actually execute; it never builds or releases anything,
+  and no push or pull request starts it (Rule 1).
+- **Translations and docs** - the 6 new user-facing strings exist in all 7 `.po` files (Arabic fully
+  translated) and every `.mo` was regenerated; the FFmpeg size line in the settings page and in the four
+  readmes now says ~110 MB instead of the false ~50 MB / ~12 MB.
+- **Verified** - `ruff check .` clean; `python -m unittest discover -s tests` -> **105 tests OK** (30 audio,
+  18 download guards, 57 pre-existing); `python -m compileall -q globalPlugins tests` clean. No commit, no
+  push, no local build (Rule 1).
+
+### Round 85 (uncommitted): the Audio Engine tab audit, defects 1-7
+Scope: the seven confirmed defects of the Audio Engine settings tab plus the scrolling fix (item 5). Items
+8-12 of that audit (dead controls, wording/translation) are deliberately untouched: they need a decision from
+the user (wire them up or hide them), so nothing is changed there.
+
+- **`unspoken/audio_filters.py` `apply_bass_boost` (defect 1 - stereo was filtered as one channel)** - the
+  biquad state was a single set of `x1/x2/y1/y2` run over the interleaved buffer, so a stereo buffer was
+  treated as one channel at twice the sample rate: the cutoff landed at half the requested frequency and each
+  channel leaked into the other. The function now takes `channels=1`; the mono path is the old loop verbatim
+  (fast path), and each extra channel gets its own state over its strided samples. `_ensure_processed` passes
+  the real channel count. Measured on a 400 Hz-ish test signal at Gain 6 dB / Cutoff 200 Hz: before, +5.61 dB
+  at 200 Hz and +2.96 dB at 400 Hz with the right channel scaled wrong; after, +3.00 dB and +0.38 dB with the
+  R/L ratio pinned at 0.500.
+- **`unspoken/__init__.py` (defect 2 - hard clipping)** - `floats_to_pcm_bytes` and `_mono_to_stereo_bytes`
+  clamped every sample to 16-bit range, so anything above full scale (Bass Boost, volume over 100%) became a
+  square wave. New `_limit_peak` scales the whole buffer down by one factor only when its peak passes 1.0,
+  which keeps the waveform shape. A buffer whose peak is already <= 1.0 is returned unchanged, so the bytes
+  are byte-identical to the old output, and empty buffers are left alone.
+- **Defect 3 - the Trim Silence checkbox did not reach its own slider** - `trimThresholdSlider` and its value
+  label kept whatever enabled state the last save left them in, because nothing was bound to
+  `trimSilenceCheckbox`. Bound to the new `_on_trim_silence_changed`, which is also called at load.
+- **Defect 4 - saving rewrote values the user never touched** - the trim slider only spans 0..0.5 and the
+  noise threshold 0.001..0.1, so a stored value outside the range was silently clamped on every OK. The
+  loaded value and the slider position at load are remembered (`_trim_threshold_loaded` /
+  `_trim_threshold_slider_at_load` and the noise twins) and, while the slider still sits exactly where it was
+  loaded, `_trim_threshold_for_save` / `_noise_threshold_for_save` write the original value back. The attack
+  and release sliders also started at 1 although the config spec allows 0 ms.
+- **Defect 5 - the tab could not be reached on a small screen or a large font** - the page is now a
+  `wx.ScrolledWindow` (`wx.VSCROLL | wx.TAB_TRAVERSAL`, `SetScrollRate(0, 20)`) with `FitInside()`, and
+  `SetMinSize((400, 300))` before it: a scrolled window takes its best height from that minimum
+  (`wxScrolledT_Helper::FilterBestSize` in wxWidgets), so without it the settings dialog could collapse.
+- **Defect 6 - screen readers only heard the raw step** - a slider announces its position (e.g. 20) while the
+  real value sits in a StaticText that is never spoken. `_FormattedSliderAccessible(wx.Accessible)` overrides
+  `GetValue(childId)` to return the same formatted text the label shows, and `_announce_slider_value` attaches
+  it to each of the seven sliders. Two guards: `wx.Accessible` may be missing (the module then keeps the plain
+  numeric value) and `SetAccessible` raises when wxWidgets is built without accessibility (caught and logged
+  at debug). The Python object is kept in `slider._audiothemes_accessible`: `SetAccessible.accessible` is a
+  `/Transfer/` argument in Phoenix (`etg/window.py`), so wxWidgets deletes it with the window, but the Python
+  overrides live in the Python object and it must not be collected first.
+- **Defect 7 - hard-coded English value labels that could drift** - `"0.01"`, `"0.02"`, `"5"`, `"50"`,
+  `"3 dB"`, `"200 Hz"` and `"180 deg"` were literals that never matched the loaded setting. Every label is now
+  computed from its slider by one `_format_*` helper shared by the label and the accessible value
+  (`_format_trim_threshold`, `_format_noise_threshold`, `_format_milliseconds`, `_format_decibels`,
+  `_format_hertz`, `_format_degrees`), and `_refresh_audio_engine_values` runs them once before the first
+  paint. No new translatable string was added: `ms` and the degree sign are not wrapped, the rest reuse the
+  existing `%d dB`, `%d Hz` and `0 (off)` msgids.
+- **Tests** - new `tests/test_audio_filters.py` (10 cases): mono output unchanged, stereo channel
+  independence, per-channel sample rate, gain at the cutoff, `channels` given as a string/zero, peak scaling
+  above full scale, byte-identical output below full scale, empty buffer, and the mono-to-stereo conversion.
+- **Verified** - `python -m py_compile` on the edited files clean; `ruff check .` clean;
+  `python -m unittest discover -s tests` -> **115 tests OK**; GitNexus `impact` on `apply_bass_boost` and
+  `floats_to_pcm_bytes` both **LOW** (callers: `_ensure_processed`, `play`, `play_file`). The GitNexus index is
+  3 commits behind HEAD and was not reindexed (needs approval). No commit, no push, no local build (Rule 1).

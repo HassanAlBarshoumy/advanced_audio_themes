@@ -1908,6 +1908,21 @@ msgstr "التعبيرات العادية للنص"
 msgid "TextNav error: Infinite loop"
 msgstr "خطأ TextNav: حلقة لا نهائية"
 
+msgid "The FFmpeg archive is larger than the allowed size."
+msgstr "أرشيف FFmpeg أكبر من الحجم المسموح به."
+
+msgid "The FFmpeg download address is not HTTPS."
+msgstr "عنوان تنزيل FFmpeg لا يستخدم HTTPS."
+
+msgid "The downloaded FFmpeg archive failed its integrity check."
+msgstr "فشل التحقق من سلامة أرشيف FFmpeg المنزَّل."
+
+msgid "The extracted ffmpeg.exe is not a valid Windows program."
+msgstr "الملف ffmpeg.exe المستخرج ليس برنامج ويندوز صالحًا."
+
+msgid "The published FFmpeg checksum could not be read, so the download was refused."
+msgstr "تعذّرت قراءة بصمة FFmpeg المنشورة، لذلك رُفض التنزيل."
+
 msgid "Theme Author"
 msgstr "مؤلف السمة"
 
@@ -1950,6 +1965,9 @@ msgid ""
 msgstr ""
 "تحتوي هذه الحزمة على سمات صوتية.\n"
 "هل تريد استبدال السمات الموجودة بنفس الاسم؟"
+
+msgid "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source."
+msgstr "هذا الإصدار لا ينشر بصمة تحقق، لذلك لا يمكن التحقق من التحديث ولن يُثبَّت.\n\nنزّله يدويًا من صفحة الإصدار إن كنت تثق بالمصدر."
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "هذا الموقع هو نسخة مكررة من موقع آخر موجود %s"
@@ -4058,5 +4076,5 @@ msgstr "يجب أن يبدأ عنوان المتجر بـ https://"
 msgid "This theme has an invalid download link."
 msgstr "رابط تنزيل هذه السمة غير صالح."
 
-msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~50MB, extracted: ~12MB."
-msgstr "تُدعم صيغ WAV وOGG وMP3 وFLAC أصلاً.\nتتطلب M4A وAAC وOPUS وWMA وMP2 وAC3 وجود FFmpeg للتشغيل.\nيعيد التحويل كتابة هذه الملفات نهائيًا إلى WAV أو FLAC داخل\nمجلد السمة، لذا لن تحتاج إلى FFmpeg بعد ذلك.\nيظل FFmpeg مطلوبًا لفك ترميز المصدر أثناء التحويل.\nحجم التنزيل: نحو 50 ميغابايت، وبعد الاستخراج: نحو 12 ميغابايت."
+msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
+msgstr "تُدعم صيغ WAV وOGG وMP3 وFLAC أصلاً.\nتتطلب M4A وAAC وOPUS وWMA وMP2 وAC3 وجود FFmpeg للتشغيل.\nيعيد التحويل كتابة هذه الملفات نهائيًا إلى WAV أو FLAC داخل\nمجلد السمة، لذا لن تحتاج إلى FFmpeg بعد ذلك.\nيظل FFmpeg مطلوبًا لفك ترميز المصدر أثناء التحويل.\nحجم التنزيل: نحو 110 ميغابايت؛ ولا يُحفظ سوى ffmpeg.exe."

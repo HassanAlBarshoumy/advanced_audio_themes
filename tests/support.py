@@ -8,7 +8,10 @@ code or a single function/constant extracted from a file with ``ast``.
 """
 
 import ast
+import importlib.util
 import os
+import sys
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,6 +93,89 @@ def load_parts(relative, functions=(), constants=(), extra_globals=None):
         namespace.update(extra_globals)
     exec(compile(module, str(path), "exec"), namespace)
     return namespace
+
+
+class StubLog:
+    """Stand-in for NVDA's ``log`` object: records calls, never raises."""
+
+    def __init__(self):
+        self.messages = []
+
+    def _record(self, level, message, *args, **kwargs):
+        try:
+            rendered = message % args if args else message
+        except Exception:
+            rendered = str(message)
+        self.messages.append((level, rendered))
+
+    def debug(self, message, *args, **kwargs):
+        self._record("debug", message, *args, **kwargs)
+
+    def debugWarning(self, message, *args, **kwargs):
+        self._record("debugWarning", message, *args, **kwargs)
+
+    def info(self, message, *args, **kwargs):
+        self._record("info", message, *args, **kwargs)
+
+    def warning(self, message, *args, **kwargs):
+        self._record("warning", message, *args, **kwargs)
+
+    def error(self, message, *args, **kwargs):
+        self._record("error", message, *args, **kwargs)
+
+    def critical(self, message, *args, **kwargs):
+        self._record("critical", message, *args, **kwargs)
+
+    def __getattr__(self, name):
+        def _noop(*args, **kwargs):
+            return None
+
+        return _noop
+
+
+def install_stub(name, **attributes):
+    """Register a fake module in ``sys.modules`` unless the real one is loaded."""
+    if name in sys.modules:
+        return sys.modules[name]
+    module = types.ModuleType(name)
+    for key, value in attributes.items():
+        setattr(module, key, value)
+    sys.modules[name] = module
+    return module
+
+
+def install_namespace_package(name, relative_dir):
+    """Register ``relative_dir`` as ``name`` without running its ``__init__.py``.
+
+    NVDA packages carry heavy ``__init__`` modules (``wx``, ``globalPluginHandler``),
+    so the real source tree cannot be imported in a test.  A namespace package
+    keeps ``from . import sibling`` working for the modules that are loaded.
+    """
+    module = types.ModuleType(name)
+    module.__path__ = [str(ROOT / relative_dir)]
+    module.__package__ = name
+    sys.modules[name] = module
+    return module
+
+
+def load_module(relative, module_name, namespace_packages=(), stubs=None):
+    """Import one module file, with optional stubs and namespace packages.
+
+    ``stubs`` maps a module name to the attributes it should expose, and
+    ``namespace_packages`` lists ``(package_name, relative_dir)`` pairs that let
+    relative imports inside the module resolve to the real source files.
+    """
+    for name, attributes in (stubs or {}).items():
+        install_stub(name, **attributes)
+    for name, directory in namespace_packages:
+        if name not in sys.modules:
+            install_namespace_package(name, directory)
+    path = ROOT / relative
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def parse_manifest(relative="manifest.ini"):

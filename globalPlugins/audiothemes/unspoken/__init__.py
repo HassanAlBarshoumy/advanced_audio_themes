@@ -215,12 +215,32 @@ def resample_audio(float_samples, src_rate, dst_rate, channels):
 			out[out_f + c] = a + (b - a) * frac
 	return out
 
+def _limit_peak(float_samples):
+	"""Scale a float buffer down when it goes past full scale.
+
+	The 16-bit conversion can only represent -1.0..1.0; anything beyond it used
+	to be clipped sample by sample, which flattens the peaks into a square wave
+	(audible distortion) as soon as Bass Boost or a volume above 100% pushes
+	the signal over full scale. Scaling the whole buffer by one factor keeps
+	the waveform shape intact, so the sound just gets a little quieter instead
+	of crackling.
+	"""
+	try:
+		peak = max(max(float_samples), -min(float_samples))
+	except ValueError:
+		return float_samples
+	if peak <= 1.0:
+		return float_samples
+	# peaking above full scale means the factor is always below 1.0.
+	return array('f', [s / peak for s in float_samples])
+
 def floats_to_pcm_bytes(float_samples):
-	return array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in float_samples)).tobytes()
+	return array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in _limit_peak(float_samples))).tobytes()
 
 def _mono_to_stereo_bytes(mono_float_samples):
 	"""Duplicate mono float samples to interleaved stereo 16-bit bytes."""
-	return array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in mono_float_samples for _ in range(2))).tobytes()
+	samples = _limit_peak(mono_float_samples)
+	return array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in samples for _ in range(2))).tobytes()
 
 def _downmix_to_mono_bytes(stereo_bytes):
 	"""Convert interleaved stereo 16-bit bytes to centered mono (L==R)."""
@@ -713,7 +733,8 @@ class UnspokenPlayer:
 		if self._bass_boost:
 			float_samples = array('f', _audio_filters.apply_bass_boost(
 				float_samples, gain_db=self._bass_boost_gain,
-				cutoff_hz=self._bass_boost_cutoff, sample_rate=sample_rate))
+				cutoff_hz=self._bass_boost_cutoff, sample_rate=sample_rate,
+				channels=channels))
 		remainder = len(float_samples) % 1024
 		if remainder != 0:
 			float_samples.extend(array('f', [0.0]) * (1024 - remainder))

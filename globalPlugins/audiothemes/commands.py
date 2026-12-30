@@ -8,6 +8,7 @@ import array
 import config
 import os
 from ctypes import create_string_buffer
+from typing import ClassVar
 import nvwave
 import speech
 import speech.commands
@@ -304,7 +305,7 @@ class PpBeepCommand(PpSynchronousCommand):
             _get_pp_player().stop()
 
 class PpWaveFileCommand(PpSynchronousCommand):
-    _wave_cache = {}
+    _wave_cache: ClassVar[dict] = {}
     _cache_lock = threading.Lock()
 
     def __init__(self, fileName, startAdjustment=0, endAdjustment=0, volume=100):

@@ -1,8 +1,10 @@
 from contextlib import suppress
+import hashlib
 import wx
 import urllib.request
 import json
 import threading
+import time
 import os
 import tempfile
 from ..handler import AudioThemesHandler, get_active_file_types, is_safe_archive_name
@@ -17,10 +19,93 @@ import config
 
 STORE_URL = "https://raw.githubusercontent.com/HassanAlBarshoumy/AudioThemesStore/main/store.json"
 
+# Every fetch is capped: the store index is a small JSON file, a theme package is
+# at most a few tens of megabytes, and a preview is a single sound.
+STORE_JSON_MAX_BYTES = 1024 * 1024                  # 1 MB
+THEME_PACKAGE_MAX_BYTES = 96 * 1024 * 1024          # 96 MB
+PREVIEW_AUDIO_MAX_BYTES = 16 * 1024 * 1024          # 16 MB
+PREVIEW_CLEANUP_TIMEOUT = 120.0
+PREVIEW_CLEANUP_INTERVAL = 1.0
+
 
 def _is_https_url(url):
     """Only an HTTPS URL may be fetched; anything else is rejected."""
     return isinstance(url, str) and url.strip().lower().startswith("https://")
+
+
+def _sha256_of_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _read_capped(response, max_bytes, chunk_size=8192):
+    """Read a response fully, refusing anything larger than ``max_bytes``."""
+    data = bytearray()
+    while True:
+        chunk = response.read(chunk_size)
+        if not chunk:
+            break
+        data.extend(chunk)
+        if len(data) > max_bytes:
+            raise ValueError("response is larger than the allowed size")
+    return bytes(data)
+
+
+def _stream_to_file(response, file_obj, max_bytes, should_stop=None, on_progress=None):
+    """Stream a response into an open file, capped at ``max_bytes``.
+
+    Streaming keeps memory use at one chunk instead of the whole package, which
+    is what the old in-memory ``bytearray`` did. ``should_stop`` is checked
+    before every chunk so a closed dialog aborts the download.
+    """
+    total = 0
+    while True:
+        if should_stop is not None and should_stop():
+            return total, True
+        chunk = response.read(8192)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError("download is larger than the allowed size")
+        file_obj.write(chunk)
+        if on_progress is not None:
+            on_progress(total)
+    return total, False
+
+
+def _schedule_temp_cleanup(path, timeout=PREVIEW_CLEANUP_TIMEOUT,
+                           interval=PREVIEW_CLEANUP_INTERVAL):
+    """Delete ``path`` as soon as the player releases it.
+
+    NVDA plays sounds asynchronously and keeps the file open until playback
+    ends, so a fixed delay either deletes too early or raises when the file is
+    still locked. Retrying until the delete succeeds never raises and never
+    leaves the file behind.
+    """
+    if not path:
+        return None
+
+    def _worker():
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                os.remove(path)
+                return
+            except FileNotFoundError:
+                return
+            except OSError:
+                if time.monotonic() >= deadline:
+                    log.debug("AudioThemes: gave up deleting the temporary file %s", path)
+                    return
+                time.sleep(interval)
+
+    thread = threading.Thread(target=_worker, daemon=True)
+    thread.start()
+    return thread
 
 
 class ThemesStoreDialog(wx.Dialog):
@@ -109,7 +194,7 @@ class ThemesStoreDialog(wx.Dialog):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(_read_capped(response, STORE_JSON_MAX_BYTES).decode('utf-8'))
                 if not self._closed:
                     wx.CallAfter(self.PopulateList, data)
         except Exception:
@@ -176,45 +261,62 @@ class ThemesStoreDialog(wx.Dialog):
         self.downloadBtn.Disable()
         self.statusLabel.SetLabel(_("Downloading... Please wait"))
         pkg_type = t.get("type", "theme")
-        threading.Thread(target=self.DownloadAndInstall, args=(url, pkg_type), daemon=True).start()
-        
-    def DownloadAndInstall(self, url, pkg_type):
+        expected_sha256 = t.get("sha256")
+        threading.Thread(
+            target=self.DownloadAndInstall,
+            args=(url, pkg_type, expected_sha256),
+            daemon=True,
+        ).start()
+
+    def DownloadAndInstall(self, url, pkg_type, expected_sha256=None):
         tmp_path = None
+        file_obj = None
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            # Stream straight into the temporary file: the package is never held
+            # in memory, and the cap stops a hostile server at the limit.
+            fd, tmp_path = tempfile.mkstemp(suffix=".zip")
+            file_obj = os.fdopen(fd, 'wb')
             with urllib.request.urlopen(req, timeout=30) as response:
                 total_size = response.info().get('Content-Length')
                 total_size = int(total_size) if total_size else 0
-                downloaded = 0
-                pack_data = bytearray()
-                
-                while True:
-                    if self._closed or self._cancelled:
-                        return
-                    chunk = response.read(8192)
-                    if not chunk:
-                        break
-                    pack_data.extend(chunk)
-                    downloaded += len(chunk)
-                    if total_size:
+                if total_size > THEME_PACKAGE_MAX_BYTES:
+                    raise ValueError("theme package is larger than the allowed size")
+
+                def _on_progress(downloaded):
+                    if total_size and not self._closed:
                         percent = int((downloaded / total_size) * 100)
-                        if not self._closed:
-                            wx.CallAfter(self.progressBar.SetValue, percent)
-                            wx.CallAfter(self.statusLabel.SetLabel, _("Downloading... {}%").format(percent))
-                            
+                        wx.CallAfter(self.progressBar.SetValue, percent)
+                        wx.CallAfter(self.statusLabel.SetLabel, _("Downloading... {}%").format(percent))
+
+                _, stopped = _stream_to_file(
+                    response,
+                    file_obj,
+                    THEME_PACKAGE_MAX_BYTES,
+                    should_stop=lambda: self._closed or self._cancelled,
+                    on_progress=_on_progress,
+                )
+            file_obj.close()
+            file_obj = None
+
             # The dialog may have been closed while the download was running:
             # writing a temp file and firing wx.CallAfter on dead widgets would
             # raise after Destroy, so stop quietly instead.
-            if self._closed or self._cancelled:
+            if stopped or self._closed or self._cancelled:
+                with suppress(Exception):
+                    os.remove(tmp_path)
+                tmp_path = None
                 return
+            if expected_sha256 and _sha256_of_file(tmp_path) != str(expected_sha256).lower():
+                raise ValueError("theme package failed its integrity check")
             if not self._closed:
                 wx.CallAfter(self.progressBar.SetValue, 0)
-            fd, tmp_path = tempfile.mkstemp(suffix=".zip")
-            with os.fdopen(fd, 'wb') as f:
-                f.write(pack_data)
-                
             wx.CallAfter(self.InstallFinished, tmp_path, pkg_type)
+            tmp_path = None  # ownership handed to InstallFinished
         except Exception:
+            if file_obj is not None:
+                with suppress(Exception):
+                    file_obj.close()
             if tmp_path and os.path.exists(tmp_path):
                 with suppress(Exception):
                     os.remove(tmp_path)
@@ -267,22 +369,22 @@ class ThemesStoreDialog(wx.Dialog):
         tmp_path = None
         try:
             import nvwave
-            import urllib.request
-            
+
             if preview_url:
                 req = urllib.request.Request(preview_url, headers={'User-Agent': 'Mozilla/5.0'})
                 with urllib.request.urlopen(req, timeout=10) as response:
-                    audio_data = response.read()
+                    audio_data = _read_capped(response, PREVIEW_AUDIO_MAX_BYTES)
                 ext = os.path.splitext(preview_url)[1] or ".wav"
                 fd, tmp_path = tempfile.mkstemp(suffix=ext)
                 with os.fdopen(fd, 'wb') as f:
                     f.write(audio_data)
-                
+
                 try:
                     nvwave.playWaveFile(tmp_path, asynchronous=True)
-                    import threading
-                    threading.Timer(5.0, lambda p=tmp_path: os.remove(p) if os.path.exists(p) else None).start()
-                    tmp_path = None  # hand ownership to timer
+                    # The player keeps the file open until playback ends, so the
+                    # cleanup waits for the release instead of guessing a delay.
+                    _schedule_temp_cleanup(tmp_path)
+                    tmp_path = None  # hand ownership to the cleanup thread
                 except Exception:
                     log.debug("AudioThemes: swallowed Exception in studio.themes_store.DownloadAndPreview")
                 if not self._closed:
@@ -292,30 +394,41 @@ class ThemesStoreDialog(wx.Dialog):
 
             import zipfile
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=30) as response:
-                total_size = response.info().get('Content-Length')
-                total_size = int(total_size) if total_size else 0
-                downloaded = 0
-                pack_data = bytearray()
-                
-                while True:
-                    chunk = response.read(8192)
-                    if not chunk:
-                        break
-                    pack_data.extend(chunk)
-                    downloaded += len(chunk)
-                    if total_size:
-                        percent = int((downloaded / total_size) * 100)
-                        if not self._closed:
+            file_obj = None
+            stopped = False
+            try:
+                fd, tmp_path = tempfile.mkstemp(suffix=".atp")
+                file_obj = os.fdopen(fd, 'wb')
+                with urllib.request.urlopen(req, timeout=30) as response:
+                    total_size = response.info().get('Content-Length')
+                    total_size = int(total_size) if total_size else 0
+
+                    def _on_progress(downloaded):
+                        if total_size and not self._closed:
+                            percent = int((downloaded / total_size) * 100)
                             wx.CallAfter(self.progressBar.SetValue, percent)
                             wx.CallAfter(self.statusLabel.SetLabel, _("Downloading preview... {}%").format(percent))
-            
+
+                    _total, stopped = _stream_to_file(
+                        response,
+                        file_obj,
+                        THEME_PACKAGE_MAX_BYTES,
+                        should_stop=lambda: self._closed or self._cancelled,
+                        on_progress=_on_progress,
+                    )
+            finally:
+                if file_obj is not None:
+                    with suppress(Exception):
+                        file_obj.close()
+
+            # The dialog was closed while downloading: the outer finally removes
+            # the partial file, and nothing may touch dead widgets.
+            if stopped or self._closed:
+                return
+
             if not self._closed:
                 wx.CallAfter(self.progressBar.SetValue, 0)
-            fd, tmp_path = tempfile.mkstemp(suffix=".atp")
-            with os.fdopen(fd, 'wb') as f:
-                f.write(pack_data)
-                
+
             with zipfile.ZipFile(tmp_path, "r") as z:
                 active_types = get_active_file_types()
                 ext_tuples = tuple('.' + ext for ext in active_types)
@@ -325,7 +438,7 @@ class ThemesStoreDialog(wx.Dialog):
                     # Prioritize button or window sounds for preview
                     prioritized = [n for n in wav_files if "button" in n.lower() or "window" in n.lower()]
                     preview_file = random.choice(prioritized) if prioritized else random.choice(wav_files)
-                    
+
                     # Safe single-entry extraction: never trust the entry name
                     # (zip-slip) and cap the size (zip-bomb). Read the bytes
                     # through the ZipFile API and write to a controlled path.
@@ -339,14 +452,12 @@ class ThemesStoreDialog(wx.Dialog):
                         _f.write(data)
                     try:
                         nvwave.playWaveFile(extracted_path, asynchronous=True)
-                        # Remove the file after a short delay since asynchronous play might still need it
-                        import threading
-                        threading.Timer(5.0, lambda: os.remove(extracted_path) if os.path.exists(extracted_path) else None).start()
+                        # Remove the file once the player releases it; a fixed
+                        # delay would raise while playback still holds it.
+                        _schedule_temp_cleanup(extracted_path)
                     except Exception:
-                        with suppress(PermissionError):
-                            if os.path.exists(extracted_path):
-                                os.remove(extracted_path)
-                        
+                        _schedule_temp_cleanup(extracted_path)
+
             if not self._closed:
                 wx.CallAfter(self.statusLabel.SetLabel, _("Preview finished."))
         except Exception:

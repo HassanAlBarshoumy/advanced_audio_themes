@@ -415,8 +415,8 @@ class QJAttributeMatch(QJImmutable):
 
 def indentPythonCode(code, level):
     result = []
-    for line in code.splitlines():
-        line = line.rstrip("\r\n")
+    for rawLine in code.splitlines():
+        line = rawLine.rstrip("\r\n")
         indentLength = len(line) - len(line.lstrip(' \t'))
         indentStr = line[:indentLength]
         line = line[indentLength:]

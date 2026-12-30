@@ -1,4 +1,4 @@
-# Temi Audio Avanzati (Advanced Audio Themes)
+﻿# Temi Audio Avanzati (Advanced Audio Themes)
 
 Questo componente aggiuntivo offre un'esperienza audio immersiva per gli utenti dello screen reader NVDA riproducendo suoni per vari eventi dell'interfaccia utente. Consente la creazione, l'installazione e la personalizzazione di temi audio, migliorando il feedback uditivo dell'interfaccia utente.
 
@@ -274,7 +274,7 @@ In questo componente aggiuntivo sono integrate una serie di funzionalità altame
 
 ## Compatibility & Requirements
 - **NVDA Version:** Requires NVDA 2026.1.0 or later.
-- **Last Tested NVDA Version:** 2026.2.0
+- **Last Tested NVDA Version:** 2027.1.0
 - **Operating System:** Windows 10 or Windows 11.
 
 ## Source Code & Repository

@@ -45,8 +45,8 @@ def deleteEntryFromClipboardHistory(textToDelete, maxEntries=10):
         if TEXT_FORMAT not in avf2:
             continue
         itemTuples.append((item,content.get_text_async()))
-    for item, text in itemTuples:
-        text = dummyAwait(text)
+    for item, textTask in itemTuples:
+        text = dummyAwait(textTask)
         value = text.get_results()
         if value == textToDelete:
             r = Clipboard.delete_item_from_history(item)

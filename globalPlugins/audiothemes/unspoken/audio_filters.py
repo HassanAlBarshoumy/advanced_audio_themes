@@ -36,7 +36,15 @@ def apply_noise_gate(samples, threshold=0.02, attack_ms=5, release_ms=50, sample
             release_pos = -1
     return result
 
-def apply_bass_boost(samples, gain_db=3.0, cutoff_hz=200, sample_rate=44100):
+def apply_bass_boost(samples, gain_db=3.0, cutoff_hz=200, sample_rate=44100, channels=1):
+    """Low-shelf boost.
+
+    ``channels`` describes how the float samples are interleaved.  A stereo
+    buffer holds left and right samples alternately, so it must be filtered
+    with one independent filter state per channel: running a single state over
+    the interleaved stream treats L/R as one channel at twice the rate, which
+    halves the effective cutoff and leaks one channel into the other.
+    """
     A = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * cutoff_hz / sample_rate
     if w0 >= math.pi:
@@ -56,11 +64,31 @@ def apply_bass_boost(samples, gain_db=3.0, cutoff_hz=200, sample_rate=44100):
     b2 /= a0
     a1 /= a0
     a2 /= a0
-    x1 = x2 = y1 = y2 = 0.0
+
+    try:
+        channel_count = int(channels)
+    except (TypeError, ValueError):
+        channel_count = 1
+    if channel_count < 1:
+        channel_count = 1
+
     result = [0.0] * len(samples)
-    for i, x in enumerate(samples):
-        y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
-        result[i] = y
-        x2, x1 = x1, x
-        y2, y1 = y1, y
+    if channel_count == 1:
+        x1 = x2 = y1 = y2 = 0.0
+        for i, x in enumerate(samples):
+            y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+            result[i] = y
+            x2, x1 = x1, x
+            y2, y1 = y1, y
+        return result
+
+    # One pass per channel, each with its own history, over the strided slots.
+    for c in range(channel_count):
+        x1 = x2 = y1 = y2 = 0.0
+        for i in range(c, len(samples), channel_count):
+            x = samples[i]
+            y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+            result[i] = y
+            x2, x1 = x1, x
+            y2, y1 = y1, y
     return result

@@ -97,3 +97,26 @@ jobs:
               --notes "Built on request from master (commit $COMMIT)."
           fi
           echo "Release $TAG now carries $FILENAME."
+
+  test-windows:
+    name: Run the test suite on Windows (bundled audio DLLs)
+    # Manual only, exactly like the build: a push or a pull request triggers
+    # nothing. This job never builds or releases anything; it exists so the
+    # tests that load the real x64 DLLs (libFLAC, libogg, libmpg123) actually
+    # run, which the Ubuntu build job cannot do.
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13 x64 (the interpreter NVDA 2026.x ships)
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          architecture: "x64"
+
+      - name: Syntax-check every Python source
+        run: python -m compileall -q installTasks.py build_addon.py scripts globalPlugins
+
+      - name: Run the repository test suite
+        run: python -m unittest discover -s tests

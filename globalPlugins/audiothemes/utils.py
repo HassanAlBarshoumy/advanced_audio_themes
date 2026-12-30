@@ -529,7 +529,7 @@ def _reset_pp_enabled_cache():
 
 def isURLResolutionAvailable():
     try:
-        api.getCurrentURL
+        hasattr(api, "getCurrentURL")
         return True
     except AttributeError:
         return False

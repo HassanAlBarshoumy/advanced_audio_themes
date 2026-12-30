@@ -41,15 +41,17 @@ class VorbisInfo(ctypes.Structure):
 OGG_VORBIS_FILE_SIZE = 4096
 
 # --- ov_fopen ---
-_vorbisfile_lib.ov_fopen.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
-_vorbisfile_lib.ov_fopen.restype = ctypes.c_int
+if _vorbisfile_lib is not None:
+    _vorbisfile_lib.ov_fopen.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+    _vorbisfile_lib.ov_fopen.restype = ctypes.c_int
 
 def ov_fopen(path, vf_buffer):
     return _vorbisfile_lib.ov_fopen(path.encode("utf-8"), vf_buffer)
 
 # --- ov_info ---
-_vorbisfile_lib.ov_info.argtypes = [ctypes.c_void_p, ctypes.c_int]
-_vorbisfile_lib.ov_info.restype = ctypes.POINTER(VorbisInfo)
+if _vorbisfile_lib is not None:
+    _vorbisfile_lib.ov_info.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    _vorbisfile_lib.ov_info.restype = ctypes.POINTER(VorbisInfo)
 
 def ov_info(vf_buffer):
     ptr = _vorbisfile_lib.ov_info(vf_buffer, 0)
@@ -58,16 +60,17 @@ def ov_info(vf_buffer):
     return None
 
 # --- ov_read ---
-_vorbisfile_lib.ov_read.argtypes = [
-    ctypes.c_void_p,
-    ctypes.c_void_p,
-    ctypes.c_int,
-    ctypes.c_int,
-    ctypes.c_int,
-    ctypes.c_int,
-    ctypes.POINTER(ctypes.c_int),
-]
-_vorbisfile_lib.ov_read.restype = ctypes.c_long
+if _vorbisfile_lib is not None:
+    _vorbisfile_lib.ov_read.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.POINTER(ctypes.c_int),
+    ]
+    _vorbisfile_lib.ov_read.restype = ctypes.c_long
 
 def ov_read(vf_buffer):
     buf_size = 4096
@@ -85,8 +88,9 @@ def ov_read(vf_buffer):
     return bytes(total_data)
 
 # --- ov_clear ---
-_vorbisfile_lib.ov_clear.argtypes = [ctypes.c_void_p]
-_vorbisfile_lib.ov_clear.restype = ctypes.c_int
+if _vorbisfile_lib is not None:
+    _vorbisfile_lib.ov_clear.argtypes = [ctypes.c_void_p]
+    _vorbisfile_lib.ov_clear.restype = ctypes.c_int
 
 def ov_clear(vf_buffer):
     return _vorbisfile_lib.ov_clear(vf_buffer)

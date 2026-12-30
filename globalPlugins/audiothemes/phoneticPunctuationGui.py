@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import speech
+from typing import ClassVar
 import speech.commands
 import time
 import ui
@@ -35,7 +36,7 @@ except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in phoneticPunctuationGui")
 
 class AudioRuleDialog(wx.Dialog):
-    TYPE_LABELS = {
+    TYPE_LABELS: ClassVar[dict] = {
         audioRuleBuiltInWave: _("&Built in wave"),
         audioRuleWave: _("&Wave file"),
         audioRuleBeep: _("&Beep"),
@@ -50,10 +51,12 @@ class AudioRuleDialog(wx.Dialog):
     def __init__(
         self,
         parent,
-        title=_("Edit audio rule"),
+        title=None,
         frenzyType=None,
         disallowedFrenzyValues=None,
     ):
+        if title is None:
+            title = _("Edit audio rule")
         if disallowedFrenzyValues is None:
             disallowedFrenzyValues = []
         self.frenzyType = frenzyType

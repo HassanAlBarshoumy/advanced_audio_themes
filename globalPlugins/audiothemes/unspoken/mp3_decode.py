@@ -15,28 +15,29 @@ MPG123_OK = 0
 MPG123_DONE = -11
 MPG123_NEW_FORMAT = -12
 
-_mpg123.mpg123_new.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_int)]
-_mpg123.mpg123_new.restype = ctypes.c_void_p
+if _mpg123 is not None:
+    _mpg123.mpg123_new.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_int)]
+    _mpg123.mpg123_new.restype = ctypes.c_void_p
 
-_mpg123.mpg123_delete.argtypes = [ctypes.c_void_p]
-_mpg123.mpg123_delete.restype = None
+    _mpg123.mpg123_delete.argtypes = [ctypes.c_void_p]
+    _mpg123.mpg123_delete.restype = None
 
-_mpg123.mpg123_open.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-_mpg123.mpg123_open.restype = ctypes.c_int
+    _mpg123.mpg123_open.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+    _mpg123.mpg123_open.restype = ctypes.c_int
 
-_mpg123.mpg123_close.argtypes = [ctypes.c_void_p]
-_mpg123.mpg123_close.restype = ctypes.c_int
+    _mpg123.mpg123_close.argtypes = [ctypes.c_void_p]
+    _mpg123.mpg123_close.restype = ctypes.c_int
 
-_mpg123.mpg123_read.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
-_mpg123.mpg123_read.restype = ctypes.c_int
+    _mpg123.mpg123_read.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+    _mpg123.mpg123_read.restype = ctypes.c_int
 
-_mpg123.mpg123_getformat.argtypes = [
-    ctypes.c_void_p,
-    ctypes.POINTER(ctypes.c_long),
-    ctypes.POINTER(ctypes.c_int),
-    ctypes.POINTER(ctypes.c_int),
-]
-_mpg123.mpg123_getformat.restype = ctypes.c_int
+    _mpg123.mpg123_getformat.argtypes = [
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_long),
+        ctypes.POINTER(ctypes.c_int),
+        ctypes.POINTER(ctypes.c_int),
+    ]
+    _mpg123.mpg123_getformat.restype = ctypes.c_int
 
 
 def decode_mp3_to_float(path):

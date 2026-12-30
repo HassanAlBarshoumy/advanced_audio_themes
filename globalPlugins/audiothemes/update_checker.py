@@ -16,9 +16,7 @@ try:
     addonHandler.initTranslation()
 except Exception:
     log.debug("AudioThemes: swallowed Exception in update_checker")
-try:
-    _
-except NameError:
+if "_" not in globals():
     def _(msg):
         return msg
 
@@ -27,9 +25,9 @@ LATEST_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 LIST_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
 
 # A downloaded package is only ever opened when its SHA-256 matches the
-# checksum published next to it.  Older releases had no checksum asset: in that
-# case the download is allowed to proceed with a warning in the log, so an
-# update from an old release is never blocked outright.
+# checksum published next to it.  There is no unverified install path: a release
+# that publishes no checksum asset is refused with a clear message instead of
+# being installed blindly.
 CHECKSUM_SUFFIX = ".sha256"
 MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024
 _SHA256_RE = re.compile(r"\b([0-9a-fA-F]{64})\b")
@@ -131,6 +129,19 @@ def _parse_checksum(text):
     return match.group(1).lower()
 
 
+def _require_checksum(checksum):
+    """Return a usable SHA-256 digest, or raise when none was published.
+
+    The add-on never installs an update it cannot verify, so a missing or
+    malformed checksum is a hard error rather than a log warning.
+    """
+    if not checksum:
+        raise ValueError(
+            _("This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source.")
+        )
+    return str(checksum).lower()
+
+
 def _sha256_of_file(path):
     digest = hashlib.sha256()
     with open(path, "rb") as f:
@@ -149,8 +160,9 @@ def _fetch_text(url):
 def get_latest_release(prerelease=False):
     """Return ``(tag, download_url, html_url, checksum_url)`` for the release.
 
-    ``checksum_url`` may be None for releases published before checksums were
-    attached; the download path then warns instead of refusing the update.
+    ``checksum_url`` may be None for a release published without a checksum
+    asset; ``download_addon`` then refuses to install it rather than opening an
+    unverified package.
     """
     try:
         if not prerelease:
@@ -216,10 +228,8 @@ def download_addon(url, callback, parent=None, checksum_url=None, expected_sha25
             resolved_checksum = expected_sha256
             if resolved_checksum is None and checksum_url:
                 resolved_checksum = _parse_checksum(_fetch_text(checksum_url))
-                if resolved_checksum is None:
-                    raise ValueError(
-                        _("The published checksum could not be read.")
-                    )
+            # Refuse before touching the network: no checksum means no install.
+            resolved_checksum = _require_checksum(resolved_checksum)
             ctx = ssl.create_default_context()
             req = Request(url, headers={"User-Agent": "advanced_audio_themes"})
             resp = urlopen(req, timeout=60, context=ctx)
@@ -237,16 +247,10 @@ def download_addon(url, callback, parent=None, checksum_url=None, expected_sha25
                         raise ValueError("downloaded file is larger than the allowed size")
                     f.write(chunk)
                     wx.CallAfter(_pulse_progress)
-            if resolved_checksum:
-                actual = _sha256_of_file(path)
-                if actual != resolved_checksum:
-                    raise ValueError(
-                        _("The downloaded file failed its integrity check.")
-                    )
-            else:
-                log.warning(
-                    "AudioThemes: the release publishes no checksum; "
-                    "the downloaded update could not be verified"
+            actual = _sha256_of_file(path)
+            if actual != resolved_checksum:
+                raise ValueError(
+                    _("The downloaded file failed its integrity check.")
                 )
             wx.CallAfter(_close_progress)
             wx.CallAfter(callback, True, path, None)

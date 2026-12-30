@@ -9,6 +9,7 @@ import threading
 import winUser
 import inputCore
 from speech.sayAll import SayAllHandler
+from typing import ClassVar
 from scriptHandler import script
 import addonHandler
 from logHandler import log
@@ -31,7 +32,7 @@ class NavLayerMixin:
         if nlConf.get("navLayerPlaySounds", False):
             tones.beep(pitch, duration)
 
-    _ALL_MODES = [
+    _ALL_MODES: ClassVar[list] = [
         {"id": "character", "name": _("Character") if "_" in globals() else "Character", "type": "key", "prev": "leftArrow", "next": "rightArrow"},
         {"id": "word", "name": _("Word") if "_" in globals() else "Word", "type": "key", "prev": "control+leftArrow", "next": "control+rightArrow"},
         {"id": "line", "name": _("Lines") if "_" in globals() else "Lines", "type": "key", "prev": "upArrow", "next": "downArrow"},

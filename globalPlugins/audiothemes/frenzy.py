@@ -204,11 +204,13 @@ def _new_getObjectPropertiesSpeech_inner(
         cleaned_orig_res = []
         for item in orig_res:
             if isinstance(item, str):
-                item = item.replace(PROPERTY_SPEECH_SIGNATURE2, "")
-                if PROPERTY_SPEECH_SIGNATURE in item:
-                    item = item.replace(PROPERTY_SPEECH_SIGNATURE, "")
-            if item:
-                cleaned_orig_res.append(item)
+                cleaned = item.replace(PROPERTY_SPEECH_SIGNATURE2, "")
+                if PROPERTY_SPEECH_SIGNATURE in cleaned:
+                    cleaned = cleaned.replace(PROPERTY_SPEECH_SIGNATURE, "")
+            else:
+                cleaned = item
+            if cleaned:
+                cleaned_orig_res.append(cleaned)
                 
         res.extend(cleaned_orig_res)
         return res
@@ -650,8 +652,10 @@ class FakeTextInfo:
                 else:
                     # In order to avoid single spaces being spoken in a longer line when speaking by word, line or paragraph, augment them with another character to avoid spelling symbol names.
                     if self.preventSpellingCharacters and isinstance(field, str):
-                        field = field + '\n'
-                    result.append(field)
+                        fieldToAppend = field + '\n'
+                    else:
+                        fieldToAppend = field
+                    result.append(fieldToAppend)
         for _i in range(controlStackDepth):
             # If we are just closing the previous controlStart without any content - drop that controlStart instead
             if (
@@ -1023,7 +1027,7 @@ def _new_getTextInfoSpeech_inner(
                 if isinstance(preCommand, str):
                     if i == 0 and unit in [textInfos.UNIT_CHARACTER, textInfos.UNIT_WORD]:
                         # Compare with cached heading level - we don't want to repeat heading level on every char or word move
-                        if cache.get('highlighted', None) == True:
+                        if cache.get('highlighted', None) is True:
                             continue
                     elif reason == OutputReason.QUICKNAV:
                         # During quickNav speak highlighted at the end.
@@ -1036,7 +1040,7 @@ def _new_getTextInfoSpeech_inner(
     if fontSizeRule is not None:
         samplePreCommand, samplePostCommand = fontSizeRule.getNumericSpeechCommand(10)
         # If configured to report heading levels and font size via same prosody  command, then skip headings to avoid interference
-        skipHeadingsForFontSize = headingLevelRule is not None and isinstance(samplePreCommand, speech.commands.BaseProsodyCommand) and type(samplePreCommand) == type(firstHeadingLevelCommand)
+        skipHeadingsForFontSize = headingLevelRule is not None and isinstance(samplePreCommand, speech.commands.BaseProsodyCommand) and type(samplePreCommand) is type(firstHeadingLevelCommand)
         for begin, end in findAllFormatFieldBrackets(fields):
             if skipHeadingsForFontSize and any(headingStart < begin < headingEnd for headingStart, headingEnd in zip(headingStarts, headingEnds, strict=False)):
                 continue
@@ -1236,8 +1240,8 @@ def _new_getTextInfoSpeech_inner(
             isBlank = isBlankSequence(sequences)
             if not isBlank:
                 isBlankSoFar = False
-            for i, subsequence in enumerate(sequences):
-                if i > 0:
+            for index, subsequence in enumerate(sequences):
+                if index > 0:
                     yield buffer
                     buffer = []
                 buffer.extend(subsequence)

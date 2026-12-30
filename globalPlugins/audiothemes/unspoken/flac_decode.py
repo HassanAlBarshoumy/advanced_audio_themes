@@ -15,41 +15,42 @@ FLAC__STREAM_DECODER_WRITE_CONTINUE = 0
 FLAC__STREAM_DECODER_END_OF_STREAM = 4
 FLAC__STREAM_DECODER_UNINITIALIZED = 9
 
-_flac.FLAC__stream_decoder_new.restype = ctypes.c_void_p
-_flac.FLAC__stream_decoder_new.argtypes = []
+if _flac is not None:
+    _flac.FLAC__stream_decoder_new.restype = ctypes.c_void_p
+    _flac.FLAC__stream_decoder_new.argtypes = []
 
-_flac.FLAC__stream_decoder_delete.restype = None
-_flac.FLAC__stream_decoder_delete.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_delete.restype = None
+    _flac.FLAC__stream_decoder_delete.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_finish.restype = ctypes.c_int
-_flac.FLAC__stream_decoder_finish.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_finish.restype = ctypes.c_int
+    _flac.FLAC__stream_decoder_finish.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_init_file.restype = ctypes.c_int
-_flac.FLAC__stream_decoder_init_file.argtypes = [
-    ctypes.c_void_p,
-    ctypes.c_char_p,
-    ctypes.c_void_p,
-    ctypes.c_void_p,
-    ctypes.c_void_p,
-]
+    _flac.FLAC__stream_decoder_init_file.restype = ctypes.c_int
+    _flac.FLAC__stream_decoder_init_file.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_char_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+    ]
 
-_flac.FLAC__stream_decoder_process_single.restype = ctypes.c_int
-_flac.FLAC__stream_decoder_process_single.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_process_single.restype = ctypes.c_int
+    _flac.FLAC__stream_decoder_process_single.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_get_state.restype = ctypes.c_int
-_flac.FLAC__stream_decoder_get_state.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_get_state.restype = ctypes.c_int
+    _flac.FLAC__stream_decoder_get_state.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_get_blocksize.restype = ctypes.c_uint
-_flac.FLAC__stream_decoder_get_blocksize.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_get_blocksize.restype = ctypes.c_uint
+    _flac.FLAC__stream_decoder_get_blocksize.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_get_channels.restype = ctypes.c_uint
-_flac.FLAC__stream_decoder_get_channels.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_get_channels.restype = ctypes.c_uint
+    _flac.FLAC__stream_decoder_get_channels.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_get_sample_rate.restype = ctypes.c_uint
-_flac.FLAC__stream_decoder_get_sample_rate.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_get_sample_rate.restype = ctypes.c_uint
+    _flac.FLAC__stream_decoder_get_sample_rate.argtypes = [ctypes.c_void_p]
 
-_flac.FLAC__stream_decoder_get_bits_per_sample.restype = ctypes.c_uint
-_flac.FLAC__stream_decoder_get_bits_per_sample.argtypes = [ctypes.c_void_p]
+    _flac.FLAC__stream_decoder_get_bits_per_sample.restype = ctypes.c_uint
+    _flac.FLAC__stream_decoder_get_bits_per_sample.argtypes = [ctypes.c_void_p]
 
 
 class _WriteContext:

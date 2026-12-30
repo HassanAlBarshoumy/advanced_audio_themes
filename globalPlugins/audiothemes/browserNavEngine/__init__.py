@@ -282,17 +282,16 @@ def fromNameEnglish(name):
     keyNames = name.split("+")
     keys = []
     for keyName in keyNames:
-        if keyName == "plus":
-            # A key name can't include "+" except as a separator.
-            keyName = "+"
-        if keyName == keyboardHandler.VK_WIN:
+        # A key name can't include "+" except as a separator.
+        keyToken = "+" if keyName == "plus" else keyName
+        if keyToken == keyboardHandler.VK_WIN:
             vk = winUser.VK_LWIN
             ext = False
-        elif keyName.lower() == keyboardHandler.VK_NVDA.lower():
+        elif keyToken.lower() == keyboardHandler.VK_NVDA.lower():
             vk, ext = keyboardHandler.getNVDAModifierKeys()[0]
-        elif len(keyName) == 1:
+        elif len(keyToken) == 1:
             ext = False
-            requiredMods, vk = winUser.VkKeyScanEx(keyName, en_us_input_Hkl)
+            requiredMods, vk = winUser.VkKeyScanEx(keyToken, en_us_input_Hkl)
             if requiredMods & 1:
                 keys.append((winUser.VK_SHIFT, False))
             if requiredMods & 2:
@@ -301,7 +300,7 @@ def fromNameEnglish(name):
                 keys.append((winUser.VK_MENU, False))
             # Not sure whether we need to support the Hankaku modifier (& 8).
         else:
-            vk, ext = vkCodes.byName[keyName.lower()]
+            vk, ext = vkCodes.byName[keyToken.lower()]
             if ext is None:
                 ext = False
         keys.append((vk, ext))
@@ -555,7 +554,8 @@ originalTableScriptHelper = None
 original_set_selection = None
 def preCaretMovementScriptHelper(self, gesture,unit, direction=None,posConstant=textInfos.POSITION_SELECTION, *args, **kwargs):
     try:
-        oldSelection = self.selection
+        # Probe that a selection exists at all; the value itself is not needed.
+        getattr(self, "selection")
     except Exception:
         originalCaretMovementScriptHelper(self, gesture, unit, direction, posConstant, *args, **kwargs)
         return
@@ -617,7 +617,8 @@ def preQuickNavScript(self,gesture, itemType, direction, errorMessage, readUnit,
 
 def preTableScriptHelper(self, *args, **kwargs):
     try:
-        oldSelection = self.selection
+        # Probe that a selection exists at all; the value itself is not needed.
+        getattr(self, "selection")
     except Exception:
         return originalTableScriptHelper(self, *args, **kwargs)
     result = originalTableScriptHelper(self, *args, **kwargs)
@@ -1175,7 +1176,7 @@ class BrowserNavMixin:
                         if p2 is not None:
                             mylog("p2 is not None")
                             (k2, g2) = p2
-                            if k2 != str:
+                            if k2 is not str:
                                 raise Exception("Corrupted order of format fields!")
                             newFields.extend(list(g2)[::-1])
                             mylog("After extending g2")
@@ -1343,7 +1344,7 @@ class BrowserNavMixin:
             kbdControlA.send()
             text = self.getSelection()
             kbdControlHome.send()
-        except NoSelectionError as e:
+        except NoSelectionError:
             self.endInjectingKeystrokes()
             core.callLater(
                 100,
@@ -1590,7 +1591,7 @@ class BrowserNavMixin:
         self.restoreKeyboardState()
         try:
             self.clipboardBackup = api.getClipData()
-        except OSError as e:
+        except OSError:
             core.callLater(
                 100,
                 speech.speak,

@@ -19,6 +19,7 @@ class TestUpdateChecker(unittest.TestCase):
             functions=(
                 "parse_version",
                 "_parse_checksum",
+                "_require_checksum",
                 "_sha256_of_file",
                 "_find_asset",
                 "_find_checksum_asset",
@@ -30,7 +31,12 @@ class TestUpdateChecker(unittest.TestCase):
                 "MAX_DOWNLOAD_BYTES",
                 "_MANIFEST_VERSION_RE",
             ),
-            extra_globals={"hashlib": hashlib, "os": os, "re": __import__("re")},
+            extra_globals={
+                "hashlib": hashlib,
+                "os": os,
+                "re": __import__("re"),
+                "_": lambda message: message,
+            },
         )
 
     def test_parse_version_is_numeric(self):
@@ -88,7 +94,17 @@ class TestUpdateChecker(unittest.TestCase):
             "https://example.invalid/sum",
         )
 
-    def test_older_release_without_checksum_is_tolerated(self):
+    def test_checksum_is_required_before_any_install(self):
+        require = self.namespace["_require_checksum"]
+        digest = "c" * 64
+        self.assertEqual(require(digest), digest)
+        self.assertEqual(require(digest.upper()), digest)
+        for missing in (None, ""):
+            with self.subTest(value=missing):
+                with self.assertRaises(ValueError):
+                    require(missing)
+
+    def test_older_release_without_a_checksum_asset_has_no_checksum_url(self):
         release = {
             "assets": [
                 {"name": "x.nvda-addon", "browser_download_url": "https://example.invalid/pkg"}

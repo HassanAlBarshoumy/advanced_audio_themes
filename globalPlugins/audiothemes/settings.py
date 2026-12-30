@@ -11,6 +11,7 @@ import threading
 import zipfile
 import logging
 import time as _time
+from typing import ClassVar
 
 import controlTypes
 import config
@@ -91,6 +92,54 @@ def _play_preview_audio(path):
             player.play_file(path)
     except Exception as e:
         logging.getLogger("audiothemes").error(f"AudioThemes Error: {e}", exc_info=True)
+
+
+_AccessibleBase = getattr(wx, "Accessible", None)
+
+if _AccessibleBase is not None:
+
+    class _FormattedSliderAccessible(_AccessibleBase):
+        """Report a slider's real value instead of its raw 0-100 step.
+
+        A screen reader announces the slider position (e.g. "20") from the
+        accessible value. The value the user actually set lives in a separate
+        StaticText that is never spoken while adjusting, so this override
+        returns the same formatted text the label shows (e.g. "0.020" or
+        "3 dB").
+        """
+
+        def __init__(self, window, formatter):
+            super().__init__(window)
+            self._formatter = formatter
+
+        def GetValue(self, childId):
+            if childId != 0:
+                return (wx.ACC_NOT_IMPLEMENTED, "")
+            try:
+                return (wx.ACC_OK, self._formatter())
+            except Exception:
+                log.debug("AudioThemes: could not format a slider value", exc_info=True)
+                return (wx.ACC_NOT_IMPLEMENTED, "")
+
+else:
+    # wxWidgets built without USE_ACCESSIBILITY: keep the raw numeric value.
+    _FormattedSliderAccessible = None
+
+
+def _announce_slider_value(slider, formatter):
+    """Make a slider speak its real value (units included) while adjusting."""
+    if _FormattedSliderAccessible is None:
+        return
+    try:
+        accessible = _FormattedSliderAccessible(slider, formatter)
+        # SetAccessible hands the object to wxWidgets, which deletes it with
+        # the window. The Python overrides (GetValue) live in the Python
+        # object though, so it must stay referenced while the window lives;
+        # otherwise a screen reader call would reach a freed Python object.
+        slider._audiothemes_accessible = accessible
+        slider.SetAccessible(accessible)
+    except Exception:
+        log.debug("AudioThemes: could not attach the slider value formatter", exc_info=True)
 
 
 class DummyEvent:
@@ -174,7 +223,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.notebook.AddPage(self.generalPage, _("General"))
 
         # Tab 1.5: Audio Engine Settings
-        self.audioEnginePage = wx.Panel(self.notebook)
+        # Scrolled, because this is the longest tab: with a large font or a
+        # small screen the last group would otherwise be cut off with no way
+        # to reach it.
+        self.audioEnginePage = wx.ScrolledWindow(
+            self.notebook, style=wx.VSCROLL | wx.TAB_TRAVERSAL
+        )
+        self.audioEnginePage.SetScrollRate(0, 20)
         self.setupAudioEnginePage(self.audioEnginePage)
         self.notebook.AddPage(self.audioEnginePage, _("Audio Engine"))
 
@@ -789,12 +844,17 @@ class AudioThemesSettingsPanel(SettingsPanel):
         trimSizer = wx.BoxSizer(wx.HORIZONTAL)
         trimThresholdLabel = wx.StaticText(page, -1, _("Threshold:"))
         self.trimThresholdSlider = wx.Slider(page, -1, minValue=0, maxValue=100, name=_("Trim silence threshold"))
-        self.trimThresholdValueLabel = wx.StaticText(page, -1, "0.01")
+        self.trimThresholdValueLabel = wx.StaticText(page, -1, "")
         trimSizer.Add(trimThresholdLabel, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
         trimSizer.Add(self.trimThresholdSlider, 1, wx.EXPAND | wx.ALL, 5)
         trimSizer.Add(self.trimThresholdValueLabel, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
         engineSizer.Add(trimSizer, 0, wx.EXPAND)
+        self.trimSilenceCheckbox.Bind(wx.EVT_CHECKBOX, self._on_trim_silence_changed)
         self.trimThresholdSlider.Bind(wx.EVT_SLIDER, self._onTrimThresholdChanged)
+        _announce_slider_value(
+            self.trimThresholdSlider,
+            lambda: self._format_trim_threshold(self.trimThresholdSlider.GetValue()),
+        )
 
         # Noise Gate
         noiseBox = wx.StaticBox(page, -1, _("Noise Gate"))
@@ -806,7 +866,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         ngThreshSizer = wx.BoxSizer(wx.HORIZONTAL)
         ngThreshLabel = wx.StaticText(page, -1, _("Threshold:"))
         self.noiseThresholdSlider = wx.Slider(page, -1, minValue=1, maxValue=100, name=_("Noise gate threshold"))
-        self.noiseThresholdValueLabel = wx.StaticText(page, -1, "0.02")
+        self.noiseThresholdValueLabel = wx.StaticText(page, -1, "")
         ngThreshSizer.Add(ngThreshLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         ngThreshSizer.Add(self.noiseThresholdSlider, 1, wx.EXPAND | wx.ALL, 5)
         ngThreshSizer.Add(self.noiseThresholdValueLabel, 0, wx.ALIGN_CENTER_VERTICAL, 5)
@@ -814,8 +874,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
         ngAttackSizer = wx.BoxSizer(wx.HORIZONTAL)
         ngAttackLabel = wx.StaticText(page, -1, _("Attack (ms):"))
-        self.noiseAttackSlider = wx.Slider(page, -1, minValue=1, maxValue=100, name=_("Noise gate attack"))
-        self.noiseAttackValueLabel = wx.StaticText(page, -1, "5")
+        # The config spec allows 0 ms, so the slider must not start at 1.
+        self.noiseAttackSlider = wx.Slider(page, -1, minValue=0, maxValue=100, name=_("Noise gate attack"))
+        self.noiseAttackValueLabel = wx.StaticText(page, -1, "")
         ngAttackSizer.Add(ngAttackLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         ngAttackSizer.Add(self.noiseAttackSlider, 1, wx.EXPAND | wx.ALL, 5)
         ngAttackSizer.Add(self.noiseAttackValueLabel, 0, wx.ALIGN_CENTER_VERTICAL, 5)
@@ -823,8 +884,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
         ngReleaseSizer = wx.BoxSizer(wx.HORIZONTAL)
         ngReleaseLabel = wx.StaticText(page, -1, _("Release (ms):"))
-        self.noiseReleaseSlider = wx.Slider(page, -1, minValue=1, maxValue=500, name=_("Noise gate release"))
-        self.noiseReleaseValueLabel = wx.StaticText(page, -1, "50")
+        self.noiseReleaseSlider = wx.Slider(page, -1, minValue=0, maxValue=500, name=_("Noise gate release"))
+        self.noiseReleaseValueLabel = wx.StaticText(page, -1, "")
         ngReleaseSizer.Add(ngReleaseLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         ngReleaseSizer.Add(self.noiseReleaseSlider, 1, wx.EXPAND | wx.ALL, 5)
         ngReleaseSizer.Add(self.noiseReleaseValueLabel, 0, wx.ALIGN_CENTER_VERTICAL, 5)
@@ -834,6 +895,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.noiseThresholdSlider.Bind(wx.EVT_SLIDER, self._on_noise_threshold_changed)
         self.noiseAttackSlider.Bind(wx.EVT_SLIDER, self._on_noise_attack_changed)
         self.noiseReleaseSlider.Bind(wx.EVT_SLIDER, self._on_noise_release_changed)
+        _announce_slider_value(
+            self.noiseThresholdSlider,
+            lambda: self._format_noise_threshold(self.noiseThresholdSlider.GetValue()),
+        )
+        _announce_slider_value(
+            self.noiseAttackSlider,
+            lambda: self._format_milliseconds(self.noiseAttackSlider.GetValue()),
+        )
+        _announce_slider_value(
+            self.noiseReleaseSlider,
+            lambda: self._format_milliseconds(self.noiseReleaseSlider.GetValue()),
+        )
 
         engineSizer.Add(noiseSizer, 0, wx.EXPAND | wx.ALL, 5)
 
@@ -847,7 +920,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         bassGainSizer = wx.BoxSizer(wx.HORIZONTAL)
         bassGainLabel = wx.StaticText(page, -1, _("Gain (dB):"))
         self.bassGainSlider = wx.Slider(page, -1, minValue=0, maxValue=12, name=_("Bass boost gain"))
-        self.bassGainValueLabel = wx.StaticText(page, -1, "3 dB")
+        self.bassGainValueLabel = wx.StaticText(page, -1, "")
         bassGainSizer.Add(bassGainLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         bassGainSizer.Add(self.bassGainSlider, 1, wx.EXPAND | wx.ALL, 5)
         bassGainSizer.Add(self.bassGainValueLabel, 0, wx.ALIGN_CENTER_VERTICAL, 5)
@@ -856,7 +929,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         bassCutSizer = wx.BoxSizer(wx.HORIZONTAL)
         bassCutLabel = wx.StaticText(page, -1, _("Cutoff (Hz):"))
         self.bassCutoffSlider = wx.Slider(page, -1, minValue=50, maxValue=500, name=_("Bass boost cutoff"))
-        self.bassCutoffValueLabel = wx.StaticText(page, -1, "200 Hz")
+        self.bassCutoffValueLabel = wx.StaticText(page, -1, "")
         bassCutSizer.Add(bassCutLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         bassCutSizer.Add(self.bassCutoffSlider, 1, wx.EXPAND | wx.ALL, 5)
         bassCutSizer.Add(self.bassCutoffValueLabel, 0, wx.ALIGN_CENTER_VERTICAL, 5)
@@ -865,6 +938,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.bassBoostCheckbox.Bind(wx.EVT_CHECKBOX, self._on_bass_boost_changed)
         self.bassGainSlider.Bind(wx.EVT_SLIDER, self._on_bass_gain_changed)
         self.bassCutoffSlider.Bind(wx.EVT_SLIDER, self._on_bass_cutoff_changed)
+        _announce_slider_value(
+            self.bassGainSlider,
+            lambda: self._format_decibels(self.bassGainSlider.GetValue()),
+        )
+        _announce_slider_value(
+            self.bassCutoffSlider,
+            lambda: self._format_hertz(self.bassCutoffSlider.GetValue()),
+        )
 
         engineSizer.Add(bassSizer, 0, wx.EXPAND | wx.ALL, 5)
 
@@ -890,12 +971,16 @@ class AudioThemesSettingsPanel(SettingsPanel):
         rangeSizer = wx.BoxSizer(wx.HORIZONTAL)
         rangeLabel = wx.StaticText(page, -1, _("Pan Range:"))
         self.progressPanRangeSlider = wx.Slider(page, -1, minValue=45, maxValue=180, name=_("Progress pan range"))
-        self.progressPanRangeValueLabel = wx.StaticText(page, -1, "180\xb0")
+        self.progressPanRangeValueLabel = wx.StaticText(page, -1, "")
         rangeSizer.Add(rangeLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         rangeSizer.Add(self.progressPanRangeSlider, 1, wx.EXPAND | wx.ALL, 5)
         rangeSizer.Add(self.progressPanRangeValueLabel, 0, wx.ALIGN_CENTER_VERTICAL, 5)
         progressSizer.Add(rangeSizer, 0, wx.EXPAND)
         self.progressPanRangeSlider.Bind(wx.EVT_SLIDER, self._onProgressRangeChanged)
+        _announce_slider_value(
+            self.progressPanRangeSlider,
+            lambda: self._format_degrees(self.progressPanRangeSlider.GetValue()),
+        )
 
         self.progressPitchShiftCheckbox = wx.CheckBox(page, -1, _("Pitch shift with progress (higher pitch = more progress)"))
         progressSizer.Add(self.progressPitchShiftCheckbox, 0, wx.ALL, 5)
@@ -903,6 +988,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
         engineSizer.Add(progressSizer, 0, wx.EXPAND | wx.ALL, 5)
 
         page.SetSizer(engineSizer)
+        self._refresh_audio_engine_values()
+        if isinstance(page, wx.ScrolledWindow):
+            # A scrolled window takes its best height from this minimum size
+            # (wxWidgets ignores the huge content height on purpose), so
+            # without it the whole settings dialog could collapse to a strip.
+            page.SetMinSize((400, 300))
+            page.FitInside()
 
     def setupAudioFormatsPage(self, page):
         """Tab: Audio Formats and FFmpeg configuration."""
@@ -951,7 +1043,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             "Conversion permanently rewrites such files to WAV or FLAC inside\n"
             "their theme folder, so FFmpeg is no longer needed for them.\n"
             "FFmpeg is still required to decode the source during conversion.\n"
-            "Download size: ~50MB, extracted: ~12MB."
+            "Download size: ~110 MB; only ffmpeg.exe is kept."
         ))
         sizer.Add(infoText, 0, wx.ALL, 5)
 
@@ -1021,18 +1113,53 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def _threshold_to_slider(self, val):
         return int(round(val / 0.5 * 100))
 
-    def _onTrimThresholdChanged(self, event):
-        val = self.trimThresholdSlider.GetValue()
-        threshold = self._slider_to_threshold(val)
+    # ── slider value text (the label and the screen reader say the same) ─
+
+    def _format_trim_threshold(self, slider_value):
+        threshold = self._slider_to_threshold(slider_value)
         if threshold == 0:
-            self.trimThresholdValueLabel.SetLabel(_("0 (off)"))
-        else:
-            self.trimThresholdValueLabel.SetLabel(f"{threshold:.3f}")
-        self.trimThresholdSlider.Enable(self.trimSilenceCheckbox.GetValue())
+            return _("0 (off)")
+        return f"{threshold:.3f}"
+
+    def _format_noise_threshold(self, slider_value):
+        return "%.3f" % self._slider_to_noise_threshold(slider_value)
+
+    def _format_milliseconds(self, value):
+        return "%d ms" % value
+
+    def _format_decibels(self, value):
+        return _("%d dB") % value
+
+    def _format_hertz(self, value):
+        return _("%d Hz") % value
+
+    def _format_degrees(self, value):
+        return "%d\u00b0" % value
+
+    def _refresh_audio_engine_values(self):
+        """Fill every value label from its slider; used before the first paint."""
+        self._onTrimThresholdChanged(None)
+        self._on_noise_threshold_changed(None)
+        self._on_noise_attack_changed(None)
+        self._on_noise_release_changed(None)
+        self._on_bass_gain_changed(None)
+        self._on_bass_cutoff_changed(None)
+        self._onProgressRangeChanged(None)
+
+    def _on_trim_silence_changed(self, event):
+        enabled = self.trimSilenceCheckbox.GetValue()
+        self.trimThresholdSlider.Enable(enabled)
+        self.trimThresholdValueLabel.Enable(enabled)
+
+    def _onTrimThresholdChanged(self, event):
+        self.trimThresholdValueLabel.SetLabel(
+            self._format_trim_threshold(self.trimThresholdSlider.GetValue())
+        )
 
     def _onProgressRangeChanged(self, event):
-        val = self.progressPanRangeSlider.GetValue()
-        self.progressPanRangeValueLabel.SetLabel(_("%d\xb0") % val)
+        self.progressPanRangeValueLabel.SetLabel(
+            self._format_degrees(self.progressPanRangeSlider.GetValue())
+        )
 
     # ── Noise Gate event handlers ──────────────────────────────────────
 
@@ -1044,36 +1171,84 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
     def _on_noise_gate_changed(self, event):
         enabled = self.noiseGateCheckbox.GetValue()
-        self.noiseThresholdSlider.Enable(enabled)
-        self.noiseAttackSlider.Enable(enabled)
-        self.noiseReleaseSlider.Enable(enabled)
+        for control in (
+            self.noiseThresholdSlider,
+            self.noiseThresholdValueLabel,
+            self.noiseAttackSlider,
+            self.noiseAttackValueLabel,
+            self.noiseReleaseSlider,
+            self.noiseReleaseValueLabel,
+        ):
+            control.Enable(enabled)
 
     def _on_noise_threshold_changed(self, event):
-        val = self._slider_to_noise_threshold(self.noiseThresholdSlider.GetValue())
-        self.noiseThresholdValueLabel.SetLabel("%.3f" % val)
+        self.noiseThresholdValueLabel.SetLabel(
+            self._format_noise_threshold(self.noiseThresholdSlider.GetValue())
+        )
 
     def _on_noise_attack_changed(self, event):
-        val = self.noiseAttackSlider.GetValue()
-        self.noiseAttackValueLabel.SetLabel("%d" % val)
+        self.noiseAttackValueLabel.SetLabel(
+            self._format_milliseconds(self.noiseAttackSlider.GetValue())
+        )
 
     def _on_noise_release_changed(self, event):
-        val = self.noiseReleaseSlider.GetValue()
-        self.noiseReleaseValueLabel.SetLabel("%d" % val)
+        self.noiseReleaseValueLabel.SetLabel(
+            self._format_milliseconds(self.noiseReleaseSlider.GetValue())
+        )
 
     # ── Bass Boost event handlers ──────────────────────────────────────
 
     def _on_bass_boost_changed(self, event):
         enabled = self.bassBoostCheckbox.GetValue()
-        self.bassGainSlider.Enable(enabled)
-        self.bassCutoffSlider.Enable(enabled)
+        for control in (
+            self.bassGainSlider,
+            self.bassGainValueLabel,
+            self.bassCutoffSlider,
+            self.bassCutoffValueLabel,
+        ):
+            control.Enable(enabled)
 
     def _on_bass_gain_changed(self, event):
-        val = self.bassGainSlider.GetValue()
-        self.bassGainValueLabel.SetLabel(_("%d dB") % val)
+        self.bassGainValueLabel.SetLabel(
+            self._format_decibels(self.bassGainSlider.GetValue())
+        )
 
     def _on_bass_cutoff_changed(self, event):
-        val = self.bassCutoffSlider.GetValue()
-        self.bassCutoffValueLabel.SetLabel(_("%d Hz") % val)
+        self.bassCutoffValueLabel.SetLabel(
+            self._format_hertz(self.bassCutoffSlider.GetValue())
+        )
+
+    # ── keep stored values the user never edited ───────────────────────
+
+    def _trim_threshold_for_save(self):
+        """Return the trim threshold to store, without silently rewriting it.
+
+        The slider only spans 0..0.5, so a larger stored value appears at the
+        slider's end. Writing the clamped number back would change a setting
+        the user never touched, so the original value is kept as long as the
+        slider still sits exactly where it was loaded.
+        """
+        slider_value = self.trimThresholdSlider.GetValue()
+        loaded_slider = getattr(self, "_trim_threshold_slider_at_load", None)
+        if loaded_slider is not None and slider_value == loaded_slider:
+            return getattr(
+                self,
+                "_trim_threshold_loaded",
+                self._slider_to_threshold(slider_value),
+            )
+        return self._slider_to_threshold(slider_value)
+
+    def _noise_threshold_for_save(self):
+        """Same protection for the noise gate threshold (slider spans 0.001..0.1)."""
+        slider_value = self.noiseThresholdSlider.GetValue()
+        loaded_slider = getattr(self, "_noise_threshold_slider_at_load", None)
+        if loaded_slider is not None and slider_value == loaded_slider:
+            return getattr(
+                self,
+                "_noise_threshold_loaded",
+                self._slider_to_noise_threshold(slider_value),
+            )
+        return self._slider_to_noise_threshold(slider_value)
 
     def setupSpeechOrderPage(self, page):
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -2254,17 +2429,21 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 trim_threshold = float(trim_threshold)
             except ValueError:
                 trim_threshold = 0.01
-        slider_val = self._threshold_to_slider(float(trim_threshold))
+        self._trim_threshold_loaded = float(trim_threshold)
+        slider_val = self._threshold_to_slider(self._trim_threshold_loaded)
         self.trimThresholdSlider.SetValue(slider_val)
+        # Remembered so saving never writes back a clamped (changed) value.
+        self._trim_threshold_slider_at_load = self.trimThresholdSlider.GetValue()
         self._onTrimThresholdChanged(None)
-        self.trimThresholdSlider.Enable(self.trimSilenceCheckbox.GetValue())
-        self.trimThresholdValueLabel.Enable(self.trimSilenceCheckbox.GetValue())
+        self._on_trim_silence_changed(None)
         self.noiseGateCheckbox.SetValue(_b(unspoken_conf.get("NoiseGate", False)))
         try:
             ng_threshold = float(unspoken_conf.get("NoiseGateThreshold", 0.02))
         except (ValueError, TypeError):
             ng_threshold = 0.02
+        self._noise_threshold_loaded = ng_threshold
         self.noiseThresholdSlider.SetValue(self._noise_threshold_to_slider(ng_threshold))
+        self._noise_threshold_slider_at_load = self.noiseThresholdSlider.GetValue()
         self._on_noise_threshold_changed(None)
         try:
             ng_attack = int(unspoken_conf.get("NoiseGateAttack", 5))
@@ -3137,10 +3316,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
         _wcfg("unspoken", "SmoothEnvelope", self.smoothEnvelopeCheckbox.GetValue())
         _wcfg("unspoken", "SmoothPanning", self.smoothPanningCheckbox.GetValue())
         _wcfg("unspoken", "TrimSilence", self.trimSilenceCheckbox.GetValue())
-        slider_val = self.trimThresholdSlider.GetValue()
-        _wcfg("unspoken", "TrimSilenceThreshold", self._slider_to_threshold(slider_val))
+        _wcfg("unspoken", "TrimSilenceThreshold", self._trim_threshold_for_save())
         _wcfg("unspoken", "NoiseGate", self.noiseGateCheckbox.GetValue())
-        _wcfg("unspoken", "NoiseGateThreshold", self._slider_to_noise_threshold(self.noiseThresholdSlider.GetValue()))
+        _wcfg("unspoken", "NoiseGateThreshold", self._noise_threshold_for_save())
         _wcfg("unspoken", "NoiseGateAttack", self.noiseAttackSlider.GetValue())
         _wcfg("unspoken", "NoiseGateRelease", self.noiseReleaseSlider.GetValue())
         _wcfg("unspoken", "BassBoost", self.bassBoostCheckbox.GetValue())
@@ -3560,7 +3738,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
 
 class DuckingCategoriesDialog(wx.Dialog):
-    CATEGORIES = [
+    CATEGORIES: ClassVar[list] = [
         ("theme_sounds", _("Theme sounds (roles, states, focus)")),
         ("typing_sounds", _("Typing sounds")),
         ("earcons", _("Phonetic punctuation earcons (Alt+P)")),
@@ -3609,7 +3787,7 @@ class DuckingCategoriesDialog(wx.Dialog):
 
 
 class SuppressCategoriesDialog(wx.Dialog):
-    CATEGORIES = [
+    CATEGORIES: ClassVar[list] = [
         ("theme_sounds", _("Theme sounds (roles, states, focus)")),
         ("typing_sounds", _("Typing sounds")),
         ("earcons", _("Phonetic punctuation earcons (Alt+P)")),

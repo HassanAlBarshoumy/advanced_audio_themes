@@ -1904,6 +1904,21 @@ msgstr "文本正则表达式"
 msgid "TextNav error: Infinite loop"
 msgstr "TextNav 错误：无限循环"
 
+msgid "The FFmpeg archive is larger than the allowed size."
+msgstr "FFmpeg 压缩包大于允许的大小。"
+
+msgid "The FFmpeg download address is not HTTPS."
+msgstr "FFmpeg 下载地址不是 HTTPS。"
+
+msgid "The downloaded FFmpeg archive failed its integrity check."
+msgstr "下载的 FFmpeg 压缩包未通过完整性校验。"
+
+msgid "The extracted ffmpeg.exe is not a valid Windows program."
+msgstr "解压出的 ffmpeg.exe 不是有效的 Windows 程序。"
+
+msgid "The published FFmpeg checksum could not be read, so the download was refused."
+msgstr "无法读取已发布的 FFmpeg 校验值，因此下载被拒绝。"
+
 msgid "Theme Author"
 msgstr "主题作者"
 
@@ -1946,6 +1961,9 @@ msgid ""
 msgstr ""
 "This package contains audio themes.\n"
 "Do you want to overwrite existing themes with the same name?"
+
+msgid "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source."
+msgstr "此版本未发布校验值，因此无法验证更新，也不会安装它。\n\n如果你信任来源，请从发布页面手动下载。"
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "此网站是另一个现有网站 %s 的副本"
@@ -3988,5 +4006,5 @@ msgstr ""
 msgid "This theme has an invalid download link."
 msgstr ""
 
-msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~50MB, extracted: ~12MB."
+msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
 msgstr ""

@@ -1796,6 +1796,21 @@ msgstr ""
 msgid "TextNav error: Infinite loop"
 msgstr ""
 
+msgid "The FFmpeg archive is larger than the allowed size."
+msgstr ""
+
+msgid "The FFmpeg download address is not HTTPS."
+msgstr ""
+
+msgid "The downloaded FFmpeg archive failed its integrity check."
+msgstr ""
+
+msgid "The extracted ffmpeg.exe is not a valid Windows program."
+msgstr ""
+
+msgid "The published FFmpeg checksum could not be read, so the download was refused."
+msgstr ""
+
 msgid "Theme Author"
 msgstr ""
 
@@ -1832,6 +1847,9 @@ msgstr ""
 msgid ""
 "This package contains audio themes.\n"
 "Do you want to overwrite existing themes with the same name?"
+msgstr ""
+
+msgid "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source."
 msgstr ""
 
 msgid "This site is a duplicate of another existing site %s"
@@ -3782,5 +3800,5 @@ msgstr ""
 msgid "This theme has an invalid download link."
 msgstr ""
 
-msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~50MB, extracted: ~12MB."
+msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
 msgstr ""

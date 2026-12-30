@@ -1,4 +1,4 @@
-# Erweiterte Audio-Themes (Advanced Audio Themes)
+﻿# Erweiterte Audio-Themes (Advanced Audio Themes)
 
 Dieses Add-on bietet ein immersives Audio-Erlebnis für Nutzer des NVDA-Screenreaders, indem es Klänge für verschiedene UI-Ereignisse abspielt. Es ermöglicht die Erstellung, Installation und Anpassung von Audio-Themes, was das akustische Feedback der Benutzeroberfläche verbessert.
 
@@ -304,7 +304,7 @@ In dieses Add-on ist eine Reihe hochgradig erweiterter Funktionen integriert, di
 
 ## Compatibility & Requirements
 - **NVDA Version:** Requires NVDA 2026.1.0 or later.
-- **Last Tested NVDA Version:** 2026.2.0
+- **Last Tested NVDA Version:** 2027.1.0
 - **Operating System:** Windows 10 or Windows 11.
 
 ## Source Code & Repository

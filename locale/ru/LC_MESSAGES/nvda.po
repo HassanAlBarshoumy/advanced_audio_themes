@@ -1921,6 +1921,21 @@ msgstr "Текстовые регулярные выражения"
 msgid "TextNav error: Infinite loop"
 msgstr "Ошибка TextNav: бесконечный цикл"
 
+msgid "The FFmpeg archive is larger than the allowed size."
+msgstr "Архив FFmpeg больше допустимого размера."
+
+msgid "The FFmpeg download address is not HTTPS."
+msgstr "Адрес загрузки FFmpeg не использует HTTPS."
+
+msgid "The downloaded FFmpeg archive failed its integrity check."
+msgstr "Загруженный архив FFmpeg не прошёл проверку целостности."
+
+msgid "The extracted ffmpeg.exe is not a valid Windows program."
+msgstr "Извлечённый файл ffmpeg.exe не является допустимой программой Windows."
+
+msgid "The published FFmpeg checksum could not be read, so the download was refused."
+msgstr "Опубликованная контрольная сумма FFmpeg не была прочитана, поэтому загрузка отклонена."
+
 msgid "Theme Author"
 msgstr "Автор темы"
 
@@ -1963,6 +1978,9 @@ msgid ""
 msgstr ""
 "This package contains audio themes.\n"
 "Do you want to overwrite existing themes with the same name?"
+
+msgid "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source."
+msgstr "В этом выпуске не опубликована контрольная сумма, поэтому обновление нельзя проверить, и оно не будет установлено.\n\nЗагрузите его вручную со страницы выпуска, если доверяете источнику."
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "Этот сайт является дубликатом другого существующего сайта %s"
@@ -4025,5 +4043,5 @@ msgstr ""
 msgid "This theme has an invalid download link."
 msgstr ""
 
-msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~50MB, extracted: ~12MB."
+msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
 msgstr ""

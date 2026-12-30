@@ -3,11 +3,43 @@
 # ``_`` is injected at runtime by ``addonHandler.initTranslation()`` in every
 # module of an NVDA add-on, so F821 (undefined name) is silenced for it; the
 # other F82x checks (F822, F823) stay active.
+#
+# The selected rules are the ones that catch real defects here: dead code,
+# wrong default arguments, dead comparisons, mutable class state, exceptions
+# raised without a cause, and loop variables silently overwritten.
+#
+# Deliberately NOT enabled, with the reason:
+#   - F403 / F405: this add-on follows NVDA's own ``from x import *`` style in
+#     several modules (hundreds of hits); the rule would drown the signal.
+#   - PLW0603: ``global`` is the established pattern for NVDA's module-level
+#     caches and settings singletons.
+#   - RUF001 / RUF003: the "ambiguous unicode" hits are intentional Arabic text
+#     and emoji, not mistakes.
+#   - E701, E731, E741, RUF059: purely cosmetic (one-line blocks, lambdas,
+#     loop variable names, unused unpacked names).
 
 exclude = [".gitnexus", "pywinsdk", "__pycache__", ".claude", ".git"]
 
 [lint]
-select = ["E9", "F63", "F7", "F82"]
+select = [
+    "E9",      # syntax errors
+    "F63",     # invalid print/assert syntax
+    "F7",      # statements that have no effect (F701, F702, ...)
+    "F82",     # undefined / redefined names
+    "F401",    # unused import
+    "F811",    # redefinition of an unused name
+    "F841",    # local variable assigned but never used
+    "E712",    # comparison to True/False
+    "E721",    # type comparison with == instead of isinstance/is
+    "B006",    # mutable default argument
+    "B008",    # function call in a default argument
+    "B018",    # useless expression
+    "B019",    # cached method on a class (self retention)
+    "B023",    # function definition does not bind a loop variable
+    "B904",    # raise without ``from`` inside an except block
+    "PLW2901", # loop variable overwritten inside the loop body
+    "RUF012",  # mutable class attribute that should be ClassVar
+]
 
 [lint.per-file-ignores]
 "*.py" = ["F821"]

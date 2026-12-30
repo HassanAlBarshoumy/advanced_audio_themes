@@ -1,4 +1,4 @@
-# Продвинутые Аудио Темы (Advanced Audio Themes)
+﻿# Продвинутые Аудио Темы (Advanced Audio Themes)
 
 Это дополнение обеспечивает захватывающий звуковой опыт для пользователей программы чтения экрана NVDA, воспроизводя звуки для различных событий пользовательского интерфейса. Оно позволяет создавать, устанавливать и настраивать аудио темы, улучшая звуковую обратную связь от интерфейса.
 
@@ -274,7 +274,7 @@
 
 ## Compatibility & Requirements
 - **NVDA Version:** Requires NVDA 2026.1.0 or later.
-- **Last Tested NVDA Version:** 2026.2.0
+- **Last Tested NVDA Version:** 2027.1.0
 - **Operating System:** Windows 10 or Windows 11.
 
 ## Source Code & Repository

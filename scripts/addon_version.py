@@ -25,6 +25,7 @@ BUILD_VARS_PATH = os.path.join(ROOT_DIR, "buildVars.py")
 MANIFEST_VERSION_RE = re.compile(rb"(?m)^(version\s*=\s*)([^\r\n]*?)(\r?\n)")
 MANIFEST_LAST_TESTED_RE = re.compile(rb"(?m)^(lastTestedNVDAVersion\s*=\s*)([^\r\n]*?)(\r?\n)")
 BUILD_VARS_VERSION_RE = re.compile(rb'("addon_version"\s*:\s*")([^"]*)(")')
+BUILD_VARS_LAST_TESTED_RE = re.compile(rb'("addon_lastTestedNVDAVersion"\s*:\s*")([^"]*)(")')
 VERSION_RE = re.compile(r"^\d+(?:\.\d+)*$")
 
 USAGE = "usage: addon_version.py {show|check|set <version>|bump major|minor|patch|set-last-tested <version>}"
@@ -115,6 +116,7 @@ def command_bump(part):
 def command_set_last_tested(new_version):
 	check_version_format(new_version, "NVDA version")
 	replace_value(MANIFEST_PATH, MANIFEST_LAST_TESTED_RE, new_version, "the lastTestedNVDAVersion line")
+	replace_value(BUILD_VARS_PATH, BUILD_VARS_LAST_TESTED_RE, new_version, "the addon_lastTestedNVDAVersion entry")
 	print("lastTestedNVDAVersion set to %s" % new_version)
 	return 0
 

@@ -1,4 +1,4 @@
-# Advanced Audio Themes
+﻿# Advanced Audio Themes
 
 This add-on provides an immersive audio experience for NVDA screen reader users by playing sounds for various UI events. It allows for the creation, installation, and customization of audio themes, enhancing the auditory feedback from the user interface.
 
@@ -108,7 +108,7 @@ Simulates environmental acoustics to make sounds feel like they are played in a 
 
 #### 4. Audio Formats Tab
 - **Use FFmpeg:** Enables support for compressed audio formats like MP3, FLAC, M4A, and OGG.
-- **FFmpeg Status:** Shows if FFmpeg is installed. If not, a button is provided to automatically download and extract it (~12MB).
+- **FFmpeg Status:** Shows if FFmpeg is installed. If not, a button is provided to automatically download and extract it (~110MB).
 
 #### 5. Earcons & Speech Rules Tab
 A powerful rules engine for phonetic pronunciation and custom state sounds.
@@ -347,7 +347,7 @@ The 27 modes are split into two groups: **text modes** (navigate by reading unit
 
 ## Compatibility & Requirements
 - **NVDA Version:** Requires NVDA 2024.1.0 or later.
-- **Last Tested NVDA Version:** 2026.2.0
+- **Last Tested NVDA Version:** 2027.1.0
 - **Operating System:** Windows 10 or Windows 11.
 
 ## Source Code & Repository

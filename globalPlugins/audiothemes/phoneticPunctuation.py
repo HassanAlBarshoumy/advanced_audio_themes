@@ -1018,7 +1018,8 @@ def postProcessSynchronousCommands(speechSequence, symbolLevel):
     hasNonEmptyString = False
     newSequence = []
     excludeIndices = set()
-    for i, command in enumerate(speechSequence):
+    for i, item in enumerate(speechSequence):
+        command = item
         if i in excludeIndices:
             continue
         if isinstance(command, PpSynchronousCommand):
@@ -1116,7 +1117,8 @@ def fixProsodyCommands(sequence):
         if not has_prosody:
             return sequence
         result = []
-        for _i, command in enumerate(sequence):
+        for _i, item in enumerate(sequence):
+            command = item
             if isinstance(command, speech.commands.BaseProsodyCommand):
                 cls = type(command)
                 if command._multiplier != 1:

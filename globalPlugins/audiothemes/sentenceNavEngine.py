@@ -23,6 +23,7 @@ import NVDAHelper
 from NVDAObjects.window import winword
 import operator
 import re
+from typing import ClassVar
 import review
 import vision
 from scriptHandler import script, willSayAllResume
@@ -455,6 +456,7 @@ class SentenceNavMixin:
     Inherit alongside globalPluginHandler.GlobalPlugin.
     """
 
+    @staticmethod
     @functools.lru_cache(maxsize=100)
     def splitParagraphIntoSentences(text, regex):
         result = [m.end() for m in regex.finditer(text)]
@@ -571,7 +573,7 @@ class SentenceNavMixin:
                     return (sentenceStr, startTi, startOffset, endTi, endOffset)
             context.addParagraph(cindex, nextTextInfo)
 
-    styleFields = [
+    styleFields: ClassVar[list] = [
         "level", "font-family", "font-size", "color",
         "background-color", "bold", "italic",
     ]
