@@ -128,6 +128,16 @@ jobs:
         run: |
           python build.py -p windows -t vs2022 -a x64 -c release --minimal -o generate 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log"
+          if ($LASTEXITCODE -ne 0) { throw "configure failed" }
+          # build.py --minimal turns off the interactive tests, the benchmarks,
+          # the samples and the docs, but NOT STEAMAUDIO_BUILD_TESTS: the unit
+          # test executable still builds and links against the implementation
+          # files the patch deletes, so the whole build stops on its unresolved
+          # symbols. Nothing here needs phonon_test; configure again on the same
+          # cache with it off.
+          cmake -S ..\.. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log" -Append
+          if ($LASTEXITCODE -ne 0) { throw "reconfigure with STEAMAUDIO_BUILD_TESTS=FALSE failed" }
 
       - name: Assert the accelerator backends are off
         shell: pwsh
@@ -141,6 +151,7 @@ jobs:
             "STEAMAUDIO_ENABLE_EMBREE" = "FALSE"
             "STEAMAUDIO_ENABLE_RADEONRAYS" = "FALSE"
             "STEAMAUDIO_ENABLE_TRUEAUDIONEXT" = "FALSE"
+            "STEAMAUDIO_BUILD_TESTS" = "FALSE"
           }
           $lines = Get-Content $cache
           foreach ($option in $expected.Keys) {
