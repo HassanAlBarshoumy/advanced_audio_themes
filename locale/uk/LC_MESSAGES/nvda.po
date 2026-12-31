@@ -4027,3 +4027,78 @@ msgstr ""
 "у папці теми, тому FFmpeg для їх відтворення більше не потрібен.\n"
 "Для декодування вихідних файлів під час перетворення FFmpeg усе ще потрібен.\n"
 "Розмір завантаження: близько 50 МБ, після розпакування: близько 12 МБ."
+
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
+msgid "Check your internet connection and try again, or download the theme from the store and try its sounds after installing it."
+msgstr ""
+
+msgid "Check your internet connection and try again. If the problem continues, download the file from the store page in your browser and install it from the Add Audio Theme button."
+msgstr ""
+
+msgid "The FFmpeg archive is larger than the allowed size."
+msgstr ""
+
+msgid "The FFmpeg download address is not HTTPS."
+msgstr ""
+
+msgid "The download failed for an unexpected reason."
+msgstr ""
+
+msgid "The downloaded FFmpeg archive failed its integrity check."
+msgstr ""
+
+msgid "The extracted ffmpeg.exe is not a valid Windows program."
+msgstr ""
+
+msgid "The published FFmpeg checksum could not be read, so the download was refused."
+msgstr ""
+
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The theme package is larger than the allowed size."
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
+
+msgid "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source."
+msgstr ""
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This theme is no longer available in the store."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
+
+msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
+msgstr ""
+
+msgid "and {count} more"
+msgstr ""
