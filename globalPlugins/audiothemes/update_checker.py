@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import Any
+
 import wx
 import hashlib
 import json
@@ -40,7 +44,7 @@ for addon in addonHandler.getAvailableAddons():
         break
 
 
-def _read_manifest_version():
+def _read_manifest_version() -> str | None:
     """Return the version from the shipped manifest.ini, or None.
 
     ``addonHandler`` is the authoritative source, but when the add-on metadata
@@ -68,7 +72,7 @@ if CURRENT_VERSION is None:
     CURRENT_VERSION = _read_manifest_version()
 
 
-def parse_version(v):
+def parse_version(v: str) -> tuple[int, ...]:
     try:
         parts = v.lstrip("v").split(".")
         result = []
@@ -90,14 +94,14 @@ def parse_version(v):
         return (0, 0, 0)
 
 
-def _fetch_json(url):
+def _fetch_json(url: str) -> Any:
     ctx = ssl.create_default_context()
     req = Request(url, headers={"User-Agent": "advanced_audio_themes"})
     resp = urlopen(req, timeout=10, context=ctx)
     return json.loads(resp.read().decode("utf-8"))
 
 
-def _find_asset(data):
+def _find_asset(data: Any) -> str | None:
     assets = data.get("assets", [])
     for asset in assets:
         name = asset.get("name", "")
@@ -106,7 +110,7 @@ def _find_asset(data):
     return None
 
 
-def _find_checksum_asset(data):
+def _find_checksum_asset(data: Any) -> str | None:
     assets = data.get("assets", [])
     for asset in assets:
         name = asset.get("name", "")
@@ -115,7 +119,7 @@ def _find_checksum_asset(data):
     return None
 
 
-def _parse_checksum(text):
+def _parse_checksum(text: str) -> str | None:
     """Return the lower-case SHA-256 digest contained in ``text`` or None.
 
     Accepts the output of ``sha256sum`` (``<digest>  <filename>``) as well as a
@@ -129,7 +133,7 @@ def _parse_checksum(text):
     return match.group(1).lower()
 
 
-def _require_checksum(checksum):
+def _require_checksum(checksum: str | None) -> str:
     """Return a usable SHA-256 digest, or raise when none was published.
 
     The add-on never installs an update it cannot verify, so a missing or
@@ -142,7 +146,7 @@ def _require_checksum(checksum):
     return str(checksum).lower()
 
 
-def _sha256_of_file(path):
+def _sha256_of_file(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -150,14 +154,16 @@ def _sha256_of_file(path):
     return digest.hexdigest()
 
 
-def _fetch_text(url):
+def _fetch_text(url: str) -> str | None:
     ctx = ssl.create_default_context()
     req = Request(url, headers={"User-Agent": "advanced_audio_themes"})
     resp = urlopen(req, timeout=15, context=ctx)
     return resp.read(4096).decode("utf-8", "replace")
 
 
-def get_latest_release(prerelease=False):
+def get_latest_release(
+    prerelease: bool = False,
+) -> tuple[str | None, str | None, str | None, str | None]:
     """Return ``(tag, download_url, html_url, checksum_url)`` for the release.
 
     ``checksum_url`` may be None for a release published without a checksum
@@ -198,7 +204,13 @@ def get_latest_release(prerelease=False):
 
 
 
-def download_addon(url, callback, parent=None, checksum_url=None, expected_sha256=None):
+def download_addon(
+    url: str,
+    callback: Any,
+    parent: Any = None,
+    checksum_url: str | None = None,
+    expected_sha256: str | None = None,
+) -> Any:
     progress_dlg = [None]
 
     def _show_progress():
@@ -265,7 +277,7 @@ def download_addon(url, callback, parent=None, checksum_url=None, expected_sha25
     threading.Thread(target=_download, daemon=True).start()
 
 
-def check_for_updates(parent=None, prerelease=False):
+def check_for_updates(parent: Any = None, prerelease: bool = False) -> None:
     if parent is None:
         parent = wx.GetActiveWindow()
 
@@ -336,7 +348,7 @@ def check_for_updates(parent=None, prerelease=False):
     threading.Thread(target=_check_thread, daemon=True).start()
 
 
-def check_for_updates_auto():
+def check_for_updates_auto() -> None:
     try:
         conf = config.conf["audiothemes"]
         if not conf.get("check_for_updates_auto", True):
