@@ -43,7 +43,7 @@ _qj_output_device = None
 _biw_wave_cache: dict[Any, Any] = {}
 _biw_cache_lock = threading.Lock()
 
-def _qj_get_output_device():
+def _qj_get_output_device() -> Any:
     global _qj_output_device
     if _qj_output_device is None:
         try:
@@ -52,7 +52,7 @@ def _qj_get_output_device():
             _qj_output_device = config.conf["audio"]["outputDevice"]
     return _qj_output_device
 
-def refreshQjOutputDevice():
+def refreshQjOutputDevice() -> None:
     """Re-read the configured output device (was cached forever before)."""
     global _qj_output_device
     new_od = None
@@ -99,12 +99,12 @@ except AttributeError:
 
 debug = False
 if debug:
-    def mylog(s):
+    def mylog(s: str) -> None:
         if debug:
             from logHandler import log as _log
             _log.debug(str(s))
 else:
-    def mylog(s):
+    def mylog(s: str) -> None:
         pass
 
 
@@ -264,18 +264,18 @@ autoSpeakModeNames = {
 }
 
 class QJImmutable:
-    def __init__(self):
+    def __init__(self) -> None:
         object.__setattr__(self, 'frozen', False)
 
-    def freeze(self):
+    def freeze(self) -> None:
         self.frozen = True
 
-    def __setattr__(self, *args):
+    def __setattr__(self, *args: Any) -> None:
         if self.frozen:
             raise TypeError
         return super(QJImmutable, self).__setattr__( *args)
 
-    def __delattr__(self, *args):
+    def __delattr__(self, *args: Any) -> None:
         if self.frozen:
             raise TypeError
         return super(QJImmutable, self).__delattr__( *args)
@@ -288,11 +288,11 @@ class QJAttribute(QJImmutable):
 
     def __init__(
         self,
-        d=None,
-        role=None,
-        heading=None,
-        userString=None,
-    ):
+        d: Any = None,
+        role: Any = None,
+        heading: Any = None,
+        userString: Any = None,
+    ) -> None:
         if d is not None:
             object.__setattr__(self, 'attribute', ParagraphAttribute(d['attribute']))
             value = d['value']
@@ -351,19 +351,19 @@ class QJAttribute(QJImmutable):
             value = self.value
         return f"{self.attribute.value}:{value}"
 
-    def __members(self):
+    def __members(self) -> tuple[Any, ...]:
         return (self.attribute.value, self.value)
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         if type(other) is type(self):
             return self.__members() == other.__members()
         else:
             return False
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return hash(self.__members())
 
-    def __lt__(self, other):
+    def __lt__(self, other: Any) -> bool:
         if type(other) is type(self):
             return self.__members() < other.__members()
         else:
@@ -376,9 +376,9 @@ class QJAttributeMatch(QJImmutable):
 
     def __init__(
         self,
-        d=None,
-        userString=None
-    ):
+        d: Any = None,
+        userString: Any = None,
+    ) -> None:
         if d is not None:
             object.__setattr__(self, 'invert', d['invert'])
             object.__setattr__(self, 'attribute', QJAttribute(d['attribute']))
@@ -394,27 +394,27 @@ class QJAttributeMatch(QJImmutable):
             raise Exception("Impossible!")
 
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'invert': self.invert,
             'attribute': self.attribute.asDict(),
         }
 
 
-    def asString(self):
+    def asString(self) -> str:
         invertString = "!" if self.invert else ""
         return f"{invertString}{self.attribute.asString()}"
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
-    def matches(self, attributes):
+    def matches(self, attributes: Any) -> bool:
         if not self.invert:
             return self.attribute in attributes
         else:
             return self.attribute not in attributes
 
-def indentPythonCode(code, level):
+def indentPythonCode(code: str, level: int) -> str:
     result = []
     for rawLine in code.splitlines():
         line = rawLine.rstrip("\r\n")
@@ -432,12 +432,12 @@ PYTHOS_SCRIPT_TEMPLATE = indentPythonCode("""
 
 """.lstrip(), -4)
 
-def wrapPythonCode(code):
+def wrapPythonCode(code: str) -> str:
     return PYTHOS_SCRIPT_TEMPLATE.format(
         indentedCode=indentPythonCode(code, 4)
     )
 
-def _get_builtin(s):
+def _get_builtin(s: str) -> Any:
     if isinstance(__builtins__, dict):
         return __builtins__.get(s)
     return getattr(__builtins__, s, None)
@@ -483,7 +483,7 @@ _DUNDER_SCRIPT_ERROR = "dunder attribute access is not allowed in quick jump scr
 _IMPORT_SCRIPT_ERROR = "import statements are not allowed in quick jump scripts"
 
 
-def _validate_script_ast(tree):
+def _validate_script_ast(tree: Any) -> None:
     """Reject snippet ASTs that could escape the restricted sandbox."""
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -560,7 +560,7 @@ class QJBookmark(QJImmutable):
         object.__setattr__(self, 'wavFileVolume', volume)
         object.__setattr__(self, 'uuid', d.get('uuid', None) or str(uuid.uuid4()))
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'enabled': self.enabled,
             'category': self.category.value,
@@ -583,19 +583,19 @@ class QJBookmark(QJImmutable):
             'uuid': self.uuid,
         }
 
-    def getDisplayName(self):
+    def getDisplayName(self) -> str:
         if self.name is not None and len(self.name) > 0:
             return self.name
         return self.pattern
 
-    def isSnippetEmpty(self):
+    def isSnippetEmpty(self) -> bool:
         for line in self.snippet.splitlines():
             if not EMPTY_PYTHON_LINE_REGEXP.search(line.rstrip("\r\n")):
                 return False
         return True
 
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
 
@@ -650,7 +650,7 @@ class QJSite(QJImmutable):
         self.version= d.get('version', "")
         self.freeze()
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'domain': self.domain,
             'urlMatch': self.urlMatch.value,
@@ -676,19 +676,19 @@ class QJSite(QJImmutable):
         }
 
 
-    def postLoad(self):
+    def postLoad(self) -> Any:
         self.urlMatch = URLMatch(self.urlMatch)
         return self
 
-    def getDisplayName(self):
+    def getDisplayName(self) -> str:
         if self.name is not None and len(self.name) > 0:
             return self.name
         return self.domain
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
-    def updateBookmarks(self, bookmarks):
+    def updateBookmarks(self, bookmarks: Any) -> Any:
         d = self.asDict()
         d['bookmarks'] = [
             bookmark.asDict()
@@ -707,7 +707,7 @@ class QJConfig(QJImmutable):
         ])
         self.freeze()
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'sites': [
                 site.asDict()
@@ -715,10 +715,10 @@ class QJConfig(QJImmutable):
             ],
         }
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
-    def updateSites(self, sites):
+    def updateSites(self, sites: Any) -> Any:
         d = self.asDict()
         d['sites'] = [
             site.asDict()
@@ -732,7 +732,7 @@ defaultRulesFileName = os.path.join(
     "browserNavRules.json"
 )
 
-def loadConfig():
+def loadConfig() -> Any:
     rulesConfig = None
     try:
         with open(rulesFileName, "r", encoding="utf-8") as f:
