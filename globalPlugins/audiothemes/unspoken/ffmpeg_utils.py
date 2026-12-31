@@ -1,11 +1,15 @@
+from __future__ import annotations
+
+import array
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import tempfile
-import shutil
-import array
 import time
+from collections.abc import Callable
+
 from logHandler import log
 
 FFMPEG_DOWNLOAD_URL = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
@@ -21,12 +25,12 @@ FFMPEG_ARCHIVE_MAX_FILE_BYTES = 160 * 1024 * 1024
 _FFMPEG_SHA256_RE = re.compile(r"\b([0-9a-fA-F]{64})\b")
 
 
-def _is_https_url(url):
+def _is_https_url(url: object) -> bool:
     """Only an HTTPS address may be downloaded from."""
     return isinstance(url, str) and url.strip().lower().startswith("https://")
 
 
-def _sha256_of_file(path):
+def _sha256_of_file(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -34,7 +38,7 @@ def _sha256_of_file(path):
     return digest.hexdigest()
 
 
-def _published_checksum(url, timeout=20):
+def _published_checksum(url: str, timeout: int = 20) -> str | None:
     """Return the lower-case SHA-256 published at ``url``, or None."""
     import urllib.request
     req = urllib.request.Request(
@@ -45,7 +49,7 @@ def _published_checksum(url, timeout=20):
     match = _FFMPEG_SHA256_RE.search(raw.decode("utf-8", "replace"))
     return match.group(1).lower() if match else None
 
-def _get_tools_dir():
+def _get_tools_dir() -> str:
     """Return the directory where ffmpeg.exe should be stored."""
     try:
         import globalVars
@@ -54,7 +58,7 @@ def _get_tools_dir():
         base = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "nvda")
     return os.path.join(base, "advanced_audio_themes", "ffmpeg")
 
-def get_ffmpeg_path():
+def get_ffmpeg_path() -> str | None:
     """Return the path to ffmpeg.exe if available, else None.
     Checks: 1) config path, 2) tools dir, 3) system PATH.
     """
@@ -70,7 +74,7 @@ def get_ffmpeg_path():
         return candidate
     return None
 
-def decode_with_ffmpeg(path):
+def decode_with_ffmpeg(path: str) -> tuple[array.array[float], int, int] | None:
     """Decode any audio file to float32 PCM using FFmpeg only.
     Runs FFmpeg via Popen with a polling loop that yields to wx events,
     preventing main-thread freeze. Timeout is 5 seconds.
@@ -139,7 +143,9 @@ def decode_with_ffmpeg(path):
         except Exception:
             log.debug("AudioThemes: swallowed Exception in unspoken.ffmpeg_utils.decode_with_ffmpeg")
 
-def download_ffmpeg(progress_callback=None):
+def download_ffmpeg(
+    progress_callback: Callable[[int, str], None] | None = None,
+) -> str | None:
     """Download, verify and extract ffmpeg.exe.
 
     The archive is only accepted when its SHA-256 matches the digest published
@@ -152,7 +158,7 @@ def download_ffmpeg(progress_callback=None):
     target_dir = _get_tools_dir()
     zip_path = os.path.join(tempfile.gettempdir(), "ffmpeg-essentials.zip")
 
-    def _fail(message):
+    def _fail(message: str) -> None:
         log.error("AudioThemes: FFmpeg download aborted: %s", message)
         if progress_callback:
             progress_callback(-1, message)
@@ -160,7 +166,8 @@ def download_ffmpeg(progress_callback=None):
 
     try:
         if not _is_https_url(FFMPEG_DOWNLOAD_URL):
-            return _fail(_("The FFmpeg download address is not HTTPS."))
+            _fail(_("The FFmpeg download address is not HTTPS."))
+            return None
         if progress_callback:
             progress_callback(0, "Downloading FFmpeg...")
 
@@ -172,7 +179,8 @@ def download_ffmpeg(progress_callback=None):
             log.debug("AudioThemes: could not read the FFmpeg checksum: %s", e)
             expected = None
         if not expected:
-            return _fail(_("The published FFmpeg checksum could not be read, so the download was refused."))
+            _fail(_("The published FFmpeg checksum could not be read, so the download was refused."))
+            return None
 
         req = urllib.request.Request(FFMPEG_DOWNLOAD_URL, method="GET")
         with urllib.request.urlopen(req, timeout=120) as resp:
@@ -186,14 +194,16 @@ def download_ffmpeg(progress_callback=None):
                         break
                     downloaded += len(chunk)
                     if downloaded > FFMPEG_MAX_DOWNLOAD_BYTES:
-                        return _fail(_("The FFmpeg archive is larger than the allowed size."))
+                        _fail(_("The FFmpeg archive is larger than the allowed size."))
+                        return None
                     f.write(chunk)
                     if total and progress_callback:
                         pct = int(downloaded / total * 100)
                         progress_callback(pct, f"Downloading FFmpeg... {pct}%")
 
         if _sha256_of_file(zip_path) != expected:
-            return _fail(_("The downloaded FFmpeg archive failed its integrity check."))
+            _fail(_("The downloaded FFmpeg archive failed its integrity check."))
+            return None
 
         if progress_callback:
             progress_callback(50, "Extracting...")
@@ -214,7 +224,8 @@ def download_ffmpeg(progress_callback=None):
                     member = name
                     break
             if member is None or not is_safe_archive_name(member):
-                return _fail("ffmpeg.exe not found in the downloaded archive")
+                _fail("ffmpeg.exe not found in the downloaded archive")
+                return None
             info = zf.getinfo(member)
             written = 0
             with zf.open(info) as src, open(exe_path, "wb") as dst:
@@ -224,12 +235,14 @@ def download_ffmpeg(progress_callback=None):
                         break
                     written += len(chunk)
                     if written > FFMPEG_ARCHIVE_MAX_FILE_BYTES:
-                        return _fail("ffmpeg.exe is larger than the allowed size")
+                        _fail("ffmpeg.exe is larger than the allowed size")
+                        return None
                     dst.write(chunk)
 
         with open(exe_path, "rb") as exe_file:
             if exe_file.read(2) != b"MZ":
-                return _fail(_("The extracted ffmpeg.exe is not a valid Windows program."))
+                _fail(_("The extracted ffmpeg.exe is not a valid Windows program."))
+                return None
         os.chmod(exe_path, 0o755)
 
         from config import conf

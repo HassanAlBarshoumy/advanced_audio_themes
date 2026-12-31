@@ -7,6 +7,7 @@ imported directly.  Everything the tests need is either pure standard-library
 code or a single function/constant extracted from a file with ``ast``.
 """
 
+import __future__
 import ast
 import importlib.util
 import os
@@ -91,7 +92,19 @@ def load_parts(relative, functions=(), constants=(), extra_globals=None):
     }
     if extra_globals:
         namespace.update(extra_globals)
-    exec(compile(module, str(path), "exec"), namespace)
+    # The extracted part does not carry the module's own imports, so evaluate
+    # annotations the way the module itself does (as strings) instead of
+    # failing on names the extraction left behind.
+    exec(
+        compile(
+            module,
+            str(path),
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+            dont_inherit=True,
+        ),
+        namespace,
+    )
     return namespace
 
 
@@ -222,7 +235,16 @@ def load_build_vars():
     """Evaluate buildVars.py without importing NVDA (it is standalone)."""
     path = ROOT / "buildVars.py"
     namespace = {"__file__": str(path), "__name__": "buildVars"}
-    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), namespace)
+    exec(
+        compile(
+            path.read_text(encoding="utf-8"),
+            str(path),
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+            dont_inherit=True,
+        ),
+        namespace,
+    )
     return namespace
 
 
