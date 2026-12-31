@@ -3,12 +3,15 @@ Python ctypes binding for Steam Audio DLL
 Provides 3D audio positioning, reverb, and 16-bit sample output
 """
 
+from __future__ import annotations
+
 import array
 import ctypes
 import os
 import platform
 import threading
 from ctypes import c_bool, c_int, c_float, POINTER, byref
+from typing import Any
 
 try:
 	from logHandler import log
@@ -21,13 +24,13 @@ _steam_audio_mutex = threading.Lock()
 
 # Define ctypes for the DLL functions
 class SteamAudio:
-	def __init__(self, dll_path=None):
+	def __init__(self, dll_path: str | None = None) -> None:
 		"""Initialize Steam Audio wrapper
 
 		Args:
 		    dll_path: Path to steam_audio.dll. If None, looks in addon directory.
 		"""
-		self.dll = None
+		self.dll: Any = None
 		self.initialized = False
 
 		paths_to_try = []
@@ -61,7 +64,7 @@ class SteamAudio:
 		if not self.dll:
 			raise FileNotFoundError(f"Steam Audio DLL not found in any of the attempted paths: {paths_to_try}")
 
-	def _setup_function_signatures(self):
+	def _setup_function_signatures(self) -> None:
 		"""Setup ctypes function signatures for all DLL functions"""
 
 		# bool initialize_steam_audio(int samplingrate, int framesize)
@@ -106,7 +109,7 @@ class SteamAudio:
 		self.dll.free_output_sound.argtypes = [POINTER(ctypes.c_int16)]
 		self.dll.free_output_sound.restype = None
 
-	def initialize(self, sample_rate=44100, frame_size=1024):
+	def initialize(self, sample_rate: int = 44100, frame_size: int = 1024) -> bool:
 		"""Initialize Steam Audio with given parameters
 
 		Args:
@@ -134,7 +137,7 @@ class SteamAudio:
 
 		return success
 
-	def cleanup(self):
+	def cleanup(self) -> None:
 		"""Cleanup Steam Audio resources"""
 		if self.initialized:
 			with _steam_audio_mutex:
@@ -142,7 +145,14 @@ class SteamAudio:
 				self.initialized = False
 			log.debug("Steam Audio cleaned up")
 
-	def set_reverb_settings(self, room_size, damping, wet_level, dry_level, width):
+	def set_reverb_settings(
+		self,
+		room_size: float,
+		damping: float,
+		wet_level: float,
+		dry_level: float,
+		width: float,
+	) -> bool:
 		"""Configure verblib reverb settings
 
 		Args:
@@ -172,7 +182,7 @@ class SteamAudio:
 
 		return success
 
-	def process_sound(self, input_buffer, angle_x, angle_y):
+	def process_sound(self, input_buffer: Any, angle_x: float, angle_y: float) -> bytes | None:
 		"""Process audio with 3D positioning (without reverb)
 
 		Args:
@@ -252,7 +262,7 @@ class SteamAudio:
 						_steam_audio_mutex.release()
 			return None
 
-	def apply_reverb(self, input_buffer):
+	def apply_reverb(self, input_buffer: bytes) -> bytes | None:
 		"""Apply reverb to stereo 16-bit audio
 
 		Args:
@@ -321,7 +331,7 @@ class SteamAudio:
 						_steam_audio_mutex.release()
 			return None
 
-	def __del__(self):
+	def __del__(self) -> None:
 		"""Cleanup when object is destroyed"""
 		if hasattr(self, "initialized") and self.initialized:
 			self.cleanup()
@@ -332,7 +342,7 @@ _steam_audio_instance = None
 _steam_audio_lock = threading.Lock()
 
 
-def get_steam_audio():
+def get_steam_audio() -> Any:
 	"""Get the global Steam Audio instance"""
 	global _steam_audio_instance
 	if _steam_audio_instance is None:
@@ -342,13 +352,13 @@ def get_steam_audio():
 	return _steam_audio_instance
 
 
-def initialize_steam_audio(sample_rate=44100, frame_size=1024):
+def initialize_steam_audio(sample_rate: int = 44100, frame_size: int = 1024) -> bool:
 	"""Initialize the global Steam Audio instance"""
 	steam_audio = get_steam_audio()
 	return steam_audio.initialize(sample_rate, frame_size)
 
 
-def cleanup_steam_audio():
+def cleanup_steam_audio() -> None:
 	"""Cleanup the global Steam Audio instance"""
 	global _steam_audio_instance
 	with _steam_audio_lock:
