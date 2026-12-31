@@ -54,6 +54,10 @@ TASKS = support.load_module(
         "config": {"conf": CONF},
         "logHandler": {"log": LOG},
     },
+    # The module reads its paths from the config folder at import time, so it
+    # must be wired to the stubs above and not to whatever a previous test file
+    # left in sys.modules.
+    force_stubs=True,
 )
 
 

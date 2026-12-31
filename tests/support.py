@@ -146,9 +146,22 @@ class StubLog:
         return _noop
 
 
-def install_stub(name, **attributes):
-    """Register a fake module in ``sys.modules`` unless the real one is loaded."""
-    if name in sys.modules:
+def install_stub(name, force=False, **attributes):
+    """Register a fake module in ``sys.modules`` and return it.
+
+    By default an existing entry wins, which keeps two test files that stub the
+    same module from fighting over it. That default is also a trap: when an
+    earlier file leaves its stand-in behind (a setUpClass that raised, a file
+    that installs at import time and never restores), the requested stub is
+    silently skipped and the module under test binds *that* module instead. The
+    failure then shows up somewhere else, in whichever file reads a value from
+    it, and only when the suite runs in a particular order.
+
+    ``force=True`` replaces whatever is there. A test that loads a module whose
+    correctness depends on the stub it passes -- install tasks, which reads its
+    paths from ``globalVars.appArgs.configPath`` -- must use it.
+    """
+    if name in sys.modules and not force:
         return sys.modules[name]
     module = types.ModuleType(name)
     for key, value in attributes.items():
@@ -171,15 +184,19 @@ def install_namespace_package(name, relative_dir):
     return module
 
 
-def load_module(relative, module_name, namespace_packages=(), stubs=None):
+def load_module(relative, module_name, namespace_packages=(), stubs=None, force_stubs=False):
     """Import one module file, with optional stubs and namespace packages.
 
     ``stubs`` maps a module name to the attributes it should expose, and
     ``namespace_packages`` lists ``(package_name, relative_dir)`` pairs that let
     relative imports inside the module resolve to the real source files.
+
+    ``force_stubs`` replaces any module already in ``sys.modules`` under those
+    names instead of reusing it, so the loaded module is wired to the stubs
+    passed here whatever another test file left behind. See ``install_stub``.
     """
     for name, attributes in (stubs or {}).items():
-        install_stub(name, **attributes)
+        install_stub(name, force=force_stubs, **attributes)
     for name, directory in namespace_packages:
         if name not in sys.modules:
             install_namespace_package(name, directory)
