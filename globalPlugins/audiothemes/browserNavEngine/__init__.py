@@ -18,7 +18,7 @@ except AttributeError:
 import api
 import browseMode
 from contextlib import ExitStack
-from typing import Any
+from typing import Any, Iterator, cast
 import controlTypes
 import config
 from . constants import *
@@ -50,7 +50,7 @@ import winUser
 import wx
 
 _bne_cached_doc_formatting: dict[Any, Any] = {}
-def _bne_refresh_doc_formatting():
+def _bne_refresh_doc_formatting() -> None:
     global _bne_cached_doc_formatting
     try:
         _bne_cached_doc_formatting = config.conf["documentFormatting"]
@@ -58,7 +58,7 @@ def _bne_refresh_doc_formatting():
         _bne_cached_doc_formatting = {}
 
 # Reference to the active Audio Themes GlobalPlugin for layer interception
-_activeAudioThemesPlugin = None
+_activeAudioThemesPlugin: Any = None
 
 from . addonConfig import *
 from . beeper import *
@@ -75,13 +75,13 @@ import extensionPoints
 from .beeper import Beeper
 
 debug = False
-def mylog(s):
+def mylog(s: str) -> None:
     if debug:
         from logHandler import log as _log
         _log.debug(str(s))
 
 
-def myAssert(condition):
+def myAssert(condition: bool) -> None:
     if not condition:
         raise RuntimeError("Assertion failed")
 
@@ -93,14 +93,14 @@ except AttributeError:
 
 
 
-def pairUp(l):
+def pairUp(l: list[Any]) -> Iterator[tuple[Any, Any]]:
     for i in range(0, len(l), 2):
         try:
             yield (l[i], l[i+1])
         except IndexError:
             yield (l[i], None)
             return
-def initConfiguration():
+def initConfiguration() -> None:
     confspec = {
         "crackleVolume" : "integer( default=0, min=0, max=100)",
         "beepVolume" : "integer( default=0, min=0, max=100)",
@@ -137,10 +137,10 @@ class SettingsDialog(SettingsPanel):
     # Translators: Title for the settings dialog
     title = _("BrowserNav Settings")
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super(SettingsDialog, self).__init__(*args, **kwargs)
 
-    def makeSettings(self, settingsSizer):
+    def makeSettings(self, settingsSizer: Any) -> None:
         sHelper = gui.guiHelper.BoxSizerHelper(self, sizer=settingsSizer)
       # crackleVolumeSlider
         sizer=wx.BoxSizer(wx.HORIZONTAL)
@@ -226,7 +226,7 @@ class SettingsDialog(SettingsPanel):
             initial=getConfig("verticalAlignmentMargin"),
         )
 
-    def onSave(self):
+    def onSave(self) -> None:
         # Write into the BASE config (nvda.ini) directly.  [browsernav] is
         # absent from nvda.ini, so a plain aggregate write would be redirected
         # into the most recently activated configuration profile
@@ -246,7 +246,7 @@ class SettingsDialog(SettingsPanel):
         _wcfg("browsernav", "verticalAlignmentMargin", self.verticalMarginSpinControl.GetValue())
 
 
-def getMode():
+def getMode() -> Any:
     return getConfig("browserMode")
 
 # Browse mode constants:
@@ -274,7 +274,7 @@ controlCharacter = "➉" # U+2789, Dingbat circled sans-serif digit ten
 # As of v2020.3 it doesn't work correctly for gestures containing letters when the default locale on the computer is set to non-Latin, such as Russian.
 import vkCodes
 en_us_input_Hkl = 1033 + (1033 << 16)
-def fromNameEnglish(name):
+def fromNameEnglish(name: str) -> Any:
     """Create an instance given a key name.
     @param name: The key name.
     @type name: str
@@ -312,7 +312,7 @@ def fromNameEnglish(name):
 
     return keyboardHandler.KeyboardInputGesture(keys[:-1], vk, 0, ext)
 
-def fromNameSmart(name):
+def fromNameSmart(name: str) -> Any:
     try:
         return keyboardHandler.KeyboardInputGesture.fromName(name)
     except Exception:
@@ -323,7 +323,7 @@ def fromNameSmart(name):
         log.error(f"Couldn't resolve {name} keystroke using English default locale.", exc_info=True)
     return None
 
-def getControlKeyGesture(key, vkCode):
+def getControlKeyGesture(key: str, vkCode: int) -> Any:
     try:
         return keyboardHandler.KeyboardInputGesture.fromName(f"Control+{key}")
     except LookupError:
@@ -350,11 +350,11 @@ _kbd_gestures_resolved = all(g is not None for g in [
 ])
 
 class NoSelectionError(Exception):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super(NoSelectionError, self).__init__(*args, **kwargs)
 
 class EditBoxUpdateError(Exception):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super(EditBoxUpdateError, self).__init__(*args, **kwargs)
 
 jupyterUpdateInProgress = False
@@ -364,16 +364,16 @@ blockBeeper = Beeper()
 
 # دالة NVDA الأصلية قبل الترقيع. لازم تتعرف على مستوى الموديول: فيه دالة
 # تانية بتقراها، ولو التهيئة ما اشتغلتش كانت هتطلع NameError.
-_original_editInBrowserNav = None
-blockKeysUntil = 0
-_post_startup_handler = None
-def _installExecuteGesturePatch():
+_original_editInBrowserNav: Any = None
+blockKeysUntil: float = 0
+_post_startup_handler: Any = None
+def _installExecuteGesturePatch() -> None:
     global originalExecuteGesture
     originalExecuteGesture = inputCore.InputManager.executeGesture
     inputCore.InputManager.executeGesture = preExecuteGesture
 _post_startup_handler = core.postNvdaStartup.register(_installExecuteGesturePatch)
 
-def preExecuteGesture(selfself, gesture, *args, **kwargs):
+def preExecuteGesture(selfself: Any, gesture: Any, *args: Any, **kwargs: Any) -> Any:
     now = time.time()
     if now < blockKeysUntil:
         # Block this keystroke!
@@ -387,7 +387,7 @@ def preExecuteGesture(selfself, gesture, *args, **kwargs):
             layer_gestures = getattr(gp, '_audioThemesLayerGestures', {})
             for ident in gesture.normalizedIdentifiers:
                 if ident in layer_gestures:
-                    script = gp.getScript(gesture)
+                    script = cast(Any, gp).getScript(gesture)
                     if script:
                         script(gesture)
                         return
@@ -399,7 +399,7 @@ def preExecuteGesture(selfself, gesture, *args, **kwargs):
                 if ident in nav_gestures:
                     import speech
                     speech.cancelSpeech()
-                    script = gp.getScript(gesture)
+                    script = cast(Any, gp).getScript(gesture)
                     if script:
                         script(gesture)
                         return
@@ -407,7 +407,7 @@ def preExecuteGesture(selfself, gesture, *args, **kwargs):
     
     return originalExecuteGesture(selfself, gesture, *args, **kwargs)
 
-def blockAllKeys(timeoutSeconds):
+def blockAllKeys(timeoutSeconds: float) -> None:
     global blockKeysUntil
     now = time.time()
     if blockKeysUntil > now:
@@ -415,12 +415,12 @@ def blockAllKeys(timeoutSeconds):
     blockKeysUntil =now  + timeoutSeconds
     beeper.fancyBeep("CDGA", length=int(1000 * timeoutSeconds), left=5, right=5)
 
-def unblockAllKeys():
+def unblockAllKeys() -> None:
     global blockKeysUntil
     blockKeysUntil = 0
     beeper.stop()
 
-def getSimpleHorizontalOffset(textInfo):
+def getSimpleHorizontalOffset(textInfo: Any) -> int | None:
     try:
         obj = textInfo.NVDAObjectAtStart
         x = obj.location[0]
@@ -428,14 +428,14 @@ def getSimpleHorizontalOffset(textInfo):
     except Exception:
         return None
 
-def getFontSize(textInfo, formatting):
+def getFontSize(textInfo: Any, formatting: Any) -> float:
     try:
         size =float( formatting["font-size"].replace("pt", ""))
         return size
     except Exception:
         return 0
 
-def extractRoles(textInfo):
+def extractRoles(textInfo: Any) -> set[Any]:
     result = set()
     fields = textInfo.getTextWithFields()
     for field in fields:
@@ -446,7 +446,7 @@ def extractRoles(textInfo):
         result.add(role)
     return result
 
-def isRolePresent(textInfo, roles):
+def isRolePresent(textInfo: Any, roles: Any) -> bool:
     formatConfig=_bne_cached_doc_formatting
     fields = textInfo.getTextWithFields(formatConfig)
     for field in fields:
@@ -457,7 +457,7 @@ def isRolePresent(textInfo, roles):
         if role in roles:
             return True
     return False
-def getFormatting(info):
+def getFormatting(info: Any) -> Any:
     formatField=textInfos.FormatField()
     formatConfig=_bne_cached_doc_formatting
     for field in info.getTextWithFields(formatConfig):
@@ -469,7 +469,7 @@ def getFormatting(info):
             logging.getLogger("audiothemes").error(f"AudioThemes Error: {e}", exc_info=True)
     return formatField
 
-def getBeepTone(textInfo):
+def getBeepTone(textInfo: Any) -> float:
     mode = getConfig("browserMode")
     if mode == 0:
         try:
@@ -493,17 +493,17 @@ def getBeepTone(textInfo):
         return tone
     else:
         raise Exception(f'Unknown mode {mode}')
-lastTone = 0
-lastTextInfo = None
+lastTone: float = 0
+lastTextInfo: Any = None
 
 
 
-def sonifyTextInfo(textInfo, oldTextInfo=None, includeCrackle=False):
+def sonifyTextInfo(textInfo: Any, oldTextInfo: Any = None, includeCrackle: bool = False) -> None:
     if textInfo is None:
         return
     return sonifyTextInfoImpl(textInfo, oldTextInfo, includeCrackle)
 quickJump.sonifyTextInfo = sonifyTextInfo
-def sonifyTextInfoImpl(textInfo, lastTextInfo, includeCrackle):
+def sonifyTextInfoImpl(textInfo: Any, lastTextInfo: Any, includeCrackle: bool) -> None:
     w = lambda: scriptHandler.isScriptWaiting()
     beepVolume=getConfig("beepVolume")
     if beepVolume > 0:
@@ -554,11 +554,19 @@ def sonifyTextInfoImpl(textInfo, lastTextInfo, includeCrackle):
         initialDelay = 0 if beepVolume==0 else 50
         beeper.simpleCrackle(paragraphs, volume=getConfig("crackleVolume"), initialDelay=initialDelay)
 
-originalCaretMovementScriptHelper = None
-originalQuickNavScript = None
-originalTableScriptHelper = None
-original_set_selection = None
-def preCaretMovementScriptHelper(self, gesture,unit, direction=None,posConstant=textInfos.POSITION_SELECTION, *args, **kwargs):
+originalCaretMovementScriptHelper: Any = None
+originalQuickNavScript: Any = None
+originalTableScriptHelper: Any = None
+original_set_selection: Any = None
+def preCaretMovementScriptHelper(
+	self: Any,
+	gesture: Any,
+	unit: Any,
+	direction: Any = None,
+	posConstant: Any = textInfos.POSITION_SELECTION,
+	*args: Any,
+	**kwargs: Any,
+) -> None:
     try:
         # Probe that a selection exists at all; the value itself is not needed.
         getattr(self, "selection")
@@ -583,7 +591,16 @@ def preCaretMovementScriptHelper(self, gesture,unit, direction=None,posConstant=
         except Exception:
             log.debug("AudioThemes: swallowed Exception in browserNavEngine.preCaretMovementScriptHelper")
 
-def preQuickNavScript(self,gesture, itemType, direction, errorMessage, readUnit, *args, **kwargs):
+def preQuickNavScript(
+	self: Any,
+	gesture: Any,
+	itemType: Any,
+	direction: Any,
+	errorMessage: Any,
+	readUnit: Any,
+	*args: Any,
+	**kwargs: Any,
+) -> Any:
     try:
         oldSelection = self.selection
     except Exception:
@@ -621,7 +638,7 @@ def preQuickNavScript(self,gesture, itemType, direction, errorMessage, readUnit,
         log.debug("AudioThemes: swallowed Exception in browserNavEngine.preQuickNavScript")
     return result
 
-def preTableScriptHelper(self, *args, **kwargs):
+def preTableScriptHelper(self: Any, *args: Any, **kwargs: Any) -> Any:
     try:
         # Probe that a selection exists at all; the value itself is not needed.
         getattr(self, "selection")
@@ -634,7 +651,7 @@ def preTableScriptHelper(self, *args, **kwargs):
         log.debug("AudioThemes: swallowed Exception in browserNavEngine.preTableScriptHelper")
     return result
 
-def pre_set_selection(self, info):
+def pre_set_selection(self: Any, info: Any) -> Any:
     try:
         sh = self.selectionHistory
     except AttributeError:
@@ -644,11 +661,11 @@ def pre_set_selection(self, info):
     return original_set_selection(self, info)
 
 class SelectionHistory:
-    def __init__(self):
-        self.entries = []
+    def __init__(self) -> None:
+        self.entries: list[Any] = []
         self.ptr = -1
 
-    def append(self, info):
+    def append(self, info: Any) -> None:
         if not isinstance(info, Gecko_ia2_TextInfo):
             return
         try:
@@ -660,7 +677,7 @@ class SelectionHistory:
         self.entries.append(info._startOffset)
         self.ptr = len(self.entries)
 
-    def goBack(self, info):
+    def goBack(self, info: Any) -> Any:
         currentInfo = info.copy()
         currentInfo.expand(textInfos.UNIT_PARAGRAPH)
         historicalInfo = currentInfo.copy()
@@ -674,7 +691,7 @@ class SelectionHistory:
         raise IndexError()
 
 
-def browserNavPopup(selfself,gesture):
+def browserNavPopup(selfself: Any, gesture: Any) -> None:
     self = selfself
     gui.mainFrame.prePopup()
     menu = None
@@ -704,7 +721,7 @@ def browserNavPopup(selfself,gesture):
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in browserNavEngine.browserNavPopup")
 
-def getFocusedURL():
+def getFocusedURL() -> str | None:
     focus = api.getFocusObject()
     if isinstance(focus, UIA):
         # UIA Chromium or Edge:
@@ -736,7 +753,7 @@ def getFocusedURL():
 
 globalUpdateUrlCounter = 0
 globalVars.currentURL = None
-def getCurrentURL():
+def getCurrentURL() -> Any:
     return globalVars.currentURL
 
 
@@ -744,13 +761,13 @@ _original_api_getCurrentURL = getattr(api, 'getCurrentURL', None)
 api.getCurrentURL = getCurrentURL
 api.postFocusOrURLChange = extensionPoints.Action()
 updateURLLock = threading.Lock()
-def updateURLIfChanged():
+def updateURLIfChanged() -> None:
     newURL = getFocusedURL()
     if globalVars.currentURL != newURL:
         api.postFocusOrURLChange.notify()
     globalVars.currentURL = newURL
 URL_WATCH_DELAYS_MS = [300, 700, 2000, 7000]
-def watchURLAsync(localUpdateUrlCounter, delays=None):
+def watchURLAsync(localUpdateUrlCounter: Any, delays: Any = None) -> Iterator[int]:
     delays = delays or URL_WATCH_DELAYS_MS
     for delayMs in delays:
         yield delayMs
@@ -759,7 +776,7 @@ def watchURLAsync(localUpdateUrlCounter, delays=None):
                 return
             updateURLIfChanged()
 
-def watchURL(initialDelayMs=None):
+def watchURL(initialDelayMs: int | None = None) -> None:
     with updateURLLock:
         global globalUpdateUrlCounter
         globalUpdateUrlCounter += 1
@@ -767,15 +784,15 @@ def watchURL(initialDelayMs=None):
         updateURLIfChanged()
     utils.executeAsynchronously(watchURLAsync(localUpdateUrlCounter, None))
 
-originalVirtualBufferHandleUpdate = None
-def bnVirtualBufferHandleUpdate(self):
+originalVirtualBufferHandleUpdate: Any = None
+def bnVirtualBufferHandleUpdate(self: Any) -> Any:
     result = originalVirtualBufferHandleUpdate(self)
     watchURL()
     quickJump.onVirtualBufferUpdate(self)
     return result
 
-originalSpeakTextInfo = None
-def bnSpeakTextInfo(info, *args, **kwargs):
+originalSpeakTextInfo: Any = None
+def bnSpeakTextInfo(info: Any, *args: Any, **kwargs: Any) -> Any:
     return  originalSpeakTextInfo(quickJump.adjustTextInfoForSpeech(info), *args, **kwargs)
 
 class BrowserNavMixin:
@@ -784,7 +801,7 @@ class BrowserNavMixin:
     _bn_scriptCategory = "Advanced Audio Themes"
     beeper = Beeper()
 
-    def initBrowserNav(self):
+    def initBrowserNav(self) -> None:
         """Call from the main GlobalPlugin.__init__ to wire up BrowserNav."""
         from .addonConfig import refreshBNEConfigCache
         refreshBNEConfigCache()
@@ -830,7 +847,7 @@ class BrowserNavMixin:
         speech.speakTextInfo = bnSpeakTextInfo
         # Register QuickJump settings panel removed - now in settings.py tabs
 
-    def terminateBrowserNav(self):
+    def terminateBrowserNav(self) -> None:
         """Call from the main GlobalPlugin.terminate to restore BrowserNav patches."""
         global _activeAudioThemesPlugin
         _activeAudioThemesPlugin = None
@@ -894,7 +911,7 @@ class BrowserNavMixin:
             from core import postNvdaStartup
             postNvdaStartup.unregister(_installExecuteGesturePatch)
 
-    def maybeAdjustOperator(self, op):
+    def maybeAdjustOperator(self, op: Any) -> Any:
         mode = getConfig("browserMode")
         margin = getConfig("verticalAlignmentMargin")
         if mode != 0 or margin == 0:
@@ -908,21 +925,21 @@ class BrowserNavMixin:
         else:
             raise RuntimeError
 
-    def script_moveToNextSibling(self, gesture, selfself):
+    def script_moveToNextSibling(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         # Translators: error message if next sibling couldn't be found
         errorMessage = _("No next paragraph with the same {mode} in the document").format(
             mode=BROWSE_MODES[mode])
         self.moveInBrowser(1, errorMessage, self.maybeAdjustOperator(operator.eq), selfself)
 
-    def script_moveToPreviousSibling(self, gesture, selfself):
+    def script_moveToPreviousSibling(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         # Translators: error message if previous sibling couldn't be found
         errorMessage = _("No previous paragraph with the same {mode} in the document").format(
             mode=BROWSE_MODES[mode])
         self.moveInBrowser(-1, errorMessage, self.maybeAdjustOperator(operator.eq), selfself)
 
-    def script_moveToParent(self, gesture, selfself):
+    def script_moveToParent(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         rawOp = PARENT_OPERATORS[mode]
         op = self.maybeAdjustOperator(rawOp)
@@ -932,7 +949,7 @@ class BrowserNavMixin:
             qualifier=OPERATOR_STRINGS[rawOp])
         self.moveInBrowser(-1, errorMessage, op, selfself)
 
-    def script_moveToNextParent(self, gesture, selfself):
+    def script_moveToNextParent(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         rawOp = PARENT_OPERATORS[mode]
         op = self.maybeAdjustOperator(rawOp)
@@ -943,7 +960,7 @@ class BrowserNavMixin:
         self.moveInBrowser(1, errorMessage, op, selfself)
 
 
-    def script_moveToChild(self, gesture, selfself):
+    def script_moveToChild(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         rawOp = CHILD_OPERATORS[mode]
         op = self.maybeAdjustOperator(rawOp)
@@ -953,7 +970,7 @@ class BrowserNavMixin:
             qualifier=OPERATOR_STRINGS[rawOp])
         self.moveInBrowser(1, errorMessage, op, selfself)
 
-    def script_moveToPreviousChild(self, gesture, selfself):
+    def script_moveToPreviousChild(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         rawOp = CHILD_OPERATORS[mode]
         op = self.maybeAdjustOperator(rawOp)
@@ -963,13 +980,13 @@ class BrowserNavMixin:
             qualifier=OPERATOR_STRINGS[rawOp])
         self.moveInBrowser(-1, errorMessage, op, selfself)
 
-    def script_rotor(self, gesture, selfself):
+    def script_rotor(self, gesture: Any, selfself: Any) -> None:
         mode = getMode()
         mode = (mode + 1) % len(BROWSE_MODES)
         setConfig("browserMode", mode)
         ui.message(_("BrowserNav navigates by ") + BROWSE_MODES[mode])
 
-    def generateBrowseModeExtractors(self, selfself):
+    def generateBrowseModeExtractors(self, selfself: Any) -> tuple[Any, ...]:
         textInfo = selfself.selection
         geckoMode = isinstance(textInfo, Gecko_ia2_TextInfo)
         #geckoMode = False
@@ -981,10 +998,10 @@ class BrowserNavMixin:
             # horizontal offset
             extractFormattingFunc = lambda x: None
             if geckoMode:
-                extractIndentFunc = lambda textInfo,x: utils.getGeckoParagraphIndent(textInfo, documentHolder)
+                extractIndentFunc: Any = lambda textInfo,x: utils.getGeckoParagraphIndent(textInfo, documentHolder)
             else:
                 extractIndentFunc= lambda textInfo,x: getSimpleHorizontalOffset(textInfo)
-            extractStyleFunc = lambda x,y: None
+            extractStyleFunc: Any = lambda x,y: None
         elif mode in [1,2]:
             extractFormattingFunc = lambda textInfo: getFormatting(textInfo)
             extractIndentFunc = getFontSize
@@ -1000,7 +1017,7 @@ class BrowserNavMixin:
             extractStyleFunc
         )
 
-    def formattingToStyle(self, formatting):
+    def formattingToStyle(self, formatting: Any) -> tuple[Any, ...]:
         result = []
         if getConfig("useFontFamily"):
             result.append(formatting.get("font-family", None))
@@ -1013,7 +1030,7 @@ class BrowserNavMixin:
             result.append(formatting.get("italic", None))
         return tuple(result)
 
-    def moveInBrowser(self, increment, errorMessage, op, selfself):
+    def moveInBrowser(self, increment: int, errorMessage: str, op: Any, selfself: Any) -> None:
         (
             extractFormattingFunc,
             extractIndentFunc,
@@ -1053,7 +1070,7 @@ class BrowserNavMixin:
                     return
             distance += 1
 
-    def findByRole(self, direction, roles, errorMessage, newMethod=False):
+    def findByRole(self, direction: Any, roles: Any, errorMessage: Any, newMethod: bool = False) -> None:
         focus_obj = api.getFocusObject()
         if not focus_obj or not focus_obj.treeInterceptor:
             endOfDocument(errorMessage)
@@ -1083,7 +1100,7 @@ class BrowserNavMixin:
                 focus._set_selection(textInfo)
                 return
 
-    def scrollToAll(self, direction, message):
+    def scrollToAll(self, direction: Any, message: Any) -> None:
         ui.message(message)
         focus_obj = api.getFocusObject()
         if not focus_obj or not focus_obj.treeInterceptor:
@@ -1105,7 +1122,7 @@ class BrowserNavMixin:
 
     #blacklistKeys = {"_startOfNode", "_endOfNode"}
     whitelistKeys = "color,font-family,font-size,bold,italic,strikethrough,underline".split(",")
-    def compareFormatFields(self, f1, f2):
+    def compareFormatFields(self, f1: Any, f2: Any) -> bool:
         # Note: the old blacklist-based comparison was disabled because it relied on self.blacklistKeys, which no
         # longer exists (see the commented-out definition above); only the whitelist below is used.
         for key in self.whitelistKeys:
@@ -1120,7 +1137,7 @@ class BrowserNavMixin:
 
         return True
 
-    def findFormatChange(self, selfself, direction, errorMessage):
+    def findFormatChange(self, selfself: Any, direction: Any, errorMessage: Any) -> None:
         mylog(f"findFormatChange direction={direction}")
         caretInfo = selfself.makeTextInfo(textInfos.POSITION_CARET)
         caretInfo.collapse()
@@ -1248,8 +1265,8 @@ class BrowserNavMixin:
 
 
 
-    def findByControlField(self, direction, role, errorMessage):
-        def getUniqueId(info):
+    def findByControlField(self, direction: Any, role: Any, errorMessage: Any) -> None:
+        def getUniqueId(info: Any) -> Any:
             fields = info.getTextWithFields()
             for field in fields:
                 if (
@@ -1286,7 +1303,7 @@ class BrowserNavMixin:
                 focus._set_selection(textInfo)
                 return
 
-    def script_editJupyter(self, gesture, selfself):
+    def script_editJupyter(self, gesture: Any, selfself: Any) -> None:
         # global jupyterUpdateInProgress
         if jupyterUpdateInProgress:
             ui.message(_("Jupyter cell update in progress!"))
@@ -1314,9 +1331,9 @@ class BrowserNavMixin:
             with ExitStack() as stack:
                 # return original value upon exiting this function
                 # Actually sometimes focus events come in delayed, so we need to wait still a little longer, hence delaying for 1 second after exiting.
-                def restoreAutoPassThrough():
+                def restoreAutoPassThrough() -> None:
                     config.conf["virtualBuffers"]["autoPassThroughOnFocusChange"] =             originalAutoPassThrough
-                def restoreAutoPassThroughDelayed():
+                def restoreAutoPassThroughDelayed() -> None:
                     core.callLater(1000, restoreAutoPassThrough)
                 stack.callback(restoreAutoPassThroughDelayed)
 
@@ -1372,7 +1389,7 @@ class BrowserNavMixin:
         preLines = preText.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         cursorLine = len(preLines) - 1
         cursorColumn = len(preLines[-1])
-        def getFocusObjectVerified():
+        def getFocusObjectVerified() -> Any:
                 focus = api.getFocusObject()
                 if focus.role != ROLE_EDITABLETEXT:
                     raise EditBoxUpdateError(_("Browser state has changed. Focused element is not an edit box. Role: %d.") % focus.role)
@@ -1381,7 +1398,7 @@ class BrowserNavMixin:
                         raise EditBoxUpdateError(_("Browser state has changed. Different element on the page is now focused."))
                 return focus
 
-        def makeVkInput(vkCodes):
+        def makeVkInput(vkCodes: Any) -> list[Any]:
             result = []
             if not isinstance(vkCodes, list):
                 vkCodes = [vkCodes]
@@ -1396,7 +1413,7 @@ class BrowserNavMixin:
                 result.append(input)
             return result
 
-        def goToPosition(lineNum, columnNum):
+        def goToPosition(lineNum: int, columnNum: int) -> None:
             # This function is too slow for line numbers > 1000.
             # This is probably due to slow performance of Python's marshalling complex arguments to native Windows DLL
             # This is a good candidate to rewrite in a native code and supply in a tiny DLL file
@@ -1407,7 +1424,14 @@ class BrowserNavMixin:
             with keyboardHandler.ignoreInjection():
                 winUser.SendInput(inputs)
 
-        def updateText(result, text, hasChanged, cursorLine, cursorColumn, keystroke):
+        def updateText(
+            result: Any,
+            text: Any,
+            hasChanged: Any,
+            cursorLine: int,
+            cursorColumn: int,
+            keystroke: Any,
+        ) -> Iterator[Any]:
             mylog(f"hasChanged={hasChanged}")
             global jupyterUpdateInProgress
             jupyterUpdateInProgress = True
@@ -1505,7 +1529,7 @@ class BrowserNavMixin:
                     # Step 3.3. the sleep-to-propagate delay was disabled: it used to defer endInjectingKeystrokes in
                     # short-text mode (without it, the previous value with ` was sometimes used, or the original
                     # clipboard contents got pasted). The disabled implementation is preserved in the git history.
-                    def watchAndRestoreClipboard():
+                    def watchAndRestoreClipboard() -> Iterator[Any]:
                         if not hasChanged:
                             return
                         if shortTextMode:
@@ -1586,14 +1610,14 @@ class BrowserNavMixin:
             lambda result, text, hasChanged, cursorLine, cursorColumn, keystroke: utils.executeAsynchronously(updateText(result, text, hasChanged, cursorLine, cursorColumn, keystroke))
         )
 
-    def script_copyJupyterText(self, gesture, selfself):
+    def script_copyJupyterText(self, gesture: Any, selfself: Any) -> None:
         if len(self.lastJupyterText) > 0:
             self.copyToClip(self.lastJupyterText)
             ui.message(_("Last Jupyter text has been copied to clipboard."))
         else:
             ui.message(_("No last Jupyter text., or last Jupyter text is empty."))
 
-    def startInjectingKeystrokes(self):
+    def startInjectingKeystrokes(self) -> None:
         self.restoreKeyboardState()
         try:
             self.clipboardBackup = api.getClipData()
@@ -1605,10 +1629,10 @@ class BrowserNavMixin:
             )
             raise
 
-    def endInjectingKeystrokes(self):
+    def endInjectingKeystrokes(self) -> None:
         self.copyToClip(self.clipboardBackup)
 
-    def restoreKeyboardState(self):
+    def restoreKeyboardState(self) -> None:
         """
         Most likely this class is called from within a gesture. This means that Some of the modifiers, like
         Shift, Control, Alt are pressed at the moment.
@@ -1621,7 +1645,7 @@ class BrowserNavMixin:
             if winUser.getKeyState(k) & 32768:
                 winUser.keybd_event(k, 0, 2, 0)
 
-    def copyToClip(self, text):
+    def copyToClip(self, text: Any) -> None:
         lastException = None
         for _i in range(10):
             try:
@@ -1633,11 +1657,11 @@ class BrowserNavMixin:
                 continue
         raise Exception(lastException)
 
-    def getSelection(self):
+    def getSelection(self) -> Any:
         self.copyToClip(controlCharacter)
         t0 = time.time()
         timeout = t0+3
-        lastControlCTimestamp = 0
+        lastControlCTimestamp: float = 0
         while True:
             if time.time() - lastControlCTimestamp > 1:
                 lastControlCTimestamp = time.time()
@@ -1660,19 +1684,19 @@ class BrowserNavMixin:
             wx.Yield()
             time.sleep(10/1000)
 
-    def popupEditTextDialog(self, text, cursorLine, cursorColumn, onTextComplete):
+    def popupEditTextDialog(self, text: Any, cursorLine: int, cursorColumn: int, onTextComplete: Any) -> None:
         gui.mainFrame.prePopup()
         d = EditTextDialog(gui.mainFrame, text, cursorLine, cursorColumn, onTextComplete)
         d.Show()
         gui.mainFrame.postPopup()
         # d is non-modal; it will be destroyed when the user closes it
 
-    def script_toggleOption(self, gesture, selfself, option, messages):
+    def script_toggleOption(self, gesture: Any, selfself: Any, option: Any, messages: Any) -> None:
         setConfig(option, not getConfig(option))
         message = messages[int(getConfig(option))]
         ui.message(message)
 
-    def script_goBack(self, gesture, selfself):
+    def script_goBack(self, gesture: Any, selfself: Any) -> None:
         try:
             sh = selfself.selectionHistory
         except AttributeError:
@@ -1688,7 +1712,7 @@ class BrowserNavMixin:
         speech.speakTextInfo(expandInfo, unit=textInfos.UNIT_PARAGRAPH, reason=REASON_CARET)
         original_set_selection(selfself, info)
 
-    def injectBrowseModeKeystroke(self, keystrokes, funcName, script=None, doc=None):
+    def injectBrowseModeKeystroke(self, keystrokes: Any, funcName: Any, script: Any = None, doc: Any = None) -> None:
         gp = self
         cls = browseMode.BrowseModeTreeInterceptor
         scriptFuncName = "script_" + funcName
@@ -1705,7 +1729,7 @@ class BrowserNavMixin:
         for keystroke in keystrokes:
             cls._BrowseModeTreeInterceptor__gestures[keystroke] = funcName
 
-    def injectBrowseModeKeystrokes(self):
+    def injectBrowseModeKeystrokes(self) -> None:
       # Indentation navigation
         self.injectBrowseModeKeystroke(
             "kb:NVDA+Alt+DownArrow",
@@ -1884,7 +1908,7 @@ class BrowserNavMixin:
             doc=_("Show BrowserNav popup menu."))
             
     @script(description=_("Speak current URL."), gestures=['kb:NVDA+shift+l'])
-    def script_speakCurrentURL(self, gesture):
+    def script_speakCurrentURL(self, gesture: Any) -> None:
         #return quickJump.testOverwriteSiteDialog()
         #url = getFocusedURL()
         url = api.getCurrentURL()
