@@ -99,23 +99,6 @@ jobs:
           path: ${{ runner.temp }}/steam-audio/core/deps
           key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v2
 
-      # libmysofa declares cmake_minimum_required(VERSION 3.10), so CMP0091
-      # stays OLD inside it and CMAKE_MSVC_RUNTIME_LIBRARY is silently ignored
-      # even though get_dependencies.py passes it: mysofa.lib then carries
-      # __imp_fopen/__imp_realloc import thunks while phonon links the static
-      # CRT, and the link dies with 11 LNK2001 symbols. A toolchain file is the
-      # one place the policy can be forced for every dependency at once.
-      - name: Force the static CRT policy on every dependency
-        shell: pwsh
-        run: |
-          $file = "$env:RUNNER_TEMP\msvc-static-crt.cmake"
-          @'
-          set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
-          set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
-          '@ | Set-Content -Encoding ascii $file
-          Get-Content $file
-          "CMAKE_TOOLCHAIN_FILE=$file" | Out-File -FilePath $env:GITHUB_ENV -Append
-
       - name: Fetch and build dependencies
         shell: pwsh
         working-directory: ${{ runner.temp }}/steam-audio/core/build
@@ -152,7 +135,7 @@ jobs:
           # files the patch deletes, so the whole build stops on its unresolved
           # symbols. Nothing here needs phonon_test; configure again on the same
           # cache with it off.
-          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE -DCMAKE_POLICY_DEFAULT_CMP0091=NEW 2>&1 |
+          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log" -Append
           if ($LASTEXITCODE -ne 0) { throw "reconfigure with STEAMAUDIO_BUILD_TESTS=FALSE failed" }
 
