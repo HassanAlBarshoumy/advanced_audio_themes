@@ -6,6 +6,13 @@
 # deliberate step once the parity report has been read.
 #
 # Manual only: nothing here runs on a push.
+#
+# Why windows-2022: Steam Audio's build scripts hardcode the CMake generator
+# "Visual Studio 17 2022" (core/build/get_dependencies.py:52 and build.py:63). The
+# windows-2025-vs2026 image only has Visual Studio 18, so every dependency fails to
+# configure there. The guard step below turns that into an explicit message, and
+# scripts/steam-audio-limited/vs_generator_fallback.py is the prepared fallback if
+# this image ever goes away.
 name: Build limited phonon engine
 
 on:
@@ -21,6 +28,7 @@ permissions:
 
 env:
   STEAM_AUDIO_TAG: v4.7.0
+  VS_GENERATOR: "Visual Studio 17 2022"
   # What apply_patch.py keeps: 10 required + retain/reset/tail siblings.
   EXPECTED_EXPORTS: "19"
   # A sanity ceiling, not a target: the shipped engine is 50.5 MiB.
@@ -39,6 +47,30 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Written first, so every artifact says which toolchain produced it even when
+      # a later step fails.
+      - name: Record the toolchain
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = if (Test-Path $vswhere) { & $vswhere -latest -products * -property installationVersion } else { "not installed" }
+          $generators = @((cmake --help) | Select-String 'Visual Studio \d+ \d{4}' | ForEach-Object { $_.Matches[0].Value })
+          $info = [ordered]@{
+            run_id           = "${{ github.run_id }}"
+            commit           = "${{ github.sha }}"
+            runner_image     = "$env:ImageOS"
+            steam_audio_tag  = "$env:STEAM_AUDIO_TAG"
+            vs_version       = "$vs"
+            cmake            = "$((cmake --version | Select-Object -First 1))"
+            cmake_generators = $generators
+            generator_used   = "$env:VS_GENERATOR"
+            python           = "$((python --version 2>&1))"
+          }
+          $info | ConvertTo-Json -Depth 4 | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.json"
+          if ($generators -notcontains $env:VS_GENERATOR) {
+            throw "This image has no '$env:VS_GENERATOR' generator. Available: $($generators -join ', '). Use scripts/steam-audio-limited/vs_generator_fallback.py (see its header) instead of editing this workflow."
+          }
+
       - name: Fetch Steam Audio ${{ env.STEAM_AUDIO_TAG }}
         shell: pwsh
         run: |
@@ -48,6 +80,14 @@ jobs:
       - name: Apply the limited-engine patch
         shell: pwsh
         run: python scripts/steam-audio-limited/apply_patch.py "$env:RUNNER_TEMP\steam-audio"
+
+      # The four required dependencies are pure CMake projects and take several
+      # minutes to build; they do not change between runs.
+      - name: Cache the Steam Audio dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/steam-audio/core/deps
+          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v1
 
       - name: Fetch and build dependencies
         shell: pwsh
@@ -85,8 +125,8 @@ jobs:
             if ($value -ne $expected[$option]) { throw "$option is $value, expected $($expected[$option])" }
             Write-Host "$option=$value"
           }
-          $fft = $lines | Where-Object { $_ -match "^(IPP_FOUND|Embree_FOUND):" } | Where-Object { $_ -match "=1$" }
-          if ($fft) { throw "a dependency CMake should not have found is present: $fft" }
+          $found = $lines | Where-Object { $_ -match "^(IPP_FOUND|Embree_FOUND):" } | Where-Object { $_ -match "=1$" }
+          if ($found) { throw "a dependency CMake should not have found is present: $found" }
 
       - name: Build
         shell: pwsh
@@ -141,6 +181,24 @@ jobs:
             --json | Tee-Object -FilePath "$env:RUNNER_TEMP\parity.json"
           if ($LASTEXITCODE -ne 0) { throw "audio parity failed: the engine does not ship" }
 
+      - name: Diagnostics
+        if: failure()
+        shell: pwsh
+        run: |
+          Write-Host "=== build-info.json ==="
+          Get-Content "$env:RUNNER_TEMP\build-info.json" -ErrorAction SilentlyContinue
+          Write-Host "=== cmake ==="
+          cmake --version
+          (cmake --help) | Select-String 'Visual Studio \d+ \d{4}'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) { & $vswhere -latest -products * -property installationPath }
+          Write-Host "=== configure.log (tail) ==="
+          Get-Content "$env:RUNNER_TEMP\configure.log" -Tail 60 -ErrorAction SilentlyContinue
+          Write-Host "=== dependency build logs (tail) ==="
+          Get-ChildItem "$env:RUNNER_TEMP\steam-audio\core\deps-build" -Recurse -Include *.log,*.txt -ErrorAction SilentlyContinue |
+            Select-Object -First 5 |
+            ForEach-Object { Write-Host "--- $($_.FullName)"; Get-Content $_.FullName -Tail 30 }
+
       - name: Upload the engine and the reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -148,7 +206,8 @@ jobs:
           name: phonon-limited-${{ github.run_number }}
           path: |
             ${{ runner.temp }}/steam-audio/core/bin/windows-x64/phonon.dll
+            ${{ runner.temp }}/build-info.json
+            ${{ runner.temp }}/configure.log
             ${{ runner.temp }}/exports.json
             ${{ runner.temp }}/parity.json
-            ${{ runner.temp }}/configure.log
           if-no-files-found: warn
