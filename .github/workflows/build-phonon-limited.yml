@@ -119,6 +119,16 @@ jobs:
           }
           exit 0
 
+      # The dependency build costs ~33 minutes. Saving the cache only on a
+      # successful run threw that away on every failed attempt, so every retry
+      # paid for it again. Save it whatever the outcome of the rest of the job.
+      - name: Save the dependency cache even when the build fails
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/steam-audio/core/deps
+          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v2
+
       # steam-audio ships a prebuilt mysofa.lib under core/deps and CMake finds
       # that copy before the one get_dependencies.py just built into
       # deps-build/mysofa/install. The shipped copy is built with the dynamic CRT
