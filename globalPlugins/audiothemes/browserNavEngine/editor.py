@@ -8,6 +8,10 @@
 # Author: Tony Malykh <anton.malykh@gmail.com>
 # https://github.com/mltony/nvda-indent-nav/
 
+from __future__ import annotations
+
+from typing import Any
+
 import api
 from . beeper import *
 from . constants import *
@@ -20,7 +24,7 @@ import tones
 import wx
 from . import clipboard
 class GoToLineDialog(wx.Dialog):
-    def __init__(self, parent, lineNum):
+    def __init__(self, parent: Any, lineNum: int) -> None:
         # Translators: Title of Go To Line dialog
         title_string = _("Go to line")
         super(GoToLineDialog, self).__init__(parent, title=title_string)
@@ -34,7 +38,7 @@ class GoToLineDialog(wx.Dialog):
         self.lineNumEdit.SetFocus()
         self.lineNumEdit.SetSelection(-1,-1)
 
-    def onOk(self, evt):
+    def onOk(self, evt: Any) -> None:
         strVal = self.lineNumEdit.Value
         try:
             result = int(strVal)
@@ -53,7 +57,7 @@ class GoToLineDialog(wx.Dialog):
 
 lastRegexSearch = ""
 class RegexSearchDialog(wx.Dialog):
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         title_string = _("Regex search")
         super(RegexSearchDialog, self).__init__(parent, title=title_string)
         wx.BoxSizer(wx.VERTICAL)
@@ -64,7 +68,7 @@ class RegexSearchDialog(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.onOk, id=wx.ID_OK)
         self.strEdit.SetFocus()
 
-    def onOk(self, evt):
+    def onOk(self, evt: Any) -> None:
         strVal = self.strEdit.Value
         try:
             re.compile(strVal)
@@ -82,7 +86,15 @@ class RegexSearchDialog(wx.Dialog):
 
 
 class EditTextDialog(wx.Dialog):
-    def __init__(self, parent, text, cursorLine, cursorColumn, onTextComplete, title=None):
+    def __init__(
+        self,
+        parent: Any,
+        text: str,
+        cursorLine: int,
+        cursorColumn: int,
+        onTextComplete: Any,
+        title: str | None = None,
+    ) -> None:
         self.tabValue = "    "
         if title is None:
             # Translators: Title of calibration dialog
@@ -125,7 +137,7 @@ class EditTextDialog(wx.Dialog):
         core.callLater(1, self.textCtrl.SetInsertionPoint, pos)
 
 
-    def onGoTo(self, event):
+    def onGoTo(self, event: Any) -> None:
         curPos = self.textCtrl.GetInsertionPoint()
         dummy, columnNum, lineNum = self.textCtrl.PositionToXY(curPos)
         d = GoToLineDialog(self, lineNum + 1)
@@ -135,13 +147,13 @@ class EditTextDialog(wx.Dialog):
             pos = self.textCtrl.XYToPosition(0, lineNum)
             self.textCtrl.SetInsertionPoint(pos)
 
-    def onFind(self, event):
+    def onFind(self, event: Any) -> None:
         d = RegexSearchDialog(self)
         result = d.ShowModal()
         if result == wx.ID_OK:
             self.doFind(1)
 
-    def doFind(self, direction):
+    def doFind(self, direction: int) -> None:
         cursorPos = self.textCtrl.GetInsertionPoint()
         allText = self.textCtrl.GetRange(0, -1)
         preText = self.textCtrl.GetRange( 0, cursorPos)
@@ -163,14 +175,14 @@ class EditTextDialog(wx.Dialog):
         pos = self.textCtrl.XYToPosition(len(preMatchLines[-1]), len(preMatchLines) - 1)
         self.textCtrl.SetInsertionPoint(pos)
 
-    def reindent(self, string, direction):
+    def reindent(self, string: str, direction: int) -> str:
         if direction > 0:
             return self.tabValue + string
         if string.startswith(self.tabValue):
             return string[len(self.tabValue):]
         return string.lstrip(" ")
 
-    def onChar(self, event):
+    def onChar(self, event: Any) -> None:
         control = event.ControlDown()
         shift = event.ShiftDown()
         alt = event.AltDown()
@@ -293,7 +305,7 @@ class EditTextDialog(wx.Dialog):
             event.Skip()
 
 
-    def OnKeyUP(self, event):
+    def OnKeyUP(self, event: Any) -> None:
         keyCode = event.GetKeyCode()
         if keyCode == wx.WXK_ESCAPE:
             self.text = self.textCtrl.GetValue()
@@ -307,7 +319,7 @@ class EditTextDialog(wx.Dialog):
             wx.CallAfter(lambda: self.onTextComplete(wx.ID_CANCEL, self.text, hasChanged, lineNum, columnNum, None))
         event.Skip()
 
-    def onClipboardPasteOld(self, event):
+    def onClipboardPasteOld(self, event: Any) -> None:
         # With this function Control+V works unreliably. In 1-2% of cases it fails to paste, and failiure rate sometimes spikes up to 50%.
         # I haven't been able to figure out why.
         s = api.getClipData()
@@ -315,8 +327,8 @@ class EditTextDialog(wx.Dialog):
         api.copyToClip(s)
         event.Skip()
     
-    def onClipboardPasteExperimental(self, event):
-        def updateLineEndings():
+    def onClipboardPasteExperimental(self, event: Any) -> None:
+        def updateLineEndings() -> None:
             text = self.textCtrl.GetValue()
             caretOffset = self.textCtrl.GetInsertionPoint()
             caretOffsetFromEnd = len(text) - caretOffset
@@ -339,7 +351,7 @@ class EditTextDialog(wx.Dialog):
             tones.beep(500, 50)
         event.Skip()
 
-    def onClipboardPaste2(self, event):
+    def onClipboardPaste2(self, event: Any) -> None:
         s = api.getClipData()
         originalClipboardText = s
         s = re.sub(r'(?<!\r)\n', '\r\n', s)
