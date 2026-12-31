@@ -18,6 +18,7 @@
 """
 
 from contextlib import suppress
+from typing import Any
 from functools import lru_cache, wraps
 import ctypes
 import _ctypes
@@ -127,7 +128,7 @@ _EMOJI_QUICK_REGEX = re.compile(
 )
 
 @lru_cache(maxsize=256)
-def _text_contains_emoji(text):
+def _text_contains_emoji(text: Any) -> Any:
     """Check if text contains any emoji characters."""
     if not text:
         return False
@@ -136,10 +137,9 @@ def _text_contains_emoji(text):
     return _EMOJI_QUICK_REGEX.search(text) is not None
 
 import weakref
-from typing import Any
 _snapshot_cache: Any = weakref.WeakKeyDictionary()
 # Pre-computed earcon angles (main thread) for worker thread access.
-_latest_earcon_angles = (0.0, 0.0)
+_latest_earcon_angles: tuple[Any, Any] = (0.0, 0.0)
 
 class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPluginHandler.GlobalPlugin):
 
@@ -148,7 +148,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     # -- COM-safety: extract everything on the main thread ---------------
     @staticmethod
-    def _snapshot_obj(obj, extra_snd=None, foreground_app=None):
+    def _snapshot_obj(obj: Any, extra_snd: Any=None, foreground_app: Any=None) -> Any:
         """Build a plain dict from a live NVDAObject."""
         try:
             cached = _snapshot_cache.get(obj)
@@ -157,7 +157,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
 
-        info = {}
+        info: dict[str, Any] = {}
         try:
             info["name"] = obj.name or ""
         except Exception:
@@ -315,7 +315,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
         return info
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # Read the version from the manifest instead of hard-coding it:
         # a stale literal made the log disagree with manifest.ini (9.37 vs 9.43).
@@ -347,7 +347,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._mouse_hover_timer = None  # debounce timer for delayed mouse-hover sounds
         self._mouse_hover_obj = None  # the object whose hover sound is pending (for getMouseObject re-check)
         self._last_navigator_object = None
-        self._last_play_time = 0  # debounce: monotonic timestamp of last dispatch
+        self._last_play_time: float = 0  # debounce: monotonic timestamp of last dispatch
         # Same-object dedup: the last element we actually played a sound for
         # and when. Repeats within dedupe_same_object_ms are suppressed
         # (Electron/Chromium re-send focus/caret events for one element).
@@ -355,7 +355,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._last_dedup_time = 0.0
         self._last_focused_obj = None   # for gainFocus / becomeNavigator dedup
         self._last_focus_time = 0.0
-        self._last_progress_times = {}  # debounce: {obj_id: timestamp} for progress bars
+        self._last_progress_times: dict[Any, Any] = {}  # debounce: {obj_id: timestamp} for progress bars
         # Freeze resilience: other addons (e.g. unigramPlus's 200ms UIA poll)
         # can stall the main thread for 0.5-1s. Track tick gaps so we can pause
         # sound dispatch briefly after a stall instead of firing stale sounds.
@@ -367,8 +367,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._pending_dispatch_obj = None
         self._pending_dispatch_app = None
         self._pending_dispatch_timer = None
-        self._audio_beacon_location = None
-        self._audio_beacon_desktop = None
+        self._audio_beacon_location: Any = None
+        self._audio_beacon_desktop: Any = None
         self._sonar_sweep_active = False
         self._last_focus_is_editable = False
         # Set True in terminate() so deferred callbacks become no-ops after unload.
@@ -398,11 +398,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # NOTE: the extension points are attributes of the single
         # vision.handler instance (vision.visionHandlerExtensionPoints.
         # EventExtensionPoints), NOT module-level names.
-        self._browse_move_ep = None
+        self._browse_move_ep: Any = None
         self._browse_move_handler = self._on_post_browseModeMove
         self._has_browse_move_ep = False
         self._last_browse_move_event = 0.0
-        self._caret_move_ep = None
+        self._caret_move_ep: Any = None
         self._caret_move_handler = self._on_post_caretMove
         self._has_caret_move_ep = False
         self._registered_ep = None
@@ -472,14 +472,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             "kb:x": "toggleOutputMode",
             "kb:z": "reportSystemStatus",
         }
-        self._helpDialog = None
+        self._helpDialog: Any = None
         self._helpPending = False
         self._studioDialog = None
         self._clipboard_mgr = ClipboardManager(self.handler)
         self._rebindInstanceGestures()
         wx.CallAfter(showPendingConflicts)
 
-    def _on_toggle_from_menu(self, event):
+    def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
         config.conf["audiothemes"]["enable_audio_themes"] = state
         self.handler.configure()
@@ -490,7 +490,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         else:
             ui.message(_("Audio themes disabled"))
 
-    def _add_tray_menu_items(self):
+    def _add_tray_menu_items(self) -> Any:
         self._tray_menu_timer = None
         if getattr(self, "_terminated", False):
             return
@@ -519,7 +519,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             import logHandler
             logHandler.log.error("AudioThemes: Failed to add tray menu items", exc_info=True)
 
-    def _remove_tray_menu_items(self):
+    def _remove_tray_menu_items(self) -> Any:
         try:
             import gui
             tray = gui.mainFrame.sysTrayIcon
@@ -532,7 +532,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             log.debug("AudioThemes: swallowed Exception in __init__._remove_tray_menu_items")
 
-    def _rebindInstanceGestures(self):
+    def _rebindInstanceGestures(self) -> Any:
         # ── SentenceNav & TextNav Initialization ──
         # Bind gestures explicitly to ensure NVDA's ScriptableObject metaclass 
         # registers them even when inherited from mixins.
@@ -548,7 +548,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self.bindGesture("kb:NVDA+windows+n", "navigationLayer")
 
     @script(description=_("Audio themes command layer. Press this then a command key (e.g. h for help)."), gestures=['kb:NVDA+shift+a'])
-    def script_audioThemesLayer(self, gesture):
+    def script_audioThemesLayer(self, gesture: Any) -> Any:
         if getattr(self, "toggling", False):
             self.finish()
             return
@@ -567,7 +567,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 tones.beep(200, 40)
         ui.message(_("Command layer. Press h for commands list, F1 for help."))
 
-    def getScript(self, gesture):
+    def getScript(self, gesture: Any) -> Any:
         if not getattr(self, "toggling", False) or not isinstance(gesture, KeyboardInputGesture):
             return super().getScript(gesture)
         
@@ -580,16 +580,16 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return self._finally(script, self.noFinish)
         return self._finally(script, self.finish)
 
-    def _finally(self, func, final):
+    def _finally(self, func: Any, final: Any) -> Any:
         @wraps(func)
-        def new(*args, **kwargs):
+        def new(*args: Any, **kwargs: Any) -> Any:
             try:
                 func(*args, **kwargs)
             finally:
                 final()
         return new
 
-    def finish(self):
+    def finish(self) -> Any:
         self.toggling = False
         for ident in self._audioThemesLayerGestures:
             try:
@@ -597,10 +597,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             except (LookupError, ValueError):
                 log.debug("AudioThemes: swallowed LookupError|ValueError in __init__.finish")
 
-    def noFinish(self):
+    def noFinish(self) -> Any:
         pass
 
-    def script_error(self, gesture):
+    def script_error(self, gesture: Any) -> Any:
         from .utils import is_sound_suppressed
         if is_sound_suppressed("ui_beeps"):
             return
@@ -615,7 +615,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             tones.beep(420, 40)
 
     @script(description=_("Opens the add-on help file for your language."), gestures=[])
-    def script_openHelp(self, gesture):
+    def script_openHelp(self, gesture: Any) -> Any:
         import os
         import languageHandler
         lang = languageHandler.getLanguage()
@@ -629,7 +629,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             ui.message(_("Help file not found."))
 
     @script(description=_("Shows audio themes commands help."), gestures=[])
-    def script_audioThemesHelp(self, gesture):
+    def script_audioThemesHelp(self, gesture: Any) -> Any:
         if self._helpDialog is not None:
             try:
                 self._helpDialog.Raise()
@@ -648,7 +648,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         import wx
         from gui import mainFrame
         
-        def runDialog():
+        def runDialog() -> Any:
             dlg = wx.SingleChoiceDialog(
                 mainFrame,
                 _("Select an audio themes command to execute:"),
@@ -729,7 +729,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._helpPending = False
         wx.CallAfter(runDialog)
 
-    def terminate(self):
+    def terminate(self) -> Any:
         self._terminated = True
         with suppress(Exception):
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
@@ -799,21 +799,21 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         with suppress(Exception):
             super().terminate()
 
-    def injectMonkeyPatches(self):
+    def injectMonkeyPatches(self) -> Any:
         pp.injectMonkeyPatches()
 
-    def restoreMonkeyPatches(self):
+    def restoreMonkeyPatches(self) -> Any:
         pp.restoreMonkeyPatches()
 
     # Browse-mode navigation: timer-based polling of navigator object.
-    def _is_freeze_suppressed(self):
+    def _is_freeze_suppressed(self) -> Any:
         """True while sound dispatch is paused after a main-thread stall."""
         try:
             return time.monotonic() < self._freeze_suppress_until
         except Exception:
             return False
 
-    def _schedule_pending_dispatch(self, obj, app_name=None):
+    def _schedule_pending_dispatch(self, obj: Any, app_name: Any=None) -> Any:
         """Record the most recent object whose sound was dropped because a
         freeze-suppression window opened, and dispatch it once the window
         passes -- unless a newer normal dispatch happened first."""
@@ -822,7 +822,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         if self._pending_dispatch_timer is None:
             self._pending_dispatch_timer = wx.CallLater(300, self._flush_pending_dispatch)
 
-    def _flush_pending_dispatch(self):
+    def _flush_pending_dispatch(self) -> Any:
         """Dispatch the deferred object now that the main thread has settled."""
         self._pending_dispatch_timer = None
         obj = self._pending_dispatch_obj
@@ -848,7 +848,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.warning(f"deferred focus dispatch (theme sound dropped): {e}")
 
-    def _ensure_nav_event_registration(self):
+    def _ensure_nav_event_registration(self) -> Any:
         """(Re)register the vision navigation extension points.
 
         The extension points live on the single `vision.handler` instance.
@@ -880,7 +880,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             log.debug("AudioThemes: registering navigation events failed", exc_info=True)
 
-    def _dispatch_browse_nav(self, landed_obj, tree_interceptor=None, dedupe_mode="browse", require_browse=False):
+    def _dispatch_browse_nav(self, landed_obj: Any, tree_interceptor: Any=None, dedupe_mode: Any="browse", require_browse: Any=False) -> Any:
         """Shared gate: decide and play the theme sound for a navigation move.
 
         dedupe_mode:
@@ -944,7 +944,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debug(f"AudioThemes swallowed Exception in _dispatch_browse_nav: {e}", exc_info=True)
 
-    def _on_post_browseModeMove(self, obj=None, **kwargs):
+    def _on_post_browseModeMove(self, obj: Any=None, **kwargs: Any) -> Any:
         """Vision extension point: fires on every browse-mode virtual-caret
         move (browseMode -> CursorManager._set_selection). `obj` is the browse
         mode tree interceptor."""
@@ -977,7 +977,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debug(f"AudioThemes swallowed Exception in _on_post_browseModeMove: {e}", exc_info=True)
 
-    def _on_post_caretMove(self, obj=None, **kwargs):
+    def _on_post_caretMove(self, obj: Any=None, **kwargs: Any) -> Any:
         """Vision extension point: fires when the physical caret moves in the
         focused object (editable text etc.). Optional, gated by
         caret_nav_sounds: "off" (default) | "field" | "field_line"."""
@@ -1027,7 +1027,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debug(f"AudioThemes swallowed Exception in _on_post_caretMove: {e}", exc_info=True)
 
-    def _play_caret_line_cue(self, obj):
+    def _play_caret_line_cue(self, obj: Any) -> Any:
         """Short, quiet tick when the caret crosses a line inside the same
         object (caret_nav_sounds == "field_line"). Kept very short and quiet
         so it never competes with the synthesised speech."""
@@ -1044,7 +1044,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debug(f"AudioThemes swallowed Exception in _play_caret_line_cue: {e}", exc_info=True)
 
-    def _onNavigationTimer(self, event):
+    def _onNavigationTimer(self, event: Any) -> Any:
         """Check if the navigator object changed (e.g. arrow keys in browse mode)."""
         # Self-heal the event registration if NVDA rebuilt the vision
         # extension-points object (done whenever a vision provider is
@@ -1108,7 +1108,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 self._dispatch_browse_nav(current_nav, ti, dedupe_mode="browse", require_browse=True)
         except Exception as e:
             log.debug(f"AudioThemes Swallowed Exception: {e}", exc_info=True)
-    def on_studio_item_clicked(self, event):
+    def on_studio_item_clicked(self, event: Any) -> None:
         if self._studioDialog is not None:
             try:
                 self._studioDialog.Raise()
@@ -1121,9 +1121,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             dlg.ShowModal()
         self._studioDialog = None
 
-    def on_settings_item_clicked(self, event):
+    def on_settings_item_clicked(self, event: Any) -> None:
         import wx
-        def do_open():
+        def do_open() -> Any:
             try:
                 if hasattr(gui.mainFrame, "popupSettingsDialog"):
                     gui.mainFrame.popupSettingsDialog(AudioThemesSettingsPanel)
@@ -1134,7 +1134,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 ui.message(_("Failed to open settings. Please open through NVDA Preferences."))
         wx.CallAfter(do_open)
 
-    def on_toggle_item_clicked(self, event):
+    def on_toggle_item_clicked(self, event: Any) -> None:
         enabled = conf_toggle(config.conf["audiothemes"], "enable_audio_themes", True)
         self.handler.configure()
         if enabled:
@@ -1143,7 +1143,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             ui.message(_("Audio themes disabled"))
 
     @script(description=_("Report the object under the cursor with full 3D audio coordinates.") + " " + _("(Plays 3D sound even if 3D mode is disabled)"), gestures=['kb:nvda+tab'])
-    def script_speakObject(self, gesture):
+    def script_speakObject(self, gesture: Any) -> Any:
         if scriptHandler.getLastScriptRepeatCount() == 0:
             obj = api.getFocusObject()
             obj_info = self._snapshot_obj(obj)
@@ -1151,7 +1151,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self.playObject(obj_info)
         globalCommands.commands.script_reportCurrentFocus(gesture)
 
-    def event_gainFocus(self, obj, nextHandler):
+    def event_gainFocus(self, obj: Any, nextHandler: Any) -> Any:
         """
         Snapshot all COM properties on the main thread, then dispatch the
         plain dict to a background worker.  This eliminates the COMError
@@ -1210,7 +1210,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.warning(f"event_gainFocus snapshot/dispatch (theme sound dropped): {e}")
 
-    def _play_beacon_sonar(self, obj_info):
+    def _play_beacon_sonar(self, obj_info: Any) -> Any:
         if not self._audio_beacon_location or not self.handler.active_theme:
             return
         try:
@@ -1421,14 +1421,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             raise
         except Exception as e:
             log.debugWarning(f"event_valueChange nextHandler: {e}")
-    def _is_editable(self, obj):
+    def _is_editable(self, obj: Any) -> Any:
         try:
             controls = (controlTypes.Role.EDITABLETEXT, controlTypes.Role.TERMINAL, controlTypes.Role.RICHEDIT)
             return (obj.role in controls or controlTypes.State.EDITABLE in obj.states) and controlTypes.State.READONLY not in obj.states
         except (_ctypes.COMError, Exception):
             return False
 
-    def _hook_keyboard(self):
+    def _hook_keyboard(self) -> Any:
         if self._keyboard_hooked:
             return
         import keyboardHandler
@@ -1442,7 +1442,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.error(f"AUDIO_THEMES: Failed to set winInputHook callbacks: {e}", exc_info=True)
         self._keyboard_hooked = True
 
-    def _unhook_keyboard(self):
+    def _unhook_keyboard(self) -> Any:
         if not self._keyboard_hooked:
             return
         import keyboardHandler
@@ -1455,7 +1455,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.error(f"AUDIO_THEMES: Failed to restore winInputHook callbacks: {e}", exc_info=True)
         self._keyboard_hooked = False
 
-    def _new_keyDownEvent(self, vkCode, scanCode, extended, injected):
+    def _new_keyDownEvent(self, vkCode: Any, scanCode: Any, extended: Any, injected: Any) -> Any:
         # Only record last vkCode/extended if it is not injected, and not a modifier key
         if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
             self._last_vkCode = vkCode
@@ -1528,7 +1528,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return self._original_keyDownEvent(vkCode, scanCode, extended, injected)
         return True
 
-    def event_typedCharacter(self, obj, nextHandler, ch):
+    def event_typedCharacter(self, obj: Any, nextHandler: Any, ch: Any) -> Any:
         handler = getattr(self, 'handler', None)
         if handler is not None:
             try:
@@ -1550,7 +1550,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debugWarning(f"event_typedCharacter nextHandler: {e}")
     @script(description=_("Switches to the next audio theme."), gestures=[])
-    def script_nextAudioTheme(self, gesture):
+    def script_nextAudioTheme(self, gesture: Any) -> Any:
         themes = self.handler.get_installed_themes()
         if not themes: return
         current_folder = config.conf["audiothemes"].get("active_theme", "Default")
@@ -1562,7 +1562,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(new_theme.name)
 
     @script(description=_("Switches to the previous audio theme."), gestures=[])
-    def script_previousAudioTheme(self, gesture):
+    def script_previousAudioTheme(self, gesture: Any) -> Any:
         themes = self.handler.get_installed_themes()
         if not themes: return
         current_folder = config.conf["audiothemes"].get("active_theme", "Default")
@@ -1574,7 +1574,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(new_theme.name)
 
     @script(description=_("Increases the audio themes volume by 5 percent."), gestures=[])
-    def script_increaseAudioThemesVolume(self, gesture):
+    def script_increaseAudioThemesVolume(self, gesture: Any) -> Any:
         vol = conf_int(config.conf["audiothemes"], "volume", 20)
         new_vol = min(100, vol + 5)
         config.conf["audiothemes"]["volume"] = new_vol
@@ -1582,7 +1582,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(_("Volume {vol}").format(vol=new_vol))
 
     @script(description=_("Decreases the audio themes volume by 5 percent."), gestures=[])
-    def script_decreaseAudioThemesVolume(self, gesture):
+    def script_decreaseAudioThemesVolume(self, gesture: Any) -> Any:
         vol = conf_int(config.conf["audiothemes"], "volume", 20)
         new_vol = max(0, vol - 5)
         config.conf["audiothemes"]["volume"] = new_vol
@@ -1590,7 +1590,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(_("Volume {vol}").format(vol=new_vol))
 
     @script(gesture="kb:NVDA+alt+n")
-    def script_toggleAudioThemes(self, gesture):
+    def script_toggleAudioThemes(self, gesture: Any) -> Any:
         from scriptHandler import getLastScriptRepeatCount
         import ui
         isSameScript = getLastScriptRepeatCount()
@@ -1612,7 +1612,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 ui.message(_("Disable typing sounds"))
     script_toggleAudioThemes.__doc__ = _("Pressing it once toggles audio themes on and off. Pressing twice toggles typing sounds.")
 
-    def event_mouseMove(self, obj, nextHandler, x, y):
+    def event_mouseMove(self, obj: Any, nextHandler: Any, x: Any, y: Any) -> Any:
         if obj is not self._previous_mouse_object:
             self._previous_mouse_object = obj
             try:
@@ -1649,7 +1649,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debugWarning(f"event_mouseMove nextHandler: {e}")
 
-    def _play_mouse_hover_sound(self, obj_info):
+    def _play_mouse_hover_sound(self, obj_info: Any) -> Any:
         """Play a deferred mouse-hover sound once the hover delay has elapsed."""
         self._mouse_hover_timer = None
         hover_obj = self._mouse_hover_obj
@@ -1674,7 +1674,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             utils.threadPool.add_task(self.playObject, obj_info)
         except Exception as e:
             log.debug(f"AudioThemes: _play_mouse_hover_sound failed: {e}")
-    def event_show(self, obj, nextHandler):
+    def event_show(self, obj: Any, nextHandler: Any) -> Any:
         try:
             if getattr(obj, "role", None) == controlTypes.Role.HELPBALLOON:
                 if self.handler._cached_config.get("enable_audio_themes", True) and self.handler.active_theme:
@@ -1688,7 +1688,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             raise
         except Exception as e:
             log.debugWarning(f"event_show nextHandler: {e}")
-    def event_documentLoadComplete(self, obj, nextHandler):
+    def event_documentLoadComplete(self, obj: Any, nextHandler: Any) -> Any:
         # Cache app name on handler
         try:
             self.handler._current_app_name = obj.appModule.appName if obj.appModule else None
@@ -1709,7 +1709,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             raise
         except Exception as e:
             log.debugWarning(f"event_documentLoadComplete nextHandler: {e}")
-    def _is_same_object_duplicate(self, obj):
+    def _is_same_object_duplicate(self, obj: Any) -> Any:
         """True when obj is the same element we last played a sound for within
         the configured dedup window (default 250ms). Electron/Chromium re-send
         focus and caret events for one element with 100-400ms spacing, so a
@@ -1730,7 +1730,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             return False
 
-    def playObject(self, obj_info):
+    def playObject(self, obj_info: Any) -> Any:
         """
         Resolve the sound for an object and play it.
 
@@ -1810,7 +1810,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.warning(f"playObject failed (theme sound dropped): {e}")
             return
 
-    def _unspoken_play_role(self, role_val, states, heading_level=None):
+    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None) -> Any:
         """Play a sound for a role encountered during speech output."""
         try:
             # Route heading levels 1-9 to SpecialProps heading1..9
@@ -1832,7 +1832,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.warning(f"_unspoken_play_role failed (theme sound dropped): {e}")
 
-    def getOrder(self, obj_info, parrole=None, chrole=None):
+    def getOrder(self, obj_info: Any, parrole: Any=None, chrole: Any=None) -> Any:
         """Determine first/last item in any container from pre-extracted dict.
 
         Supports universal first/last detection for ALL roles, configurable
@@ -1937,7 +1937,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         return None
 
     @script(description=_("Toggle Earcons and Speech Rules."), gestures=['kb:NVDA+Alt+p'])
-    def script_togglePp(self, gesture):
+    def script_togglePp(self, gesture: Any) -> Any:
         enabled = utils.getConfig("enabled")
         enabled = not enabled
         utils.setConfig("enabled", enabled)
@@ -1948,7 +1948,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(msg)
 
     @script(description=_("Toggle state verbosity reporting."), gestures=['kb:NVDA+Alt+['])
-    def script_toggleStateVerbosity(self, gesture):
+    def script_toggleStateVerbosity(self, gesture: Any) -> Any:
         verbose = utils.getConfig("stateVerbose")
         verbose = not verbose
         utils.setConfig("stateVerbose", verbose)
@@ -1960,7 +1960,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         frenzy.updateRules()
 
     @script(description=_("Rotates the global speech order format."), gestures=[])
-    def script_rotateSpeechOrder(self, gesture):
+    def script_rotateSpeechOrder(self, gesture: Any) -> Any:
         fmt = config.conf["audiothemes"].get("announceFormat", "0")
         
         if fmt == "0":
@@ -1981,7 +1981,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(msg)
 
     @script(description=_("Speak current heading level."), gestures=['kb:NVDA+h'])
-    def script_speakHeadingLevel(self, gesture):
+    def script_speakHeadingLevel(self, gesture: Any) -> Any:
         count=scriptHandler.getLastScriptRepeatCount()
         focus  = api.getFocusObject()
         if focus is None:
@@ -2020,7 +2020,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             ui.message(_("No heading level information"))
 
     @script(description=_("Cycles through available audio themes."), gestures=['kb:NVDA+alt+t'])
-    def script_cycleAudioThemes(self, gesture):
+    def script_cycleAudioThemes(self, gesture: Any) -> Any:
         themes = self.handler.get_installed_themes()
         if not themes:
             ui.message(_("No audio themes available"))
@@ -2044,7 +2044,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(_("Audio theme: {theme}").format(theme=next_theme))
 
     @script(description=_("Cycles through available typing sound packs."), gestures=['kb:NVDA+alt+y'])
-    def script_cycleTypingSounds(self, gesture):
+    def script_cycleTypingSounds(self, gesture: Any) -> Any:
         from .handler import get_typing_sound_packs
         packs = get_typing_sound_packs()
         if not packs:
@@ -2065,7 +2065,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(_("Typing sounds: {pack}").format(pack=next_pack))
 
     @script(description=_("Toggles typing sounds on and off."), gestures=['kb:NVDA+alt+k'])
-    def script_toggleTypingSounds(self, gesture):
+    def script_toggleTypingSounds(self, gesture: Any) -> Any:
         typing_enabled = conf_toggle(config.conf["audiothemes"], "typing_sounds", False)
         self.handler.configure()
         if typing_enabled:
@@ -2074,7 +2074,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             ui.message(_("Typing sounds disabled"))
 
     @script(description=_("Sets an audio beacon at the current navigator object. Navigate around to hear a sonar ping relative to this beacon."), gestures=['kb:NVDA+shift+b'])
-    def script_toggleAudioBeacon(self, gesture):
+    def script_toggleAudioBeacon(self, gesture: Any) -> Any:
         if self._audio_beacon_location:
             self._audio_beacon_location = None
             self._audio_beacon_desktop = None
@@ -2109,7 +2109,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             tones.beep(1200, 100)
 
     @script(description=_("Audio Sonar: Sweeps the active window to create an audio map of its elements."), gestures=['kb:NVDA+Alt+r'])
-    def script_audioSonar(self, gesture):
+    def script_audioSonar(self, gesture: Any) -> Any:
         # A sweep is already running: ignore the repeat press instead of
         # interrupting it (and skip the COM collection work entirely).
         if self._sonar_sweep_active:
@@ -2119,7 +2119,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return
             
         children = []
-        def collect_children(root, depth=0):
+        def collect_children(root: Any, depth: Any=0) -> Any:
             if depth > 1: return
             try:
                 for child in root.children:
@@ -2155,7 +2155,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # (guarded above, so a rapid double press can never start two sweeps).
         self._sonar_sweep_active = True
 
-        def sweep():
+        def sweep() -> Any:
             try:
                 for obj_info in snapshots:
                     try:
@@ -2177,43 +2177,43 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 self._sonar_sweep_active = False
 
     @script(description=_("Toggles audio ducking on and off."))
-    def script_toggleAudioDucking(self, gesture):
+    def script_toggleAudioDucking(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "audio_ducking_enabled", False)
         self.handler.configure()
         ui.message(_("Audio ducking enabled") if enabled else _("Audio ducking disabled"))
 
     @script(description=_("Toggles emoji enhancement sounds on and off."), gestures=['kb:NVDA+alt+e'])
-    def script_toggleEmojiSounds(self, gesture):
+    def script_toggleEmojiSounds(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "emoji_enabled", False)
         self.handler.configure()
         ui.message(_("Emoji sounds enabled") if enabled else _("Emoji sounds disabled"))
 
     @script(description=_("Toggles app-specific audio profiles on and off."))
-    def script_toggleAppProfiles(self, gesture):
+    def script_toggleAppProfiles(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "app_profiles_enabled", True)
         self.handler.configure()
         ui.message(_("App profiles enabled") if enabled else _("App profiles disabled"))
 
     @script(description=_("Toggles 3D spatial audio mode on and off."))
-    def script_toggle3DAudio(self, gesture):
+    def script_toggle3DAudio(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "audio3d", False)
         self.handler.configure()
         ui.message(_("3D audio enabled") if enabled else _("3D audio disabled"))
 
     @script(description=_("Toggles clipboard announcement sounds on and off."), gestures=['kb:NVDA+alt+c'])
-    def script_toggleClipboard(self, gesture):
+    def script_toggleClipboard(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "clipboard_enabled", True)
         self.handler.configure()
         ui.message(_("Clipboard announcements enabled") if enabled else _("Clipboard announcements disabled"))
 
     @script(description=_("Toggles system status monitoring sounds on and off."))
-    def script_toggleSystemStatus(self, gesture):
+    def script_toggleSystemStatus(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "sys_status_enabled", False)
         self.handler.configure()
         ui.message(_("System status sounds enabled") if enabled else _("System status sounds disabled"))
 
     @script(description=_("Opens the Audio Themes Studio to create and edit themes."))
-    def script_openStudio(self, gesture):
+    def script_openStudio(self, gesture: Any) -> Any:
         if self._studioDialog is not None:
             try:
                 self._studioDialog.Raise()
@@ -2228,16 +2228,16 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._studioDialog = None
 
     @script(description=_("Toggles speaking of object roles on and off."))
-    def script_toggleSpeakRoles(self, gesture):
+    def script_toggleSpeakRoles(self, gesture: Any) -> Any:
         enabled = conf_toggle(config.conf["audiothemes"], "speak_roles", True)
         self.handler.configure()
         ui.message(_("Speak roles enabled") if enabled else _("Speak roles disabled"))
 
     @script(description=_("Opens the Audio Themes settings panel."))
-    def script_openSettings(self, gesture):
+    def script_openSettings(self, gesture: Any) -> Any:
         import wx
         from gui import mainFrame
-        def do_open():
+        def do_open() -> Any:
             try:
                 if hasattr(mainFrame, "popupSettingsDialog"):
                     mainFrame.popupSettingsDialog(AudioThemesSettingsPanel)
@@ -2249,7 +2249,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         wx.CallAfter(do_open)
 
     @script(description=_("Cycles the audio output mode between stereo and mono."))
-    def script_toggleOutputMode(self, gesture):
+    def script_toggleOutputMode(self, gesture: Any) -> Any:
         current = conf_str(config.conf["audiothemes"], "output_mode", "stereo")
         new_mode = "mono" if current == "stereo" else "stereo"
         config.conf["audiothemes"]["output_mode"] = new_mode
@@ -2257,7 +2257,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         ui.message(_("Output mode: {mode}").format(mode=new_mode))
 
     @script(description=_("Reports current system power status (battery and AC)."))
-    def script_reportSystemStatus(self, gesture):
+    def script_reportSystemStatus(self, gesture: Any) -> Any:
         try:
             class SYSTEM_POWER_STATUS(ctypes.Structure):
                 _fields_ = [
