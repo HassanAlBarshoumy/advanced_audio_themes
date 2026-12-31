@@ -391,9 +391,9 @@ class UnspokenPlayer:
 		self._audio_queue: queue.Queue[Any] = queue.Queue(maxsize=32)
 		self._generation = 0
 		self._generation_lock = threading.Lock()
-		self._play_cache: OrderedDict[str, Any] = OrderedDict()
+		self._play_cache: OrderedDict[Any, Any] = OrderedDict()
 		self._play_cache_lock = threading.Lock()
-		self._play_file_cache: OrderedDict[str, Any] = OrderedDict()
+		self._play_file_cache: OrderedDict[Any, Any] = OrderedDict()
 		self._cache_lock = threading.Lock()
 		self._last_typing_time = 0.0
 		self._cached_config: dict[str, Any] = {}  # overwritten by handler.configure()
