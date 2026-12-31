@@ -31,7 +31,7 @@ import textInfos
 import threading
 import time
 import tones
-from typing import Any, List, Tuple
+from typing import Any, Iterator, List, Tuple
 import ui
 import weakref
 import wx
@@ -763,7 +763,7 @@ def loadConfig() -> Any:
     return result
 
 
-def saveConfig(config=None):
+def saveConfig(config: Any = None) -> None:
     # global globalConfig
     config = config or globalConfig
     configDict = config.asDict()
@@ -778,10 +778,10 @@ globalConfig  = loadConfig()
 
 
 @functools.lru_cache(maxsize=256)
-def re_compile(s):
+def re_compile(s: str) -> Any:
     return re.compile(s)
 
-def getDomain(url):
+def getDomain(url: str) -> str:
     m = re_compile(
         # http://
             r'(\w+://)?'
@@ -801,7 +801,7 @@ def getDomain(url):
 
 
 @functools.lru_cache(maxsize=256)
-def isUrlMatch(url, site):
+def isUrlMatch(url: str, site: Any) -> bool:
     if site.urlMatch == URLMatch.IGNORE:
         return True
     elif site.urlMatch in {URLMatch.DOMAIN, URLMatch.SUBDOMAIN}:
@@ -831,7 +831,7 @@ def isUrlMatch(url, site):
         raise Exception("Impossible!")
 
 @functools.lru_cache(maxsize=256)
-def findSites(url, config):
+def findSites(url: str, config: Any) -> list[Any]:
     return [
         site
         for site in config.sites
@@ -839,7 +839,7 @@ def findSites(url, config):
     ]
 
 @functools.lru_cache(maxsize=256)
-def getFocusMode(url, config):
+def getFocusMode(url: str, config: Any) -> Any:
     sites = findSites(url, config)
     if len(sites) == 0:
         return FocusMode.UNCHANGED
@@ -849,7 +849,7 @@ def getFocusMode(url, config):
     ])
     return FocusMode(mode)
 
-def getLiveRegionMode(url, config):
+def getLiveRegionMode(url: str, config: Any) -> Any:
     sites = findSites(url, config)
     if len(sites) == 0:
         return LiveRegionMode.UNCHANGED
@@ -860,7 +860,7 @@ def getLiveRegionMode(url, config):
     return LiveRegionMode(mode)
 
 
-def getDebugBeepModes(url, config):
+def getDebugBeepModes(url: str, config: Any) -> set[Any]:
     sites = findSites(url, config)
     if len(sites) == 0:
         return set()
@@ -869,7 +869,7 @@ def getDebugBeepModes(url, config):
         for site in sites
     }
 
-def getSuppressOptions(url, config):
+def getSuppressOptions(url: str, config: Any) -> dict[Any, Any]:
     sites = findSites(url, config)
     if len(sites) == 0:
         return {}
@@ -883,11 +883,13 @@ def getSuppressOptions(url, config):
     return options
 
 
-def getUrl(self=None, onlyFromCache=False):
+def getUrl(self: Any = None, onlyFromCache: bool = False) -> str:
     return api.getCurrentURL() or ""
 
 @functools.lru_cache(maxsize=256)
-def getBookmarksWithKeystrokesForUrl(url, config, keystroke, category=None):
+def getBookmarksWithKeystrokesForUrl(
+    url: str, config: Any, keystroke: Any, category: Any = None
+) -> Any:
     sites = findSites(url, config)
     result = []
     for site in sites:
@@ -897,7 +899,7 @@ def getBookmarksWithKeystrokesForUrl(url, config, keystroke, category=None):
     return result
 
 @functools.lru_cache(maxsize=256)
-def getBookmarksWithKeystrokesForSite(site):
+def getBookmarksWithKeystrokesForSite(site: Any) -> dict[Any, list[Any]]:
     extractKeystrokeFunc = lambda b: b.keystroke or "default"
     return {
         keystroke: list(grouper)
@@ -915,7 +917,7 @@ def getBookmarksWithKeystrokesForSite(site):
     }
 
 @functools.lru_cache(maxsize=256)
-def getAutoSpeakBookmarksForUrl(url, config):
+def getAutoSpeakBookmarksForUrl(url: str, config: Any) -> tuple[Any, ...]:
     sites = findSites(url, config)
     results = [
         bookmark
@@ -930,16 +932,16 @@ def getAutoSpeakBookmarksForUrl(url, config):
     ]
     return tuple(results)
 
-originalShouldPassThrough = None
-def newShouldPassThrough(self, obj, reason= None):
+originalShouldPassThrough: Any = None
+def newShouldPassThrough(self: Any, obj: Any, reason: Any = None) -> Any:
     focusMode = getFocusMode(getUrl(self), globalConfig)
     if reason == OutputReason.FOCUS and focusMode == FocusMode.DONT_ENTER_FORM_MODE:
         return self.passThrough
     else:
         return originalShouldPassThrough(self, obj, reason)
 
-original_event_gainFocus = None
-def new_event_gainFocus(self, obj, nextHandler):
+original_event_gainFocus: Any = None
+def new_event_gainFocus(self: Any, obj: Any, nextHandler: Any) -> Any:
     url = getUrl(self)
     if DebugBeepMode.ON_FOCUS in getDebugBeepModes(url, globalConfig):
         tones.beep(500, 50)
@@ -950,7 +952,7 @@ def new_event_gainFocus(self, obj, nextHandler):
 
 originalReportLiveRegion: Any = None
 @ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_wchar_p, ctypes.c_wchar_p)
-def newReportLiveRegion(text: str, politeness: str):
+def newReportLiveRegion(text: str, politeness: str) -> Any:
     # We need to figure out current URL, however this can only be done from the main thread.
     # And this callback is not running in the main thread.
     # I haven't found a way to schedule a call to main thread, since core.callLater runs in a different thread.
@@ -972,7 +974,7 @@ def newReportLiveRegion(text: str, politeness: str):
     return originalReportLiveRegion(text, politeness)
 
 asyncAutoclickCounter = 0
-def asyncAutoclick(self, asyncAutoclickCounterLocal, site):
+def asyncAutoclick(self: Any, asyncAutoclickCounterLocal: Any, site: Any) -> Iterator[Any]:
     # global asyncAutoclickCounter
     yield site.autoClickOnFocusDelay
     category = site.autoClickCategory
@@ -1002,12 +1004,12 @@ class AutoSpeakCacheEntry:
     enabled: bool
     lines = None
 
-    def __init__(self, lines):
+    def __init__(self, lines: Any) -> None:
         self.lines = lines
         self.enabled = True
 
 AutoSpeakCache: Any = weakref.WeakKeyDictionary()
-def onVirtualBufferUpdate(browse):
+def onVirtualBufferUpdate(browse: Any) -> None:
     url = getUrl(browse, onlyFromCache=True)
     if url is None:
         return
@@ -1038,7 +1040,7 @@ def onVirtualBufferUpdate(browse):
     if launchAutoSpeak:
         utils.executeAsynchronously(_autoSpeak(browse, gesture=None, category=BookmarkCategory.QUICK_SPEAK, bookmarks=bookmarks,  automated=True, cacheEntry=cacheEntry))
 
-def processAutoSpeakbookmark(browse, bookmark, textToSpeak, cachedLines):
+def processAutoSpeakbookmark(browse: Any, bookmark: Any, textToSpeak: Any, cachedLines: Any) -> None:
     if not cachedLines.enabled:
         return
 
@@ -1047,7 +1049,7 @@ def processAutoSpeakbookmark(browse, bookmark, textToSpeak, cachedLines):
         for line in diffAndExtractInterestingLines(cachedLines.lines, textToSpeak):
             if line[0] in "!+":
                 _capturedLine = line[1:]
-                def speak(firstUtterance, _line=_capturedLine):
+                def speak(firstUtterance: Any, _line: Any = _capturedLine) -> None:
                     if firstUtterance:
                         speech.cancelSpeech()
                     speech.speakText(_line)
@@ -1067,7 +1069,7 @@ def processAutoSpeakbookmark(browse, bookmark, textToSpeak, cachedLines):
 
     cachedLines.lines = textToSpeak
 
-def diffAndExtractInterestingLines(s1, s2):
+def diffAndExtractInterestingLines(s1: Any, s2: Any) -> Iterator[Any]:
     if isinstance(s1, str):
         s1 = s1.splitlines()
     if isinstance(s2, str):
@@ -1083,11 +1085,11 @@ def diffAndExtractInterestingLines(s1, s2):
         elif mode == 'old' and len(line) > 0 and line[0] in {'-'}:
             yield line
 
-def playBiw(bookmark=None, earcon=None, volume=None):
+def playBiw(bookmark: Any = None, earcon: Any = None, volume: Any = None) -> None:
     thread = threading.Thread(target=lambda: playBiwInThread(bookmark, earcon, volume), daemon=True)
     thread.start()
 
-def playBiwInThread(bookmark=None, earcon=None, volume=None):
+def playBiwInThread(bookmark: Any = None, earcon: Any = None, volume: Any = None) -> None:
     try:
         from ..utils import is_sound_suppressed
         if is_sound_suppressed("browsernav"):
@@ -1171,7 +1173,15 @@ earconAdd = "3d/search-miss.wav"
 
 
 class AdjustedTextInfo:
-    def __init__(self, textInfo, suppressAriaLabel=False, suppressAriaLabelEditable=False, suppressTreeLevel=False, suppressDescription=False, suppressRoleText=False):
+    def __init__(
+        self,
+        textInfo: Any,
+        suppressAriaLabel: bool = False,
+        suppressAriaLabelEditable: bool = False,
+        suppressTreeLevel: bool = False,
+        suppressDescription: bool = False,
+        suppressRoleText: bool = False,
+    ) -> None:
         self.textInfo = textInfo
         self.suppressAriaLabel = suppressAriaLabel
         self.suppressAriaLabelEditable = suppressAriaLabelEditable
@@ -1179,7 +1189,7 @@ class AdjustedTextInfo:
         self.suppressDescription = suppressDescription
         self.suppressRoleText = suppressRoleText
 
-    def getTextWithFields(self, formatConfig=None):
+    def getTextWithFields(self, formatConfig: Any = None) -> Any:
         ff = self.textInfo.getTextWithFields(formatConfig)
         for field in ff:
             if isinstance(field, textInfos.FieldCommand) and field.command == "controlStart":
@@ -1209,15 +1219,15 @@ class AdjustedTextInfo:
                     del field.field['roleText']
         return ff
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         return getattr(self.textInfo, name)
 
-    def __dir__(self):
+    def __dir__(self) -> list[str]:
         return dir(self.textInfo)
 
 
-original_event_treeInterceptor_gainFocus = None
-def pre_event_treeInterceptor_gainFocus(self):
+original_event_treeInterceptor_gainFocus: Any = None
+def pre_event_treeInterceptor_gainFocus(self: Any) -> Any:
     onVirtualBufferUpdate(self)
     if not self._hadFirstGainFocus:
         url = getUrl(self)
@@ -1233,14 +1243,14 @@ def pre_event_treeInterceptor_gainFocus(self):
                 utils.executeAsynchronously(asyncAutoclick(self, asyncAutoclickCounter, site))
     return original_event_treeInterceptor_gainFocus(self)
 
-def getKeystrokeFromGesture(gesture):
+def getKeystrokeFromGesture(gesture: Any) -> Any:
     #keystroke = gesture.normalizedIdentifiers[-1].split(':')[1]
     keystroke = gesture.identifiers[-1].split(':')[1]
     return keystroke
 
 
-originalGetAlternativeScript = None
-def postGetAlternativeScript(self,gesture,script):
+originalGetAlternativeScript: Any = None
+def postGetAlternativeScript(self: Any, gesture: Any, script: Any) -> Any:
     result = originalGetAlternativeScript(self,gesture,script)
     keystroke = getKeystrokeFromGesture(gesture)
     url = getUrl(self, onlyFromCache=True)
@@ -1261,7 +1271,7 @@ def postGetAlternativeScript(self,gesture,script):
     quickSpeakBookmarks = tuple(b for b in bookmarks if b.category.name.startswith("QUICK_SPEAK"))
     scriptBookmarks = tuple(b for b in bookmarks if b.category.name.startswith("SCRIPT"))
 
-    def keystroke_script(gesture):
+    def keystroke_script(gesture: Any) -> Any:
         if len(quickJumpBookmarks) > 0:
             _quickJump(self, gesture, quickJumpBookmarks, direction=quickJumpDirection, errorMsg=_("No next QuickJump result. To configure QuickJump rules, please go to BrowserNav settings in NVDA configuration window."))
         if len(quickClikBookmarks) > 0:
@@ -1277,7 +1287,7 @@ def postGetAlternativeScript(self,gesture,script):
         return result
 
 @functools.lru_cache(maxsize=256)
-def getRegexForBookmark(rule):
+def getRegexForBookmark(rule: Any) -> str:
     if rule.patternMatch == PatternMatch.EXACT:
         return f"^{re.escape(rule.pattern)}$"
     elif rule.patternMatch == PatternMatch.SUBSTRING:
@@ -1290,7 +1300,7 @@ def getRegexForBookmark(rule):
 NAMED_REGEX_PREFIX = "QJ_"
 BookmarkMatch = namedtuple('BookmarkMatch', ['bookmark', 'text', 'start', 'end'])
 @functools.lru_cache(maxsize=256)
-def makeCompositeRegex(bookmarks):
+def makeCompositeRegex(bookmarks: Any) -> Any:
     # Using named groups in regular expression to identify which bookmark has matched
     re_string = "|".join([
         f"(?P<{NAMED_REGEX_PREFIX}{i}>{getRegexForBookmark(bookmark)})"
@@ -1299,7 +1309,7 @@ def makeCompositeRegex(bookmarks):
     mylog(f"re_string={re_string}")
     return re_compile(re_string)
 
-def matchWidthCompositeRegex(bookmarks, text):
+def matchWidthCompositeRegex(bookmarks: Any, text: str) -> Any:
     m = makeCompositeRegex(bookmarks).search(text)
     if m is None:
         return None
@@ -1323,8 +1333,8 @@ def matchWidthCompositeRegex(bookmarks, text):
         start=m.start(groupName),
         end=m.end(groupName),
     )
-def matchAllWidthCompositeRegex(bookmarks, text):
-    result = []
+def matchAllWidthCompositeRegex(bookmarks: Any, text: str) -> list[Any]:
+    result: list[Any] = []
     while True:
         m = matchWidthCompositeRegex(bookmarks, text)
         if not m:
@@ -1336,7 +1346,7 @@ def matchAllWidthCompositeRegex(bookmarks, text):
             if b != m.bookmark
         ])
 
-def matchTextAndAttributes(bookmarks, textInfo, distance=None):
+def matchTextAndAttributes(bookmarks: Any, textInfo: Any, distance: Any = None) -> Iterator[Any]:
     # makeCompositeRegex is lru_cached, so the collection it receives must be
     # hashable: normalise here so that no caller can hand the cache a list.
     bookmarks = tuple(bookmarks)
@@ -1370,13 +1380,13 @@ def matchTextAndAttributes(bookmarks, textInfo, distance=None):
 
 @functools.lru_cache(maxsize=256)
 def findApplicableBookmarks(
-        config=None,
-        url=None,
-        category=None,
-        site=None,
-        withoutOffsetOnly=False,
-        withDefaultKeystrokeOnly=True
-):
+        config: Any = None,
+        url: str | None = None,
+        category: Any = None,
+        site: Any = None,
+        withoutOffsetOnly: bool = False,
+        withDefaultKeystrokeOnly: bool = True,
+) -> Any:
     if (url is not None) == (site is not None):
         raise Exception("Must specify either URL or site, but not both.")
     if url is not None:
@@ -1400,15 +1410,15 @@ def findApplicableBookmarks(
     return tuple(bookmarks)
 
 @functools.lru_cache(maxsize=256)
-def findApplicableBookmarksOrderedByOffset(*args, **kwargs):
+def findApplicableBookmarksOrderedByOffset(*args: Any, **kwargs: Any) -> dict[Any, tuple[Any, ...]]:
     bookmarks = findApplicableBookmarks(*args, **kwargs)
-    result = {}
+    result: dict[Any, Any] = {}
     for bookmark in bookmarks:
         l = result.get(bookmark.offset, [])
         l.append(bookmark)
         result[bookmark.offset] = l
     return {k:tuple(v) for k,v in result.items()}
-def extractAttributesSet(textInfo):
+def extractAttributesSet(textInfo: Any) -> set[Any]:
     result = set()
     fields = textInfo.getTextWithFields()
     for field in fields:
