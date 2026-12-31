@@ -11,8 +11,11 @@ runs before the add-on is loaded) and ``handler.py`` (which needs NVDA) share
 these rules, and the tests can exercise them directly.
 """
 
+from __future__ import annotations
+
 import os
 import shutil
+from collections.abc import Sequence
 
 DEFAULT_PACK = "1blueSwitch"
 # Stored in the "typing_sound_pack" setting (per-app profiles only) when the
@@ -36,7 +39,7 @@ FALLBACK_DEFAULT = "fallback-default"
 NONE = "none"
 
 
-def list_packs(roots):
+def list_packs(roots: Sequence[str]) -> list[str]:
     """Every installed pack name, in root priority order, without duplicates."""
     names = []
     for root in roots:
@@ -52,7 +55,7 @@ def list_packs(roots):
     return names
 
 
-def pack_path(name, roots):
+def pack_path(name: str, roots: Sequence[str]) -> str | None:
     """Folder of the named pack, or None when it is not installed anywhere."""
     if not name:
         return None
@@ -64,12 +67,12 @@ def pack_path(name, roots):
 
 
 def resolve_typing_dirs(
-    selected,
-    roots,
-    theme_dir=None,
-    source=SOURCE_PACK,
-    default_pack=DEFAULT_PACK,
-):
+    selected: str,
+    roots: Sequence[str],
+    theme_dir: str | None = None,
+    source: str = SOURCE_PACK,
+    default_pack: str = DEFAULT_PACK,
+) -> tuple[list[str], str]:
     """Folders to play typing sounds from, in priority order, plus the reason.
 
     Three modes, chosen by the user in the settings (``typing_sound_source``):
@@ -122,7 +125,11 @@ def resolve_typing_dirs(
     return ([fallback] if fallback else []), (FALLBACK_DEFAULT if fallback else NONE)
 
 
-def migrate_packs(source_dirs, target_dir, bundled_dir=None):
+def migrate_packs(
+    source_dirs: Sequence[str],
+    target_dir: str,
+    bundled_dir: str | None = None,
+) -> list[str]:
     """Copy packs from old add-on folders into the permanent user folder.
 
     Returns the names copied.  A pack that already exists in the target is
