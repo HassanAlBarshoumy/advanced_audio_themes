@@ -51,6 +51,18 @@ class TestVersionSync(unittest.TestCase):
             self.build_vars["addon_lastTestedNVDAVersion"],
         )
 
+    def test_manifest_declares_a_user_changelog(self):
+        """NVDA's add-on store shows this text as "Changes for <version>"."""
+        changelog = self.manifest.get("changelog", "")
+        self.assertTrue(changelog.strip(), "manifest.ini has no changelog entry")
+        self.assertGreaterEqual(
+            len([line for line in changelog.splitlines() if line.strip()]),
+            3,
+            "the changelog must tell the user what changed, line by line",
+        )
+        for placeholder in ("TODO", "TBD", "FIXME"):
+            self.assertNotIn(placeholder, changelog)
+
     def test_version_script_agrees(self):
         import subprocess
         import sys

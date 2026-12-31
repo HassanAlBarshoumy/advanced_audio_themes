@@ -7,12 +7,15 @@
 #   gh workflow run build.yml --ref master
 #
 # A build is never produced without a release: the run builds the package from
-# whatever manifest.ini says and then creates or refreshes the GitHub Release
-# for that version, attaching the built .nvda-addon and its SHA-256 checksum.
+# whatever manifest.ini says and then creates the GitHub Release for that
+# version, attaching the built .nvda-addon and its SHA-256 checksum.
 #
-# Releasing a NEW version number (bump manifest.ini + buildVars.py, tag it) is
-# handled by release.yml. This workflow never changes the version; it only
-# rebuilds and republishes whatever manifest.ini already says.
+# A version that is already published is NEVER rebuilt. NVDA's add-on store
+# pins the SHA-256 of the exact file it accepted, and NVDA verifies that hash
+# before it installs an update, so replacing the asset under the same tag makes
+# every install fail with "checksum failed". This workflow therefore refuses to
+# touch a published package; a changed package needs a new version number, and
+# release.yml is what cuts one.
 name: Build add-on
 
 on:
@@ -61,6 +64,53 @@ jobs:
         id: build
         run: python build_addon.py
 
+      # A build always ends in a release, but it never rewrites one. When the
+      # release for this version already carries the package, the build is only
+      # allowed to continue if it is byte-for-byte the same file (a re-run after
+      # a cancelled job); anything else stops here and asks for a new version.
+      - name: Refuse to replace a published package
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.build.outputs.version }}
+          FILENAME: ${{ steps.build.outputs.filename }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "No release $TAG yet: this run creates it."
+            exit 0
+          fi
+          LOCAL="sha256:$(sha256sum "$FILENAME" | cut -d' ' -f1)"
+          RELEASE_JSON="$(gh api "repos/$GH_REPO/releases/tags/$TAG")"
+          PUBLISHED="$(jq -r --arg name "$FILENAME" \
+            '[.assets[] | select(.name == $name) | .digest // ""] | first // ""' <<<"$RELEASE_JSON")"
+          CHECKSUM="$(jq -r --arg name "$FILENAME.sha256" \
+            '[.assets[] | select(.name == $name)] | length' <<<"$RELEASE_JSON")"
+          if [ "$PUBLISHED" = "$LOCAL" ]; then
+            echo "Release $TAG already carries $FILENAME with the same SHA-256 ($LOCAL)."
+            if [ "$CHECKSUM" -eq 0 ]; then
+              # A cancelled run can stop between the two uploads: the package is
+              # published, its checksum is not. Repair that, never the package.
+              echo "The checksum file is missing: attaching $FILENAME.sha256."
+              gh release upload "$TAG" "$FILENAME.sha256"
+            fi
+            echo "Nothing else to publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$PUBLISHED" ]; then
+            echo "::error::Release $TAG already publishes $FILENAME with SHA-256 ${PUBLISHED:-unknown}, but this build is $LOCAL. A published package is never replaced: NVDA's add-on store verifies that exact checksum, so replacing it under the same tag breaks every install and every store update. Bump the version (release.yml) and build that instead."
+            exit 1
+          fi
+          if [ "$CHECKSUM" -gt 0 ]; then
+            echo "::error::Release $TAG carries $FILENAME.sha256 without the package: a previous run was interrupted after the checksum was uploaded. Delete that stale asset by hand (gh release delete-asset $TAG $FILENAME.sha256 --yes) and run this workflow again, so the checksum and the package always come from the same build."
+            exit 1
+          fi
+          echo "Release $TAG exists without $FILENAME (an earlier run stopped before uploading): this run attaches it."
+
       - name: Write the SHA-256 checksum
         run: sha256sum "${{ steps.build.outputs.filename }}" > "${{ steps.build.outputs.filename }}.sha256"
 
@@ -74,10 +124,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # A build always ends in a release: the version is not changed here, the
-      # release for whatever manifest.ini says is created, or refreshed in
-      # place when it already exists.
       - name: Publish the GitHub Release for this version
+        if: steps.guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.build.outputs.version }}
@@ -87,8 +135,8 @@ jobs:
           set -euo pipefail
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists: refreshing its assets from $COMMIT."
-            gh release upload "$TAG" "$FILENAME" "$FILENAME.sha256" --clobber
+            # No --clobber: the guard above proved the package is not there yet.
+            gh release upload "$TAG" "$FILENAME" "$FILENAME.sha256"
           else
             echo "Creating release $TAG from $COMMIT."
             gh release create "$TAG" "$FILENAME" "$FILENAME.sha256" \

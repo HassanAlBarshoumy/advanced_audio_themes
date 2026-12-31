@@ -51,7 +51,7 @@ Step beyond traditional screen reading and unleash a breathtaking auditory dimen
 	"addon_minimumNVDAVersion": "2026.1.0",
 	# Last NVDA version supported/tested
 	# (e.g. "2018.4", ideally more recent than minimum version)
-	"addon_lastTestedNVDAVersion": "2027.1.0",
+	"addon_lastTestedNVDAVersion": "2026.3.0",
 	# Add-on license such as GPL 2
 	"addon_license": "GPL 2",
 	# URL for the license document the ad-on is licensed under

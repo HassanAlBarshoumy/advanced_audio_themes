@@ -1336,6 +1336,9 @@ def matchAllWidthCompositeRegex(bookmarks, text):
         ])
 
 def matchTextAndAttributes(bookmarks, textInfo, distance=None):
+    # makeCompositeRegex is lru_cached, so the collection it receives must be
+    # hashable: normalise here so that no caller can hand the cache a list.
+    bookmarks = tuple(bookmarks)
     text = textInfo.text
     text = text.rstrip("\r\n")
     #mylog(f"matchTextAndAttributes '{text}'")
@@ -1475,14 +1478,17 @@ def moveParagraph(textInfo, offset):
     return result
 
 def shouldSkipClutter(textInfo, allBookmarks):
+    # matchTextAndAttributes hands its argument to makeCompositeRegex, which is
+    # wrapped in functools.lru_cache and therefore requires a hashable argument.
+    # findApplicableBookmarksOrderedByOffset returns {offset: tuple(bookmarks)} and
+    # has no entry for an offset that carries no skip clutter bookmark, so offset 0
+    # is absent on most pages: fall back to an empty tuple, never a list, or every
+    # arrow press raises "TypeError: unhashable type: 'list'" (issue #2).
     if isinstance(allBookmarks, (list, tuple)):
-        bookmarks0 = allBookmarks
+        bookmarks0 = tuple(allBookmarks)
         bookmarksOther = {}
     else:
-        try:
-            bookmarks0 = allBookmarks[0]
-        except KeyError:
-            bookmarks0 = []
+        bookmarks0 = tuple(allBookmarks.get(0, ()))
         bookmarksOther = allBookmarks
     for match in matchTextAndAttributes(bookmarks0, textInfo):
         scriptMatch, message, __ = runScriptAndApplyOffset(textInfo, match, skipClutterBookmarks=[])

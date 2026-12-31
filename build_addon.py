@@ -56,22 +56,70 @@ def enforce_ci_only_build():
 # ".gitnexus" is a local code-intelligence index (hundreds of MB of cache) and
 # ".claude" holds the agent skill notes; neither is read by the add-on at
 # runtime, and both are git-ignored, so they must never inflate the package.
-EXCLUDE_DIRS = {".git", ".github", ".gitnexus", ".claude", "__pycache__", "scripts", "dist", "build"}
+# "tests" is the repository test suite: NVDA never imports it, and it must not
+# travel inside an installed add-on. The tool caches below are created by ruff,
+# pytest, mypy and virtualenvs on a developer machine; they are git-ignored, so
+# they only exist locally - which is exactly when they used to slip into a
+# package built from that working copy.
+EXCLUDE_DIRS = {
+	".git",
+	".github",
+	".gitnexus",
+	".claude",
+	".idea",
+	".mypy_cache",
+	".pytest_cache",
+	".ruff_cache",
+	".venv",
+	".vscode",
+	"__pycache__",
+	"build",
+	"dist",
+	"htmlcov",
+	"node_modules",
+	"scripts",
+	"tests",
+}
 EXCLUDE_FILES = {
-	".gitignore",
+	".editorconfig",
 	".gitattributes",
+	".gitignore",
 	".gitmodules",
+	".pre-commit-config.yaml",
+	".python-version",
+	".ruff.toml",
 	"AGENTS.md",
 	"AGENTS-HISTORY.md",
 	"CLAUDE.md",
 	"build_addon.py",
 	"buildVars.py",
+	"pyproject.toml",
+	"requirements-dev.txt",
+	"requirements.txt",
+	"ruff.toml",
 	"SConstruct",
 	"sconstruct",
 	"manifest.ini.tpl",
 	"prepareDefaultConfig.py",
+	"uv.lock",
 }
-EXCLUDE_SUFFIXES = (".nvda-addon", ".sha256", ".pyc", ".pyo", ".py~", ".log")
+# ".po" is the translator source; NVDA reads only the compiled ".mo". ".md" is
+# the manual's source; NVDA opens "docFileName" (readme.html). ".bak" is NOT
+# excluded on purpose: the theme sound sets ship files such as menubutton.bak.
+EXCLUDE_SUFFIXES = (
+	".coverage",
+	".log",
+	".md",
+	".nvda-addon",
+	".orig",
+	".po",
+	".pot",
+	".pyc",
+	".pyo",
+	".py~",
+	".rej",
+	".sha256",
+)
 
 # Tracked paths that must never be packaged even when they exist on disk.
 # The x86 copies of the Steam Audio engine are dead weight: NVDA has shipped
