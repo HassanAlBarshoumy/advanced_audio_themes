@@ -4078,3 +4078,18 @@ msgstr "رابط تنزيل هذه السمة غير صالح."
 
 msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
 msgstr "تُدعم صيغ WAV وOGG وMP3 وFLAC أصلاً.\nتتطلب M4A وAAC وOPUS وWMA وMP2 وAC3 وجود FFmpeg للتشغيل.\nيعيد التحويل كتابة هذه الملفات نهائيًا إلى WAV أو FLAC داخل\nمجلد السمة، لذا لن تحتاج إلى FFmpeg بعد ذلك.\nيظل FFmpeg مطلوبًا لفك ترميز المصدر أثناء التحويل.\nحجم التنزيل: نحو 110 ميغابايت؛ ولا يُحفظ سوى ffmpeg.exe."
+
+msgid "Check your internet connection and try again, or download the theme from the store and try its sounds after installing it."
+msgstr "تأكد من اتصالك بالإنترنت وحاول مرة أخرى، أو نزّل الثيم من المتجر وجرّب أصواته بعد تثبيته."
+
+msgid "Check your internet connection and try again. If the problem continues, download the file from the store page in your browser and install it from the Add Audio Theme button."
+msgstr "تأكد من اتصالك بالإنترنت وحاول مرة أخرى. إذا استمرت المشكلة، نزّل الملف من صفحة المتجر في المتصفح ثم ثبّته من زر إضافة ثيم صوتي."
+
+msgid "The download failed for an unexpected reason."
+msgstr "فشل التنزيل لسبب غير متوقع."
+
+msgid "The theme package is larger than the allowed size."
+msgstr "حزمة الثيم أكبر من الحجم المسموح به."
+
+msgid "This theme is no longer available in the store."
+msgstr "هذا الثيم لم يعد متوفرًا في المتجر."

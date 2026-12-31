@@ -754,7 +754,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             candidates = set()
             for k in role_int_to_name.keys():
                 candidates.add(k)
-            for st, _ in state_int_to_name.items():
+            for st in state_int_to_name:
                 candidates.add(st + STATE_OFFSET)
             for member in SpecialProps:
                 candidates.add(member.value)
@@ -774,9 +774,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
             if not missing:
                 wx.MessageBox(_("All roles/states have a sound."), _("Report"), wx.OK | wx.ICON_INFORMATION)
                 return
-            text = _("The following roles/states have no sound in theme '{name}':").format(name=theme.name) + "\\n\\n" + "\\n".join(missing[:200])
+            text = _("The following roles/states have no sound in theme '{name}':").format(name=theme.name) + "\n\n" + "\n".join(missing[:200])
             if len(missing) > 200:
-                text += "\\n..." + _(" (and {n} more)").format(n=len(missing) - 200)
+                text += "\n..." + _(" (and {n} more)").format(n=len(missing) - 200)
             dlg = wx.Dialog(self, title=_("Missing sounds"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             txt = wx.TextCtrl(dlg, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
             s = wx.BoxSizer(wx.VERTICAL)
@@ -788,7 +788,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
             dlg.ShowModal()
             dlg.Destroy()
         except Exception as e:
-            wx.MessageBox(str(e), _("Error"), wx.OK | wx.ICON_ERROR)
+            # The report itself must never escape: an exception here used to
+            # reach the user as nothing at all, because the handler reused the
+            # translation name and failed a second time.
+            log.error("AudioThemes: the missing-sounds report failed", exc_info=True)
+            try:
+                title = _("Error")
+            except Exception:
+                title = "Error"
+            try:
+                wx.MessageBox(str(e), title, wx.OK | wx.ICON_ERROR)
+            except Exception:
+                log.debug("AudioThemes: could not show the missing-sounds error", exc_info=True)
 
     def onBlenderTheme(self, event):
         from .studio.themes_blender import ThemeBlenderDialog
