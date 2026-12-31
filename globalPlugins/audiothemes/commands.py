@@ -4,11 +4,13 @@
 #This file is covered by the GNU General Public License.
 #See the file COPYING.txt for more details.
 
+from __future__ import annotations
+
 import array
 import config
 import os
 from ctypes import create_string_buffer
-from typing import ClassVar
+from typing import Any, ClassVar
 import nvwave
 import speech
 import speech.commands
@@ -19,13 +21,13 @@ import tones
 from .utils import *
 from logHandler import log
 
-def _get_synchronous_player():
+def _get_synchronous_player() -> Any:
     return nvwave.WavePlayer(channels=2, samplesPerSec=int(tones.SAMPLE_RATE), bitsPerSample=16, outputDevice=_get_output_device(), wantDucking=True, purpose=nvwave.AudioPurpose.SOUNDS)
 
 _pp_sync_player = None
 _pp_player_lock = threading.Lock()
 
-def _get_pp_player():
+def _get_pp_player() -> Any:
     global _pp_sync_player
     with _pp_player_lock:
         if _pp_sync_player is None:
@@ -33,7 +35,7 @@ def _get_pp_player():
         return _pp_sync_player
 
 # Global pool for WavePlayers keyed by (channels, sample_rate, ducking)
-_wave_player_pool = {}
+_wave_player_pool: dict[Any, Any] = {}
 _wave_player_pool_lock = threading.Lock()
 
 _DEFAULT_COMMANDS_CONFIG = {
@@ -45,7 +47,7 @@ _DEFAULT_COMMANDS_CONFIG = {
 
 _commands_cached_config = dict(_DEFAULT_COMMANDS_CONFIG)
 
-def refreshCommandsCachedConfig():
+def refreshCommandsCachedConfig() -> None:
     global _commands_cached_config
     ac = config.conf.get("audiothemes", {})
     us = config.conf.get("unspoken", {})
@@ -61,7 +63,7 @@ _WAVE_PLAYER_POOL_MAX = 16
 
 _cached_output_device = None
 
-def _read_output_device():
+def _read_output_device() -> Any:
     try:
         return config.conf["speech"]["outputDevice"]
     except KeyError:
@@ -71,14 +73,14 @@ def _read_output_device():
             return None
 
 
-def _get_output_device():
+def _get_output_device() -> Any:
     global _cached_output_device
     if _cached_output_device is None:
         _cached_output_device = _read_output_device()
     return _cached_output_device
 
 
-def _refresh_commands_output_device():
+def _refresh_commands_output_device() -> None:
     """Re-read the configured output device; rebuild pooled players if it changed.
 
     The device used to be cached forever, so after an output-device change the
@@ -106,7 +108,7 @@ def _refresh_commands_output_device():
             _pp_sync_player = None
     log.info(f"AudioThemes: output device changed ({old_od!r} -> {new_od!r}); rebuilt cached sound players")
 
-def get_pooled_player(channels, sample_rate, ducking=False):
+def get_pooled_player(channels: int, sample_rate: int, ducking: bool = False) -> Any:
     # global _wave_player_pool
     key = (channels, sample_rate, ducking)
     with _wave_player_pool_lock:
@@ -130,11 +132,11 @@ def get_pooled_player(channels, sample_rate, ducking=False):
         return _wave_player_pool[key]
 
 # Cache for reverbed audio (capped at 50 entries to prevent unbounded growth)
-_reverb_cache = {}
+_reverb_cache: dict[Any, Any] = {}
 _reverb_cache_lock = threading.Lock()
 _REVERB_CACHE_MAX = 50
 
-def _apply_ducking(pcm_bytes, df):
+def _apply_ducking(pcm_bytes: bytes, df: float) -> bytes:
     if df >= 1.0:
         return pcm_bytes
     try:
@@ -146,7 +148,7 @@ def _apply_ducking(pcm_bytes, df):
     arr = array.array('h', (int(x * df) for x in array.array('h', pcm_bytes)))
     return arr.tobytes()
 
-def _reverb_cache_put(key, value):
+def _reverb_cache_put(key: Any, value: Any) -> None:
     """Add to reverb cache with LRU eviction when exceeding max size."""
     with _reverb_cache_lock:
         if key in _reverb_cache:
@@ -155,19 +157,19 @@ def _reverb_cache_put(key, value):
             _reverb_cache.pop(next(iter(_reverb_cache)))
         _reverb_cache[key] = value
 
-def _downmix_stereo_mono(arr):
+def _downmix_stereo_mono(arr: Any) -> Any:
     """Downmix a stereo int16 array to a mono float array (0.5 L + 0.5 R)."""
     n = len(arr) // 2
     return array.array('f', ((arr[i * 2] + arr[i * 2 + 1]) * (0.5 / 32767.0) for i in range(n)))
 
 class PpSynchronousCommand(speech.commands.BaseCallbackCommand):
-    def getDuration(self):
+    def getDuration(self) -> float:
         raise NotImplementedError()
-    def terminate(self):
+    def terminate(self) -> None:
         raise NotImplementedError()
 
 class PpBeepCommand(PpSynchronousCommand):
-    def __init__(self, hz, length, left=50, right=50):
+    def __init__(self, hz: int, length: int, left: int = 50, right: int = 50) -> None:
         super().__init__()
         self.hz = hz
         self.length = length
@@ -175,7 +177,7 @@ class PpBeepCommand(PpSynchronousCommand):
         self.right = right
         self.reverbPlayer = None
 
-    def run(self):
+    def run(self) -> None:
         if is_sound_suppressed("earcons"):
             return
         try:
@@ -184,7 +186,7 @@ class PpBeepCommand(PpSynchronousCommand):
             from logHandler import log
             log.warning(f"PpBeepCommand.run() failed: {e}", exc_info=True)
 
-    def _runInner(self):
+    def _runInner(self) -> None:
         from NVDAHelper.localLib import generateBeep
         hz,length,left,right = self.hz, self.length, self.left, self.right
 
@@ -294,7 +296,7 @@ class PpBeepCommand(PpSynchronousCommand):
     def getDuration(self):
         return self.length
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "PpBeepCommand({hz}, {length}, left={left}, right={right})".format(
             hz=self.hz, length=self.length, left=self.left, right=self.right)
 
@@ -308,19 +310,19 @@ class PpWaveFileCommand(PpSynchronousCommand):
     _wave_cache: ClassVar[dict] = {}
     _cache_lock = threading.Lock()
 
-    def __init__(self, fileName, startAdjustment=0, endAdjustment=0, volume=100):
+    def __init__(self, fileName: str, startAdjustment: int = 0, endAdjustment: int = 0, volume: int = 100) -> None:
         self.fileName = fileName
         self.startAdjustment = startAdjustment
         self.endAdjustment = endAdjustment
         self.volume = volume
         self._loaded = False
-        self.buf = None
+        self.buf: bytes | None = None
         self.fileWavePlayer = None
         self._duration = 0
         self._channels = 1
         self._sample_rate = 44100
 
-    def _ensureLoaded(self):
+    def _ensureLoaded(self) -> None:
         if self._loaded:
             return
             
@@ -576,14 +578,14 @@ class PpWaveFileCommand(PpSynchronousCommand):
 _current_chain_lock = threading.Lock()
 currentChain = None
 
-def terminateCurrentChain():
+def terminateCurrentChain() -> None:
     global currentChain
     with _current_chain_lock:
         if currentChain is not None:
             currentChain.terminate()
             currentChain = None
 class PpChainCommand(PpSynchronousCommand):
-    def __init__(self, subcommands):
+    def __init__(self, subcommands: list[Any]) -> None:
         super().__init__()
         self.subcommands = subcommands
         self.terminated = False
@@ -606,7 +608,7 @@ class PpChainCommand(PpSynchronousCommand):
     def getDuration(self):
         return sum([subcommand.getDuration() for subcommand in self.subcommands])
 
-    def threadFunc(self):
+    def threadFunc(self) -> None:
         global currentChain
         try:
             timestamp = time.time()
