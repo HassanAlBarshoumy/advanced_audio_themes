@@ -102,7 +102,22 @@ jobs:
       - name: Fetch and build dependencies
         shell: pwsh
         working-directory: ${{ runner.temp }}/steam-audio/core/build
-        run: python get_dependencies.py --platform windows --architecture x64 --toolchain vs2022
+        # get_dependencies.py exits non-zero when ANY dependency fails, and the
+        # optional ones fail by design here: IPP is proprietary and absent, and
+        # its absence is what keeps the accelerator backends off. The script
+        # prints which ones were required, so the decision is made on that line
+        # and not on the exit code.
+        run: |
+          python get_dependencies.py --platform windows --architecture x64 --toolchain vs2022 2>&1 | Tee-Object -Variable deps
+          $code = $LASTEXITCODE
+          if ($deps -match 'REQUIRED dependencies failed') {
+            $deps | Select-String -Pattern 'REQUIRED dependencies failed' -Context 0,10 | Out-String | Write-Error
+            exit 1
+          }
+          if ($code -ne 0) {
+            Write-Warning "get_dependencies.py exited $code, but no REQUIRED dependency failed; only optional ones are missing."
+          }
+          exit 0
 
       # --minimal is upstream's own switch: it turns IPP, Embree, RadeonRays and
       # TrueAudioNext off and leaves PFFFT plus SSE math for the FFT and vectors.
