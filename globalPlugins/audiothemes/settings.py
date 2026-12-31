@@ -25,6 +25,7 @@ from .handler import (
 	TYPING_SOUNDS_DIR,
 	TYPING_SOUND_SOURCE_LABELS,
 	TYPING_SOUND_SOURCE_PACK,
+	TYPING_SOUND_SOURCE_THEME,
 	TYPING_SOUND_SOURCES,
 	active_theme_after_removal,
 	list_typing_sound_packs,
@@ -782,7 +783,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
             from .handler import state_int_to_name
             handler = None
             try:
-                from . import __init__ as _gp
+                # ``from . import __init__`` بيرجّع خاصية الحزمة (method-wrapper)
+                # مش الموديول، فالـhandler كان دايمًا None.
+                import sys as _sys
+                _gp = _sys.modules[__package__]
                 handler = getattr(_gp.GlobalPlugin, "_instance_handler", None)
             except Exception:
                 handler = None

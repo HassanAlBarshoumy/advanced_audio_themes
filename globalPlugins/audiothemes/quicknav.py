@@ -1,3 +1,5 @@
+import logging
+
 import textInfos
 from browseMode import BrowseModeTreeInterceptor
 from typing import Optional, Callable, Any
@@ -5,6 +7,8 @@ from inputCore import InputGesture
 import controlTypes
 from . import utils
 from .handler import role_name_to_int
+
+log = logging.getLogger(__name__)
 
 # Container/document roles that are never a form control we want a themed
 # sound for. When the object at the caret is one of these, walk up to the

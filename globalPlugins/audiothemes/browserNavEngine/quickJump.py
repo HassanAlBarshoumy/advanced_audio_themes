@@ -10,6 +10,7 @@ import controlTypes
 from controlTypes import OutputReason
 import config
 import copy
+import ctypes
 import core
 from dataclasses import dataclass
 import difflib as dl

@@ -182,7 +182,9 @@ class ThemeBlenderDialog(BaseDialog):
         self.theme_state = ThemeState(theme)
         self.editing = editing
         try:
-            from .. import __init__ as main_init
+            # ``from .. import __init__`` بيرجّع خاصية الحزمة مش الموديول.
+            import sys as _sys
+            main_init = _sys.modules[__package__.rpartition('.')[0]]
             self.player = main_init.GlobalPlugin._instance_handler.player
         except Exception:
             self.player = None

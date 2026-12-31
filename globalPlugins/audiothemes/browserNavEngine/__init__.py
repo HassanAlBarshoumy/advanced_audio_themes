@@ -71,6 +71,7 @@ from NVDAObjects.UIA import UIA
 import globalVars
 from gui import nvdaControls
 import extensionPoints
+from .beeper import Beeper
 
 debug = False
 def mylog(s):
@@ -359,6 +360,10 @@ jupyterUpdateInProgress = False
 
 originalExecuteGesture = None
 blockBeeper = Beeper()
+
+# دالة NVDA الأصلية قبل الترقيع. لازم تتعرف على مستوى الموديول: فيه دالة
+# تانية بتقراها، ولو التهيئة ما اشتغلتش كانت هتطلع NameError.
+_original_editInBrowserNav = None
 blockKeysUntil = 0
 _post_startup_handler = None
 def _installExecuteGesturePatch():
