@@ -220,6 +220,20 @@ jobs:
         working-directory: ${{ runner.temp }}/steam-audio/core/build
         run: python build.py -p windows -t vs2022 -a x64 -c release -o build --parallel 4
 
+      # build.py -o generate stops after MSBuild, so the DLL sits in the
+      # generator's Release folder and the install/copy step upstream would
+      # normally place it under core/bin. The checks below read core/bin.
+      - name: Place the built engine where the checks look for it
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/steam-audio/core
+        run: |
+          $built = "build/windows-vs2022-x64/src/core/Release/phonon.dll"
+          $target = "bin/windows-x64/phonon.dll"
+          if (-not (Test-Path $built)) { throw "no built phonon.dll at $built" }
+          New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+          Copy-Item $built $target -Force
+          Get-Item $target | Select-Object FullName, Length
+
       - name: Check the export list
         shell: pwsh
         run: |
