@@ -135,7 +135,7 @@ jobs:
           # files the patch deletes, so the whole build stops on its unresolved
           # symbols. Nothing here needs phonon_test; configure again on the same
           # cache with it off.
-          cmake -S ..\.. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE 2>&1 |
+          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log" -Append
           if ($LASTEXITCODE -ne 0) { throw "reconfigure with STEAMAUDIO_BUILD_TESTS=FALSE failed" }
 
