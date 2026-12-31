@@ -1,4 +1,4 @@
-def get_x(u): return int((u - 11.5) * 5.0)
+def get_x(u: float) -> int: return int((u - 11.5) * 5.0)
 
 KEY_POS_MAP_GEN = {
 	# Row 0: Escape, Function keys, Print Screen / Scroll Lock / Pause (+35° elevation)
