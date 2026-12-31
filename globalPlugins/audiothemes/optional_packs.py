@@ -342,14 +342,14 @@ def fetch_manifest(url: str | None = None, timeout: int = DOWNLOAD_TIMEOUT) -> d
             raw = _read_capped(response, MANIFEST_MAX_BYTES)
     except urllib.error.HTTPError as error:
         if error.code in (403, 404):
-            raise PackError("not_published", "%s: %s" % (target, error.code))
-        raise PackError("unreachable", "%s: %s" % (target, error.code))
+            raise PackError("not_published", "%s: %s" % (target, error.code)) from error
+        raise PackError("unreachable", "%s: %s" % (target, error.code)) from error
     except Exception as error:
-        raise PackError("unreachable", "%s: %s" % (target, error))
+        raise PackError("unreachable", "%s: %s" % (target, error)) from error
     try:
         data = json.loads(raw.decode("utf-8"))
     except Exception as error:
-        raise PackError("not_published", "manifest is not valid JSON: %s" % (error,))
+        raise PackError("not_published", "manifest is not valid JSON: %s" % (error,)) from error
     packs = data.get("packs")
     if not isinstance(packs, dict):
         raise PackError("not_published", "manifest has no packs table")
@@ -485,10 +485,10 @@ def download(
             raise
         except urllib.error.HTTPError as error:
             if error.code in (403, 404):
-                raise PackError("not_published", "%s: %s" % (target["url"], error.code))
-            raise PackError("unreachable", str(error))
+                raise PackError("not_published", "%s: %s" % (target["url"], error.code)) from error
+            raise PackError("unreachable", str(error)) from error
         except Exception as error:
-            raise PackError("unreachable", str(error))
+            raise PackError("unreachable", str(error)) from error
         if stopped:
             raise PackError("cancelled")
         if target["sha256"]:
@@ -528,7 +528,7 @@ def install_from_zip(
         except PackError:
             raise
         except Exception as error:
-            raise PackError("extract", str(error))
+            raise PackError("extract", str(error)) from error
         staged = os.path.join(staging, folder)
         if pack.get("kind") == "browsernav":
             staged = os.path.join(staging, "browsernav", folder)
