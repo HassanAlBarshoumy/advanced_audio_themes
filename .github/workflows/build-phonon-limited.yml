@@ -97,7 +97,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/steam-audio/core/deps
-          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v1
+          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v2
 
       # libmysofa declares cmake_minimum_required(VERSION 3.10), so CMP0091
       # stays OLD inside it and CMAKE_MSVC_RUNTIME_LIBRARY is silently ignored
