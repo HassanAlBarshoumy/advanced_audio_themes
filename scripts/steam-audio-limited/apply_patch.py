@@ -97,6 +97,17 @@ STUB_ANCHOR = "api_context.cpp"
 
 # C API definitions kept in phonon_interfaces.h: the ten the wrapper imports plus
 # their retain/reset/tail siblings, which cost nothing and protect a future shim.
+# The ten functions steam_audio.dll imports from phonon.dll, read out of the
+# shim's own import table. If one of them is not exported, Windows refuses to
+# load the shim and the add-on loses its spatial audio, so this list is the
+# requirement KEEP_EXPORTS has to cover. It is checked here and again on the
+# built DLL by check_exports.py.
+SHIM_IMPORTS = (
+    "iplAudioBufferAllocate", "iplAudioBufferFree", "iplAudioBufferInterleave",
+    "iplBinauralEffectApply", "iplBinauralEffectCreate", "iplBinauralEffectRelease",
+    "iplContextCreate", "iplContextRelease", "iplHRTFCreate", "iplHRTFRelease",
+)
+
 KEEP_EXPORTS = (
     "iplContextCreate", "iplContextRetain", "iplContextRelease",
     "iplHRTFCreate", "iplHRTFRetain", "iplHRTFRelease",
@@ -426,6 +437,11 @@ def run(root, check_only):
     virtuals = parse_icontext_virtuals(header_text)
     implemented = implemented_virtuals(source_dir, KEEP_CPP)
     stubs, stubbed = stub_source(virtuals, implemented)
+    uncovered = [name for name in SHIM_IMPORTS if name not in KEEP_EXPORTS]
+    if uncovered:
+        raise PatchError(
+            "KEEP_EXPORTS is missing function(s) the shim imports: %s" % ", ".join(uncovered)
+        )
     trimmed, removed_exports = trim_exports(header_text, set(KEEP_EXPORTS))
 
     print("keep %d implementation files, delete %d" % (len(KEEP_CPP), len(deleted)))
