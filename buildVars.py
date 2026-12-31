@@ -9,7 +9,7 @@
 # Gettext recognizes only strings given as parameters to the "_" function.
 # To avoid initializing translations in this module we simply roll our own "fake" "_" function
 # which returns whatever is given to it as an argument.
-def _(arg):
+def _(arg: str) -> str:
 	return arg
 
 # Add-on information variables
@@ -68,7 +68,7 @@ i18nSources = pythonSources
 # Files that will be ignored when building the nvda-addon file
 # Paths are relative to the addon directory,
 # not to the root directory of your addon sources.
-excludedFiles = []
+excludedFiles: list[str] = []
 
 # If your add-on is written in a language other than english,
 # modify this variable.
@@ -81,4 +81,4 @@ baseLanguage = "en"
 # If you need to add support for markup such as tables, fill out the below list.
 # Extensions string must be of the form "markdown.extensions.extensionName"
 # e.g. "markdown.extensions.tables" to add tables.
-markdownExtensions = []
+markdownExtensions: list[str] = []
