@@ -1,0 +1,154 @@
+# Build the add-on's audio engine from Valve's Steam Audio 4.7.0 source, limited to
+# the ten phonon functions steam_audio.dll imports.
+#
+# This workflow NEVER publishes. It builds, proves the export list, and proves the
+# audio matches the engine that is shipping today. Publishing is a separate,
+# deliberate step once the parity report has been read.
+#
+# Manual only: nothing here runs on a push.
+name: Build limited phonon engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      reference_version:
+        description: "Published version whose phonon.dll is the parity reference"
+        required: true
+        default: "9.53"
+
+permissions:
+  contents: read
+
+env:
+  STEAM_AUDIO_TAG: v4.7.0
+  # What apply_patch.py keeps: 10 required + retain/reset/tail siblings.
+  EXPECTED_EXPORTS: "19"
+  # A sanity ceiling, not a target: the shipped engine is 50.5 MiB.
+  SIZE_CEILING_MB: "8"
+  DLL_DIR: globalPlugins/audiothemes/unspoken/lib/x64
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Steam Audio ${{ env.STEAM_AUDIO_TAG }}
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch $env:STEAM_AUDIO_TAG https://github.com/valveSoftware/steam-audio.git "$env:RUNNER_TEMP\steam-audio"
+          git -C "$env:RUNNER_TEMP\steam-audio" rev-parse HEAD
+
+      - name: Apply the limited-engine patch
+        shell: pwsh
+        run: python scripts/steam-audio-limited/apply_patch.py "$env:RUNNER_TEMP\steam-audio"
+
+      - name: Fetch and build dependencies
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/steam-audio/core/build
+        run: python get_dependencies.py --platform windows --architecture x64 --toolchain vs2022
+
+      # --minimal is upstream's own switch: it turns IPP, Embree, RadeonRays and
+      # TrueAudioNext off and leaves PFFFT plus SSE math for the FFT and vectors.
+      # The next step proves the generated cache really says so.
+      - name: Configure
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/steam-audio/core/build
+        run: |
+          python build.py -p windows -t vs2022 -a x64 -c release --minimal -o generate 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log"
+
+      - name: Assert the accelerator backends are off
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/steam-audio/core/build
+        run: |
+          $cache = "windows-vs2022-x64/CMakeCache.txt"
+          if (-not (Test-Path $cache)) { throw "CMake did not configure: $cache is missing" }
+          $expected = @{
+            "STEAMAUDIO_ENABLE_IPP" = "FALSE"
+            "STEAMAUDIO_ENABLE_MKL" = "OFF"
+            "STEAMAUDIO_ENABLE_EMBREE" = "FALSE"
+            "STEAMAUDIO_ENABLE_RADEONRAYS" = "FALSE"
+            "STEAMAUDIO_ENABLE_TRUEAUDIONEXT" = "FALSE"
+          }
+          $lines = Get-Content $cache
+          foreach ($option in $expected.Keys) {
+            $line = $lines | Where-Object { $_ -match "^$option:BOOL=" } | Select-Object -First 1
+            if (-not $line) { throw "$option is missing from CMakeCache.txt" }
+            $value = ($line -split "=")[1]
+            if ($value -ne $expected[$option]) { throw "$option is $value, expected $($expected[$option])" }
+            Write-Host "$option=$value"
+          }
+          $fft = $lines | Where-Object { $_ -match "^(IPP_FOUND|Embree_FOUND):" } | Where-Object { $_ -match "=1$" }
+          if ($fft) { throw "a dependency CMake should not have found is present: $fft" }
+
+      - name: Build
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/steam-audio/core/build
+        run: python build.py -p windows -t vs2022 -a x64 -c release -o build --parallel 4
+
+      - name: Check the export list
+        shell: pwsh
+        run: |
+          $dll = "$env:RUNNER_TEMP\steam-audio\core\bin\windows-x64\phonon.dll"
+          if (-not (Test-Path $dll)) { throw "phonon.dll was not produced" }
+          python scripts/steam-audio-limited/check_exports.py $dll `
+            --shim "$env:GITHUB_WORKSPACE\$env:DLL_DIR\steam_audio.dll" `
+            --forbid iplSceneCreate `
+            --expect-exports $env:EXPECTED_EXPORTS `
+            --json | Tee-Object -FilePath "$env:RUNNER_TEMP\exports.json"
+          if ($LASTEXITCODE -ne 0) { throw "the export list does not match what the add-on needs" }
+          $mb = [math]::Round((Get-Item $dll).Length / 1MB, 2)
+          Write-Host "phonon.dll is $mb MiB"
+          if ($mb -gt [double]$env:SIZE_CEILING_MB) { throw "phonon.dll is $mb MiB, above the $env:SIZE_CEILING_MB MiB ceiling" }
+
+      # The reference is the engine inside the package users already have, not a
+      # rebuild of it: that is the sound the add-on has to keep.
+      - name: Fetch the reference engine from the published release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = "$env:RUNNER_TEMP\reference"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          gh release download "v${{ inputs.reference_version }}" `
+            --pattern "advanced_audio_themes-${{ inputs.reference_version }}.nvda-addon" --dir $dir
+          $package = Get-ChildItem $dir -Filter *.nvda-addon | Select-Object -First 1
+          Copy-Item $package.FullName "$dir\package.zip"
+          Expand-Archive "$dir\package.zip" -DestinationPath "$dir\pkg" -Force
+          $reference = "$dir\pkg\$env:DLL_DIR\phonon.dll"
+          if (-not (Test-Path $reference)) { throw "the published package does not contain phonon.dll" }
+          $hash = (Get-FileHash $reference -Algorithm SHA256).Hash.ToLower()
+          $expected = (Get-Content scripts/steam-audio-limited/phonon-manifest.json -Raw | ConvertFrom-Json).sha256
+          if ($hash -ne $expected) { throw "the published engine is $hash, the manifest records $expected" }
+          Write-Host "reference engine sha256 $hash"
+
+      # Parity is the gate. If this fails, the engine does not ship: do not relax
+      # the thresholds to make it pass.
+      - name: Audio parity against the published engine
+        shell: pwsh
+        run: |
+          python scripts/steam-audio-limited/parity.py `
+            --reference-dll "$env:RUNNER_TEMP\reference\pkg\$env:DLL_DIR\phonon.dll" `
+            --candidate-dll "$env:RUNNER_TEMP\steam-audio\core\bin\windows-x64\phonon.dll" `
+            --shim "$env:GITHUB_WORKSPACE\$env:DLL_DIR\steam_audio.dll" `
+            --json | Tee-Object -FilePath "$env:RUNNER_TEMP\parity.json"
+          if ($LASTEXITCODE -ne 0) { throw "audio parity failed: the engine does not ship" }
+
+      - name: Upload the engine and the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonon-limited-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/steam-audio/core/bin/windows-x64/phonon.dll
+            ${{ runner.temp }}/exports.json
+            ${{ runner.temp }}/parity.json
+            ${{ runner.temp }}/configure.log
+          if-no-files-found: warn
