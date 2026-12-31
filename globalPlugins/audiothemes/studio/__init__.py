@@ -4,6 +4,11 @@
 # This file is covered by the GNU General Public License.
 
 
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Any
+
 import wx
 from contextlib import contextmanager
 from tempfile import TemporaryDirectory
@@ -30,7 +35,7 @@ WELCOME_MSG = _(
 class NewThemeInfoDialog(BaseDialog):
     """Gets information from the user about  the theme."""
 
-    def addControls(self, sizer, parent):
+    def addControls(self, sizer: Any, parent: Any) -> None:
         # Translators: label for a text field
         themeNameLabel = wx.StaticText(parent, -1, _("Theme Name"))
         self.themeNameEdit = wx.TextCtrl(parent, -1, name=_("Theme Name"))
@@ -58,10 +63,10 @@ class NewThemeInfoDialog(BaseDialog):
             self.themeSummaryEdit,
         )
 
-    def get_user_input(self):
+    def get_user_input(self) -> dict[str, Any]:
         return {field.Name: field.GetValue().strip() for field in self.edit_fields}
 
-    def should_return_id_ok(self):
+    def should_return_id_ok(self) -> bool:
         has_content = all(self.get_user_input().values())
         if not has_content:
             wx.MessageBox(
@@ -77,7 +82,7 @@ class NewThemeInfoDialog(BaseDialog):
 class AudioThemeSelectorDialog(BaseDialog):
     """Allows the user to select one of the installed audio themes for editing."""
 
-    def addControls(self, sizer, parent):
+    def addControls(self, sizer: Any, parent: Any) -> None:
         # Translators: label for the audio theme selector choice
         themesChoiceLabel = wx.StaticText(parent, -1, _("Audio themes"))
         self.themeChoice = wx.Choice(parent, -1, name=_("Audio themes"))
@@ -93,7 +98,7 @@ class AudioThemeSelectorDialog(BaseDialog):
             self.themeChoice.SetSelection(0)
 
     @property
-    def selected_theme(self):
+    def selected_theme(self) -> Any:
         selection = self.themeChoice.GetSelection()
         if selection != wx.NOT_FOUND:
             return self.themeChoice.GetClientData(selection)
@@ -101,11 +106,11 @@ class AudioThemeSelectorDialog(BaseDialog):
 
 class AudioThemesStudioStartupDialog(BaseDialog):
 
-    def __init__(self, plugin, *args, **kwargs):
+    def __init__(self, plugin: Any, *args: Any, **kwargs: Any) -> None:
         self.plugin = plugin
         super().__init__(*args, **kwargs)
 
-    def addControls(self, sizer, parent):
+    def addControls(self, sizer: Any, parent: Any) -> None:
         # Translators: instruction message in the audio themes studio startup dialog
         dialogMessage = wx.StaticText(self, -1, WELCOME_MSG)
         self.createNewThemeButton = CommandLinkButton(
@@ -135,7 +140,7 @@ class AudioThemesStudioStartupDialog(BaseDialog):
         self.Bind(wx.EVT_BUTTON, self.onCreateNewTheme, self.createNewThemeButton)
         self.Bind(wx.EVT_BUTTON, self.onEditExistingTheme, self.editExistingThemeButton)
 
-    def getButtons(self, parent):
+    def getButtons(self, parent: Any) -> Any:
         btnsizer = wx.StdDialogButtonSizer()
         # Translators: the lable of the close button in a dialog
         closeBtn = wx.Button(parent, wx.ID_CANCEL, _("&Close"))
@@ -144,7 +149,7 @@ class AudioThemesStudioStartupDialog(BaseDialog):
         return btnsizer
 
     @contextmanager
-    def audio_theme_muted(self):
+    def audio_theme_muted(self) -> Iterator[None]:
         theme_state = self.plugin.handler.enabled
         self.plugin.handler.enabled = False
         try:
@@ -152,7 +157,7 @@ class AudioThemesStudioStartupDialog(BaseDialog):
         finally:
             self.plugin.handler.enabled = theme_state
 
-    def onCreateNewTheme(self, event):
+    def onCreateNewTheme(self, event: Any) -> None:
         self.Close()
         theme_info = None
         # Translators: title of a dialog to supply information about a new audio theme
@@ -174,7 +179,7 @@ class AudioThemesStudioStartupDialog(BaseDialog):
                 with dlg:
                     dlg.ShowModal()
 
-    def onEditExistingTheme(self, event):
+    def onEditExistingTheme(self, event: Any) -> None:
         self.Close()
         if not list(AudioThemesHandler.get_installed_themes()):
             return wx.MessageBox(
