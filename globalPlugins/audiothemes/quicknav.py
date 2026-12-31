@@ -1,5 +1,6 @@
-import logging
+from __future__ import annotations
 
+import logging
 import textInfos
 from browseMode import BrowseModeTreeInterceptor
 from typing import Optional, Callable, Any
@@ -17,7 +18,7 @@ log = logging.getLogger(__name__)
 _QUICKNAV_SKIP_ROLES = None
 
 
-def _get_quicknav_skip_roles():
+def _get_quicknav_skip_roles() -> set:
     global _QUICKNAV_SKIP_ROLES
     if _QUICKNAV_SKIP_ROLES is None:
         skip = set()
@@ -31,7 +32,7 @@ def _get_quicknav_skip_roles():
     return _QUICKNAV_SKIP_ROLES
 
 
-def _actual_landed_role(new_selection):
+def _actual_landed_role(new_selection: Any) -> Any:
     """Best-effort real role of the element the browse-mode caret landed on.
 
     A quick-nav "edit" (E) can land on an editable combo box, a search field,
@@ -77,7 +78,7 @@ def _actual_landed_role(new_selection):
 _QUICKNAV_BUTTON_ROLES = None
 
 
-def _get_quicknav_button_roles():
+def _get_quicknav_button_roles() -> set:
     global _QUICKNAV_BUTTON_ROLES
     if _QUICKNAV_BUTTON_ROLES is None:
         roles = set()
@@ -90,7 +91,7 @@ def _get_quicknav_button_roles():
     return _QUICKNAV_BUTTON_ROLES
 
 
-def _default_quicknav_role(itemType):
+def _default_quicknav_role(itemType: str) -> Any:
     """Fallback role for quick-nav types whose sound resolves via the real
     landed element: editable types default to EDITABLETEXT, button to BUTTON."""
     if itemType in ("formField", "edit", "editMultiline"):
