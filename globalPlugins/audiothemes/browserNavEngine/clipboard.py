@@ -7,6 +7,7 @@ import ctypes
 import gui
 import winUser
 import wx
+from typing import Any
 
 def ephemeralCopyToClip(text: str):
     """
@@ -19,11 +20,11 @@ def ephemeralCopyToClip(text: str):
         ctypes.windll.user32.SetClipboardData(ephemeralFormat,None)
 
 TEXT_FORMAT = "Text"
-def deleteEntryFromClipboardHistory(textToDelete, maxEntries=10):
+def deleteEntryFromClipboardHistory(textToDelete: str, maxEntries: int = 10) -> Any:
     from .pywinsdk.relative.winsdk.windows.applicationmodel.datatransfer import Clipboard
     from .pywinsdk.relative.winsdk.windows.foundation import AsyncStatus
     
-    def dummyAwait(result):
+    def dummyAwait(result: Any) -> Any:
         while result.status == AsyncStatus.STARTED:
             wx.Yield()
         if result.status == AsyncStatus.COMPLETED:
