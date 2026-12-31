@@ -114,7 +114,7 @@ def cmake_generators():
     try:
         output = subprocess.run(["cmake", "--help"], capture_output=True, text=True, timeout=120).stdout
     except (OSError, subprocess.SubprocessError) as error:
-        raise PatchError("could not run cmake --help: %s" % error)
+        raise PatchError("could not run cmake --help: %s" % error) from error
     found = []
     for match in re.finditer(r"Visual Studio (\d+) (\d{4})", output):
         found.append((int(match.group(1)), int(match.group(2)), match.group(0)))
@@ -128,7 +128,7 @@ def confirm(generator):
         completed = subprocess.run(["cmake", "-G", generator, "--system-information"],
                                    capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.SubprocessError) as error:
-        raise PatchError("could not test generator %r: %s" % (generator, error))
+        raise PatchError("could not test generator %r: %s" % (generator, error)) from error
     if completed.returncode != 0:
         raise PatchError(
             "generator %r is not usable here (cmake exited %d). Generators CMake lists: %s"

@@ -1,0 +1,8 @@
+{
+    "version": "9.53",
+    "asset": "advanced_audio_themes-9.53.nvda-addon",
+    "path_in_package": "globalPlugins/audiothemes/unspoken/lib/x64/phonon.dll",
+    "size_bytes": 52949144,
+    "sha256": "a09606f3237832c72faad0719a96420bb27992d2495c3e492610a28658fde914",
+    "note": "The engine inside the published v9.53 package, which is the sound the limited engine has to match. Read by the parity step to prove the reference it downloaded is the one this build was measured against."
+}
