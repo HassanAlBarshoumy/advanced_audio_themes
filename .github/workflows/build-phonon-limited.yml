@@ -269,7 +269,13 @@ jobs:
             --pattern "advanced_audio_themes-${{ inputs.reference_version }}.nvda-addon" --dir $dir
           $package = Get-ChildItem $dir -Filter *.nvda-addon | Select-Object -First 1
           Copy-Item $package.FullName "$dir\package.zip"
-          Expand-Archive "$dir\package.zip" -DestinationPath "$dir\pkg" -Force
+          # An .nvda-addon is a zip, but every entry in the v9.53 package is
+          # LZMA-compressed and .NET's zip reader refuses those: "The archive
+          # entry was compressed using LZMA and is not supported". Python's
+          # zipfile reads them, so the package is unpacked with the same
+          # interpreter the checks run on.
+          python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$dir\package.zip" "$dir\pkg"
+          if ($LASTEXITCODE -ne 0) { throw "could not unpack $dir\package.zip" }
           $reference = "$dir\pkg\$env:DLL_DIR\phonon.dll"
           if (-not (Test-Path $reference)) { throw "the published package does not contain phonon.dll" }
           $hash = (Get-FileHash $reference -Algorithm SHA256).Hash.ToLower()
