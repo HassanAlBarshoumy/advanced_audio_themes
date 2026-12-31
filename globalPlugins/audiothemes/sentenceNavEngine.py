@@ -23,7 +23,7 @@ import NVDAHelper
 from NVDAObjects.window import winword
 import operator
 import re
-from typing import ClassVar
+from typing import ClassVar, Any
 import review
 import vision
 from scriptHandler import script, willSayAllResume
@@ -33,8 +33,8 @@ import textInfos
 import tones
 import ui
 
-_cached_doc_formatting = {}
-_cached_sentencenav_config = {}
+_cached_doc_formatting: dict[Any, Any] = {}
+_cached_sentencenav_config: dict[Any, Any] = {}
 _sn_cached_chime_volume = 10
 _sn_cached_paragraph_chime_volume = 10
 
@@ -356,7 +356,7 @@ def nla(s):
     return f"(?!{s})"
 
 
-regexCache = {}
+regexCache: dict[Any, Any] = {}
 
 def getRegex(lang):
     try:

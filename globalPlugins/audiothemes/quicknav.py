@@ -247,7 +247,7 @@ class BrowseModeQuickNavInterceptor:
                 # fallback (plain edit for editable types, plain button for B).
                 fallback_role = _default_quicknav_role(itemType)
                 try:
-                    fallback_key = int(fallback_role)
+                    fallback_key: Any = int(fallback_role)
                 except Exception:
                     fallback_key = role_name_to_int.get(fallback_role.name.lower()) if getattr(fallback_role, "name", None) else None
                 if fallback_key is not None and fallback_key != sound_key:

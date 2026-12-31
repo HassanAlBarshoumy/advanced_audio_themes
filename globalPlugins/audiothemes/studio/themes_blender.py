@@ -3,7 +3,7 @@
 
 # This file is covered by the GNU General Public License.
 
-from typing import Sequence
+from typing import Sequence, Any
 from dataclasses import dataclass
 from contextlib import suppress
 import os
@@ -79,8 +79,8 @@ class SoundFileInfo:
 @dataclass
 class ThemeState:
     theme: AudioTheme
-    initial_state: Sequence[SoundFileInfo] = None
-    state: Sequence[SoundFileInfo] = None
+    initial_state: Sequence[SoundFileInfo] | None = None
+    state: Sequence[SoundFileInfo] | None = None
 
     def __post_init__(self):
         _init_state = []

@@ -35,6 +35,7 @@ from . import utils as _utils_mod
 from config.configFlags import ReportLineIndentation
 import languageHandler
 import shutil
+from typing import Any
 
 
 # audioRuleTypes and audioRule* constants are imported from .common via wildcard import above.
@@ -1079,9 +1080,9 @@ def eloquenceFix(speechSequence, hasNonEmptyString=None):
     return [speechSequence[i] for i in range(len(speechSequence)) if i not in indicesToRemove]
 
 
-prosodyStacks = collections.defaultdict(lambda: [])
-prosodyOffsets = collections.defaultdict(lambda: 0)
-_prosody_setting_cache = {}
+prosodyStacks: dict[Any, Any] = collections.defaultdict(lambda: [])
+prosodyOffsets: dict[Any, Any] = collections.defaultdict(lambda: 0)
+_prosody_setting_cache: dict[Any, Any] = {}
 def _findProsodySetting(cls):
     cached = _prosody_setting_cache.get(cls)
     if cached is not None or cls in _prosody_setting_cache:

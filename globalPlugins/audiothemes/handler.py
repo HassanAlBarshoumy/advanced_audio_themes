@@ -31,6 +31,7 @@ from speech.sayAll import SayAllHandler
 
 import addonHandler
 from logHandler import log
+from typing import Any
 try:
     addonHandler.initTranslation()
 except AttributeError:
@@ -1452,7 +1453,7 @@ def showPendingConflicts():
         gui.mainFrame.postPopup()
 
 
-_typing_dir_cache = {}
+_typing_dir_cache: dict[Any, Any] = {}
 _typing_dir_cache_lock = threading.Lock()
 
 # Reasons returned by resolve_typing_sound_dirs() that the user must hear about:

@@ -4,8 +4,9 @@
 #See the file LICENSE  for more details.
 
 import config
+from typing import Any
 
-_bne_cached_config = {}
+_bne_cached_config: dict[Any, Any] = {}
 def refreshBNEConfigCache():
     global _bne_cached_config
     try:

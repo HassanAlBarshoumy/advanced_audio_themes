@@ -136,7 +136,8 @@ def _text_contains_emoji(text):
     return _EMOJI_QUICK_REGEX.search(text) is not None
 
 import weakref
-_snapshot_cache = weakref.WeakKeyDictionary()
+from typing import Any
+_snapshot_cache: Any = weakref.WeakKeyDictionary()
 # Pre-computed earcon angles (main thread) for worker thread access.
 _latest_earcon_angles = (0.0, 0.0)
 
