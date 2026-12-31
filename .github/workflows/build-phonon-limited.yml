@@ -94,10 +94,14 @@ jobs:
       # The four required dependencies are pure CMake projects and take several
       # minutes to build; they do not change between runs.
       - name: Cache the Steam Audio dependencies
+        id: deps-cache
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/steam-audio/core/deps
-          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v2
+          # v3: v2 was built with the dynamic-CRT mysofa. The dependency check
+          # only looks for the header and the library, so a restored v2 cache
+          # would skip the rebuild and hand the link the same /MD library again.
+          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v3
 
       - name: Fetch and build dependencies
         shell: pwsh
@@ -122,30 +126,38 @@ jobs:
       # The dependency build costs ~33 minutes. Saving the cache only on a
       # successful run threw that away on every failed attempt, so every retry
       # paid for it again. Save it whatever the outcome of the rest of the job.
+      # A cache/save on a key that was restored a moment ago fails (the key is
+      # already taken), and with if: always() that red step would fail the job
+      # after a successful build - so only save when this run filled the cache.
       - name: Save the dependency cache even when the build fails
-        if: always()
+        if: always() && steps.deps-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/steam-audio/core/deps
-          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v2
+          key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v3
 
-      # steam-audio ships a prebuilt mysofa.lib under core/deps and CMake finds
-      # that copy before the one get_dependencies.py just built into
-      # deps-build/mysofa/install. The shipped copy is built with the dynamic CRT
-      # while phonon links the static one, so the link dies on __imp_fopen and
-      # friends no matter which runtime the project is configured with. Put the
-      # library we built (same flags as phonon) where CMake looks for it.
-      - name: Link the mysofa that was built here, not the shipped one
+      # mysofa's library reaches CMake through core/deps, which is the copy
+      # destination of the build that just ran (deps-build/mysofa/install ->
+      # deps/mysofa/lib/windows-x64/release). The repository ships no prebuilt
+      # mysofa.lib of its own. Its CRT is what decides whether the link works,
+      # and that is set in dependencies.json by apply_patch.py; this step just
+      # keeps the copy honest and says which library the link will see.
+      - name: Point the mysofa in core/deps at the library built here
         shell: pwsh
         working-directory: ${{ runner.temp }}/steam-audio/core
         run: |
           $built = "deps-build/mysofa/install/windows-x64/lib/mysofa.lib"
           $shipped = "deps/mysofa/lib/windows-x64/release/mysofa.lib"
-          if (-not (Test-Path $built)) { throw "no freshly built mysofa at $built" }
-          if (-not (Test-Path $shipped)) { throw "no shipped mysofa at $shipped" }
-          Get-Item $shipped | Select-Object FullName, Length
-          Copy-Item $built $shipped -Force
-          Get-Item $shipped | Select-Object FullName, Length
+          if (-not (Test-Path $shipped)) { throw "no mysofa.lib at $shipped" }
+          # A dependency-cache hit skips the build, so there is nothing fresh to
+          # copy and the cached library is the one to link.
+          if (Test-Path $built) {
+            Copy-Item $built $shipped -Force
+            "copied the mysofa built in this run over the copy in core/deps"
+          } else {
+            "dependency cache hit: no mysofa build this run, keeping $shipped"
+          }
+          Get-Item $shipped | Select-Object FullName, Length, LastWriteTime
 
       # --minimal is upstream's own switch: it turns IPP, Embree, RadeonRays and
       # TrueAudioNext off and leaves PFFFT plus SSE math for the FFT and vectors.
@@ -163,7 +175,15 @@ jobs:
           # files the patch deletes, so the whole build stops on its unresolved
           # symbols. Nothing here needs phonon_test; configure again on the same
           # cache with it off.
-          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE 2>&1 |
+          #
+          # STEAMAUDIO_STATIC_RUNTIME is ON upstream and is what decides the CRT:
+          # core/CMakeLists.txt turns it into /MT on every compile. That flag is
+          # an explicit compile option, so a CMAKE_MSVC_RUNTIME_LIBRARY value
+          # cannot override it - asking for MultiThreadedDLL here changed
+          # nothing. The static runtime is the one the published phonon.dll uses:
+          # it keeps the add-on free of the Visual C++ redistributable. mysofa is
+          # built to match it by apply_patch.py.
+          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE -DSTEAMAUDIO_STATIC_RUNTIME=ON 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log" -Append
           if ($LASTEXITCODE -ne 0) { throw "reconfigure with STEAMAUDIO_BUILD_TESTS=FALSE failed" }
 

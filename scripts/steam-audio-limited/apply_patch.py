@@ -30,6 +30,7 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -344,6 +345,77 @@ def edit_cmake(cmake_text, deleted):
     return cmake_text, removed_lines, unlisted
 
 
+MYSOFA_CRT_FLAGS = (
+    # libmysofa pins cmake_minimum_required(VERSION 3.5), so CMP0091 stays OLD
+    # inside it: the CMAKE_MSVC_RUNTIME_LIBRARY that get_dependencies.py does
+    # pass is silently ignored, and CMake falls back to the flag defaults - whose
+    # Release set starts with /MD. mysofa.lib then imports the DLL runtime
+    # (__imp_fopen, __imp_realloc, __imp___stdio_common_vsscanf ...) while
+    # phonon links the static one, because STEAMAUDIO_STATIC_RUNTIME is ON
+    # upstream, and the link dies on those eight symbols.
+    #
+    # Under the old policy the only lever is the flag set itself: replacing it
+    # removes the /MD instead of shadowing it. A toolchain file with
+    # CMAKE_POLICY_DEFAULT_CMP0091 cannot help, because cmake_minimum_required
+    # sets the policy explicitly and that wins over any default.
+    "-DCMAKE_C_FLAGS_RELEASE=/MT /O2 /Ob2 /DNDEBUG",
+    "-DCMAKE_C_FLAGS_RELWITHDEBINFO=/MT /Zi /O2 /Ob1 /DNDEBUG",
+    "-DCMAKE_C_FLAGS_MINSIZEREL=/MT /O1 /Ob1 /DNDEBUG",
+    "-DCMAKE_CXX_FLAGS_RELEASE=/MT /O2 /Ob2 /DNDEBUG",
+    "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=/MT /Zi /O2 /Ob1 /DNDEBUG",
+    "-DCMAKE_CXX_FLAGS_MINSIZEREL=/MT /O1 /Ob1 /DNDEBUG",
+)
+
+
+def plan_dependencies(path):
+    """Build libmysofa against the static CRT, the same one phonon uses.
+
+    The whole engine links one CRT: STEAMAUDIO_STATIC_RUNTIME defaults to ON
+    upstream, so phonon is compiled /MT and the published phonon.dll carries no
+    dependency on the Visual C++ redistributable. mysofa is the one dependency
+    that ignores the runtime-library variable (old policy), so it is the one
+    that needs the flags spelled out; without them the build stops on
+    ``mysofa.lib(reader.obj) : error LNK2001: unresolved external symbol
+    __imp_fopen``.
+
+    The flags are added as their own windows layer, so other platforms keep the
+    dependency exactly as upstream ships it. Returns the new file text and the
+    number of flags added; nothing is written here.
+    """
+    with open(path, "r", encoding="utf-8") as handle:
+        text = handle.read()
+    original = json.loads(text)
+    if "mysofa" not in original:
+        raise PatchError("dependencies.json has no mysofa entry to patch")
+    for layer in original["mysofa"].get("configure", {}).get("cmake", []):
+        if any(flag.startswith("-DCMAKE_C_FLAGS_RELEASE=") for flag in layer.get("flags", [])):
+            raise PatchError("mysofa already carries a CRT flag override in dependencies.json")
+    # Insert the layer as text instead of re-serialising the file: the upstream
+    # formatting is not json.dump's, and a build-time rewrite of 800 lines is
+    # noise nobody wants to read in a diff. The result is parsed again below.
+    start = text.find('\n    "mysofa": {')
+    if start < 0:
+        raise PatchError("dependencies.json has no mysofa entry to patch")
+    marker = '"cmake": ['
+    pos = text.find(marker, start)
+    if pos < 0:
+        raise PatchError("mysofa has no cmake layer list in dependencies.json")
+    layer = (
+        '\n                {\n'
+        '                    "platforms": ["windows-x86", "windows-x64"],\n'
+        '                    "flags": [\n'
+        + ",\n".join('                        "%s"' % flag for flag in MYSOFA_CRT_FLAGS)
+        + '\n                    ]\n'
+        '                },'
+    )
+    patched = text[:pos + len(marker)] + layer + text[pos + len(marker):]
+    check = json.loads(patched)
+    layers = check["mysofa"]["configure"]["cmake"]
+    if not layers or layers[0].get("flags") != list(MYSOFA_CRT_FLAGS):
+        raise PatchError("the mysofa CRT layer did not land in mysofa's own layer list")
+    return patched, len(MYSOFA_CRT_FLAGS)
+
+
 def run(root, check_only):
     check_upstream(root)
     source_dir = os.path.join(root, "core", "src", "core")
@@ -366,6 +438,9 @@ def run(root, check_only):
     cmake_text, removed_lines, unlisted = edit_cmake(read(cmake_path), deleted)
     print("CMake: %d source lines removed, %d files were not listed, %s added to the target"
           % (removed_lines, len(unlisted), GENERATED_CPP[0]))
+    deps_path = os.path.join(root, "core", "build", "dependencies.json")
+    deps_text, flags = plan_dependencies(deps_path)
+    print("mysofa: %d static-CRT flags to add to core/build/dependencies.json" % flags)
 
     if check_only:
         print("deleted files:", ", ".join(deleted))
@@ -379,7 +454,8 @@ def run(root, check_only):
         os.remove(os.path.join(source_dir, name))
     write(os.path.join(source_dir, "api_stubs.cpp"), stubs)
     write(header_path, trimmed)
-    print("wrote api_stubs.cpp, trimmed phonon_interfaces.h, patched CMakeLists.txt")
+    write(deps_path, deps_text)
+    print("wrote api_stubs.cpp, trimmed phonon_interfaces.h, patched CMakeLists.txt, dependencies.json")
     return 0
 
 
