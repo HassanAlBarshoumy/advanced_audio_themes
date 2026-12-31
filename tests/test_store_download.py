@@ -12,6 +12,7 @@ These tests run the real method bodies against a fake dialog and a fake HTTP
 layer, so they need no NVDA and no network.
 """
 
+import __future__
 import ast
 import contextlib
 import hashlib
@@ -68,7 +69,19 @@ def extract_method(relative, class_name, method_name, namespace):
                     if item.name == method_name:
                         module = ast.Module(body=[item], type_ignores=[])
                         ast.fix_missing_locations(module)
-                        exec(compile(module, str(path), "exec"), namespace)
+                        # The extracted method does not carry the module's own
+                        # imports, so evaluate annotations the way the module
+                        # does (as strings) instead of failing on their names.
+                        exec(
+                            compile(
+                                module,
+                                str(path),
+                                "exec",
+                                flags=__future__.annotations.compiler_flag,
+                                dont_inherit=True,
+                            ),
+                            namespace,
+                        )
                         return namespace[method_name]
     raise AssertionError(
         "%s: %s.%s was not found" % (relative, class_name, method_name)

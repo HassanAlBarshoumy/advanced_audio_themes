@@ -1,13 +1,18 @@
-from contextlib import suppress
+from __future__ import annotations
+
 import hashlib
+import os
+import threading
+import time
+from collections.abc import Callable
+from contextlib import suppress
+from typing import Any
+
 import wx
 import urllib.error
 import urllib.parse
 import urllib.request
 import json
-import threading
-import time
-import os
 import tempfile
 from ..handler import AudioThemesHandler, get_active_file_types, is_safe_archive_name
 
@@ -30,7 +35,7 @@ PREVIEW_CLEANUP_TIMEOUT = 120.0
 PREVIEW_CLEANUP_INTERVAL = 1.0
 
 
-def _is_https_url(url):
+def _is_https_url(url: object) -> bool:
     """Only an HTTPS URL may be fetched; anything else is rejected."""
     return isinstance(url, str) and url.strip().lower().startswith("https://")
 
@@ -42,7 +47,7 @@ _URL_PATH_SAFE = "/%:@!$&'()*+,;=-._~"
 _URL_QUERY_SAFE = "/%:@!$&'()*+,;=-._~?"
 
 
-def _quote_url(url):
+def _quote_url(url: str) -> str:
     """Return ``url`` with the characters a URL may not carry escaped.
 
     The store index is hand-edited, and two entries ship a space in the file
@@ -70,7 +75,7 @@ def _quote_url(url):
     ))
 
 
-def _classify_download_error(exc):
+def _classify_download_error(exc: BaseException) -> str:
     """Classify a download failure into a code the dialog can explain.
 
     The exception text belongs in the log; the user gets one of a few reasons
@@ -91,7 +96,7 @@ def _classify_download_error(exc):
     return "unknown"
 
 
-def _download_error_reason(code):
+def _download_error_reason(code: str) -> str:
     """The one sentence that names a classified download failure."""
     if code == "integrity":
         return _("The downloaded file failed its integrity check.")
@@ -106,7 +111,7 @@ def _download_error_reason(code):
     return _("The download failed for an unexpected reason.")
 
 
-def _download_guidance(what):
+def _download_guidance(what: str) -> str:
     """The next step that goes with a failed download."""
     if what == "preview":
         return _(
@@ -120,7 +125,7 @@ def _download_guidance(what):
     )
 
 
-def _sha256_of_file(path):
+def _sha256_of_file(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -128,7 +133,9 @@ def _sha256_of_file(path):
     return digest.hexdigest()
 
 
-def _read_capped(response, max_bytes, chunk_size=8192):
+def _read_capped(
+    response: Any, max_bytes: int, chunk_size: int = 8192
+) -> bytes:
     """Read a response fully, refusing anything larger than ``max_bytes``."""
     data = bytearray()
     while True:
@@ -141,7 +148,13 @@ def _read_capped(response, max_bytes, chunk_size=8192):
     return bytes(data)
 
 
-def _stream_to_file(response, file_obj, max_bytes, should_stop=None, on_progress=None):
+def _stream_to_file(
+    response: Any,
+    file_obj: Any,
+    max_bytes: int,
+    should_stop: Callable[[], bool] | None = None,
+    on_progress: Callable[[int], None] | None = None,
+) -> tuple[int, bool]:
     """Stream a response into an open file, capped at ``max_bytes``.
 
     Streaming keeps memory use at one chunk instead of the whole package, which
@@ -164,8 +177,11 @@ def _stream_to_file(response, file_obj, max_bytes, should_stop=None, on_progress
     return total, False
 
 
-def _schedule_temp_cleanup(path, timeout=PREVIEW_CLEANUP_TIMEOUT,
-                           interval=PREVIEW_CLEANUP_INTERVAL):
+def _schedule_temp_cleanup(
+    path: str,
+    timeout: float = PREVIEW_CLEANUP_TIMEOUT,
+    interval: float = PREVIEW_CLEANUP_INTERVAL,
+) -> threading.Thread | None:
     """Delete ``path`` as soon as the player releases it.
 
     NVDA plays sounds asynchronously and keeps the file open until playback
@@ -176,7 +192,7 @@ def _schedule_temp_cleanup(path, timeout=PREVIEW_CLEANUP_TIMEOUT,
     if not path:
         return None
 
-    def _worker():
+    def _worker() -> None:
         deadline = time.monotonic() + timeout
         while True:
             try:
@@ -196,12 +212,12 @@ def _schedule_temp_cleanup(path, timeout=PREVIEW_CLEANUP_TIMEOUT,
 
 
 class ThemesStoreDialog(wx.Dialog):
-    def __init__(self, parent):
+    def __init__(self, parent: wx.Window) -> None:
         super().__init__(parent, title=_("Themes Store"), size=(500, 450))
         self._closed = False
         self._cancelled = False
-        self.themes_data = []
-        self.filtered_themes = []
+        self.themes_data: list[dict[str, Any]] = []
+        self.filtered_themes: list[dict[str, Any]] = []
         
         sizer = wx.BoxSizer(wx.VERTICAL)
         
@@ -263,7 +279,7 @@ class ThemesStoreDialog(wx.Dialog):
         # Start fetch
         self.OnRefresh(None)
         
-    def OnRefresh(self, event):
+    def OnRefresh(self, event: wx.CommandEvent) -> None:
         url = self.urlEdit.GetValue().strip()
         if not url: return
         if not _is_https_url(url):
@@ -277,7 +293,7 @@ class ThemesStoreDialog(wx.Dialog):
         self.previewBtn.Disable()
         threading.Thread(target=self.FetchStoreData, args=(url,), daemon=True).start()
 
-    def FetchStoreData(self, url):
+    def FetchStoreData(self, url: str) -> None:
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(req, timeout=10) as response:
@@ -292,7 +308,7 @@ class ThemesStoreDialog(wx.Dialog):
                 # the failure is also spoken in a message box.
                 wx.CallAfter(wx.MessageBox, message, _("Error"), wx.OK | wx.ICON_ERROR, self)
             
-    def PopulateList(self, data):
+    def PopulateList(self, data: Any) -> None:
         if isinstance(data, list):
             raw = data
         elif isinstance(data, dict):
@@ -309,13 +325,13 @@ class ThemesStoreDialog(wx.Dialog):
         self.statusLabel.SetLabel(_("Themes successfully fetched. Select a theme:"))
         self.UpdateThemesList()
 
-    def UpdateThemesList(self):
+    def UpdateThemesList(self) -> None:
         self.themesList.Clear()
         for t in self.filtered_themes:
             size_str = f" ({t['size']})" if "size" in t else ""
             self.themesList.Append(t.get("name", "Unknown") + size_str)
 
-    def OnSearch(self, event):
+    def OnSearch(self, event: wx.CommandEvent) -> None:
         query = self.searchEdit.GetValue().lower()
         if query:
             self.filtered_themes = [
@@ -331,7 +347,7 @@ class ThemesStoreDialog(wx.Dialog):
         self.downloadBtn.Disable()
         self.previewBtn.Disable()
             
-    def OnSelectTheme(self, event):
+    def OnSelectTheme(self, event: wx.CommandEvent) -> None:
         idx = self.themesList.GetSelection()
         if idx != wx.NOT_FOUND:
             t = self.filtered_themes[idx]
@@ -340,7 +356,7 @@ class ThemesStoreDialog(wx.Dialog):
             self.downloadBtn.Enable()
             self.previewBtn.Enable()
             
-    def OnDownload(self, event):
+    def OnDownload(self, event: wx.CommandEvent) -> None:
         idx = self.themesList.GetSelection()
         if idx == wx.NOT_FOUND: return
         t = self.filtered_themes[idx]
@@ -367,7 +383,9 @@ class ThemesStoreDialog(wx.Dialog):
             log.debug("AudioThemes: could not start the theme download", exc_info=True)
             self._report_download_failure(exc, "theme", self.downloadBtn)
 
-    def DownloadAndInstall(self, url, pkg_type, expected_sha256=None):
+    def DownloadAndInstall(
+        self, url: str, pkg_type: str, expected_sha256: str | None = None
+    ) -> None:
         tmp_path = None
         file_obj = None
         stopped = False
@@ -427,7 +445,9 @@ class ThemesStoreDialog(wx.Dialog):
                     os.remove(tmp_path)
             self._report_download_failure(exc, "theme", self.downloadBtn)
 
-    def _report_download_failure(self, exc, what, retry_button):
+    def _report_download_failure(
+        self, exc: BaseException, what: str, retry_button: Any
+    ) -> None:
         """Explain a failed download and leave the dialog usable.
 
         Every failure ends here, whichever thread ran the download.  The
@@ -476,7 +496,7 @@ class ThemesStoreDialog(wx.Dialog):
         except Exception:
             log.debug("AudioThemes: could not schedule the download failure message", exc_info=True)
             
-    def InstallFinished(self, tmp_path, pkg_type):
+    def InstallFinished(self, tmp_path: str, pkg_type: str) -> None:
         if self._closed or self._cancelled:
             with suppress(Exception):
                 os.remove(tmp_path)
@@ -505,7 +525,7 @@ class ThemesStoreDialog(wx.Dialog):
             except Exception as e:
                 import logging
                 logging.getLogger("audiothemes").error(f"AudioThemes Error: {e}", exc_info=True)
-    def OnPreview(self, event):
+    def OnPreview(self, event: wx.CommandEvent) -> None:
         idx = self.themesList.GetSelection()
         if idx == wx.NOT_FOUND: return
         t = self.filtered_themes[idx]
@@ -517,7 +537,7 @@ class ThemesStoreDialog(wx.Dialog):
         self.statusLabel.SetLabel(_("Downloading audio preview..."))
         threading.Thread(target=self.DownloadAndPreview, args=(url, preview_url), daemon=True).start()
 
-    def DownloadAndPreview(self, url, preview_url):
+    def DownloadAndPreview(self, url: str, preview_url: str) -> None:
         tmp_path = None
         # Same hand-edited store index: escape the links before fetching.
         url = _quote_url(url)
@@ -628,7 +648,7 @@ class ThemesStoreDialog(wx.Dialog):
                 log.debug("AudioThemes: swallowed PermissionError in studio.themes_store.DownloadAndPreview")
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in studio.themes_store.DownloadAndPreview")
-    def OnClose(self, event):
+    def OnClose(self, event: wx.CommandEvent) -> None:
         self._closed = True
         self._cancelled = True
         self.Destroy()
