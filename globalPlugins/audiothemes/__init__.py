@@ -2260,11 +2260,15 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     def script_reportSystemStatus(self, gesture: Any) -> Any:
         try:
             class SYSTEM_POWER_STATUS(ctypes.Structure):
+                # BatteryLifePercent is a BYTE in the Win32 struct and Windows
+                # reports 255 for "unknown" (desktops, some VMs). A signed
+                # c_byte read that back as -1, so the "unknown" branch below
+                # never matched and the user heard "battery -1%".
                 _fields_ = [
-                    ("ACLineStatus", ctypes.c_byte),
-                    ("BatteryFlag", ctypes.c_byte),
-                    ("BatteryLifePercent", ctypes.c_byte),
-                    ("Reserved1", ctypes.c_byte),
+                    ("ACLineStatus", ctypes.c_ubyte),
+                    ("BatteryFlag", ctypes.c_ubyte),
+                    ("BatteryLifePercent", ctypes.c_ubyte),
+                    ("Reserved1", ctypes.c_ubyte),
                     ("BatteryLifeTime", ctypes.wintypes.DWORD),
                     ("BatteryFullLifeTime", ctypes.wintypes.DWORD),
                 ]
