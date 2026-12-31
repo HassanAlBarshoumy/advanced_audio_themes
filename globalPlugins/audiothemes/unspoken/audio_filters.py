@@ -1,8 +1,16 @@
 # Audio filters for sound processing
 
 import math
+from collections.abc import Sequence
 
-def apply_noise_gate(samples, threshold=0.02, attack_ms=5, release_ms=50, sample_rate=44100):
+
+def apply_noise_gate(
+    samples: Sequence[float],
+    threshold: float = 0.02,
+    attack_ms: float = 5,
+    release_ms: float = 50,
+    sample_rate: int = 44100,
+) -> list[float]:
     attack_samples = max(1, int(attack_ms * sample_rate / 1000))
     release_samples = max(1, int(release_ms * sample_rate / 1000))
     decay = math.exp(-1.0 / (sample_rate * 0.01))
@@ -36,7 +44,13 @@ def apply_noise_gate(samples, threshold=0.02, attack_ms=5, release_ms=50, sample
             release_pos = -1
     return result
 
-def apply_bass_boost(samples, gain_db=3.0, cutoff_hz=200, sample_rate=44100, channels=1):
+def apply_bass_boost(
+    samples: Sequence[float],
+    gain_db: float = 3.0,
+    cutoff_hz: float = 200,
+    sample_rate: int = 44100,
+    channels: int = 1,
+) -> list[float]:
     """Low-shelf boost.
 
     ``channels`` describes how the float samples are interleaved.  A stereo
