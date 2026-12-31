@@ -23,7 +23,7 @@ import speech.commands
 import textInfos
 import threading
 import time
-from typing import Any
+from typing import Any, cast
 
 from .common import *
 from . import common
@@ -78,10 +78,10 @@ _cached_blacklisted_roles = [19]
 _cached_blacklisted_roles_version = -1
 _cached_delayed_char_descriptions = False
 _cached_doc_formatting: dict[Any, Any] = {}
-_cached_role_formats_json = None
+_cached_role_formats_json: Any = None
 _cached_role_formats_dict: dict[Any, Any] = {}
 
-def refreshFrenzyCachedConfig():
+def refreshFrenzyCachedConfig() -> None:
     global _frenzy_cached_config, _frenzy_config_version, _cached_delayed_char_descriptions, _cached_doc_formatting
     global _cached_role_formats_json, _cached_role_formats_dict
     _frenzy_cached_config = dict(_DEFAULT_FRENZY_CONFIG)
@@ -97,12 +97,12 @@ def refreshFrenzyCachedConfig():
     try:
         rj = _frenzy_cached_config.get("roleAnnounceFormats", "{}")
         _cached_role_formats_json = rj
-        _cached_role_formats_dict = json.loads(rj)
+        _cached_role_formats_dict = json.loads(cast(Any, rj))
     except Exception:
         _cached_role_formats_json = None
         _cached_role_formats_dict = {}
 
-def _get_blacklisted_roles():
+def _get_blacklisted_roles() -> Any:
     global _cached_blacklisted_roles, _cached_blacklisted_roles_version
     if _cached_blacklisted_roles_version == _frenzy_config_version:
         return _cached_blacklisted_roles
@@ -127,14 +127,14 @@ def _get_blacklisted_roles():
     return _cached_blacklisted_roles
 
 
-original_getObjectPropertiesSpeech = None
+original_getObjectPropertiesSpeech: Any = None
 
 def new_getObjectPropertiesSpeech(
-        obj,
-        reason = controlTypes.OutputReason.QUERY,
-        _prefixSpeechCommand = None,
-        **allowedProperties
-):
+        obj: Any,
+        reason: Any = controlTypes.OutputReason.QUERY,
+        _prefixSpeechCommand: Any = None,
+        **allowedProperties: Any
+) -> Any:
     try:
         return _new_getObjectPropertiesSpeech_inner(obj, reason, _prefixSpeechCommand, **allowedProperties)
     except Exception:
@@ -146,11 +146,11 @@ def new_getObjectPropertiesSpeech(
         return []
 
 def _new_getObjectPropertiesSpeech_inner(
-        obj,
-        reason = controlTypes.OutputReason.QUERY,
-        _prefixSpeechCommand = None,
-        **allowedProperties
-):
+        obj: Any,
+        reason: Any = controlTypes.OutputReason.QUERY,
+        _prefixSpeechCommand: Any = None,
+        **allowedProperties: Any
+) -> Any:
     if obj is None:
         if original_getObjectPropertiesSpeech is not None:
             return original_getObjectPropertiesSpeech(
@@ -175,7 +175,7 @@ def _new_getObjectPropertiesSpeech_inner(
         fmt = global_fmt
         
     # Helper to generate properties specifically
-    def get_prop(**props):
+    def get_prop(**props: Any) -> Any:
         res = []
         patchedProps = props.copy()
         
@@ -231,7 +231,7 @@ def _new_getObjectPropertiesSpeech_inner(
     if _prefixSpeechCommand:
         seq.append(_prefixSpeechCommand)
         
-    def add_part(part_name):
+    def add_part(part_name: Any) -> None:
         if allowedProperties.get(part_name, False):
             kwargs = base_kwargs.copy()
             kwargs[part_name] = True
@@ -267,7 +267,7 @@ def _new_getObjectPropertiesSpeech_inner(
 
     # monkey patch speak was removed as it caused double speech and deduplication bugs
 
-def monkeyPatch():
+def monkeyPatch() -> None:
     global original_getObjectPropertiesSpeech
     # Only re-capture the original if it hasn't been set yet.
     # __init__.py installs new_getObjectPropertiesSpeech unconditionally at startup
@@ -317,7 +317,7 @@ def monkeyPatch():
         except Exception:
             log.warning("Audio ducking: could not hook speech")
 
-def monkeyUnpatch():
+def monkeyUnpatch() -> None:
     if original_getObjectPropertiesSpeech is not None:
         speech.speech.getObjectPropertiesSpeech = original_getObjectPropertiesSpeech
 
@@ -364,8 +364,8 @@ otherRules: dict[Any, Any] = {}
 
 # Audio ducking speech tracking
 last_speech_time = 0.0
-_speech_time_handler = None
-_original_speak = None
+_speech_time_handler: Any = None
+_original_speak: Any = None
 _ducking_categories_json = ""
 _ducking_categories_dict: dict[Any, Any] = {}
 _ducking_categories_lock = threading.Lock()
@@ -380,17 +380,17 @@ _DEFAULT_DUCKING_CATEGORIES = {
     "ui_beeps": True,
 }
 
-def _track_speech_time():
+def _track_speech_time() -> None:
     global last_speech_time
     last_speech_time = time.time()
 
-def _tracking_speak(sequence):
+def _tracking_speak(sequence: Any) -> Any:
     global last_speech_time
     last_speech_time = time.time()
     if _original_speak:
         _original_speak(sequence)
 
-def get_ducking_factor(category="theme_sounds", cached_config=None):
+def get_ducking_factor(category: Any="theme_sounds", cached_config: Any=None) -> Any:
     global _ducking_categories_json, _ducking_categories_dict
     try:
         if cached_config is None:
@@ -413,7 +413,7 @@ def get_ducking_factor(category="theme_sounds", cached_config=None):
         log.debug("AudioThemes: swallowed Exception in frenzy.get_ducking_factor")
     return 1.0
 
-def apply_ducking_to_pcm(pcm_bytes, df, sample_width=2):
+def apply_ducking_to_pcm(pcm_bytes: Any, df: Any, sample_width: Any=2) -> Any:
     if df >= 1.0:
         return pcm_bytes
     if _HAS_AUDIOOP and sample_width != 1:
@@ -450,13 +450,13 @@ def apply_ducking_to_pcm(pcm_bytes, df, sample_width=2):
         return arr.tobytes()
     return pcm_bytes
 
-def updateRules():
+def updateRules() -> None:
     global roleRules, stateRules, negativeStateRules, formatRules, numericFormatRules, otherRules
     # Imported lazily (function scope): a module-level import would create an
     # import cycle phoneticPunctuation <-> frenzy.
     from . import phoneticPunctuation as pp
     
-    def buildList(frenzyType):
+    def buildList(frenzyType: Any) -> Any:
         d = collections.defaultdict(list)
         rulesByFrenzy = getattr(pp, 'rulesByFrenzy', None) or {}
         for rule in rulesByFrenzy.get(frenzyType, []):
@@ -480,18 +480,18 @@ def updateRules():
 
 class _LRUCache:
     """Lock-free reads, locked writes. Under CPython GIL, dict reads are atomic."""
-    def __init__(self, capacity: int):
+    def __init__(self, capacity: int) -> None:
         self._data: dict[Any, Any] = {}
         self._order: list[Any] = []
         self.capacity = capacity
         self._write_lock = threading.Lock()
 
-    def get(self, key):
+    def get(self, key: Any) -> Any:
         if key in self._data:
             return True, self._data[key]
         return False, None
 
-    def put(self, key, value):
+    def put(self, key: Any, value: Any) -> None:
         with self._write_lock:
             if key in self._data:
                 self._order.remove(key)
@@ -503,7 +503,7 @@ class _LRUCache:
 
 _active_rule_cache = _LRUCache(256)
 
-def getActiveRuleContext(ruleList, appName, windowTitle, url):
+def getActiveRuleContext(ruleList: Any, appName: Any, windowTitle: Any, url: Any) -> Any:
     if not ruleList:
         return None
         
@@ -537,7 +537,7 @@ def getActiveRuleContext(ruleList, appName, windowTitle, url):
     _active_rule_cache.put(cache_key, matched_rule)
     return matched_rule
 
-def getRuleStateValue(rule, is_negative=False):
+def getRuleStateValue(rule: Any, is_negative: Any=False) -> Any:
     verbose = utils.getConfig("stateVerbose")
     speechBehavior = getattr(rule, 'speechBehavior', 0)
     customText = getattr(rule, 'customSpeechText', "")
@@ -567,7 +567,7 @@ def getRuleStateValue(rule, is_negative=False):
         return rule.speechCommand
 
 class FakeTextInfo:
-    def __init__(self, info, formatConfig, preventSpellingCharacters, addFakeEmptyText):
+    def __init__(self, info: Any, formatConfig: Any, preventSpellingCharacters: Any, addFakeEmptyText: Any) -> None:
         self.info = info
         self.formatConfig = formatConfig
         self.preventSpellingCharacters = preventSpellingCharacters
@@ -599,13 +599,13 @@ class FakeTextInfo:
                             fields.insert(index, m.group() + "\n")
         self.fields = fields
     
-    def setSkipSet(self, skipSet):
+    def setSkipSet(self, skipSet: Any) -> None:
         self.skipSet = skipSet
         
-    def setStartAndEnd(self, start, end):
+    def setStartAndEnd(self, start: Any, end: Any) -> None:
         self.start, self.end = start, end
 
-    def getTextWithFields(self, formatConfig= None):
+    def getTextWithFields(self, formatConfig: Any= None) -> Any:
         # We tweak indentation reporting, so it's ok that indentation reporting field value is different.
         # However for sanity check we would like to ensure that all the other fields are identical.
         try:
@@ -673,13 +673,13 @@ class FakeTextInfo:
     
     def getControlFieldSpeech(
             self,
-            attrs,
-            ancestorAttrs,
-            fieldType,
-            formatConfig = None,
-            extraDetail = False,
-            reason= None
-    ):
+            attrs: Any,
+            ancestorAttrs: Any,
+            fieldType: Any,
+            formatConfig: Any = None,
+            extraDetail: Any = False,
+            reason: Any= None
+    ) -> Any:
         return self.info.getControlFieldSpeech(
             attrs,
             ancestorAttrs,
@@ -691,14 +691,14 @@ class FakeTextInfo:
 
     def getFormatFieldSpeech(
             self,
-            attrs,
-            attrsCache= None,
-            formatConfig= None,
-            reason = None,
-            unit = None,
-            extraDetail = False,
-            initialFormat = False,
-    ):
+            attrs: Any,
+            attrsCache: Any= None,
+            formatConfig: Any= None,
+            reason: Any = None,
+            unit: Any = None,
+            extraDetail: Any = False,
+            initialFormat: Any = False,
+    ) -> Any:
         return self.info.getFormatFieldSpeech(
             attrs,
             attrsCache,
@@ -709,13 +709,13 @@ class FakeTextInfo:
             initialFormat ,
         )
     @property
-    def obj(self):
+    def obj(self) -> Any:
         return self.info.obj
     
-    def getMathMl(self, field):
+    def getMathMl(self, field: Any) -> Any:
         return self.info.getMathMl(field)
 
-def findControlEnd(fields, start):
+def findControlEnd(fields: Any, start: Any) -> Any:
     i = start
     stack = []
     while i < len(fields):
@@ -732,7 +732,7 @@ def findControlEnd(fields, start):
     raise RuntimeError()
 
 
-def findAllControlFields(fields, role=controlTypes.Role.HEADING):
+def findAllControlFields(fields: Any, role: Any=controlTypes.Role.HEADING) -> Any:
     for i, field in enumerate(fields):
         if isinstance(field,textInfos.FieldCommand):
             if field.command == "controlStart":
@@ -742,7 +742,7 @@ def findAllControlFields(fields, role=controlTypes.Role.HEADING):
                 except KeyError:
                     log.debug("AudioThemes: swallowed KeyError in frenzy.findAllControlFields")
 
-def findAllFormatFieldBrackets(fields):
+def findAllFormatFieldBrackets(fields: Any) -> Any:
     currentStartIndex = None
     for i, field in enumerate(fields):
         if isinstance(field,textInfos.FieldCommand):
@@ -754,14 +754,14 @@ def findAllFormatFieldBrackets(fields):
     if currentStartIndex is not None:
         yield (currentStartIndex, len(fields))
 
-def isBlankSequence(sequence):
+def isBlankSequence(sequence: Any) -> Any:
     for grouping  in sequence:
         for s in grouping:
             if isinstance(s, str)  and not speech.speech.isBlank(s):
                 return False
     return True
 
-def computeStackAtIndex(fields, index):
+def computeStackAtIndex(fields: Any, index: Any) -> Any:
     stack = []
     for field in fields[:index]:
         if isinstance(field,textInfos.FieldCommand):
@@ -771,7 +771,7 @@ def computeStackAtIndex(fields, index):
                 del stack[-1]
     return stack
 
-def computeCacheableStateAtEnd(fields):
+def computeCacheableStateAtEnd(fields: Any) -> Any:
     stringFieldIndices = [i for i, field in enumerate(fields) if isinstance(field, str)]
     if len(stringFieldIndices) == 0:
         return {}
@@ -787,17 +787,17 @@ def computeCacheableStateAtEnd(fields):
             result['highlighted'] = True
     return result
 
-original_getTextInfoSpeech = None
+original_getTextInfoSpeech: Any = None
 def new_getTextInfoSpeech(
-        info,
-        useCache = True,
-        formatConfig= None,
-        unit = None,
-        reason = OutputReason.QUERY,
-        _prefixSpeechCommand= None,
-        onlyInitialFields = False,
-        suppressBlanks = False
-):
+        info: Any,
+        useCache: Any = True,
+        formatConfig: Any= None,
+        unit: Any = None,
+        reason: Any = OutputReason.QUERY,
+        _prefixSpeechCommand: Any= None,
+        onlyInitialFields: Any = False,
+        suppressBlanks: Any = False
+) -> Any:
     try:
         yield from _new_getTextInfoSpeech_inner(
             info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks
@@ -809,15 +809,15 @@ def new_getTextInfoSpeech(
             )
 
 def _new_getTextInfoSpeech_inner(
-        info,
-        useCache = True,
-        formatConfig= None,
-        unit = None,
-        reason = OutputReason.QUERY,
-        _prefixSpeechCommand= None,
-        onlyInitialFields = False,
-        suppressBlanks = False
-):
+        info: Any,
+        useCache: Any = True,
+        formatConfig: Any= None,
+        unit: Any = None,
+        reason: Any = OutputReason.QUERY,
+        _prefixSpeechCommand: Any= None,
+        onlyInitialFields: Any = False,
+        suppressBlanks: Any = False
+) -> Any:
     if not isPhoneticPunctuationEnabled():
         if original_getTextInfoSpeech is not None:
             yield from original_getTextInfoSpeech(
@@ -1110,7 +1110,7 @@ def _new_getTextInfoSpeech_inner(
     previousIndex = 0
     fakeTextInfo.setSkipSet(skipSet)
     nFields = len(fields)
-    intervalsAndCommands = []
+    intervalsAndCommands: list[Any] = []
     nIntervals = 0
     emptyIntervals = set()
     newCommandKeys = sorted(newCommands.keys())
@@ -1130,7 +1130,7 @@ def _new_getTextInfoSpeech_inner(
         previousIndex = i
     emptyIndex = 0
     allEmpty = nIntervals == len(emptyIntervals)
-    filteredIntervalsAndCommands = []
+    filteredIntervalsAndCommands: list[Any] = []
     # Filtering out empty intervals. However, if all intervals are empty, we would like to keep the first one.
     for i, interval in enumerate(intervalsAndCommands):
         if isinstance(interval, list):
@@ -1155,7 +1155,7 @@ def _new_getTextInfoSpeech_inner(
     # Trying to find a good balance point by merging what we can merge,
     # but when upstream function returns a list of 2+ sequences,
     # then yielding them separately.
-    buffer = []
+    buffer: list[Any] = []
     # Even though we have already filtered out empty intervals (e.g. intervals containingg no string to speak),
     # Some of the intervals might still be blank, e.g., if an interval only contains a single whitespace character,
     # NVDA would speak it as blank".
@@ -1260,8 +1260,8 @@ original_getPropertiesSpeech: Any = None
 ignore_get_properties_hook = 0
 def new_getPropertiesSpeech(
     reason: OutputReason = OutputReason.QUERY,
-    **propertyValues,
-):
+    **propertyValues: Any,
+) -> Any:
     try:
         # Track Say All driven speech (see utils.say_all_running): a crashed
         # Say All must not mute theme sounds forever.
@@ -1280,8 +1280,8 @@ def new_getPropertiesSpeech(
 
 def _new_getPropertiesSpeech_inner(
     reason: OutputReason = OutputReason.QUERY,
-    **propertyValues,
-):
+    **propertyValues: Any,
+) -> Any:
     if not isPhoneticPunctuationEnabled() or ignore_get_properties_hook > 0:
         if original_getPropertiesSpeech is not None:
             return original_getPropertiesSpeech(reason, **propertyValues)
@@ -1486,15 +1486,15 @@ def _new_getPropertiesSpeech_inner(
 
 PROPERTY_SPEECH_PATTERN = re.compile(fr"{PROPERTY_SPEECH_SIGNATURE}(\w+){PROPERTY_SPEECH_SIGNATURE}")
 PROPERTY_SPEECH_PATTERN2 = re.compile(fr"{PROPERTY_SPEECH_SIGNATURE2}(.+){PROPERTY_SPEECH_SIGNATURE2}")
-original_getControlFieldSpeech = None
+original_getControlFieldSpeech: Any = None
 def new_getControlFieldSpeech(
-    attrs,
-    ancestorAttrs,
-    fieldType,
-    formatConfig=None,
-    extraDetail = False,
-    reason = None,
-):
+    attrs: Any,
+    ancestorAttrs: Any,
+    fieldType: Any,
+    formatConfig: Any=None,
+    extraDetail: Any = False,
+    reason: Any = None,
+) -> Any:
     try:
         # Track Say All driven speech (see utils.say_all_running).
         try:
@@ -1511,13 +1511,13 @@ def new_getControlFieldSpeech(
         return ""
 
 def _new_getControlFieldSpeech_inner(
-    attrs,
-    ancestorAttrs,
-    fieldType,
-    formatConfig=None,
-    extraDetail = False,
-    reason = None,
-):
+    attrs: Any,
+    ancestorAttrs: Any,
+    fieldType: Any,
+    formatConfig: Any=None,
+    extraDetail: Any = False,
+    reason: Any = None,
+) -> Any:
     if not isPhoneticPunctuationEnabled():
         try:
             if fieldType == "start" or getattr(fieldType, "value", fieldType) == "start":
@@ -1769,16 +1769,16 @@ def _new_getControlFieldSpeech_inner(
         result2.append(utterance)
     return result2
 
-original_processAndLabelStates = None
+original_processAndLabelStates: Any = None
 def new_processAndLabelStates(
-    role,
-    states,
-    reason,
-    positiveStates= None,
-    negativeStates=None,
-    positiveStateLabelDict=None,
-    negativeStateLabelDict=None,
-):
+    role: Any,
+    states: Any,
+    reason: Any,
+    positiveStates: Any= None,
+    negativeStates: Any=None,
+    positiveStateLabelDict: Any=None,
+    negativeStateLabelDict: Any=None,
+) -> Any:
     try:
         return _new_processAndLabelStates_inner(role, states, reason, positiveStates, negativeStates, positiveStateLabelDict, negativeStateLabelDict)
     except Exception:
@@ -1790,14 +1790,14 @@ def new_processAndLabelStates(
         return []
 
 def _new_processAndLabelStates_inner(
-    role,
-    states,
-    reason,
-    positiveStates= None,
-    negativeStates=None,
-    positiveStateLabelDict=None,
-    negativeStateLabelDict=None,
-):
+    role: Any,
+    states: Any,
+    reason: Any,
+    positiveStates: Any= None,
+    negativeStates: Any=None,
+    positiveStateLabelDict: Any=None,
+    negativeStateLabelDict: Any=None,
+) -> Any:
     if positiveStateLabelDict is None:
         positiveStateLabelDict = {}
     if negativeStateLabelDict is None:
@@ -1842,15 +1842,15 @@ def _new_processAndLabelStates_inner(
             flattened.append(item)
     return flattened
 
-original_getTextInfoSpeech_considerSpelling = None
+original_getTextInfoSpeech_considerSpelling: Any = None
 def new_getTextInfoSpeech_considerSpelling(
-    unit,
-    onlyInitialFields,
-    textWithFields,
-    reason,
-    speechSequence,
-    language,
-):
+    unit: Any,
+    onlyInitialFields: Any,
+    textWithFields: Any,
+    reason: Any,
+    speechSequence: Any,
+    language: Any,
+) -> Any:
     try:
         yield from _new_getTextInfoSpeech_considerSpelling_inner(
             unit, onlyInitialFields, textWithFields, reason, speechSequence, language
@@ -1862,13 +1862,13 @@ def new_getTextInfoSpeech_considerSpelling(
             )
 
 def _new_getTextInfoSpeech_considerSpelling_inner(
-    unit,
-    onlyInitialFields,
-    textWithFields,
-    reason,
-    speechSequence,
-    language,
-):
+    unit: Any,
+    onlyInitialFields: Any,
+    textWithFields: Any,
+    reason: Any,
+    speechSequence: Any,
+    language: Any,
+) -> Any:
     """
     For some reason the original function is set up to drop all the previous commands unless a string is present.
     This inadvertently drops our earcons when navigating by character.
