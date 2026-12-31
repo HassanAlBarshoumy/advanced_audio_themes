@@ -18,7 +18,7 @@ import os
 import re
 import shutil
 import speech
-from typing import ClassVar
+from typing import ClassVar, Any, cast
 import speech.commands
 import time
 import ui
@@ -50,11 +50,11 @@ class AudioRuleDialog(wx.Dialog):
 
     def __init__(
         self,
-        parent,
-        title=None,
-        frenzyType=None,
-        disallowedFrenzyValues=None,
-    ):
+        parent: Any,
+        title: Any=None,
+        frenzyType: Any=None,
+        disallowedFrenzyValues: Any=None,
+    ) -> None:
         if title is None:
             title = _("Edit audio rule")
         if disallowedFrenzyValues is None:
@@ -99,7 +99,7 @@ class AudioRuleDialog(wx.Dialog):
         self.disallowedFrenzyValues = disallowedFrenzyValues
         self.possibleTypes = common.ALLOWED_TYPES_BY_FRENZY_TYPE[frenzyType]
         
-        self.lastTestTime = 0
+        self.lastTestTime: float = 0
         super(AudioRuleDialog,self).__init__(parent,title=title)
         mainSizer=wx.BoxSizer(wx.VERTICAL)
         sHelper = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
@@ -138,7 +138,7 @@ class AudioRuleDialog(wx.Dialog):
         self.typeRadioBox.Bind(wx.EVT_RADIOBOX,self.onType)
         self.setType(audioRuleTextSubstitution if frenzyType == FrenzyType.NUMERIC_FORMAT else audioRuleBuiltInWave)
 
-        self.typeControls = {
+        self.typeControls: dict[Any, Any] = {
             audioRuleBuiltInWave: [],
             audioRuleWave: [],
             audioRuleBeep: [],
@@ -321,21 +321,21 @@ class AudioRuleDialog(wx.Dialog):
             textFilterTextCtrl.Enable(True)
 
 
-    def getType(self):
+    def getType(self) -> Any:
         typeRadioValue = self.typeRadioBox.GetSelection()
         if typeRadioValue == wx.NOT_FOUND:
             return audioRuleBuiltInWave
         return self.possibleTypes[typeRadioValue]
 
-    def setType(self, type):
+    def setType(self, type: Any) -> None:
         self.typeRadioBox.SetSelection(self.possibleTypes.index(type))
 
-    def getInt(self, s):
+    def getInt(self, s: Any) -> Any:
         if len(s) == 0:
             return None
         return int(s)
 
-    def editRule(self, rule):
+    def editRule(self, rule: Any) -> Any:
         self.commentTextCtrl.SetValue(rule.comment)
         self.customLabelTextCtrl.SetValue(getattr(rule, "customLabel", ""))
         self.patternTextCtrl.SetValue(rule.pattern)
@@ -397,7 +397,7 @@ class AudioRuleDialog(wx.Dialog):
         self.urlRegexTextCtrl.SetValue(rule.urlRegex)
         self.onType(None)
 
-    def makeRule(self):
+    def makeRule(self) -> Any:
         if self.frenzyType == FrenzyType.TEXT:
             if not self.patternTextCtrl.GetValue():
                 # Translators: This is an error message to let the user know that the pattern field is not valid.
@@ -646,13 +646,13 @@ class AudioRuleDialog(wx.Dialog):
             return
 
 
-    def onOk(self,evt):
+    def onOk(self,evt: Any) -> None:
         rule = self.makeRule()
         if rule is not None:
             self.rule = rule
             evt.Skip()
 
-    def _onBrowseClick(self, evt):
+    def _onBrowseClick(self, evt: Any) -> Any:
         p= 'c:'
         fd = wx.FileDialog(self, message=_("Select audio file:"),
             wildcard=_("Audio files")+"|*.wav;*.mp3;*.ogg;*.flac;*.m4a;*.aac|"+_("WAV files")+"|*.wav|"+_("All files")+"|*.*",
@@ -664,7 +664,7 @@ class AudioRuleDialog(wx.Dialog):
         finally:
             fd.Destroy()
 
-    def onTestClick(self, evt):
+    def onTestClick(self, evt: Any) -> None:
         if time.time() - self.lastTestTime < 1:
             # Button pressed twice within a second
             repeat = True
@@ -693,7 +693,7 @@ class AudioRuleDialog(wx.Dialog):
             utterance = [preText] + [preCommand] * 3 + [postText]
         speech.cancelSpeech()
         speech.speak(utterance)
-    def getBiwCategories(self):
+    def getBiwCategories(self) -> Any:
         # Wave packs shared with the browser navigation engine are stored only
         # once (under sounds\browsernav), so both places are listed here.
         categories = set()
@@ -706,7 +706,7 @@ class AudioRuleDialog(wx.Dialog):
                 continue
         return sorted(categories)
 
-    def getBuiltInWaveFilesInCategory(self):
+    def getBuiltInWaveFilesInCategory(self) -> Any:
         category = self.getBiwCategory()
         if not category:
             return []
@@ -722,7 +722,7 @@ class AudioRuleDialog(wx.Dialog):
         except OSError:
             return []
 
-    def getBuiltInWaveFiles(self):
+    def getBuiltInWaveFiles(self) -> Any:
         soundsPath = getSoundsPath()
         result = []
         for dirName, _subdirList, fileList in os.walk(soundsPath, topdown=True):
@@ -734,7 +734,7 @@ class AudioRuleDialog(wx.Dialog):
                     result.append(os.path.join(relDirName, fileName))
         return result
 
-    def getBiw(self):
+    def getBiw(self) -> Any:
         files = self.getBuiltInWaveFilesInCategory()
         idx = self.biwList.control.GetSelection()
         if idx < 0 or idx >= len(files):
@@ -744,7 +744,7 @@ class AudioRuleDialog(wx.Dialog):
             files[idx]
         )
 
-    def setBiw(self, biw):
+    def setBiw(self, biw: Any) -> None:
         category, biwFile = os.path.split(biw)
         categories = self.getBiwCategories()
         try:
@@ -761,49 +761,49 @@ class AudioRuleDialog(wx.Dialog):
         self.biwList.control.SetSelection(biwIndex)
 
 
-    def onBiw(self, evt):
+    def onBiw(self, evt: Any) -> None:
         biw = self.getBiw()
         if not biw:
             return
         fullPath = resolveSoundsRelPath(biw) or os.path.join(getSoundsPath(), biw)
         nvwave.playWaveFile(fullPath)
 
-    def getBiwCategory(self):
+    def getBiwCategory(self) -> Any:
         cats = self.getBiwCategories()
         idx = self.biwCategory.control.GetSelection()
         if idx < 0 or idx >= len(cats):
             return cats[0] if cats else ""
         return cats[idx]
 
-    def onBiwCategory(self, evt):
+    def onBiwCategory(self, evt: Any) -> None:
         getSoundsPath()
         self.getBiwCategory()
         self.biwList.control.SetItems(self.getBuiltInWaveFilesInCategory())
 
-    def onType(self, evt):
+    def onType(self, evt: Any) -> None:
         [control.Disable() for (t,controls) in self.typeControls.items() for control in controls]
         ct = self.getType()
         [control.Enable() for control in self.typeControls[ct]]
         if self.customSpeechTextCtrl.Enabled:
             self.onSpeechBehavior(None)
 
-    def onSpeechBehavior(self, evt):
+    def onSpeechBehavior(self, evt: Any) -> None:
         if self.speechBehaviorRadioBox.GetSelection() == 2:
             self.customSpeechTextCtrl.Enable()
         else:
             self.customSpeechTextCtrl.Disable()
 
-    def onFrenzyValueCategory(self, evt):
+    def onFrenzyValueCategory(self, evt: Any) -> None:
         pass
 
 class RulesDialog(SettingsPanel):
     # Translators: Title for the settings dialog
     title = _("Audio Themes: Earcons & Speech Rules")
 
-    def makeSettings(self, settingsSizer):
+    def makeSettings(self, settingsSizer: Any) -> Any:
         pp.reloadRules()
-        self.allRules = [rule for frenzyType, rules in pp.rulesByFrenzy.items() for rule in rules]
-        self.frenzyRules = []
+        self.allRules = [rule for frenzyType, rules in cast(Any, pp.rulesByFrenzy).items() for rule in rules]
+        self.frenzyRules: list[Any] = []
         self._searchQuery = ""
 
         sHelper = gui.guiHelper.BoxSizerHelper(self, sizer=settingsSizer)
@@ -880,11 +880,11 @@ class RulesDialog(SettingsPanel):
         self.applicationsBlacklistEdit.Value = getConfig("applicationsBlacklist")
         self._updateStats()
 
-    def postInit(self):
+    def postInit(self) -> Any:
         self.frenzyCategory.SetFocus()
         self.frenzyCategory.control.SetSelection(1)
 
-    def getItemTextForList(self, item, column):
+    def getItemTextForList(self, item: Any, column: Any) -> Any:
         try:
             rule = self.displayedRules[item]
         except IndexError:
@@ -900,7 +900,7 @@ class RulesDialog(SettingsPanel):
         else:
             raise ValueError("Unknown column: %d" % column)
 
-    def updateAllRules(self, oldFrenzyType):
+    def updateAllRules(self, oldFrenzyType: Any) -> Any:
         if self.frenzyType is not None:
             self.allRules = sorted(
                 [
@@ -914,7 +914,7 @@ class RulesDialog(SettingsPanel):
             self.prepareRulesForFrenzy(list(FrenzyType)[i])
             
         
-    def prepareRulesForFrenzy(self, frenzyType):
+    def prepareRulesForFrenzy(self, frenzyType: Any) -> Any:
         self.frenzyType = frenzyType
         self.frenzyRules = [
             rule
@@ -923,7 +923,7 @@ class RulesDialog(SettingsPanel):
         ]
         self._filterDisplayedRules()
 
-    def _filterDisplayedRules(self):
+    def _filterDisplayedRules(self) -> Any:
         query = getattr(self, '_searchQuery', '').lower()
         if query:
             self.displayedRules = [r for r in self.frenzyRules if query in r.getDisplayName().lower()]
@@ -936,12 +936,12 @@ class RulesDialog(SettingsPanel):
                 self.moveUpButton.Enable()
                 self.moveDownButton.Enable()
 
-    def _refreshList(self):
+    def _refreshList(self) -> Any:
         self.rulesList.SetItemCount(len(self.displayedRules))
         self.rulesList.Refresh()
         self._updateStats()
 
-    def _updateStats(self):
+    def _updateStats(self) -> Any:
         if not hasattr(self, 'statsLabel'):
             return
         total = len(self.displayedRules)
@@ -953,24 +953,24 @@ class RulesDialog(SettingsPanel):
             )
         )
 
-    def onRuleSearchChanged(self, evt):
+    def onRuleSearchChanged(self, evt: Any) -> None:
         self._searchQuery = self.ruleSearchEdit.GetValue()
         self._filterDisplayedRules()
         self._refreshList()
 
-    def onEnableAllClick(self, evt):
+    def onEnableAllClick(self, evt: Any) -> None:
         for rule in self.displayedRules:
             rule.enabled = True
         self._refreshList()
         core.callLater(100, lambda: ui.message(_("All rules enabled")))
 
-    def onDisableAllClick(self, evt):
+    def onDisableAllClick(self, evt: Any) -> None:
         for rule in self.displayedRules:
             rule.enabled = False
         self._refreshList()
         core.callLater(100, lambda: ui.message(_("All rules disabled")))
 
-    def onExportClick(self, evt):
+    def onExportClick(self, evt: Any) -> None:
         with wx.FileDialog(
             self,
             _("Export Earcons & Speech Rules"),
@@ -993,7 +993,7 @@ class RulesDialog(SettingsPanel):
                     self,
                 )
 
-    def onImportClick(self, evt):
+    def onImportClick(self, evt: Any) -> None:
         with wx.FileDialog(
             self,
             _("Import Earcons & Speech Rules"),
@@ -1020,7 +1020,7 @@ class RulesDialog(SettingsPanel):
                 shutil.copy2(path, rulesFileName)
                 reloadRules()
                 self.allRules = []
-                for _ft, rules in pp.rulesByFrenzy.items():
+                for _ft, rules in cast(Any, pp.rulesByFrenzy).items():
                     self.allRules.extend(rules)
                 self.allRules.sort(key=lambda r: r.getFrenzyType().value)
                 i = self.frenzyCategory.control.GetSelection()
@@ -1036,7 +1036,7 @@ class RulesDialog(SettingsPanel):
                     self,
                 )
 
-    def onFrenzyType(self, evt):
+    def onFrenzyType(self, evt: Any) -> None:
         oldFrenzyType = self.frenzyType
         if oldFrenzyType is not None:
             self.updateAllRules(oldFrenzyType)
@@ -1044,7 +1044,7 @@ class RulesDialog(SettingsPanel):
         self.prepareRulesForFrenzy(list(FrenzyType)[i])
         self._refreshList()
 
-    def onListItemFocused(self, evt):
+    def onListItemFocused(self, evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         index=self.rulesList.GetFirstSelected()
@@ -1054,7 +1054,7 @@ class RulesDialog(SettingsPanel):
         else:
             self.toggleButton.SetLabel(_("Enable (&toggle)"))
 
-    def onToggleClick(self,evt):
+    def onToggleClick(self,evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         index=self.rulesList.GetFirstSelected()
@@ -1068,7 +1068,7 @@ class RulesDialog(SettingsPanel):
         self.onListItemFocused(None)
         self._updateStats()
 
-    def OnAddClick(self,evt):
+    def OnAddClick(self,evt: Any) -> None:
         disallowedFrenzyValues = [rule.getFrenzyValue() for rule in self.frenzyRules]
         entryDialog=AudioRuleDialog(self,title=_("Add audio rule"), frenzyType=self.frenzyType, disallowedFrenzyValues=disallowedFrenzyValues)
         if entryDialog.ShowModal()==wx.ID_OK:
@@ -1083,7 +1083,7 @@ class RulesDialog(SettingsPanel):
             self.rulesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnEditClick(self,evt):
+    def OnEditClick(self,evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         editIndex=self.rulesList.GetFirstSelected()
@@ -1107,7 +1107,7 @@ class RulesDialog(SettingsPanel):
             self.rulesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnDuplicateClick(self, evt):
+    def OnDuplicateClick(self, evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         editIndex=self.rulesList.GetFirstSelected()
@@ -1139,7 +1139,7 @@ class RulesDialog(SettingsPanel):
             self.rulesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnMoveClick(self,evt, increment):
+    def OnMoveClick(self,evt: Any, increment: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         index=self.rulesList.GetFirstSelected()
@@ -1164,11 +1164,11 @@ class RulesDialog(SettingsPanel):
         else:
             return
 
-    def OnToggleEnable(self,evt, increment):
+    def OnToggleEnable(self,evt: Any, increment: Any) -> None:
         """Intentionally empty — reserved for future batch toggle feature."""
         pass
 
-    def OnRemoveClick(self,evt):
+    def OnRemoveClick(self,evt: Any) -> None:
         index=self.rulesList.GetFirstSelected()
         if index >= 0:
             old_rule = self.displayedRules[index]
@@ -1185,7 +1185,7 @@ class RulesDialog(SettingsPanel):
                 self.rulesList.Select(index - 1)
         self.rulesList.SetFocus()
 
-    def OnTestRuleClick(self, evt):
+    def OnTestRuleClick(self, evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount() != 1:
             return
         index = self.rulesList.GetFirstSelected()
@@ -1193,7 +1193,7 @@ class RulesDialog(SettingsPanel):
             return
         rule = self.displayedRules[index]
         if not hasattr(self, '_lastTestTime'):
-            self._lastTestTime = 0
+            self._lastTestTime: float = 0
         now = time.time()
         repeat = (now - self._lastTestTime) < 1
         self._lastTestTime = now
@@ -1228,7 +1228,7 @@ class RulesDialog(SettingsPanel):
         speech.cancelSpeech()
         speech.speak(utterance)
 
-    def onSave(self):
+    def onSave(self) -> None:
         self.updateAllRules(self.frenzyType)
         rulesDicts = [rule.asDict() for rule in self.allRules]
         rulesJson = json.dumps(rulesDicts, indent=4, sort_keys=True)
@@ -1248,5 +1248,5 @@ class RulesDialog(SettingsPanel):
 
         setConfig("applicationsBlacklist",self.applicationsBlacklistEdit.Value)
 
-    def onDiscard(self):
+    def onDiscard(self) -> None:
         pass
