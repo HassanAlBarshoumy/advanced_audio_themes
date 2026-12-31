@@ -3,7 +3,7 @@
 
 # This file is covered by the GNU General Public License.
 
-from typing import Sequence, Any
+from typing import Sequence
 from dataclasses import dataclass
 from contextlib import suppress
 import os
