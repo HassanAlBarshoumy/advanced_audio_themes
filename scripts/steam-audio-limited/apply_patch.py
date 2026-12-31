@@ -43,7 +43,6 @@ KEEP_CPP = (
     "api_context.cpp",
     "api_hrtf.cpp",
     "api_panning_effect.cpp",
-    "api_validation_layer.cpp",
     "array_math.cpp",
     "audio_buffer.cpp",
     "bands.cpp",
