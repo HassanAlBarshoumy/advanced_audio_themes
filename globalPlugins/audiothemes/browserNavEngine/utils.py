@@ -3,10 +3,14 @@
 #This file is covered by the GNU General Public License.
 #See the file LICENSE  for more details.
 
+from __future__ import annotations
+
 import controlTypes
 import core
 import _ctypes
+from collections.abc import Iterator
 from enum import Enum
+from typing import Any
 import IAccessibleHandler
 import os
 import queue
@@ -32,7 +36,7 @@ class FakeObjectForWeakMemoize:
 NoneObjectForWeakRef = FakeObjectForWeakMemoize()
 
 
-def executeAsynchronously(gen):
+def executeAsynchronously(gen: Any) -> None:
     """
     This function executes a generator-function in such a manner, that allows updates from the operating system to be processed during execution.
     For an example of such generator function, please see GlobalPlugin.script_editJupyter.
@@ -101,7 +105,7 @@ class ThreadPool:
 
 
 _threadPool = None
-def _get_threadPool():
+def _get_threadPool() -> ThreadPool:
     global _threadPool
     if _threadPool is None:
         _threadPool = ThreadPool(1)
@@ -160,14 +164,14 @@ class Future:
         return self.__is_set
 
 
-def getIA2Document(textInfo=None):
+def getIA2Document(textInfo: Any = None) -> Any:
     focus = api.getFocusObject()
     for obj in itertools.chain(api.getFocusAncestors(), [focus]):
         if obj.role == controlTypes.Role.DOCUMENT:
             return obj
     return None
 
-def getIA2FocusedObject(obj):
+def getIA2FocusedObject(obj: Any) -> Any:
     if obj is None:
         return None
     tup = IAccessibleHandler.accFocus(obj.IAccessibleObject)
@@ -180,7 +184,7 @@ def getIA2FocusedObject(obj):
     )
     return realObj
 
-def getIA2DocumentInThread():
+def getIA2DocumentInThread() -> Any:
     focus = api.getFocusObject()
     obj = NVDAObjects.IAccessible.getNVDAObjectFromEvent(focus.windowHandle, winUser.OBJID_CLIENT, 0)
     if obj is None:
@@ -405,7 +409,7 @@ class NVDA2021Role(Enum):
     FIGURE = 152
     MARKED_CONTENT = 153
 
-def speakMessage(message):
+def speakMessage(message: Any) -> None:
     if message is None:
         return
     if isinstance(message, str):
@@ -421,7 +425,7 @@ allModifiers = [
     winUser.VK_RMENU, winUser.VK_LWIN, winUser.VK_RWIN,
 ]
 
-def getCurrentModifiers():
+def getCurrentModifiers() -> list[int]:
     status = [
         k
         for k in allModifiers
@@ -429,7 +433,7 @@ def getCurrentModifiers():
     ]
     return status
 
-def waitForModifiersToBeReleased(timeoutSecs=1):
+def waitForModifiersToBeReleased(timeoutSecs: float = 1) -> Iterator[int]:
     t0 = time.time()
     t1 = t0 + timeoutSecs
     while True:
@@ -443,7 +447,7 @@ def waitForModifiersToBeReleased(timeoutSecs=1):
             return
         yield 1
 
-def getSoundsPath():
+def getSoundsPath() -> str:
     thisDir = os.path.abspath(os.path.dirname(__file__))  # browserNavEngine/
     audiothemesDir = os.path.dirname(thisDir)               # audiothemes/
     globalPluginsDir = os.path.dirname(audiothemesDir)      # globalPlugins/
