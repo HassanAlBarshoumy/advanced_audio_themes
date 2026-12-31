@@ -49,46 +49,46 @@ class MaskedString:
     So we temporarily mask the comma, and unmask it at the end.
     """
     
-    def __init__(self, s):
+    def __init__(self, s: Any) -> None:
         self.s = s
 
 class AudioRule:
     jsonFields = "comment pattern ruleType wavFile builtInWavFile tone duration enabled caseSensitive startAdjustment endAdjustment prosodyName prosodyOffset prosodyMultiplier volume passThrough frenzyType frenzyValue minNumericValue maxNumericValue prosodyMinOffset prosodyMaxOffset replacementPattern suppressStateClutter applicationFilterRegex windowTitleRegex urlRegex speechBehavior customSpeechText customLabel voiceChangeSynthId voiceChangeVoiceId".split()
     def __init__(
         self,
-        comment,
-        pattern,
-        ruleType,
-        wavFile=None,
-        builtInWavFile=None,
-        startAdjustment=0,
-        endAdjustment=0,
-        tone=None,
-        duration=None,
-        enabled=True,
-        caseSensitive=True,
-        prosodyName=None,
-        prosodyOffset=None,
-        prosodyMultiplier=None,
-        volume=100,
-        passThrough=False,
-        frenzyType=FrenzyType.TEXT.name,
-        frenzyValue="",
-        minNumericValue=1,
-        maxNumericValue=5,
-        prosodyMinOffset=-10,
-        prosodyMaxOffset=10,
-        replacementPattern=None,
-        suppressStateClutter=False,
-        applicationFilterRegex="",
-        windowTitleRegex="",
-        urlRegex="",
-        speechBehavior=0,
-        customSpeechText="",
-        customLabel="",
-        voiceChangeSynthId="",
-        voiceChangeVoiceId="",
-    ):
+        comment: Any,
+        pattern: Any,
+        ruleType: Any,
+        wavFile: Any=None,
+        builtInWavFile: Any=None,
+        startAdjustment: Any=0,
+        endAdjustment: Any=0,
+        tone: Any=None,
+        duration: Any=None,
+        enabled: Any=True,
+        caseSensitive: Any=True,
+        prosodyName: Any=None,
+        prosodyOffset: Any=None,
+        prosodyMultiplier: Any=None,
+        volume: Any=100,
+        passThrough: Any=False,
+        frenzyType: Any=FrenzyType.TEXT.name,
+        frenzyValue: Any="",
+        minNumericValue: Any=1,
+        maxNumericValue: Any=5,
+        prosodyMinOffset: Any=-10,
+        prosodyMaxOffset: Any=10,
+        replacementPattern: Any=None,
+        suppressStateClutter: Any=False,
+        applicationFilterRegex: Any="",
+        windowTitleRegex: Any="",
+        urlRegex: Any="",
+        speechBehavior: Any=0,
+        customSpeechText: Any="",
+        customLabel: Any="",
+        voiceChangeSynthId: Any="",
+        voiceChangeVoiceId: Any="",
+    ) -> None:
         self.comment = comment
         self.pattern = pattern
         self.ruleType = ruleType
@@ -146,7 +146,7 @@ class AudioRule:
             self._urlRegex = re.compile(".*")
         self.speechCommand, self.postSpeechCommand = self.getSpeechCommand()
 
-    def getDisplayName(self):
+    def getDisplayName(self) -> Any:
         if getattr(self, "customLabel", ""):
             return self.customLabel
         ft = self.getFrenzyType()
@@ -156,7 +156,7 @@ class AudioRule:
             return self.comment or self.pattern
         return f"{FRENZY_NAMES_SINGULAR[ft]}:{self.getFrenzyValueStr()}"
 
-    def getReplacementDescription(self):
+    def getReplacementDescription(self) -> Any:
         if self.ruleType == audioRuleWave:
             return f"Wav: {self.wavFile}"
         elif self.ruleType == audioRuleBuiltInWave:
@@ -176,15 +176,15 @@ class AudioRule:
         else:
             raise ValueError()
 
-    def asDict(self):
+    def asDict(self) -> Any:
         return {k:v for k,v in self.__dict__.items() if k in self.jsonFields}
         
-    def getFrenzyType(self):
+    def getFrenzyType(self) -> Any:
         if not self.frenzyType or len(self.frenzyType) == 0:
             return None
         return getattr(FrenzyType, self.frenzyType)
     
-    def getFrenzyValue(self):
+    def getFrenzyValue(self) -> Any:
         if self.frenzyValue is None:
             return None
         if len(self.frenzyValue) == 0:
@@ -208,7 +208,7 @@ class AudioRule:
             # A stale role/state/format name from an old rules file (e.g. EDIT).
             return None
 
-    def getFrenzyValueStr(self):
+    def getFrenzyValueStr(self) -> Any:
         if self.frenzyValue is None or len(self.frenzyValue) == 0:
             return None
         type = self.getFrenzyType()
@@ -229,7 +229,7 @@ class AudioRule:
         except Exception:
             return s
 
-    def getSpeechCommand(self):
+    def getSpeechCommand(self) -> Any:
         if self.ruleType in [audioRuleBuiltInWave, audioRuleWave]:
             if self.ruleType == audioRuleBuiltInWave:
                 wavFile = resolveSoundsRelPath(self.builtInWavFile) or os.path.join(
@@ -266,7 +266,7 @@ class AudioRule:
         else:
             raise ValueError()
 
-    def getNumericSpeechCommand(self, numericValue):
+    def getNumericSpeechCommand(self, numericValue: Any) -> Any:
         if self.ruleType == audioRuleNumericProsody:
             if (
                 self.prosodyName is None or
@@ -297,7 +297,7 @@ class AudioRule:
         else:
             raise ValueError()
 
-    def processString(self, s, *args, **kwargs):
+    def processString(self, s: Any, *args: Any, **kwargs: Any) -> Any:
         if not self.enabled:
             yield s
             return
@@ -310,7 +310,7 @@ class AudioRule:
             else:
                 yield command
 
-    def processStringInternal(self, s, symbolLevel, language):
+    def processStringInternal(self, s: Any, symbolLevel: Any, language: Any) -> Any:
         index = 0
         for match in self.regexp.finditer(s):
             index2 = match.start(0)
@@ -340,15 +340,15 @@ class AudioRule:
         yield s[index:]
 
 
-rulesByFrenzy = None
-characterRules = None
-allProsodies = None
-cached_passThrough_regex = None
+rulesByFrenzy: Any = None
+characterRules: Any = None
+allProsodies: Any = None
+cached_passThrough_regex: Any = None
 rulesFileName = os.path.join(globalVars.appArgs.configPath, "earconsAndSpeechRules.json")
 ppRulesFileName = os.path.join(globalVars.appArgs.configPath, "phoneticPunctuationRules.json")
 defaultRulesFileName = os.path.join(os.path.dirname(__file__), "defaultEarconsAndSpeechRules.json")
 _rules_lock = threading.Lock()
-def reloadRules():
+def reloadRules() -> Any:
     global rulesByFrenzy, characterRules, allProsodies, cached_passThrough_regex
     if not os.path.exists(rulesFileName):
         if os.path.exists(ppRulesFileName):
@@ -372,7 +372,7 @@ def reloadRules():
             rulesConfig = f.read()
     except (OSError, IOError):
         return
-    newRulesByFrenzy = {
+    newRulesByFrenzy: dict[Any, Any] = {
         frenzy: []
         for frenzy in FrenzyType
     }
@@ -470,7 +470,7 @@ def onPostNvdaStartup():
                 global _original_ext_speechEx, _original_ext_sayAll
                 _original_ext_speechEx = speechEx._myGetTextInfoSpeech
                 _original_ext_sayAll = sayAll.SayAllHandler._getTextInfoSpeech
-                def _patched_myGet(info, useCache=True, formatConfig=None, unit=None, reason=None, _prefixSpeechCommand=None, onlyInitialFields=False, suppressBlanks=False):
+                def _patched_myGet(info: Any, useCache: Any=True, formatConfig: Any=None, unit: Any=None, reason: Any=None, _prefixSpeechCommand: Any=None, onlyInitialFields: Any=False, suppressBlanks: Any=False) -> Any:
                     if reason is None:
                         reason = controlTypes.OutputReason.QUERY
                     yield from frenzy.new_getTextInfoSpeech(info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks)
@@ -484,19 +484,19 @@ def onPostNvdaStartup():
             break
 
 
-def _load_cldr_emoji_data():
+def _load_cldr_emoji_data() -> Any:
     from . import emoji_cldr_data
     emoji_cldr_data.load()
 
 _pp_post_startup_handler = core.postNvdaStartup.register(onPostNvdaStartup)
 
-originalSpeechSpeechSpeak = None
-originalSpeechCancel = None
-originalProcessSpeechSymbols = None
+originalSpeechSpeechSpeak: Any = None
+originalSpeechCancel: Any = None
+originalProcessSpeechSymbols: Any = None
 
 _cached_speech_symbolLevel = 100
 
-def refreshCachedConfig():
+def refreshCachedConfig() -> None:
     global _cached_speech_symbolLevel
     try:
         _cached_speech_symbolLevel = config.conf["speech"]["symbolLevel"]
@@ -504,7 +504,7 @@ def refreshCachedConfig():
         _cached_speech_symbolLevel = 100
     _utils_mod._reset_pp_enabled_cache()
 
-def _absorb_positional_symbolLevel(symbolLevel, args):
+def _absorb_positional_symbolLevel(symbolLevel: Any, args: Any) -> Any:
     """Fold a positionally-passed ``symbolLevel`` out of ``*args``.
 
     NVDA's real signature is
@@ -521,7 +521,7 @@ def _absorb_positional_symbolLevel(symbolLevel, args):
     return symbolLevel, args
 
 
-def _call_original_speak(speechSequence, symbolLevel, args, kwargs):
+def _call_original_speak(speechSequence: Any, symbolLevel: Any, args: Any, kwargs: Any) -> Any:
     """Call NVDA's original ``speak`` with positional arguments.
 
     ``symbolLevel`` is passed POSITIONALLY to match NVDA's real signature and
@@ -534,7 +534,7 @@ def _call_original_speak(speechSequence, symbolLevel, args, kwargs):
     return originalSpeechSpeechSpeak(speechSequence, symbolLevel, *args, **kwargs)
 
 
-def preSpeak(speechSequence, symbolLevel=None, *args, **kwargs):
+def preSpeak(speechSequence: Any, symbolLevel: Any=None, *args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
     try:
         _utils_mod._reset_pp_enabled_cache()
@@ -598,12 +598,12 @@ class EmojiSoundCommand(speech.commands.BaseCallbackCommand):
     """Plays emoji sound at the correct position during speech.
     Tries category-specific sound first, then emoji_before/emoji_after/emoji, then general fallback.
     """
-    def __init__(self, category=None, position=None, sound_key=SpecialProps.emoji):
+    def __init__(self, category: Any=None, position: Any=None, sound_key: Any=SpecialProps.emoji) -> None:
         self.category = category
         self.position = position
         self.sound_key = sound_key
 
-    def run(self):
+    def run(self) -> Any:
         try:
             handler = _utils_mod._handler_ref
             if handler and handler.enabled and handler.active_theme:
@@ -644,11 +644,11 @@ _emoji_quick_regex = re.compile(
     '[' + ''.join(r'\U%08X-\U%08X' % (lo, hi) for lo, hi in _emoji_quick_ranges) + ']'
 )
 
-def _has_emoji_codepoints(text):
+def _has_emoji_codepoints(text: Any) -> Any:
     """Fast check if text contains any emoji-range codepoints using regex."""
     return bool(_emoji_quick_regex.search(text))
 
-def _processEmojiSequence(sequence):
+def _processEmojiSequence(sequence: Any) -> Any:
     global _suppress_role_sound_flag
     master_enabled = is_emoji_enabled()
     if not master_enabled:
@@ -678,9 +678,9 @@ def _processEmojiSequence(sequence):
     suppress_role = is_emoji_suppress_role_sound()
     found_emoji = False
 
-    def _make_emoji_commands(cat, snd_pos, delay_b, delay_a, emoji_char=None):
-        before = []
-        after = []
+    def _make_emoji_commands(cat: Any, snd_pos: Any, delay_b: Any, delay_a: Any, emoji_char: Any=None) -> Any:
+        before: list[Any] = []
+        after: list[Any] = []
         effective_snd_pos = snd_pos
         if cat is not None:
             cat_snd_pos = get_emoji_sound_position_for_category(cat)
@@ -707,7 +707,7 @@ def _processEmojiSequence(sequence):
                 after.append(suffix_text)
         return before, after
 
-    def _get_emoji_text(emoji_char):
+    def _get_emoji_text(emoji_char: Any) -> Any:
         desc = get_emoji_custom_description(emoji_char)
         if desc:
             return desc
@@ -813,7 +813,7 @@ def _processEmojiSequence(sequence):
     return newSeq
 
 
-def _merge_strings(items):
+def _merge_strings(items: Any) -> Any:
     """Merge adjacent string items in a list."""
     merged = []
     buf = ""
@@ -831,12 +831,12 @@ def _merge_strings(items):
 
 speechCancelledFlag = False
 
-def is_emoji_suppress_role_flag_set():
+def is_emoji_suppress_role_flag_set() -> Any:
     """Check if the current utterance should suppress role sounds due to emoji presence."""
     with _suppress_role_sound_lock:
         return _suppress_role_sound_flag
 
-def preCancelSpeech(*args, **kwargs):
+def preCancelSpeech(*args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
     speechCancelledFlag = True
     _utils_mod._reset_pp_enabled_cache()
@@ -847,7 +847,7 @@ def preCancelSpeech(*args, **kwargs):
         log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.preCancelSpeech")
     originalSpeechCancel(*args, **kwargs)
 
-def preProcessSpeechSymbols(locale, text, level):
+def preProcessSpeechSymbols(locale: Any, text: Any, level: Any) -> Any:
     if not cached_passThrough_regex:
         return originalProcessSpeechSymbols(locale, text, level)
     try:
@@ -880,7 +880,7 @@ def preProcessSpeechSymbols(locale, text, level):
         return originalProcessSpeechSymbols(locale, text, level)
 
 
-def injectMonkeyPatches():
+def injectMonkeyPatches() -> Any:
     global originalSpeechSpeechSpeak, originalSpeechCancel, originalProcessSpeechSymbols
     
     if originalSpeechSpeechSpeak is None:
@@ -987,7 +987,7 @@ def restoreMonkeyPatches():
         log.debug("AudioThemes: swallowed AttributeError|ValueError in phoneticPunctuation.restoreMonkeyPatches")
 
 
-def processRule(speechSequence, rule, symbolLevel, language):
+def processRule(speechSequence: Any, rule: Any, symbolLevel: Any, language: Any) -> Any:
     newSequence = []
     for command in speechSequence:
         if isinstance(command, str):
@@ -999,7 +999,7 @@ def processRule(speechSequence, rule, symbolLevel, language):
             newSequence.append(command)
     return newSequence
 
-def postProcessSynchronousCommands(speechSequence, symbolLevel):
+def postProcessSynchronousCommands(speechSequence: Any, symbolLevel: Any) -> Any:
     """
     This function groups together adjacent earcons.
     For some reason if we issue multiple adjacent wave commands, then either some of them don't get triggered at all,
@@ -1010,7 +1010,7 @@ def postProcessSynchronousCommands(speechSequence, symbolLevel):
     We also connect earcons separated by some meaningless commands together into a single chain.
     Examples of meaningless commands are LangChain commands or empty strings.
     """
-    def isEmptyString(command):
+    def isEmptyString(command: Any) -> Any:
         if not isinstance(command, str):
             return False
         if not command.strip():
@@ -1049,7 +1049,7 @@ def postProcessSynchronousCommands(speechSequence, symbolLevel):
     newSequence = fixProsodyCommands(newSequence)
     return newSequence
 
-def eloquenceFix(speechSequence, hasNonEmptyString=None):
+def eloquenceFix(speechSequence: Any, hasNonEmptyString: Any=None) -> Any:
     """
     With some versions of eloquence driver, when the entire utterance has been replaced with audio icons, and therefore there is nothing else to speak,
     the driver for some reason issues the callback command after the break command, not before.
@@ -1083,7 +1083,7 @@ def eloquenceFix(speechSequence, hasNonEmptyString=None):
 prosodyStacks: dict[Any, Any] = collections.defaultdict(lambda: [])
 prosodyOffsets: dict[Any, Any] = collections.defaultdict(lambda: 0)
 _prosody_setting_cache: dict[Any, Any] = {}
-def _findProsodySetting(cls):
+def _findProsodySetting(cls) -> Any:
     cached = _prosody_setting_cache.get(cls)
     if cached is not None or cls in _prosody_setting_cache:
         return cached
@@ -1098,7 +1098,7 @@ def _findProsodySetting(cls):
             return srs
     _prosody_setting_cache[cls] = None
     return None
-def fixProsodyCommands(sequence):
+def fixProsodyCommands(sequence: Any) -> Any:
     """
     Prosody commands in NVDA don't support nesting natively.
     E.g., if you increase pitch by 10, and then increase pitch by 10 again, these numbers don't add up.
@@ -1159,7 +1159,7 @@ def fixProsodyCommands(sequence):
         log.error(f"AudioThemes fixProsodyCommands error: {e}", exc_info=True)
         return sequence
 
-def resetProsodies(sequence):
+def resetProsodies(sequence: Any) -> Any:
     prosodyStacks.clear()
     prosodyOffsets.clear()
     if not allProsodies or len(allProsodies) == 0:
@@ -1170,15 +1170,15 @@ def resetProsodies(sequence):
         log.error(f"AudioThemes resetProsodies error: {e}", exc_info=True)
         return sequence
 
-original_processSpeechSymbol = None
-_original_ext_speechEx = None
-_original_ext_sayAll = None
+original_processSpeechSymbol: Any = None
+_original_ext_speechEx: Any = None
+_original_ext_sayAll: Any = None
 
 @lru_cache(maxsize=256)
-def _cached_native_symbol(locale, symbol, level):
+def _cached_native_symbol(locale: Any, symbol: Any, level: Any) -> Any:
     return originalProcessSpeechSymbols(locale, symbol, level)
 
-def new_processSpeechSymbol(locale, symbol):
+def new_processSpeechSymbol(locale: Any, symbol: Any) -> Any:
     if isPhoneticPunctuationEnabled():
         with _rules_lock:
             rule = characterRules.get(symbol, None) if characterRules else None
@@ -1218,8 +1218,8 @@ def new_processSpeechSymbol(locale, symbol):
             
     return original_processSpeechSymbol(locale, symbol)
 
-original_getIndentationSpeech = None
-def new_getIndentationSpeech(indentation, formatConfig):
+original_getIndentationSpeech: Any = None
+def new_getIndentationSpeech(indentation: Any, formatConfig: Any) -> Any:
     """Retrieves the indentation speech sequence for a given string of indentation.
     @param indentation: The string of indentation.
     @param formatConfig: The configuration to use.
@@ -1303,11 +1303,11 @@ def new_getIndentationSpeech(indentation, formatConfig):
         indentSequence.extend(res)
     return indentSequence
 
-original_getSelectionMessageSpeech = None
+original_getSelectionMessageSpeech: Any = None
 def new_getSelectionMessageSpeech(
-	message,
-	text,
-):
+	message: Any,
+	text: Any,
+) -> Any:
     """
     When we replace say space character with an earcon, then "space selected" message doesn't work well.
     Fixing that behavior.
