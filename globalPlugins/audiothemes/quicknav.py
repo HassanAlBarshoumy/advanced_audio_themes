@@ -102,7 +102,7 @@ def _default_quicknav_role(itemType: str) -> Any:
 
 
 class BrowseModeQuickNavInterceptor:
-    def __init__(self, handler):
+    def __init__(self, handler: Any) -> None:
         self.handler = handler
         self.orig_quick_nav_script: Optional[Callable] = None
         self._patched_script_ref: Optional[Callable] = None
