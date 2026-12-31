@@ -8,7 +8,7 @@ from __future__ import annotations
 import controlTypes
 import core
 import _ctypes
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from enum import Enum
 from typing import Any
 import IAccessibleHandler
@@ -29,6 +29,10 @@ import api
 import itertools
 from logHandler import log
 import NVDAObjects.IAccessible
+
+# One queued unit of work: the callable, its positional arguments and its keyword arguments.
+TaskTuple = tuple[Callable[..., Any], tuple[Any, ...], dict[str, Any]]
+
 
 class FakeObjectForWeakMemoize:
     pass
@@ -57,12 +61,12 @@ def executeAsynchronously(gen: Any) -> None:
 
 class Worker(Thread):
     """ Thread executing tasks from a given tasks queue """
-    def __init__(self, tasks):
+    def __init__(self, tasks: "Queue[TaskTuple]") -> None:
         Thread.__init__(self)
         self.tasks = tasks
         self.daemon = True
         self.start()
-    def run(self):
+    def run(self) -> None:
         while True:
             func, args, kargs = self.tasks.get()
             try:
@@ -77,11 +81,11 @@ class Worker(Thread):
 
 class ThreadPool:
     """ Pool of threads consuming tasks from a queue """
-    def __init__(self, num_threads):
-        self.tasks = Queue(maxsize=30)
+    def __init__(self, num_threads: int) -> None:
+        self.tasks: Queue[TaskTuple] = Queue(maxsize=30)
         for _ in range(num_threads):
             Worker(self.tasks)
-    def add_task(self, func, *args, **kargs):
+    def add_task(self, func: Callable[..., Any], *args: Any, **kargs: Any) -> bool:
         """Add a task to the queue. Returns False if the task had to be dropped."""
         try:
             self.tasks.put_nowait((func, args, kargs))
@@ -95,11 +99,11 @@ class ThreadPool:
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in browserNavEngine.utils.add_task")
             return False
-    def map(self, func, args_list):
+    def map(self, func: Callable[..., Any], args_list: Iterable[Any]) -> None:
         """ Add a list of tasks to the queue """
         for args in args_list:
             self.add_task(func, args)
-    def wait_completion(self):
+    def wait_completion(self) -> None:
         """ Wait for completion of all the tasks in the queue """
         self.tasks.join()
 
@@ -112,20 +116,20 @@ def _get_threadPool() -> ThreadPool:
     return _threadPool
 
 class _ThreadPoolProxy:
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         return getattr(_get_threadPool(), name)
 
 threadPool = _ThreadPoolProxy()
 
 
 class Future:
-    def __init__(self):
+    def __init__(self) -> None:
         self.__condition = Condition(Lock())
-        self.__val = None
-        self.__exc = None
-        self.__is_set = False
+        self.__val: Any = None
+        self.__exc: BaseException | None = None
+        self.__is_set: bool = False
 
-    def get(self, timeout=None):
+    def get(self, timeout: float | None = None) -> Any:
         with self.__condition:
             if timeout is not None:
                 endTime = time.time() + timeout
@@ -141,7 +145,7 @@ class Future:
                 raise self.__exc
             return self.__val
 
-    def set(self, val):
+    def set(self, val: Any) -> None:
         with self.__condition:
             if self.__is_set:
                 raise RuntimeError("Future has already been set")
@@ -149,7 +153,7 @@ class Future:
             self.__is_set = True
             self.__condition.notify_all()
 
-    def setException(self, val):
+    def setException(self, val: BaseException) -> None:
         with self.__condition:
             if self.__is_set:
                 raise RuntimeError("Future has already been set")
@@ -157,10 +161,10 @@ class Future:
             self.__is_set = True
             self.__condition.notify_all()
             
-    def isSet(self):
+    def isSet(self) -> bool:
         return self.__is_set
 
-    def done(self):
+    def done(self) -> bool:
         return self.__is_set
 
 
@@ -203,12 +207,12 @@ def getIA2DocumentInThread() -> Any:
         return None
 
 class DocumentHolder:
-    def __init__(self, document):
+    def __init__(self, document: Any) -> None:
         self.originalDocument = document
         self.localDocument = threading.local()
         self.localDocument.document = document
     
-    def getDocument(self):
+    def getDocument(self) -> Any:
         try:
             return self.localDocument.document
         except AttributeError:
@@ -245,7 +249,7 @@ def getGeckoParagraphIndent(
         return None
     except LookupError:
         return None
-    except _ctypes.COMError:
+    except _ctypes.COMError:  # type: ignore[attr-defined]  # private COM attribute, not in typeshed
         if oneLastAttempt or documentHolder is None:
             return None
         # This tends to happen when page changes dynamically.

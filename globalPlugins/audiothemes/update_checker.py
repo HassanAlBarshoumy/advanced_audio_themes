@@ -21,7 +21,7 @@ try:
 except Exception:
     log.debug("AudioThemes: swallowed Exception in update_checker")
 if "_" not in globals():
-    def _(msg):
+    def _(msg: str) -> str:
         return msg
 
 GITHUB_REPO = "HassanAlBarshoumy/advanced_audio_themes"
@@ -213,7 +213,7 @@ def download_addon(
 ) -> Any:
     progress_dlg = [None]
 
-    def _show_progress():
+    def _show_progress() -> None:
         dlg = wx.ProgressDialog(
             _("Downloading Update"),
             _("Downloading the latest version..."),
@@ -223,23 +223,25 @@ def download_addon(
         dlg.Show()
         progress_dlg[0] = dlg
 
-    def _pulse_progress():
+    def _pulse_progress() -> None:
         dlg = progress_dlg[0]
         if dlg:
             dlg.Pulse()
 
-    def _close_progress():
+    def _close_progress() -> None:
         dlg = progress_dlg[0]
         if dlg:
             dlg.Destroy()
             progress_dlg[0] = None
 
-    def _download():
+    def _download() -> None:
         path = None
         try:
             resolved_checksum = expected_sha256
             if resolved_checksum is None and checksum_url:
-                resolved_checksum = _parse_checksum(_fetch_text(checksum_url))
+                published = _fetch_text(checksum_url)
+                if published is not None:
+                    resolved_checksum = _parse_checksum(published)
             # Refuse before touching the network: no checksum means no install.
             resolved_checksum = _require_checksum(resolved_checksum)
             ctx = ssl.create_default_context()
@@ -281,11 +283,11 @@ def check_for_updates(parent: Any = None, prerelease: bool = False) -> None:
     if parent is None:
         parent = wx.GetActiveWindow()
 
-    def _check_thread():
+    def _check_thread() -> None:
         tag, download_url, html_url, checksum_url = get_latest_release(prerelease)
         wx.CallAfter(_on_result, tag, download_url, checksum_url)
 
-    def _on_result(tag, download_url, checksum_url):
+    def _on_result(tag: str | None, download_url: str | None, checksum_url: str | None) -> None:
         if tag is None:
             wx.MessageBox(
                 _("Could not check for updates. Please check your internet connection."),
@@ -320,7 +322,7 @@ def check_for_updates(parent: Any = None, prerelease: bool = False) -> None:
         )
 
         if result == wx.YES and download_url:
-            def on_download(success, path, error):
+            def on_download(success: bool, path: str | None, error: str | None) -> None:
                 if success and path:
                     wx.MessageBox(
                         _("Download complete. The add-on installation dialog will now open."),
@@ -328,7 +330,7 @@ def check_for_updates(parent: Any = None, prerelease: bool = False) -> None:
                         style=wx.ICON_INFORMATION
                     )
                     try:
-                        os.startfile(path)
+                        os.startfile(path)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
                     except Exception as e:
                         wx.MessageBox(
                             _("Failed to open the update file: {error}").format(error=str(e)),
@@ -357,7 +359,7 @@ def check_for_updates_auto() -> None:
     except Exception:
         return
 
-    def _check_thread():
+    def _check_thread() -> None:
         try:
             tag, download_url, html_url, checksum_url = get_latest_release(prerelease)
             if tag is None:
@@ -372,14 +374,14 @@ def check_for_updates_auto() -> None:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in update_checker._check_thread")
 
-    def _notify(tag, download_url, html_url, checksum_url):
+    def _notify(tag: str, download_url: str | None, html_url: str | None, checksum_url: str | None) -> None:
         result = wx.MessageBox(
             _("A new version is available: {tag}\n\nCurrent version: {current}\n\nWould you like to download and install the update?").format(tag=tag, current=CURRENT_VERSION),
             _("Update Available"),
             style=wx.YES_NO | wx.ICON_QUESTION
         )
         if result == wx.YES and download_url:
-            def on_download(success, path, error):
+            def on_download(success: bool, path: str | None, error: str | None) -> None:
                 if success and path:
                     wx.MessageBox(
                         _("Download complete. The add-on installation dialog will now open."),
@@ -387,7 +389,7 @@ def check_for_updates_auto() -> None:
                         style=wx.ICON_INFORMATION
                     )
                     try:
-                        os.startfile(path)
+                        os.startfile(path)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
                     except Exception as e:
                         wx.MessageBox(
                             _("Failed to open the update file: {error}").format(error=str(e)),

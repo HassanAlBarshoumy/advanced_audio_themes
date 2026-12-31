@@ -3,21 +3,22 @@
 #This file is covered by the GNU General Public License.
 #See the file LICENSE  for more details.
 
+from __future__ import annotations
 import ctypes
 import gui
 import winUser
 import wx
 from typing import Any
 
-def ephemeralCopyToClip(text: str):
+def ephemeralCopyToClip(text: str) -> None:
     """
     Copies string to clipboard without leaving an entry in clipboard history.
     """
     with winUser.openClipboard(gui.mainFrame.Handle):
         winUser.emptyClipboard()
         winUser.setClipboardData(winUser.CF_UNICODETEXT, text)
-        ephemeralFormat = ctypes.windll.user32.RegisterClipboardFormatW("ExcludeClipboardContentFromMonitorProcessing")
-        ctypes.windll.user32.SetClipboardData(ephemeralFormat,None)
+        ephemeralFormat = ctypes.windll.user32.RegisterClipboardFormatW("ExcludeClipboardContentFromMonitorProcessing")  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
+        ctypes.windll.user32.SetClipboardData(ephemeralFormat,None)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
 
 TEXT_FORMAT = "Text"
 def deleteEntryFromClipboardHistory(textToDelete: str, maxEntries: int = 10) -> Any:

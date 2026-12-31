@@ -293,14 +293,14 @@ class PpBeepCommand(PpSynchronousCommand):
         p.feed(audio_bytes)
         p.idle()
 
-    def getDuration(self):
+    def getDuration(self) -> float:
         return self.length
 
     def __repr__(self) -> str:
         return "PpBeepCommand({hz}, {length}, left={left}, right={right})".format(
             hz=self.hz, length=self.length, left=self.left, right=self.right)
 
-    def terminate(self):
+    def terminate(self) -> None:
         if self.reverbPlayer is not None:
             self.reverbPlayer.stop()
         else:
@@ -421,7 +421,7 @@ class PpWaveFileCommand(PpSynchronousCommand):
                 }
                 self._loaded = True
 
-    def run(self):
+    def run(self) -> None:
         if is_sound_suppressed("earcons"):
             return
         try:
@@ -438,9 +438,11 @@ class PpWaveFileCommand(PpSynchronousCommand):
             from logHandler import log
             log.warning(f"PpWaveFileCommand.run() failed: {e}", exc_info=True)
 
-    def _runInner(self):
+    def _runInner(self) -> None:
         if self.startAdjustment < 0:
             time.sleep(-self.startAdjustment / 1000.0)
+        if self.buf is None:  # nothing decoded: the caller already logged why
+            return
 
         # Apply audio ducking factor
         _ducking_factor = 1.0
@@ -561,14 +563,14 @@ class PpWaveFileCommand(PpSynchronousCommand):
             from logHandler import log
             log.error(f"PpWaveFileCommand.run() idle ERROR: {e}", exc_info=True)
 
-    def getDuration(self):
+    def getDuration(self) -> float:
         self._ensureLoaded()
         return self._duration
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "PpWaveFileCommand(%r)" % self.fileName
 
-    def terminate(self):
+    def terminate(self) -> None:
         if self.fileWavePlayer is not None:
             self.fileWavePlayer.stop()
 
@@ -587,7 +589,7 @@ class PpChainCommand(PpSynchronousCommand):
         self.subcommands = subcommands
         self.terminated = False
 
-    def run(self):
+    def run(self) -> None:
         global currentChain
         try:
             with _current_chain_lock:
@@ -602,7 +604,7 @@ class PpChainCommand(PpSynchronousCommand):
                 if currentChain is self:
                     currentChain = None
 
-    def getDuration(self):
+    def getDuration(self) -> float:
         return sum([subcommand.getDuration() for subcommand in self.subcommands])
 
     def threadFunc(self) -> None:
@@ -626,10 +628,10 @@ class PpChainCommand(PpSynchronousCommand):
                     currentChain = None
         
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"PpChainCommand({self.subcommands})"
 
-    def terminate(self):
+    def terminate(self) -> None:
         self.terminated = True
         for subcommand in self.subcommands:
             subcommand.terminate()

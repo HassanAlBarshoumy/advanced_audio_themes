@@ -295,6 +295,7 @@ def find_emojis(text: str) -> list[tuple[str, int, int, int]]:
             i += 1
             continue
         found = False
+        assert _cldr_index is not None
         candidates = _cldr_index.get(text[i])
         if candidates:
             for emoji in candidates:

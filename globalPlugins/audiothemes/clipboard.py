@@ -16,7 +16,7 @@ try:
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in clipboard")
 try:
-    _(u"")
+    _(u"")  # type: ignore[used-before-def]  # the real `_` is installed by initTranslation()
 except NameError:
     def _(s: str) -> str:
         return s

@@ -17,8 +17,12 @@
   - Tony Malykh: Original author of "Earcons and Speech Rules", "Phonetic Punctuation", "BrowserNav", and "SentenceNav".
 """
 
+from __future__ import annotations
 from contextlib import suppress
-from typing import Any
+from typing import TYPE_CHECKING, Any, Callable
+
+if TYPE_CHECKING:  # NVDA is only importable inside NVDA; these names are annotations only.
+	from NVDAObjects import NVDAObject
 from functools import lru_cache, wraps
 import ctypes
 import _ctypes
@@ -639,7 +643,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         if not os.path.isfile(docPath):
             docPath = os.path.join(addonDir, "doc", "en", "readme.html")
         if os.path.isfile(docPath):
-            os.startfile(docPath)
+            os.startfile(docPath)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
         else:
             ui.message(_("Help file not found."))
 
@@ -1288,7 +1292,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 tones.beep(pitch, 30, left=left, right=right)
         except Exception as e:
             log.debug(f"AudioThemes Swallowed Exception: {e}", exc_info=True)
-    def event_becomeNavigatorObject(self, obj, nextHandler, isFocus=False):
+    def event_becomeNavigatorObject(self, obj: "NVDAObject", nextHandler: "Callable[[], None]", isFocus: bool = False) -> None:
         """
         Snapshot on main thread, dispatch dict to worker.
         isFocus=True means gainFocus already dispatched -- skip double-play.
@@ -1370,7 +1374,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.warning(f"event_becomeNavigatorObject snapshot/dispatch (theme sound dropped): {e}")
 
-    def event_valueChange(self, obj, nextHandler):
+    def event_valueChange(self, obj: "NVDAObject", nextHandler: "Callable[[], None]") -> None:
         try:
             if obj.role == controlTypes.Role.PROGRESSBAR:
                 now = time.monotonic()
@@ -1386,7 +1390,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     return
                 self._last_progress_times[obj_key] = now
                 if len(self._last_progress_times) > 64:
-                    oldest_key = min(self._last_progress_times, key=self._last_progress_times.get)
+                    oldest_key = min(self._last_progress_times, key=lambda k: self._last_progress_times[k])
                     del self._last_progress_times[oldest_key]
                 cfg = self.handler._cached_config
                 if cfg.get("enable_audio_themes", True) and self.handler.active_theme:
@@ -1440,7 +1444,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         try:
             controls = (controlTypes.Role.EDITABLETEXT, controlTypes.Role.TERMINAL, controlTypes.Role.RICHEDIT)
             return (obj.role in controls or controlTypes.State.EDITABLE in obj.states) and controlTypes.State.READONLY not in obj.states
-        except (_ctypes.COMError, Exception):
+        except (_ctypes.COMError, Exception):  # type: ignore[attr-defined]  # private COM attribute, not in typeshed
             return False
 
     def _hook_keyboard(self) -> Any:
@@ -2288,7 +2292,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     ("BatteryFullLifeTime", ctypes.wintypes.DWORD),
                 ]
             sps = SYSTEM_POWER_STATUS()
-            ret = ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(sps))
+            ret = ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(sps))  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
             if ret:
                 ac = _("Plugged in") if sps.ACLineStatus == 1 else _("On battery")
                 if sps.BatteryLifePercent == 255:

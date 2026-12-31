@@ -259,7 +259,9 @@ class TestTheWriteIsGone(unittest.TestCase):
 
     def test_load_reports_gaps_instead_of_copying(self):
         text = support.read_text(HANDLER)
-        load = text.split("    def load(self, player", 1)[1].split("    def unload(self):", 1)[0]
+        load = text.split("    def load(self, player", 1)[1].split(
+            "    def unload(self) -> None:", 1
+        )[0]
         self.assertNotIn("shutil.copy", load)
         self.assertIn("scan_theme_sounds(", load)
         self.assertIn("missing_roles", load)

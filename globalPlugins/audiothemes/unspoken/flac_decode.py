@@ -85,13 +85,17 @@ ERROR_CALLBACK = ctypes.CFUNCTYPE(
 
 def _make_write_callback(ctx: _WriteContext) -> Any:
 	@WRITE_CALLBACK
-	def _write_cb(decoder, frame, buffer, client_data):
-		blocksize = _flac.FLAC__stream_decoder_get_blocksize(decoder)
-		channels = _flac.FLAC__stream_decoder_get_channels(decoder)
+	def _write_cb(decoder: int, frame: int, buffer: int, client_data: int) -> int:
+		# The callback is only registered after decode_flac_to_float() proved
+		# the library loaded, so the local binding is the loaded library.
+		flac = _flac
+		assert flac is not None
+		blocksize = flac.FLAC__stream_decoder_get_blocksize(decoder)
+		channels = flac.FLAC__stream_decoder_get_channels(decoder)
 		if not ctx.channels:
 			ctx.channels = channels
-			ctx.bits_per_sample = _flac.FLAC__stream_decoder_get_bits_per_sample(decoder)
-			ctx.sample_rate = _flac.FLAC__stream_decoder_get_sample_rate(decoder)
+			ctx.bits_per_sample = flac.FLAC__stream_decoder_get_bits_per_sample(decoder)
+			ctx.sample_rate = flac.FLAC__stream_decoder_get_sample_rate(decoder)
 		buf_array = ctypes.cast(buffer, ctypes.POINTER(ctypes.POINTER(ctypes.c_int32)))
 		flat = (ctypes.c_int32 * (blocksize * channels))()
 		for ch in range(channels):
@@ -105,14 +109,14 @@ def _make_write_callback(ctx: _WriteContext) -> Any:
 
 def _make_metadata_callback(ctx: _WriteContext) -> Any:
     @METADATA_CALLBACK
-    def _metadata_cb(decoder, metadata, client_data):
+    def _metadata_cb(decoder: int, metadata: int, client_data: int) -> None:
         pass
     return _metadata_cb
 
 
 def _make_error_callback(ctx: _WriteContext) -> Any:
     @ERROR_CALLBACK
-    def _error_cb(decoder, status, client_data):
+    def _error_cb(decoder: int, status: int, client_data: int) -> None:
         pass
     return _error_cb
 

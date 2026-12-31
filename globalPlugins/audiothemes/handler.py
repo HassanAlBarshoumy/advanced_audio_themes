@@ -3,6 +3,7 @@
 
 # This file is covered by the GNU General Public License.
 
+from __future__ import annotations
 from enum import IntEnum
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -1317,7 +1318,7 @@ class AudioTheme:
             )
         self.gap_message = " ".join(message for message in messages if message)
 
-    def unload(self):
+    def unload(self) -> None:
         with self._lock:
             self.sounds = {}
             self._loaded_sounds = {}
@@ -1713,6 +1714,8 @@ class AudioThemesHandler:
         # Cache updated on main thread by GlobalPlugin events (avoids COM in hook)
         self._current_app_name = None
         self._current_url = None
+        # Set by the global plugin's event handlers for the rules that ask for it.
+        self._current_window_title: str | None = None
         # Initialize debounce state to avoid hasattr in hot paths
         self._last_typing_time = 0.0
         self._last_typing_vk = 0
@@ -1805,7 +1808,7 @@ class AudioThemesHandler:
         reason: Any = NVDAObjects.controlTypes.OutputReason.QUERY,
         *args: Any,
         **kwargs: Any,
-    ):
+    ) -> None:
         try:
             # Remember Say All driven speech; the theme-sound muting gate uses
             # it to expire instead of staying closed forever after a crash.
@@ -3028,7 +3031,7 @@ class AudioThemesHandler:
             _typing_dir_cache[typing_dir] = cache
         return cache
 
-    def _report_typing_pack_fallback(self, selected_pack, reason, typing_dirs):
+    def _report_typing_pack_fallback(self, selected_pack: str, reason: str, typing_dirs: list[str]) -> None:
         """Tell the user, once, why another folder plays the typing sounds."""
         fallback = os.path.basename(typing_dirs[0]) if typing_dirs else ""
         if reason == typing_pack_storage.FALLBACK_THEME:
@@ -3046,9 +3049,10 @@ class AudioThemesHandler:
             message = _(
                 "Typing sound pack {pack} is not installed. Using {fallback} instead."
             ).format(pack=selected_pack, fallback=fallback)
-        reported = getattr(self, "_typing_pack_reports", None)
+        reported: set[tuple[str, str, str]] | None = getattr(self, "_typing_pack_reports", None)
         if reported is None:
-            reported = self._typing_pack_reports = set()
+            reported = set()
+            self._typing_pack_reports = reported
         key = (selected_pack, reason, fallback)
         if key in reported:
             return
@@ -3380,7 +3384,7 @@ class AudioThemesHandler:
             cls.write_info_file(info_file, theme_info)
 
     @staticmethod
-    def remove_audio_theme(theme):
+    def remove_audio_theme(theme: AudioTheme) -> None:
         AudioThemesHandler._invalidate_themes_cache()
         if theme.name == "Default":
             config.conf["audiothemes"]["default_theme_deleted"] = True
@@ -3389,7 +3393,7 @@ class AudioThemesHandler:
             shutil.rmtree(theme.directory)
 
     @staticmethod
-    def load_info_file(info_file):
+    def load_info_file(info_file: str) -> dict[str, Any]:
         try:
             with open(info_file, "r", encoding="utf8") as f:
                 return json.load(f)
@@ -3397,7 +3401,7 @@ class AudioThemesHandler:
             return {}
 
     @staticmethod
-    def write_info_file(file_path, data):
+    def write_info_file(file_path: str, data: dict[str, Any]) -> None:
         try:
             with open(file_path, "w", encoding="utf8") as f:
                 json.dump(data, f)
@@ -3405,7 +3409,7 @@ class AudioThemesHandler:
             log.debug("AudioThemes: swallowed OSError in handler.write_info_file")
 
     @staticmethod
-    def make_zip_file(output_filename, source_dir):
+    def make_zip_file(output_filename: str, source_dir: str) -> None:
         with ZipFile(output_filename, "w", ZIP_DEFLATED) as zip:
             try:
                 entries = os.listdir(source_dir)

@@ -9,6 +9,7 @@ from exactly this pattern, so the rule is checked across every shipped file and
 the two repaired handlers are exercised directly.
 """
 
+import __future__
 import ast
 import sys
 import types
@@ -214,7 +215,19 @@ def extract_method(relative, class_name, method_name, namespace):
                     if item.name == method_name:
                         module = ast.Module(body=[item], type_ignores=[])
                         ast.fix_missing_locations(module)
-                        exec(compile(module, str(path), "exec"), namespace)
+                        # The module itself postpones annotation evaluation
+                        # (``from __future__ import annotations``); a lone
+                        # method node has to be compiled the same way, or its
+                        # annotations would be evaluated against the stubs.
+                        exec(
+                            compile(
+                                module,
+                                str(path),
+                                "exec",
+                                flags=__future__.annotations.compiler_flag,
+                            ),
+                            namespace,
+                        )
                         return namespace[method_name]
     raise AssertionError(
         "%s: %s.%s was not found" % (relative, class_name, method_name)

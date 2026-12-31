@@ -67,8 +67,8 @@ class GUID(ctypes.Structure):
     ]
 
 
-user32 = ctypes.windll.user32
-kernel32 = ctypes.windll.kernel32
+user32 = ctypes.windll.user32  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
+kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
 
 WPARAM = ctypes.wintypes.WPARAM
 LPARAM = ctypes.wintypes.LPARAM
@@ -102,7 +102,7 @@ user32.GetMessageW.argtypes = [
 ]
 user32.GetMessageW.restype = ctypes.wintypes.BOOL
 
-WNDPROC = ctypes.WINFUNCTYPE(
+WNDPROC = ctypes.WINFUNCTYPE(  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
     LRESULT, ctypes.wintypes.HWND, ctypes.wintypes.UINT, WPARAM, LPARAM
 )
 
@@ -415,7 +415,7 @@ class SystemStatusMonitor:
             return
         try:
             flags = ctypes.wintypes.DWORD(0)
-            result = ctypes.windll.wininet.InternetGetConnectedState(
+            result = ctypes.windll.wininet.InternetGetConnectedState(  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
                 ctypes.byref(flags), 0
             )
             connected = bool(result)

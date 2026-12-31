@@ -402,7 +402,7 @@ class ThemesStoreDialog(wx.Dialog):
                 if total_size > THEME_PACKAGE_MAX_BYTES:
                     raise ValueError("theme package is larger than the allowed size")
 
-                def _on_progress(downloaded):
+                def _on_progress(downloaded: int) -> None:
                     if total_size and not self._closed:
                         percent = int((downloaded / total_size) * 100)
                         wx.CallAfter(self.progressBar.SetValue, percent)
@@ -472,7 +472,7 @@ class ThemesStoreDialog(wx.Dialog):
         if self._closed:
             return
 
-        def _apply():
+        def _apply() -> None:
             try:
                 self.progressBar.SetValue(0)
             except Exception:
@@ -578,7 +578,7 @@ class ThemesStoreDialog(wx.Dialog):
                     total_size = response.info().get('Content-Length')
                     total_size = int(total_size) if total_size else 0
 
-                    def _on_progress(downloaded):
+                    def _on_progress(downloaded: int) -> None:
                         if total_size and not self._closed:
                             percent = int((downloaded / total_size) * 100)
                             wx.CallAfter(self.progressBar.SetValue, percent)

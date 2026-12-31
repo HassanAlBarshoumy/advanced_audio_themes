@@ -51,9 +51,9 @@ class TestActiveThemeAfterRemoval(unittest.TestCase):
 class TestSettingsRemoval(unittest.TestCase):
     def test_the_dialog_no_longer_switches_the_theme_unconditionally(self):
         text = support.read_text(SETTINGS)
-        remove = text.split("    def onRemove(self, event):", 1)[1].split(
-            "    def onAdd(self, event):", 1
-        )[0]
+        remove = text.split(
+            "    def onRemove(self, event: wx.CommandEvent) -> None:", 1
+        )[1].split("    def onAdd(self, event: wx.CommandEvent) -> None:", 1)[0]
         self.assertIn("active_theme_after_removal(", remove)
         self.assertNotIn(
             'config.conf["audiothemes"]["active_theme"] = remaining[0].folder', remove

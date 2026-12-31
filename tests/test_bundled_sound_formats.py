@@ -154,8 +154,8 @@ class TestPlayersDecodeByFormat(unittest.TestCase):
 
     def test_browser_nav_bookmark_earcons_use_the_shared_decoder(self):
         source = support.read_text(QUICKJUMP)
-        self.assertIn("utils.decodeSoundToFloat(absPath)", source)
-        self.assertIn("utils.resolveSoundsRelPath(storedPath)", source)
+        self.assertIn("decodeSoundToFloat(absPath)", source)
+        self.assertIn("resolveSoundsRelPath(storedPath)", source)
 
     def test_the_phonetic_punctuation_player_dispatches_by_extension(self):
         source = support.read_text(COMMANDS)

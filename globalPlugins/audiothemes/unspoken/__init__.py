@@ -383,8 +383,8 @@ class UnspokenPlayer:
 				"theme sounds will stay silent until they are recreated",
 				exc_info=True,
 			)
-		self._last_played_object = None
-		self._last_played_time = 0
+		self._last_played_object: dict[str, Any] | None = None
+		self._last_played_time: float = 0.0
 		self._last_played_lock = threading.Lock()
 		self._last_navigator_object = None
 
@@ -879,7 +879,7 @@ class UnspokenPlayer:
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_audio_data")
 
-	def play(self, obj_info, sound):
+	def play(self, obj_info: dict[str, Any], sound: dict[str, Any]) -> None:
 		"""
 		Play a sound with optional 3D positioning.
 		obj_info is a plain dict with keys: name, role, location, etc.
@@ -957,8 +957,8 @@ class UnspokenPlayer:
 					angle_x = (angle_x + self._last_angle_x) * 0.5
 					angle_y = (angle_y + self._last_angle_y) * 0.5
 
-			self._last_angle_x = angle_x
-			self._last_angle_y = angle_y
+			self._last_angle_x: float = angle_x
+			self._last_angle_y: float = angle_y
 		else:
 			angle_x = 0
 			angle_y = 0
@@ -972,13 +972,13 @@ class UnspokenPlayer:
 			angle_y = 0
 			
 		# Process audio with Steam Audio
-		sound_data = sound
+		sound_data: dict[str, Any] = sound
 		# Adjust volume
 		volume_override = obj_info.get("volume_override") if isinstance(obj_info, dict) else None
 		volume = self._compute_volume(volume_override=volume_override)
 		
 		# Pitch shifting based on progress (up to 2x pitch/speed at 100%)
-		pitch_factor = 1.0
+		pitch_factor: float = 1.0
 		if "progress_percent" in obj_info:
 			enable_pitch = obj_info.get("progress_pitch_shift", True)
 			if enable_pitch:
@@ -1153,12 +1153,12 @@ class UnspokenPlayer:
 					if vkCode is not None:
 						vk = vkCode
 					else:
-						cur_tid = ctypes.windll.user32.GetWindowThreadProcessId(
-							ctypes.windll.user32.GetForegroundWindow(), 0)
+						cur_tid = ctypes.windll.user32.GetWindowThreadProcessId(  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
+							ctypes.windll.user32.GetForegroundWindow(), 0)  # type: ignore[attr-defined]
 						if cur_tid != getattr(self, "_last_kbd_tid", None):
 							self._last_kbd_tid = cur_tid
-							self._last_kbd_layout = ctypes.windll.user32.GetKeyboardLayout(cur_tid)
-						vk = ctypes.windll.user32.VkKeyScanExW(ord(ch), self._last_kbd_layout) & 0xFF
+							self._last_kbd_layout = ctypes.windll.user32.GetKeyboardLayout(cur_tid)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
+						vk = ctypes.windll.user32.VkKeyScanExW(ord(ch), self._last_kbd_layout) & 0xFF  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
 					if extended is not None:
 						pos = KEY_POS_MAP.get((vk, extended))
 					else:

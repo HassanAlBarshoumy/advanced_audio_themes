@@ -5,6 +5,7 @@
 # Special thanks: Ahmed Sami
 # This file is covered by the GNU General Public License.
 
+from __future__ import annotations
 import characterProcessing
 import config
 import collections
@@ -434,7 +435,7 @@ def reloadRules() -> Any:
 
     frenzy.updateRules()
 
-def onPostNvdaStartup():
+def onPostNvdaStartup() -> None:
     # Deferred reloadRules from module-level __init__ to avoid blocking startup.
     try:
         reloadRules()
@@ -474,7 +475,7 @@ def onPostNvdaStartup():
                     if reason is None:
                         reason = controlTypes.OutputReason.QUERY
                     yield from frenzy.new_getTextInfoSpeech(info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks)
-                speechEx._myGetTextInfoSpeech = _patched_myGet
+                speechEx._myGetTextInfoSpeech = _patched_myGet  # type: ignore[attr-defined]  # private NVDA attribute, not in typeshed
                 # Also patch SayAllHandler._getTextInfoSpeech, which received a direct
                 # reference to the original _myGetTextInfoSpeech at initialize() time.
                 sayAll.SayAllHandler._getTextInfoSpeech = _patched_myGet
@@ -930,7 +931,7 @@ def injectMonkeyPatches() -> Any:
         original_getSelectionMessageSpeech = speech.speech._getSelectionMessageSpeech
     speech.speech._getSelectionMessageSpeech = new_getSelectionMessageSpeech
 
-def restoreMonkeyPatches():
+def restoreMonkeyPatches() -> None:
     # global originalSpeechSpeechSpeak, originalSpeechCancel
     # CRITICAL: frenzy.monkeyUnpatch() must run BEFORE we restore speak,
     # because frenzy.monkeyUnpatch() sets speech.speech.speak = _original_speak,
@@ -964,7 +965,7 @@ def restoreMonkeyPatches():
                 if 'NVDAExtensionGlobalPlugin' in mod_name and 'speechEx' in mod_name:
                     speechEx = sys.modules[mod_name]
                     if hasattr(speechEx, '_myGetTextInfoSpeech'):
-                        speechEx._myGetTextInfoSpeech = _original_ext_speechEx
+                        speechEx._myGetTextInfoSpeech = _original_ext_speechEx  # type: ignore[attr-defined]  # private NVDA attribute, not in typeshed
                     break
         except Exception as e:
             log.debugWarning(f"Failed to restore NVDAExtensionGlobalPlugin speechEx patch: {e}")

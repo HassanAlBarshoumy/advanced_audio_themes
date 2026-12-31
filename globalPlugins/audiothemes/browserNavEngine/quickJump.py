@@ -3,6 +3,7 @@
 #This file is covered by the GNU General Public License.
 #See the file LICENSE  for more details.
 
+from __future__ import annotations
 import api
 import browseMode
 from collections import namedtuple
@@ -83,7 +84,7 @@ sonifyTextInfo: Any = None # Due to import error we set this value from __init__
 from .constants import *
 from . beeper import *
 from . import utils
-from ..utils import ensure_mono
+from ..utils import decodeSoundToFloat, ensure_mono, resolveSoundsRelPath
 from .editor import EditTextDialog
 from .paragraph import Paragraph, NotFoundError, ScriptError, textInfoRange, pump, retry, getFocusTextInfo, getFocusParagraph
 import operator
@@ -284,7 +285,7 @@ class QJImmutable:
 @functools.total_ordering
 class QJAttribute(QJImmutable):
     attribute: ParagraphAttribute
-    value: any
+    value: Any
 
     def __init__(
         self,
@@ -336,7 +337,7 @@ class QJAttribute(QJImmutable):
             raise Exception("Impossible!")
 
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'attribute': self.attribute.value,
             'value': self.value.name if self.attribute == ParagraphAttribute.ROLE else self.value,
@@ -344,7 +345,7 @@ class QJAttribute(QJImmutable):
         }
 
 
-    def asString(self):
+    def asString(self) -> str:
         if self.attribute == ParagraphAttribute.ROLE:
             value = self.value.name
         else:
@@ -506,7 +507,7 @@ class QJBookmark(QJImmutable):
     name: str
     pattern: str
     patternMatch: PatternMatch
-    attributes: Tuple[QJAttributeMatch]
+    attributes: Tuple[QJAttributeMatch, ...]
     message: str
     offset: int
     snippet: str
@@ -518,7 +519,7 @@ class QJBookmark(QJImmutable):
     wavFileVolume: int
     uuid: str
 
-    def __init__(self, d):
+    def __init__(self, d: dict[str, Any]) -> None:
         object.__setattr__(self, 'enabled', d['enabled'])
         object.__setattr__(self, 'category', BookmarkCategory(d['category']))
         object.__setattr__(self, 'name', d['name'])
@@ -535,12 +536,14 @@ class QJBookmark(QJImmutable):
         bytecode = None
         scriptFunc = None
         if not self.isSnippetEmpty():
-            execLocals = {}
+            execLocals: dict[str, Any] = {}
             try:
                 compiled = compile(wrapPythonCode(self.snippet), "<bookmarkScript>", 'exec', ast.PyCF_ONLY_AST)
                 _validate_script_ast(compiled)
                 ast.increment_lineno(compiled, -1)
-                bytecode = compile(compiled, "<bookmarkScript>", 'exec', dont_inherit=True)
+                bytecode = compile(  # type: ignore[call-overload]  # an AST is a valid source; typeshed's overloads only name str/bytes
+                    compiled, "<bookmarkScript>", 'exec', flags=0, dont_inherit=True
+                )
                 exec(bytecode, execGlobals, execLocals)
                 scriptFunc = execLocals['quickJumpScript']
                 #bytecode = compile(wrapPythonCode(self.snippet), "<bookmarkScript>", "exec")
@@ -606,7 +609,7 @@ class QJSite(QJImmutable):
     focusMode: FocusMode
     liveRegionMode: LiveRegionMode
     debugBeepMode: DebugBeepMode
-    bookmarks: Tuple[QJBookmark]
+    bookmarks: Tuple[QJBookmark, ...]
     autoClickOnFocus: bool
     autoClickCategory: BookmarkCategory
     autoClickOnFocusDelay: int
@@ -622,7 +625,7 @@ class QJSite(QJImmutable):
     description: str
     version: str
 
-    def __init__(self, d):
+    def __init__(self, d: dict[str, Any]) -> None:
         super().__init__()
         self.domain= d['domain']
         self.urlMatch = URLMatch(d['urlMatch'])
@@ -697,9 +700,9 @@ class QJSite(QJImmutable):
         return QJSite(d)
 
 class QJConfig(QJImmutable):
-    sites: Tuple[QJSite]
+    sites: Tuple[QJSite, ...]
 
-    def __init__(self, d):
+    def __init__(self, d: dict[str, Any]) -> None:
         super().__init__()
         self.sites= tuple([
             QJSite(item)
@@ -951,7 +954,7 @@ def new_event_gainFocus(self: Any, obj: Any, nextHandler: Any) -> Any:
     return original_event_gainFocus(self, obj, nextHandler)
 
 originalReportLiveRegion: Any = None
-@ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_wchar_p, ctypes.c_wchar_p)
+@ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_wchar_p, ctypes.c_wchar_p)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
 def newReportLiveRegion(text: str, politeness: str) -> Any:
     # We need to figure out current URL, however this can only be done from the main thread.
     # And this callback is not running in the main thread.
@@ -1098,7 +1101,7 @@ def playBiwInThread(bookmark: Any = None, earcon: Any = None, volume: Any = None
             volume = bookmark.wavFileVolume if bookmark is not None else 100
         volume = 1.0 * volume
         storedPath = earcon or bookmark.builtInWavFile
-        absPath = utils.resolveSoundsRelPath(storedPath) or os.path.join(
+        absPath = resolveSoundsRelPath(storedPath) or os.path.join(
             utils.getSoundsPath(),
             storedPath,
         )
@@ -1112,7 +1115,7 @@ def playBiwInThread(bookmark: Any = None, earcon: Any = None, volume: Any = None
         if cached_data:
             buf, nchannels, framerate, sampwidth = cached_data
         else:
-            decoded = utils.decodeSoundToFloat(absPath)
+            decoded = decodeSoundToFloat(absPath)
             if decoded is None:
                 log.warning(f"BrowserNav: could not decode the sound '{absPath}'")
                 return

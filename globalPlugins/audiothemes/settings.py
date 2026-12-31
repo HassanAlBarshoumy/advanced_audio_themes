@@ -3,6 +3,7 @@
 
 # This file is covered by the GNU General Public License.
 
+from __future__ import annotations
 import wx
 import os
 import json
@@ -73,7 +74,7 @@ def _pick_preview_file(theme_dir: str) -> Any:
     if not files:
         return None
 
-    def _sort_key(name):
+    def _sort_key(name: str) -> tuple[int, str]:
         ext = os.path.splitext(name)[1].lower().lstrip('.')
         return (_PREVIEW_EXT_PRIORITY.get(ext, 99), name.lower())
 
@@ -113,7 +114,7 @@ def _play_preview_audio(path: str) -> None:
         logging.getLogger("audiothemes").error(f"AudioThemes Error: {e}", exc_info=True)
 
 
-_AccessibleBase = getattr(wx, "Accessible", None)
+_AccessibleBase: Any = getattr(wx, "Accessible", None)
 
 if _AccessibleBase is not None:
 
@@ -142,7 +143,7 @@ if _AccessibleBase is not None:
 
 else:
     # wxWidgets built without USE_ACCESSIBILITY: keep the raw numeric value.
-    _FormattedSliderAccessible = None
+    _FormattedSliderAccessible = None  # type: ignore[misc,assignment]  # the class is defined only when wx has it
 
 
 def _announce_slider_value(slider: Any, formatter: Any) -> None:
@@ -781,7 +782,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             style=wx.ICON_INFORMATION
         )
 
-    def onReportMissingSounds(self, event):
+    def onReportMissingSounds(self, event: wx.CommandEvent) -> None:
         try:
             from .handler import AudioThemesHandler, role_int_to_name, theme_roles, SpecialProps, STATE_OFFSET
             from .handler import state_int_to_name
@@ -3138,7 +3139,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             lst.InsertItem(i, r_label)
             if r_name in current:
                 lst.CheckItem(i, True)
-        def _toggle_all(state):
+        def _toggle_all(state: bool) -> None:
             for j in range(lst.GetItemCount()):
                 lst.CheckItem(j, state)
         btnSizer = wx.BoxSizer(wx.HORIZONTAL)
@@ -3596,7 +3597,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         finally:
             dlg.Destroy()
 
-    def onRemove(self, event):
+    def onRemove(self, event: wx.CommandEvent) -> None:
         theme = self.selected_theme
         if theme is None:
             wx.MessageBox(_("No theme selected"), _("Remove Audio Theme"), style=wx.ICON_WARNING)
@@ -3623,7 +3624,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 audiotheme_changed.notify()
             self._maintain_state()
 
-    def onAdd(self, event):
+    def onAdd(self, event: wx.CommandEvent) -> None:
         dlg = wx.Dialog(self, title=_("Add Audio Theme"))
         outer = wx.BoxSizer(wx.VERTICAL)
         
@@ -3643,7 +3644,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         dlg.Fit()
         dlg.CentreOnParent()
         
-        def onZip(evt):
+        def onZip(evt: wx.CommandEvent) -> None:
             fd = wx.FileDialog(
                 self,
                 # Translators: the title of a file dialog to browse to an audio theme package
@@ -3657,7 +3658,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             fd.Destroy()
             dlg.EndModal(wx.ID_OK)
         
-        def onFolder(evt):
+        def onFolder(evt: wx.CommandEvent) -> None:
             dd = wx.DirDialog(
                 self,
                 # Translators: the title of a folder dialog to browse to an audio theme folder

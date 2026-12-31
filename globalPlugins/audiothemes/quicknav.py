@@ -186,7 +186,7 @@ class BrowseModeQuickNavInterceptor:
             if current_script == self._patched_script_ref:
                 BrowseModeTreeInterceptor._quickNavScript = self.orig_quick_nav_script
 
-    def _check_and_play_nav(self, itemType: str, new_selection=None) -> bool:
+    def _check_and_play_nav(self, itemType: str, new_selection: Any = None) -> bool:
         played = False
         
         # 1. First check Audio Themes

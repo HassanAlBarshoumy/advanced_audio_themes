@@ -245,7 +245,7 @@ class Worker(Thread):
     def run(self) -> None:
         try:
             THREAD_PRIORITY_NORMAL = 0
-            ctypes.windll.kernel32.SetThreadPriority(ctypes.windll.kernel32.GetCurrentThread(), THREAD_PRIORITY_NORMAL)
+            ctypes.windll.kernel32.SetThreadPriority(ctypes.windll.kernel32.GetCurrentThread(), THREAD_PRIORITY_NORMAL)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
         except Exception as e:
             log.error(f"AudioThemes Error: {e}", exc_info=True)
         while True:

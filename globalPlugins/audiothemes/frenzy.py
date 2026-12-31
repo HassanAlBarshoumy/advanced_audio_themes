@@ -5,7 +5,6 @@
 # Special thanks: Ahmed Sami
 # This file is covered by the GNU General Public License.
 
-from array import array
 try:
     import audioop
     _HAS_AUDIOOP = True
@@ -32,6 +31,12 @@ from . import utils
 from .commands import *
 
 from .commands import PpSynchronousCommand
+
+# ``from .utils import *`` / ``from .commands import *`` both bind ``array`` to
+# the module (they each do ``import array``), which used to leave ``array(...)``
+# below calling a module. The class is imported under a private name that the
+# star imports cannot overwrite.
+from array import array as _array  # noqa: E402
 from controlTypes import OutputReason
 from config.configFlags import ReportLineIndentation
 
@@ -419,10 +424,10 @@ def apply_ducking_to_pcm(pcm_bytes: Any, df: Any, sample_width: Any=2) -> Any:
     if _HAS_AUDIOOP and sample_width != 1:
         return audioop.mul(pcm_bytes, sample_width, df)
     if sample_width == 2:
-        arr = array('h', (int(x * df) for x in array('h', pcm_bytes)))
+        arr = _array('h', (int(x * df) for x in _array('h', pcm_bytes)))
         return arr.tobytes()
     elif sample_width == 1:
-        arr = array('b')
+        arr = _array('b')
         arr.frombytes(pcm_bytes)
         for i in range(len(arr)):
             val = int((arr[i] - 128) * df)
@@ -443,7 +448,7 @@ def apply_ducking_to_pcm(pcm_bytes: Any, df: Any, sample_width: Any=2) -> Any:
             result[offset + 2] = (sample >> 16) & 0xFF
         return bytes(result)
     elif sample_width == 4:
-        arr = array('i')
+        arr = _array('i')
         arr.frombytes(pcm_bytes)
         for i in range(len(arr)):
             arr[i] = int(arr[i] * df)
