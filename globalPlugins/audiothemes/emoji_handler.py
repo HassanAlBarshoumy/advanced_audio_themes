@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 import json
 import re
+from typing import Any
+
 import config
 from functools import lru_cache
 from .handler import SpecialProps
@@ -46,10 +50,10 @@ _DEFAULT_EMOJI_CONFIG = {
     "emoji_custom_descriptions": "{}",
 }
 
-_cached_emoji_config = dict(_DEFAULT_EMOJI_CONFIG)
-_cached_json_configs = {}
+_cached_emoji_config: dict[str, Any] = dict(_DEFAULT_EMOJI_CONFIG)
+_cached_json_configs: dict[str, Any] = {}
 
-def refreshCachedConfig():
+def refreshCachedConfig() -> None:
     global _cached_emoji_config, _cached_json_configs
     _cached_emoji_config = dict(_DEFAULT_EMOJI_CONFIG)
     ac = config.conf["audiothemes"]
@@ -206,7 +210,7 @@ FLAGS_REGIONAL_INDICATOR = re.compile(
 
 
 @lru_cache(maxsize=512)
-def _get_emoji_category(emoji_str):
+def _get_emoji_category(emoji_str: str) -> int:
     """Get category for an emoji using CLDR data first, then fallback to range-based detection."""
     cat = emoji_cldr_data.get_emoji_category(emoji_str)
     if cat is not None:
@@ -238,7 +242,7 @@ _CATEGORY_CONFIG_KEYS = {
     EMOJI_CATEGORY_FLAGS: "emoji_cat_flags",
 }
 
-def _fallback_category(emoji_str):
+def _fallback_category(emoji_str: str) -> int:
     """Fallback category detection for emoji not in CLDR data."""
     if FLAGS_REGIONAL_INDICATOR.match(emoji_str):
         return EMOJI_CATEGORY_FLAGS
@@ -252,9 +256,9 @@ def _fallback_category(emoji_str):
     return EMOJI_CATEGORY_SMILEYS
 
 
-_cldr_index = None
+_cldr_index: dict[str, list[Any]] | None = None
 
-def _ensure_cldr_index():
+def _ensure_cldr_index() -> None:
     global _cldr_index
     if _cldr_index is not None:
         return
@@ -268,7 +272,7 @@ def _ensure_cldr_index():
         lst.sort(key=len, reverse=True)
 
 _has_cldr_data = None
-def find_emojis(text):
+def find_emojis(text: str) -> list[tuple[str, int, int, int]]:
     global _has_cldr_data
     matches = []
     for m in _emoji_re.finditer(text):
@@ -311,35 +315,35 @@ def find_emojis(text):
 
 
 
-def is_emoji_enabled():
+def is_emoji_enabled() -> bool:
     return _cached_emoji_config["emoji_enabled"]
 
 
-def is_emoji_sound_enabled():
+def is_emoji_sound_enabled() -> bool:
     return _cached_emoji_config["emoji_sound"]
 
 
-def is_emoji_prefix_enabled():
+def is_emoji_prefix_enabled() -> bool:
     return _cached_emoji_config["emoji_prefix"]
 
 
-def get_emoji_prefix_text():
+def get_emoji_prefix_text() -> Any:
     return _cached_emoji_config["emoji_prefix_text"]
 
 
-def get_emoji_suffix_text():
+def get_emoji_suffix_text() -> Any:
     return _cached_emoji_config["emoji_suffix_text"]
 
 
-def get_emoji_volume():
+def get_emoji_volume() -> Any:
     return _cached_emoji_config["emoji_volume"]
 
 
-def get_emoji_position():
+def get_emoji_position() -> Any:
     return _cached_emoji_config["emoji_position"]
 
 
-def get_emoji_sound_position():
+def get_emoji_sound_position() -> Any:
     return _cached_emoji_config["emoji_sound_position"]
 
 
@@ -362,17 +366,17 @@ def get_special_prop_for_category(cat):
     return CATEGORY_TO_PROP.get(cat, SpecialProps.emoji)
 
 
-def get_emoji_sound_repeat():
+def get_emoji_sound_repeat() -> Any:
     return _cached_emoji_config["emoji_sound_repeat"]
 
 
-def get_emoji_prefix_repeat():
+def get_emoji_prefix_repeat() -> Any:
     return _cached_emoji_config["emoji_prefix_repeat"]
 
 
 
 
-def _get_json_config(key, default="{}"):
+def _get_json_config(key: str, default: str = "{}") -> Any:
     result = _cached_json_configs.get(key)
     if result is not None:
         return result
@@ -405,24 +409,24 @@ def get_emoji_sound_position_for_category(cat):
     return val if val is not None else get_emoji_sound_position()
 
 
-def get_emoji_delay_before():
+def get_emoji_delay_before() -> Any:
     return _cached_emoji_config["emoji_delay_before"]
 
 
-def get_emoji_delay_after():
+def get_emoji_delay_after() -> Any:
     return _cached_emoji_config["emoji_delay_after"]
 
 
-def is_emoji_suppress_role_sound():
+def is_emoji_suppress_role_sound() -> bool:
     return _cached_emoji_config["emoji_suppress_role_sound"]
 
 
-def is_emoji_blacklisted(emoji_char):
+def is_emoji_blacklisted(emoji_char: str) -> bool:
     raw = _cached_emoji_config["emoji_blacklist"]
     return emoji_char in raw
 
 
-def get_emoji_custom_description(emoji_char):
+def get_emoji_custom_description(emoji_char: str) -> str | None:
     descs = _get_json_config("emoji_custom_descriptions")
     return descs.get(emoji_char)
 
