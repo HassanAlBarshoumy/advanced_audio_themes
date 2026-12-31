@@ -4,6 +4,8 @@
 #This file is covered by the GNU General Public License.
 #See the file COPYING.txt for more details.
 
+from __future__ import annotations
+
 import api
 import array
 import config
@@ -14,6 +16,7 @@ import os
 import queue
 import time
 from queue import Queue
+from typing import Any
 from logHandler import log
 import speech
 import speech.commands
@@ -22,21 +25,21 @@ from threading import Thread
 
 debug = False
 # Debug logging removed: no hardcoded paths in production builds.
-def mylog(s):
+def mylog(s: str) -> None:
     if debug:
         log.debug(str(s))
 
-def myAssert(condition):
+def myAssert(condition: bool) -> None:
     if not condition:
         raise RuntimeError("Assertion failed")
 
 _cached_output_mode = "stereo"
 
-def _set_cached_output_mode(mode):
+def _set_cached_output_mode(mode: str) -> None:
     global _cached_output_mode
     _cached_output_mode = mode
 
-def ensure_mono(audio_bytes, channels, sample_rate):
+def ensure_mono(audio_bytes: bytes, channels: int, sample_rate: int) -> bytes:
 	if channels != 2:
 		return audio_bytes
 	if _cached_output_mode != "mono":
@@ -60,7 +63,7 @@ _drop_report_last = 0.0
 _drop_report_count = 0
 
 
-def report_dropped_task(pool_name, func, tasks):
+def report_dropped_task(pool_name: str, func: Any, tasks: Any) -> None:
     """Report a sound task that had to be dropped because a worker queue was full.
 
     pool_name: human readable name of the queue (shown in the log).
@@ -111,7 +114,7 @@ def report_dropped_task(pool_name, func, tasks):
 # profile so the value persists regardless of active profiles.
 
 
-def write_config_to_base(section, key, value):
+def write_config_to_base(section: str, key: str, value: Any) -> bool:
     """Persist *value* under *key* in *section* of the base nvda.ini config.
 
     The base profile is config.conf.profiles[0]; NVDA always writes it back to
@@ -165,7 +168,7 @@ _first_say_all_seen = 0.0
 _last_non_sayall_speech = 0.0
 
 
-def note_say_all_speech(reason=None):
+def note_say_all_speech(reason: str | None = None) -> None:
     """Remember that NVDA just produced speech driven by a Say All."""
     try:
         if reason is None:
@@ -183,7 +186,7 @@ def note_say_all_speech(reason=None):
         log.debug("AudioThemes: swallowed Exception in utils.note_say_all_speech")
 
 
-def say_all_running():
+def say_all_running() -> bool:
     """True while a Say All is genuinely running.
 
     Same as SayAllHandler.isRunning(), but also expires if Say All has stopped
@@ -230,12 +233,12 @@ class Worker(Thread):
     Thread executing tasks from a given tasks queue.
     Exits cleanly when it receives the _WORKER_STOP sentinel.
     """
-    def __init__(self, tasks):
+    def __init__(self, tasks: Any) -> None:
         Thread.__init__(self)
         self.tasks = tasks
         self.daemon = True
         self.is_busy = False
-        self.task_start_time = 0
+        self.task_start_time: float = 0
         self.start()
 
     def run(self):
@@ -277,9 +280,9 @@ class ThreadPool:
     * shutdown() sends a stop sentinel to every worker so they exit cleanly
       when the add-on is unloaded.
     """
-    def __init__(self, num_threads):
+    def __init__(self, num_threads: int) -> None:
         # Professional bounded queue: Drop incoming tasks rather than freezing RAM or Main Thread
-        self.tasks = Queue(maxsize=30)
+        self.tasks: Queue[Any] = Queue(maxsize=30)
         self._num_threads = num_threads
         self._workers = []
         self._last_watchdog_time = 0.0
@@ -287,7 +290,7 @@ class ThreadPool:
             w = Worker(self.tasks)
             self._workers.append(w)
 
-    def _check_and_respawn_workers(self):
+    def _check_and_respawn_workers(self) -> None:
         """Watchdog: Detect dead workers only.
         
         Stuck threads (busy >10s) are no longer auto-respawned, since
@@ -302,7 +305,7 @@ class ThreadPool:
             elif w.is_busy and (current_time - w.task_start_time) > 10.0:
                 log.warning(f"ThreadPool: Worker {i} busy >10s (may be stuck). Waiting for recovery.")
                 
-    def add_task(self, func, *args, **kargs):
+    def add_task(self, func: Any, *args: Any, **kargs: Any) -> bool:
         """Enqueue a task.  Returns immediately; never blocks the caller."""
         # Throttled watchdog: only check workers every 5 seconds
         now = time.monotonic()
@@ -320,16 +323,16 @@ class ThreadPool:
             report_dropped_task("AudioThemes ThreadPool", func, self.tasks)
             return False
 
-    def map(self, func, args_list):
+    def map(self, func: Any, args_list: Any) -> None:
         """Enqueue one task per element in args_list."""
         for args in args_list:
             self.add_task(func, args)
 
-    def wait_completion(self):
+    def wait_completion(self) -> None:
         """Block until all currently-queued tasks finish."""
         self.tasks.join()
 
-    def shutdown(self, wait=True):
+    def shutdown(self, wait: bool = True) -> None:
         """Signal every worker to exit.  Call from addon.terminate()."""
         for _ in self._workers:
             try:
@@ -342,7 +345,7 @@ class ThreadPool:
         else:
             self._workers.clear()
 
-    def restart(self):
+    def restart(self) -> None:
         """Respawn workers if they were cleared."""
         if not self._workers:
             for _ in range(self._num_threads):
@@ -350,7 +353,7 @@ class ThreadPool:
                 self._workers.append(w)
 
 _threadPool = None
-def _get_threadPool():
+def _get_threadPool() -> Any:
     global _threadPool
     if _threadPool is None:
         _threadPool = ThreadPool(1)
@@ -358,16 +361,16 @@ def _get_threadPool():
 
 class _ThreadPoolProxy:
     """Lazy proxy that creates the real ThreadPool on first attribute access."""
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         return getattr(_get_threadPool(), name)
 
 threadPool = _ThreadPoolProxy()
 
 phoneticPunctuationConfigKey = "phoneticpunctuation"
-_pp_config_cache = {}
+_pp_config_cache: dict[str, Any] = {}
 _pp_config_lock = threading.Lock()
 
-def refreshPpConfigCache():
+def refreshPpConfigCache() -> None:
     global _pp_config_cache
     try:
         section = config.conf.get(phoneticPunctuationConfigKey, {})
@@ -377,7 +380,7 @@ def refreshPpConfigCache():
     with _pp_config_lock:
         _pp_config_cache = new_cache
 
-def getConfig(key):
+def getConfig(key: str) -> Any:
 	# Lock-free fast path: _pp_config_cache is an atomic reference swap (GIL-safe).
 	cache = _pp_config_cache
 	try:
@@ -398,7 +401,7 @@ def getConfig(key):
 		_pp_config_cache[key] = val
 	return val
 
-def setConfig(key, value):
+def setConfig(key: str, value: Any) -> None:
 	try:
 		config.conf[phoneticPunctuationConfigKey][key] = value
 	except KeyError:
@@ -410,7 +413,7 @@ def setConfig(key, value):
 	with _pp_config_lock:
 		_pp_config_cache[key] = value
 
-def initConfiguration():
+def initConfiguration() -> None:
     confspec = {
         "enabled" : "boolean( default=False)",
         "rules" : "string( default='')",
@@ -425,7 +428,7 @@ _sounds_path_cache = os.path.join(
     "sounds"
 )
 
-def getSoundsPath():
+def getSoundsPath() -> str:
     return _sounds_path_cache
 
 # The browser navigation sounds live in a sub folder of the built-in sounds.
@@ -436,13 +439,13 @@ def getSoundsPath():
 # saved rules keep working and nothing is duplicated inside the package.
 _browsernav_sounds_path_cache = os.path.join(_sounds_path_cache, "browsernav")
 
-def getBrowsernavSoundsPath():
+def getBrowsernavSoundsPath() -> str:
     return _browsernav_sounds_path_cache
 
-def _soundsSearchPaths():
+def _soundsSearchPaths() -> tuple[str, str]:
     return (_sounds_path_cache, _browsernav_sounds_path_cache)
 
-def resolveSoundsCategoryPath(category):
+def resolveSoundsCategoryPath(category: str) -> str | None:
     """Return the folder that holds the wave files of a built-in sound category.
 
     The main sounds folder wins; the browser navigation sounds folder is used as
@@ -468,7 +471,7 @@ def resolveSoundsCategoryPath(category):
                 return candidatePath
     return fallbackPath
 
-def resolveSoundsRelPath(relPath):
+def resolveSoundsRelPath(relPath: str) -> str | None:
     """Return the full path of a stored built-in wave file, or None if missing."""
     if not relPath:
         return None
@@ -483,10 +486,10 @@ def resolveSoundsRelPath(relPath):
     return None
 
 _cached_blacklist_string = None
-_cached_blacklist_set = set()
+_cached_blacklist_set: set[Any] = set()
 _blacklist_lock = threading.Lock()
 
-def isAppBlacklisted():
+def isAppBlacklisted() -> bool:
     global _cached_blacklist_string, _cached_blacklist_set
     try:
         handler = _handler_ref
@@ -516,18 +519,18 @@ def isAppBlacklisted():
 
 _pp_enabled_result = None
 
-def isPhoneticPunctuationEnabled():
+def isPhoneticPunctuationEnabled() -> bool:
     global _pp_enabled_result
     if _pp_enabled_result is not None:
         return _pp_enabled_result
     _pp_enabled_result = not isAppBlacklisted() and getConfig("enabled")
     return _pp_enabled_result
 
-def _reset_pp_enabled_cache():
+def _reset_pp_enabled_cache() -> None:
     global _pp_enabled_result
     _pp_enabled_result = None
 
-def isURLResolutionAvailable():
+def isURLResolutionAvailable() -> bool:
     try:
         hasattr(api, "getCurrentURL")
         return True
@@ -535,9 +538,9 @@ def isURLResolutionAvailable():
         return False
 
 _last_url = ""
-_last_url_time = 0
+_last_url_time: float = 0
 _URL_CACHE_TTL = 0.5
-def getCurrentURLSafe():
+def getCurrentURLSafe() -> str:
     global _last_url, _last_url_time
     now = time.time()
     if now - _last_url_time > _URL_CACHE_TTL:
@@ -548,7 +551,7 @@ def getCurrentURLSafe():
         _last_url_time = now
     return _last_url
 
-def getCurrentContext(fetch_url=False):
+def getCurrentContext(fetch_url: bool = False) -> tuple[str, str, str | None]:
     try:
         handler = _handler_ref
         appName = getattr(handler, '_current_app_name', "")
@@ -564,15 +567,15 @@ def getCurrentContext(fetch_url=False):
 # Cached handler reference set by __init__ to avoid import issues on worker threads.
 _handler_ref = None
 
-def _set_handler_ref(handler):
+def _set_handler_ref(handler: Any) -> None:
     global _handler_ref
     _handler_ref = handler
 
 _suppressed_categories_json = ""
-_suppressed_categories_dict = {}
+_suppressed_categories_dict: dict[str, Any] = {}
 _suppressed_categories_lock = threading.Lock()
 
-def _load_suppressed_categories():
+def _load_suppressed_categories() -> None:
     global _suppressed_categories_json, _suppressed_categories_dict
     try:
         handler = _handler_ref
@@ -593,7 +596,7 @@ def _load_suppressed_categories():
 
 _needs_window_title = False
 
-def refresh_needs_window_title():
+def refresh_needs_window_title() -> None:
     """Recompute whether any loaded rule uses a non-empty windowTitleRegex.
 
     The main thread must never call obj.name (blocking IAccessible COM) unless
@@ -634,12 +637,12 @@ def refresh_needs_window_title():
         found = False
     _needs_window_title = found
 
-def needs_window_title():
+def needs_window_title() -> bool:
     """True when at least one rule can consume the navigator window title."""
     return _needs_window_title
 
 
-def is_sound_suppressed(category):
+def is_sound_suppressed(category: str) -> bool:
     """Return True if the given sound category should be suppressed
     because the foreground app is in the disabled_apps list.
     """
@@ -661,7 +664,7 @@ def is_sound_suppressed(category):
     except Exception:
         return False
 
-def getProsodyClass(prosodyName):
+def getProsodyClass(prosodyName: str) -> Any:
     className = prosodyName
     className = className[0].upper() + className[1:] + 'Command'
     classClass = getattr(speech.commands, className)
