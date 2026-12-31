@@ -335,6 +335,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.storeThemeButton = wx.Button(themePanel, -1, _("Themes Store"))
         # Translators: label for a button to open the Theme Studio
         self.blenderThemeButton = wx.Button(themePanel, -1, _("Theme Studio"))
+        # Translators: label for a button that opens the optional sounds downloader
+        self.optionalPacksButton = wx.Button(themePanel, -1, _("Optional &sounds"))
         # Translators: label for a button to preview the selected theme
         self.previewThemeButton = wx.Button(themePanel, -1, _("P&review"))
         # Translators: label for a checkbox to toggle the 3D mode
@@ -372,6 +374,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 (self.addThemeButton, 1, wx.ALL, 5),
                 (self.previewThemeButton, 1, wx.ALL, 5),
                 (self.storeThemeButton, 1, wx.ALL, 5),
+                (self.optionalPacksButton, 1, wx.ALL, 5),
                 (self.blenderThemeButton, 1, wx.ALL, 5),
             ]
         )
@@ -635,6 +638,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.Bind(wx.EVT_BUTTON, self.onRemove, self.removeThemeButton)
         self.Bind(wx.EVT_BUTTON, self.onAdd, self.addThemeButton)
         self.Bind(wx.EVT_BUTTON, self.onStoreClicked, self.storeThemeButton)
+        self.Bind(wx.EVT_BUTTON, self.onOptionalPacksClicked, self.optionalPacksButton)
         self.Bind(wx.EVT_BUTTON, self.onBlenderTheme, self.blenderThemeButton)
         self.Bind(wx.EVT_BUTTON, self.onPreviewTheme, self.previewThemeButton)
         self.Bind(wx.EVT_BUTTON, self.onTelegram, self.telegramButton)
@@ -3575,6 +3579,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
             _("About Audio Theme"),
             style=wx.ICON_INFORMATION,
         )
+
+    def onOptionalPacksClicked(self, event: Any) -> None:
+        from .optional_packs_gui import OptionalPacksDialog
+        dlg = OptionalPacksDialog(self)
+        try:
+            dlg.ShowModal()
+        finally:
+            dlg.Destroy()
 
     def onStoreClicked(self, event: Any) -> None:
         from .studio.themes_store import ThemesStoreDialog

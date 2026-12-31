@@ -79,6 +79,7 @@ EXCLUDE_DIRS = {
 	"dist",
 	"htmlcov",
 	"node_modules",
+	"packs-src",
 	"scripts",
 	"tests",
 }

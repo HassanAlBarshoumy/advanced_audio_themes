@@ -508,6 +508,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 _("Open the Audio Theme Studio to create and edit themes")
             )
             tray.Bind(wx.EVT_MENU, self.on_studio_item_clicked, self._tray_studio_item)
+            self._tray_packs_item = menu.Append(
+                wx.ID_ANY,
+                _("Optional &sounds..."),
+                _("Download extra themes and sound packs")
+            )
+            tray.Bind(wx.EVT_MENU, self.on_packs_item_clicked, self._tray_packs_item)
             self._tray_toggle_item = menu.AppendCheckItem(
                 wx.ID_ANY,
                 _("Enable Audio Themes"),
@@ -519,12 +525,21 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             import logHandler
             logHandler.log.error("AudioThemes: Failed to add tray menu items", exc_info=True)
 
+    def on_packs_item_clicked(self, event: Any) -> None:
+        import gui
+        from .optional_packs_gui import OptionalPacksDialog
+        dlg = OptionalPacksDialog(gui.mainFrame)
+        try:
+            dlg.ShowModal()
+        finally:
+            dlg.Destroy()
+
     def _remove_tray_menu_items(self) -> Any:
         try:
             import gui
             tray = gui.mainFrame.sysTrayIcon
             if tray and tray.menu:
-                for attr in ("_tray_studio_item", "_tray_toggle_item"):
+                for attr in ("_tray_studio_item", "_tray_packs_item", "_tray_toggle_item"):
                     item = getattr(self, attr, None)
                     if item:
                         tray.menu.Remove(item)

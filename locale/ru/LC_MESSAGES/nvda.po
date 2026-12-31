@@ -4099,3 +4099,136 @@ msgstr ""
 
 msgid "This theme is no longer available in the store."
 msgstr ""
+
+msgid "%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
+msgstr ""
+
+msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
+msgstr ""
+
+msgid "%(quality)s: %(size)s on disk for every pack."
+msgstr ""
+
+msgid "%s percent"
+msgstr ""
+
+msgid "%s was removed."
+msgstr ""
+
+msgid "&Download"
+msgstr ""
+
+msgid "&Quality:"
+msgstr ""
+
+msgid "&Reinstall"
+msgstr ""
+
+msgid "&Replace with this quality"
+msgstr ""
+
+msgid "A second audio theme, by Hamza Abou Sleema."
+msgstr ""
+
+msgid "A second set of browser navigation sounds."
+msgstr ""
+
+msgid "Cancelled. Nothing was changed."
+msgstr ""
+
+msgid "Cancelling the download."
+msgstr ""
+
+msgid "Change the quality"
+msgstr ""
+
+msgid "Could not reach the download server. Check your internet connection and try again."
+msgstr ""
+
+msgid "Download extra themes and sound packs"
+msgstr ""
+
+msgid "Downloading %s."
+msgstr ""
+
+msgid "HAS Future theme"
+msgstr ""
+
+msgid "High quality"
+msgstr ""
+
+msgid "Installed."
+msgstr ""
+
+msgid "Installing..."
+msgstr ""
+
+msgid "Lossless, the same as the original"
+msgstr ""
+
+msgid "No optional sounds are available."
+msgstr ""
+
+msgid "Optional &sounds"
+msgstr ""
+
+msgid "Optional &sounds..."
+msgstr ""
+
+msgid "Optional sounds"
+msgstr ""
+
+msgid "Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are not downloaded yet. Selected quality: %(quality)s."
+msgstr ""
+
+msgid "Pan Chimes sounds"
+msgstr ""
+
+msgid "Quality"
+msgstr ""
+
+msgid "Ringtones"
+msgstr ""
+
+msgid "Space saving"
+msgstr ""
+
+msgid "The download address is not valid."
+msgstr ""
+
+msgid "The download is larger than the allowed size."
+msgstr ""
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr ""
+
+msgid "The downloaded pack could not be unpacked. Nothing was changed."
+msgstr ""
+
+msgid "This pack is in use, so it cannot be removed now."
+msgstr ""
+
+msgid "This pack is not available for download yet."
+msgstr ""
+
+msgid "Two ringtone sounds for the built-in sound picker."
+msgstr ""
+
+msgid "installed, %s, %s on disk"
+msgstr ""
+
+msgid "not downloaded, %s on disk when installed"
+msgstr ""
+
+msgid "unknown quality"
+msgstr ""
+
+msgid "unknown size"
+msgstr ""
+
+msgid "{size} kilobytes"
+msgstr ""
+
+msgid "{size} megabytes"
+msgstr ""
+

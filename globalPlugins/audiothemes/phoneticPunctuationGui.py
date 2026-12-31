@@ -722,15 +722,25 @@ class AudioRuleDialog(wx.Dialog):
             return []
 
     def getBuiltInWaveFiles(self) -> Any:
-        soundsPath = getSoundsPath()
+        # Every search root, so a downloaded pack appears in the picker next to
+        # the packaged ones.
         result = []
-        for dirName, _subdirList, fileList in os.walk(soundsPath, topdown=True):
-            relDirName = dirName[len(soundsPath):]
-            if len(relDirName) > 0 and relDirName[0] == "\\":
-                relDirName = relDirName[1:]
-            for fileName in fileList:
-                if fileName.lower().endswith(BUNDLED_SOUND_EXTENSIONS):
-                    result.append(os.path.join(relDirName, fileName))
+        seen = set()
+        for soundsPath in getSoundsSearchPaths():
+            if not os.path.isdir(soundsPath):
+                continue
+            for dirName, _subdirList, fileList in os.walk(soundsPath, topdown=True):
+                relDirName = dirName[len(soundsPath):]
+                if len(relDirName) > 0 and relDirName[0] == "\\":
+                    relDirName = relDirName[1:]
+                for fileName in fileList:
+                    if not fileName.lower().endswith(BUNDLED_SOUND_EXTENSIONS):
+                        continue
+                    rel = os.path.join(relDirName, fileName)
+                    if rel in seen:
+                        continue
+                    seen.add(rel)
+                    result.append(rel)
         return result
 
     def getBiw(self) -> Any:

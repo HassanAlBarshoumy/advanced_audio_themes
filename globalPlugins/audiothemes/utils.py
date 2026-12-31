@@ -11,6 +11,7 @@ import array
 import config
 import ctypes
 import fnmatch
+import globalVars
 import json
 import os
 import queue
@@ -439,6 +440,12 @@ def getSoundsPath() -> str:
 # saved rules keep working and nothing is duplicated inside the package.
 _browsernav_sounds_path_cache = os.path.join(_sounds_path_cache, "browsernav")
 
+# Packs downloaded from the pack manifest land here, in the NVDA configuration
+# folder, because an add-on update replaces the add-on folder and would take
+# them with it. The layout mirrors the packaged "sounds" folder, so a stored
+# relative path means the same thing in both places.
+PACKS_SOUNDS_DIR = os.path.join(globalVars.appArgs.configPath, "audio-themes-sounds")
+
 def getBrowsernavSoundsPath() -> str:
     return _browsernav_sounds_path_cache
 
@@ -450,8 +457,20 @@ def getBrowsernavSoundsPath() -> str:
 BUNDLED_SOUND_EXTENSIONS = (".ogg", ".wav", ".flac", ".mp3")
 
 
+def getSoundsSearchPaths() -> tuple[str, ...]:
+    """Every root a built-in sound can live in: packaged first, downloaded last."""
+    return _soundsSearchPaths()
+
 def _soundsSearchPaths() -> tuple[str, ...]:
-    return (_sounds_path_cache, _browsernav_sounds_path_cache)
+    # Bundled roots come first so a shipped pack always wins, exactly as
+    # before; the downloaded roots are only reached for a pack that is not
+    # shipped at all.
+    return (
+        _sounds_path_cache,
+        _browsernav_sounds_path_cache,
+        PACKS_SOUNDS_DIR,
+        os.path.join(PACKS_SOUNDS_DIR, "browsernav"),
+    )
 
 def resolveSoundsCategoryPath(category: str) -> str | None:
     """Return the folder that holds the wave files of a built-in sound category.

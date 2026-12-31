@@ -4132,3 +4132,136 @@ msgstr "حزمة الثيم أكبر من الحجم المسموح به."
 
 msgid "This theme is no longer available in the store."
 msgstr "هذا الثيم لم يعد متوفرًا في المتجر."
+
+msgid "%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
+msgstr "%(name)s مثبتة بجودة %(old)s وواخدة %(oldsize)s على القرص. تنزيل %(new)s هيستبدلها وبياخد %(newsize)s على القرص. تكمل؟"
+
+msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
+msgstr "تم تثبيت %(name)s، بجودة %(quality)s، وواخدة %(size)s على القرص."
+
+msgid "%(quality)s: %(size)s on disk for every pack."
+msgstr "%(quality)s: %(size)s على القرص لكل الحزم."
+
+msgid "%s percent"
+msgstr "%s في المية"
+
+msgid "%s was removed."
+msgstr "تم حذف %s."
+
+msgid "&Download"
+msgstr "&تنزيل"
+
+msgid "&Quality:"
+msgstr "ال&جودة:"
+
+msgid "&Reinstall"
+msgstr "إعادة التن&زيل"
+
+msgid "&Replace with this quality"
+msgstr "است&بدال بالجودة دي"
+
+msgid "A second audio theme, by Hamza Abou Sleema."
+msgstr "ثيم صوتي إضافي، من حمزة أبو سليمة."
+
+msgid "A second set of browser navigation sounds."
+msgstr "مجموعة إضافية من أصوات التنقل في المتصفح."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "تم الإلغاء. مفيش حاجة اتغيرت."
+
+msgid "Cancelling the download."
+msgstr "بيتم إلغاء التنزيل."
+
+msgid "Change the quality"
+msgstr "تغيير الجودة"
+
+msgid "Could not reach the download server. Check your internet connection and try again."
+msgstr "مش قادر أوصل لسيرفر التنزيل. اتأكد من اتصال الإنترنت وحاول تاني."
+
+msgid "Download extra themes and sound packs"
+msgstr "تنزيل ثيمات وحزم أصوات إضافية"
+
+msgid "Downloading %s."
+msgstr "بيتم تنزيل %s."
+
+msgid "HAS Future theme"
+msgstr "ثيم HAS Future"
+
+msgid "High quality"
+msgstr "جودة عالية"
+
+msgid "Installed."
+msgstr "تم التثبيت."
+
+msgid "Installing..."
+msgstr "بيتم التثبيت..."
+
+msgid "Lossless, the same as the original"
+msgstr "بدون فقد، نفس الأصل بالحرف"
+
+msgid "No optional sounds are available."
+msgstr "مفيش أصوات اختيارية متاحة."
+
+msgid "Optional &sounds"
+msgstr "أ&صوات اختيارية"
+
+msgid "Optional &sounds..."
+msgstr "أ&صوات اختيارية..."
+
+msgid "Optional sounds"
+msgstr "أصوات اختيارية"
+
+msgid "Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are not downloaded yet. Selected quality: %(quality)s."
+msgstr "أصوات اختيارية. فيه %(count)s حزم للتنزيل، منهم %(missing)s لسه ما اتنزّلوش. الجودة المختارة: %(quality)s."
+
+msgid "Pan Chimes sounds"
+msgstr "أصوات Pan Chimes"
+
+msgid "Quality"
+msgstr "الجودة"
+
+msgid "Ringtones"
+msgstr "نغمات الرنين"
+
+msgid "Space saving"
+msgstr "موفّرة للمساحة"
+
+msgid "The download address is not valid."
+msgstr "عنوان التنزيل مش صالح."
+
+msgid "The download is larger than the allowed size."
+msgstr "حجم التنزيل أكبر من الحد المسموح."
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "الملف اللي اتنزّل تالف. مفيش حاجة اتغيرت، حاول تاني."
+
+msgid "The downloaded pack could not be unpacked. Nothing was changed."
+msgstr "مش قادر أفك الحزمة اللي اتنزّلت. مفيش حاجة اتغيرت."
+
+msgid "This pack is in use, so it cannot be removed now."
+msgstr "الحزمة دي مستخدمة دلوقتي، فمينفعش تتشال."
+
+msgid "This pack is not available for download yet."
+msgstr "الحزمة دي لسه مش متاحة للتنزيل."
+
+msgid "Two ringtone sounds for the built-in sound picker."
+msgstr "نغمتا رنين لقائمة الأصوات المدمجة."
+
+msgid "installed, %s, %s on disk"
+msgstr "مثبتة، %s، %s على القرص"
+
+msgid "not downloaded, %s on disk when installed"
+msgstr "مش متنزّلة، %s على القرص بعد التثبيت"
+
+msgid "unknown quality"
+msgstr "جودة غير معروفة"
+
+msgid "unknown size"
+msgstr "حجم غير معروف"
+
+msgid "{size} kilobytes"
+msgstr "{size} كيلوبايت"
+
+msgid "{size} megabytes"
+msgstr "{size} ميجابايت"
+
