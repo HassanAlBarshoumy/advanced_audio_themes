@@ -1,10 +1,15 @@
+from __future__ import annotations
+
+import array
 import ctypes
 import os
-import array
+from typing import Any
+
 from logHandler import log
 
 _X64_DIR = os.path.join(os.path.dirname(__file__), "lib", "x64")
 
+_flac: ctypes.CDLL | None
 try:
     _flac = ctypes.CDLL(os.path.join(_X64_DIR, "libFLAC.dll"))
 except Exception as e:
@@ -54,11 +59,11 @@ if _flac is not None:
 
 
 class _WriteContext:
-	def __init__(self):
-		self.all_pcm = array.array('i')
-		self.channels = 0
-		self.bits_per_sample = 0
-		self.sample_rate = 0
+	def __init__(self) -> None:
+		self.all_pcm: array.array[int] = array.array('i')
+		self.channels: int = 0
+		self.bits_per_sample: int = 0
+		self.sample_rate: int = 0
 
 
 WRITE_CALLBACK = ctypes.CFUNCTYPE(
@@ -78,7 +83,7 @@ ERROR_CALLBACK = ctypes.CFUNCTYPE(
 )
 
 
-def _make_write_callback(ctx):
+def _make_write_callback(ctx: _WriteContext) -> Any:
 	@WRITE_CALLBACK
 	def _write_cb(decoder, frame, buffer, client_data):
 		blocksize = _flac.FLAC__stream_decoder_get_blocksize(decoder)
@@ -98,21 +103,21 @@ def _make_write_callback(ctx):
 	return _write_cb
 
 
-def _make_metadata_callback(ctx):
+def _make_metadata_callback(ctx: _WriteContext) -> Any:
     @METADATA_CALLBACK
     def _metadata_cb(decoder, metadata, client_data):
         pass
     return _metadata_cb
 
 
-def _make_error_callback(ctx):
+def _make_error_callback(ctx: _WriteContext) -> Any:
     @ERROR_CALLBACK
     def _error_cb(decoder, status, client_data):
         pass
     return _error_cb
 
 
-def decode_flac_to_float(path):
+def decode_flac_to_float(path: str) -> tuple[array.array[float], int, int] | None:
     if _flac is None:
         log.error("FLAC decoder unavailable: libFLAC.dll failed to load")
         return None
