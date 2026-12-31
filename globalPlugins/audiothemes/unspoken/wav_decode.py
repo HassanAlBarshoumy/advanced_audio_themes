@@ -3,12 +3,17 @@
 # MS ADPCM (via ms_adpcm), A-law, and mu-law. Channel counts are normalized to
 # mono (1) or stereo (2). Unsupported formats return None so FFmpeg can try.
 
+from __future__ import annotations
+
 import struct
 from array import array
+
 from logHandler import log
 
 
-def _normalize_channels(float_samples, channels):
+def _normalize_channels(
+    float_samples: array[float], channels: int
+) -> tuple[array[float], int]:
     """Return (samples, channels) with channels normalized to 1 or 2."""
     if channels <= 1:
         return float_samples, 1
@@ -23,18 +28,18 @@ def _normalize_channels(float_samples, channels):
     return array('f', (s * inv for s in mono)), 1
 
 
-def _decode_pcm_8(frames):
+def _decode_pcm_8(frames: bytes) -> array[float]:
     return array('f', ((s - 128) / 128.0 for s in frames))
 
 
-def _decode_pcm_16(frames):
+def _decode_pcm_16(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~1]
     arr = array('h')
     arr.frombytes(frames)
     return array('f', (s / 32768.0 for s in arr))
 
 
-def _decode_pcm_24(frames):
+def _decode_pcm_24(frames: bytes) -> array[float]:
     count = len(frames) // 3
     out = array('f', [0.0]) * count
     for i in range(count):
@@ -49,28 +54,28 @@ def _decode_pcm_24(frames):
     return out
 
 
-def _decode_pcm_32(frames):
+def _decode_pcm_32(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~3]
     arr = array('i')
     arr.frombytes(frames)
     return array('f', (s / 2147483648.0 for s in arr))
 
 
-def _decode_float32(frames):
+def _decode_float32(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~3]
     arr = array('f')
     arr.frombytes(frames)
     return arr
 
 
-def _decode_float64(frames):
+def _decode_float64(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~7]
     arr = array('d')
     arr.frombytes(frames)
     return arr
 
 
-def _decode_alaw(frames):
+def _decode_alaw(frames: bytes) -> array[float]:
     out = array('f', [0.0]) * len(frames)
     for i, b in enumerate(frames):
         a = b ^ 0x55
@@ -86,7 +91,7 @@ def _decode_alaw(frames):
     return out
 
 
-def _decode_ulaw(frames):
+def _decode_ulaw(frames: bytes) -> array[float]:
     out = array('f', [0.0]) * len(frames)
     for i, b in enumerate(frames):
         c = (~b) & 0xFF
@@ -99,7 +104,9 @@ def _decode_ulaw(frames):
     return out
 
 
-def decode_wav_to_float(path):
+def decode_wav_to_float(
+    path: str,
+) -> tuple[array[float], int, int] | None:
     """Decode a WAV file to float32 PCM.
 
     Returns (float_array, sample_rate, channels) or None on failure.
