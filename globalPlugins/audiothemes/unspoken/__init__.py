@@ -2,6 +2,8 @@
 # By Bryan Smart (bryansmart@bryansmart.com) and Austin Hicks (camlorn38@gmail.com)
 # Updated to use Synthizer by Mason Armstrong (mason@masonasons.me)
 
+from __future__ import annotations
+
 import os
 import os.path
 import random
@@ -25,7 +27,7 @@ except ImportError as e:
 	log.error(f"Failed to load Steam Audio: {e}")
 	raise
 
-sounds = dict()  # For holding instances in RAM.
+sounds: dict[str, object] = dict()  # For holding instances in RAM.
 sounds_lock = threading.Lock()  # Protects `sounds` from concurrent access across threads.
 
 # Physical keyboard position map.
@@ -140,7 +142,9 @@ KEY_POS_MAP = \
 
 
 
-def pitch_shift(audio_data, pitch_factor):
+def pitch_shift(
+	audio_data: array[float], pitch_factor: float
+) -> array[float]:
 	if pitch_factor == 1.0 or pitch_factor <= 0:
 		return audio_data
 	old_len = len(audio_data)
@@ -152,7 +156,9 @@ def pitch_shift(audio_data, pitch_factor):
 	# Nearest neighbor interpolation for maximum performance in pure Python
 	return array('f', (audio_data[int(i * pitch_factor)] if int(i * pitch_factor) <= max_idx else audio_data[max_idx] for i in range(new_len)))
 
-def trim_silence_array(audio_data, threshold=0.01):
+def trim_silence_array(
+	audio_data: array[float], threshold: float = 0.01
+) -> array[float] | list[float]:
 	"""Trim silence from the start and end of a float PCM array."""
 	data_len = len(audio_data)
 	if data_len == 0:
@@ -177,13 +183,15 @@ def trim_silence_array(audio_data, threshold=0.01):
 	return audio_data[start:end]
 
 # taken from Stackoverflow. Don't ask.
-def clamp(my_value, min_value, max_value):
+def clamp(my_value: float, min_value: float, max_value: float) -> float:
 	return max(min(my_value, max_value), min_value)
 
 # All WavePlayers and Steam Audio are hardcoded to 44100 Hz. Decoders return the
 # file's native rate (e.g. 22050/48000/96000), which would otherwise play at the
 # wrong speed. Resample once to 44100 with linear interpolation.
-def resample_audio(float_samples, src_rate, dst_rate, channels):
+def resample_audio(
+	float_samples: array[float], src_rate: int, dst_rate: int, channels: int
+) -> array[float]:
 	if src_rate == dst_rate or not float_samples or channels < 1:
 		return float_samples
 	if src_rate <= 0 or dst_rate <= 0:
@@ -215,7 +223,7 @@ def resample_audio(float_samples, src_rate, dst_rate, channels):
 			out[out_f + c] = a + (b - a) * frac
 	return out
 
-def _limit_peak(float_samples):
+def _limit_peak(float_samples: array[float]) -> array[float]:
 	"""Scale a float buffer down when it goes past full scale.
 
 	The 16-bit conversion can only represent -1.0..1.0; anything beyond it used
@@ -234,15 +242,15 @@ def _limit_peak(float_samples):
 	# peaking above full scale means the factor is always below 1.0.
 	return array('f', [s / peak for s in float_samples])
 
-def floats_to_pcm_bytes(float_samples):
+def floats_to_pcm_bytes(float_samples: array[float]) -> bytes:
 	return array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in _limit_peak(float_samples))).tobytes()
 
-def _mono_to_stereo_bytes(mono_float_samples):
+def _mono_to_stereo_bytes(mono_float_samples: array[float]) -> bytes:
 	"""Duplicate mono float samples to interleaved stereo 16-bit bytes."""
 	samples = _limit_peak(mono_float_samples)
 	return array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in samples for _ in range(2))).tobytes()
 
-def _downmix_to_mono_bytes(stereo_bytes):
+def _downmix_to_mono_bytes(stereo_bytes: bytes) -> bytes:
 	"""Convert interleaved stereo 16-bit bytes to centered mono (L==R)."""
 	try:
 		arr = array('h')
@@ -254,7 +262,9 @@ def _downmix_to_mono_bytes(stereo_bytes):
 		return stereo_bytes
 	return array('h', (int((arr[i * 2] + arr[i * 2 + 1]) * 0.5) for i in range(n) for _ in range(2))).tobytes()
 
-def _apply_volume(float_samples, volume):
+def _apply_volume(
+	float_samples: array[float], volume: float
+) -> array[float]:
 	"""Multiply all samples by volume factor. Returns new array."""
 	if volume == 1.0:
 		return float_samples
@@ -293,7 +303,7 @@ unspoken_config_defaults = {
 	}
 
 
-def registerUnspokenConfigSpec():
+def registerUnspokenConfigSpec() -> None:
 	"""Publish the [unspoken] section spec to NVDA as early as possible.
 
 	NVDA's AggregatedSection remembers a section it could not find by caching the
@@ -317,7 +327,7 @@ def registerUnspokenConfigSpec():
 registerUnspokenConfigSpec()
 
 
-def _say_all_is_running():
+def _say_all_is_running() -> bool:
     """Say All really running (a crashed Say All no longer counts)."""
     try:
         from .. import utils as _at_utils
