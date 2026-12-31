@@ -1,10 +1,14 @@
+from __future__ import annotations
+
+import array
 import ctypes
 import os
-import array
+
 from logHandler import log
 
 _X64_DIR = os.path.join(os.path.dirname(__file__), "lib", "x64")
 
+_mpg123: ctypes.CDLL | None
 try:
     _mpg123 = ctypes.CDLL(os.path.join(_X64_DIR, "libmpg123-0.dll"))
 except Exception as e:
@@ -40,7 +44,7 @@ if _mpg123 is not None:
     _mpg123.mpg123_getformat.restype = ctypes.c_int
 
 
-def decode_mp3_to_float(path):
+def decode_mp3_to_float(path: str) -> tuple[array.array[float], int, int] | None:
     if _mpg123 is None:
         log.error("MP3 decoder unavailable: libmpg123-0.dll failed to load")
         return None
