@@ -7,7 +7,7 @@ Meaning: every build of this add-on happens on GitHub Actions only. Never build 
 - `build_addon.py` enforces this itself: it refuses to run unless `GITHUB_ACTIONS=true` (the environment GitHub sets inside every workflow job) and exits with code 2 plus a clear message otherwise. No local override flag was added on purpose.
 - To build: run it by hand — `Actions -> Build add-on -> Run workflow` on `master`, or `gh workflow run build.yml --ref master`. NOTHING builds automatically: a push to `master` and a pull request trigger NOTHING (no build, no release). This is deliberate (user rule).
 - To download the built package: `gh run download <run-id> -n advanced_audio_themes-<version>`.
-- There is NO build without a release: every manual run of `build.yml` on `master` builds and then creates or refreshes the GitHub Release `v<version>`, attaching the `.nvda-addon` and its `.sha256` (same run). An existing release for that version is refreshed in place. A run from any branch other than `master` is skipped by the job's `if`, so a package can never be produced without a release.
+- There is NO build without a release: every manual run of `build.yml` on `master` builds and then creates the GitHub Release `v<version>`, attaching the `.nvda-addon` and its `.sha256` (same run). A published version is NEVER rebuilt: when the release already carries the package, the run stops unless the fresh build is byte-identical, because NVDA's add-on store pins the SHA-256 of the file it accepted and a rebuild under the same tag breaks every install with "checksum failed". A changed package needs a new version, cut by `release.yml`. A run from any branch other than `master` is skipped by the job's `if`, so a package can never be produced without a release.
 - To release a NEW version: `gh workflow run release.yml` (bumps `manifest.ini` + `buildVars.py`, tags, builds, publishes) or push a `v<x.y>` tag. See `.github/workflows/release.yml`.
 - Never commit a built package: `.nvda-addon`, `.sha256`, `dist/`, `build/` stay untracked (`.gitignore`).
 - Do not write any new script whose purpose is to build locally.
@@ -35,7 +35,10 @@ All known issues fixed (rounds 1-83). No known remaining bugs. The released vers
 - The config spec in `handler.py` is the single source of truth for defaults; every runtime and GUI fallback must match it (Round 78).
 - Theme sounds DO play during Say All unless the user clears the option (Round 65).
 - Only the x64 native engines ship; `lib/x86` is deleted and explicitly excluded (Round 70).
-- The package is compressed with LZMA, and a GitHub build publishes or refreshes its release automatically (Round 73).
+- The package is compressed with LZMA, and a GitHub build publishes its release automatically; an already published package is never replaced (Round 73, Round 86).
+- `manifest.ini` carries the user-visible `changelog`: NVDA's add-on store shows it as "Changes for <version>", and the store submission JSON must repeat it byte for byte or the submission fails validation (Round 86).
+- `lastTestedNVDAVersion` must be a version that exists in the store's `nvdaAPIVersions.json`: the stable channel needs a non-experimental entry, the beta and dev channels may use an experimental one. Never declare a version that has not been released (Round 86).
+- The package never ships development files: no `tests/`, no `ruff.toml`, no tool caches, no `.po` sources, no markdown manuals (Round 86).
 - The say-all staleness window, the trimming-disabled effect players and the player self-repair are deliberate; do not "simplify" them (Round 60).
 
 <!-- gitnexus:start -->

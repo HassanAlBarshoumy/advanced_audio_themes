@@ -43,7 +43,7 @@ on:
         type: boolean
         default: false
       keep_tag:
-        description: "The tag already exists (a previous run failed): do not recreate it, just rebuild and refresh the release"
+        description: "The tag already exists but its release does not carry the package yet (a previous run failed before uploading): do not recreate the tag, just rebuild and attach the package"
         required: false
         type: boolean
         default: false
@@ -104,7 +104,7 @@ jobs:
           fi
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
             if [ "$KEEP_TAG" = "true" ]; then
-              echo "::warning::tag $TAG already exists and is kept; the release is rebuilt from master."
+              echo "::warning::tag $TAG already exists and is kept; the package is rebuilt from master and attached only if the release does not already publish one."
             else
               echo "::error::tag $TAG already exists. Choose another version, or re-run this workflow with 'keep_tag' enabled to rebuild that release."
               exit 1
@@ -206,6 +206,8 @@ jobs:
         run: |
           set -euo pipefail
           ls -l dist
+          FILENAME="$(basename "$(ls dist/*.nvda-addon | head -n 1)")"
+          LOCAL="sha256:$(sha256sum "dist/$FILENAME" | cut -d' ' -f1)"
           CREATE_ARGS=(--title "$TAG")
           if [ -n "$NOTES" ]; then
             CREATE_ARGS+=(--notes "$NOTES")
@@ -216,8 +218,24 @@ jobs:
             CREATE_ARGS+=(--prerelease)
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; refreshing its assets."
-            gh release upload "$TAG" dist/* --clobber
+            # The release already exists. Its assets belong to a published
+            # version, and NVDA's add-on store verifies the SHA-256 of the exact
+            # file it accepted: replacing the package under the same tag breaks
+            # every install. Only an identical file may pass, and it is not
+            # uploaded again. Never use --clobber here.
+            RELEASE_JSON="$(gh api "repos/$GH_REPO/releases/tags/$TAG")"
+            PUBLISHED="$(jq -r --arg name "$FILENAME" \
+              '[.assets[] | select(.name == $name) | .digest // ""] | first // ""' <<<"$RELEASE_JSON")"
+            if [ "$PUBLISHED" = "$LOCAL" ]; then
+              echo "Release $TAG already carries $FILENAME with the same SHA-256; nothing to publish."
+              exit 0
+            fi
+            if [ -n "$PUBLISHED" ]; then
+              echo "::error::Release $TAG already publishes $FILENAME with SHA-256 ${PUBLISHED:-unknown}, but this build is $LOCAL. A published package is never replaced: bump the version and release that instead."
+              exit 1
+            fi
+            echo "Release $TAG exists without $FILENAME (an earlier run stopped before uploading): attaching it."
+            gh release upload "$TAG" dist/*
           else
             gh release create "$TAG" dist/* "${CREATE_ARGS[@]}"
           fi
