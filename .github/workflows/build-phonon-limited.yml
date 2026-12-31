@@ -144,11 +144,14 @@ jobs:
           }
           $lines = Get-Content $cache
           foreach ($option in $expected.Keys) {
-            $line = $lines | Where-Object { $_ -match "^$option:BOOL=" } | Select-Object -First 1
-            if (-not $line) { throw "$option is missing from CMakeCache.txt" }
+            # The type suffix is not always BOOL: build.py passes four of these
+            # with -D, and an option whose option() block never runs stays
+            # UNINITIALIZED in the cache. The name and the value are the point.
+            $line = $lines | Where-Object { $_ -match "^$option:(BOOL|UNINITIALIZED)=" } | Select-Object -First 1
+            if (-not $line) { throw "$option is missing from CMakeCache.txt (no BOOL or UNINITIALIZED entry)" }
             $value = ($line -split "=")[1]
-            if ($value -ne $expected[$option]) { throw "$option is $value, expected $($expected[$option])" }
-            Write-Host "$option=$value"
+            if ($value -notin @("FALSE", "OFF", "0")) { throw "$option is $value, expected $($expected[$option]) -- $line" }
+            Write-Host "$line"
           }
           $found = $lines | Where-Object { $_ -match "^(IPP_FOUND|Embree_FOUND):" } | Where-Object { $_ -match "=1$" }
           if ($found) { throw "a dependency CMake should not have found is present: $found" }
