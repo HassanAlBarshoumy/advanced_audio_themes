@@ -38,7 +38,7 @@ _cached_sentencenav_config: dict[Any, Any] = {}
 _sn_cached_chime_volume = 10
 _sn_cached_paragraph_chime_volume = 10
 
-def _refresh_doc_formatting():
+def _refresh_doc_formatting() -> Any:
     global _cached_doc_formatting, _sn_cached_chime_volume, _sn_cached_paragraph_chime_volume
     global _cached_sentencenav_config
     try:
@@ -85,7 +85,7 @@ except Exception:
 #  Configuration
 # ──────────────────────────────────────────────
 
-def initSentenceNavConfiguration():
+def initSentenceNavConfiguration() -> Any:
     exceptionalAbbreviations = """
 {
     "en": "Mr Ms Mrs Dr St e.g",
@@ -132,7 +132,7 @@ def initSentenceNavConfiguration():
     config.conf.spec["sentencenav"] = confspec
 
 
-def getSNConfig(key, lang=None):
+def getSNConfig(key: Any, lang: Any=None) -> Any:
     try:
         value = _cached_sentencenav_config[key]
     except KeyError:
@@ -150,7 +150,7 @@ def getSNConfig(key, lang=None):
         return dictionary.get("en", "")
 
 
-def setSNConfig(key, value, lang):
+def setSNConfig(key: Any, value: Any, lang: Any) -> None:
     fullValue = config.conf["sentencenav"].get(key, '{}')
     try:
         dictionary = json.loads(fullValue)
@@ -160,7 +160,7 @@ def setSNConfig(key, value, lang):
     config.conf["sentencenav"][key] = json.dumps(dictionary)
 
 
-def getCurrentLanguage():
+def getCurrentLanguage() -> Any:
     s = speech.getCurrentLanguage()
     return s[:2]
 
@@ -169,7 +169,7 @@ def getCurrentLanguage():
 #  Utility helpers
 # ──────────────────────────────────────────────
 
-def sign(x):
+def sign(x: Any) -> Any:
     if x > 0:
         return 1
     elif x < 0:
@@ -177,12 +177,12 @@ def sign(x):
     return 0
 
 
-def myAssert(condition):
+def myAssert(condition: Any) -> Any:
     if not condition:
         raise RuntimeError("Assertion failed")
 
 
-def countCharacters(textInfo):
+def countCharacters(textInfo: Any) -> Any:
     try:
         return len(textInfo.text)
     except AttributeError:
@@ -200,7 +200,7 @@ def countCharacters(textInfo):
     raise RuntimeError("Unable to count characters for %s" % str(textInfo))
 
 
-def getCaretIndexWithinParagraph(caretTextInfo):
+def getCaretIndexWithinParagraph(caretTextInfo: Any) -> Any:
     paragraphTextInfo = caretTextInfo.copy()
     paragraphTextInfo.expand(textInfos.UNIT_PARAGRAPH)
     preInfo = paragraphTextInfo.copy()
@@ -208,7 +208,7 @@ def getCaretIndexWithinParagraph(caretTextInfo):
     return (countCharacters(preInfo), paragraphTextInfo)
 
 
-def preprocessNewLines(s):
+def preprocessNewLines(s: Any) -> Any:
     s = s.replace("\r\n", "\n")
     s = s.replace("\r", "\n")
     return s.replace("\n", " ")
@@ -218,7 +218,7 @@ def preprocessNewLines(s):
 #  Context — paragraph caching for sentence parsing
 # ──────────────────────────────────────────────
 
-def _getElementBoundaries(textInfo):
+def _getElementBoundaries(textInfo: Any) -> Any:
     """Return positions in textInfo.text that separate VB child elements.
 
     Uses two methods for reliability:
@@ -251,14 +251,14 @@ def _getElementBoundaries(textInfo):
     return sorted(set(boundaries))
 
 class Context:
-    def __init__(self, textInfo, caretIndex, caretInfo=None):
+    def __init__(self, textInfo: Any, caretIndex: Any, caretInfo: Any=None) -> None:
         self.texts = [preprocessNewLines(textInfo.text)]
         self.textInfos = [textInfo]
         self.caretIndex = caretIndex
         self.caretInfo = caretInfo
         self.current = 0
 
-    def addParagraph(self, index, textInfo):
+    def addParagraph(self, index: Any, textInfo: Any) -> Any:
         if index >= 0:
             self.textInfos.insert(index, textInfo)
             self.texts.insert(index, preprocessNewLines(textInfo.text))
@@ -268,7 +268,7 @@ class Context:
         if (index >= 0) and (self.current >= index):
             self.current += 1
 
-    def makeTextInfo(self, paragraphInfo, offset):
+    def makeTextInfo(self, paragraphInfo: Any, offset: Any) -> Any:
         index = self.textInfos.index(paragraphInfo)
         if index != self.current or self.caretInfo is None:
             info = paragraphInfo.copy()
@@ -285,7 +285,7 @@ class Context:
         info.move(textInfos.UNIT_CHARACTER, offset - self.caretIndex)
         return info
 
-    def makeSentenceInfo(self, startTi, startOffset, endTi, endOffset):
+    def makeSentenceInfo(self, startTi: Any, startOffset: Any, endTi: Any, endOffset: Any) -> Any:
         start = self.makeTextInfo(startTi, startOffset)
         end = self.makeTextInfo(endTi, endOffset)
         if endOffset == len(startTi.text):
@@ -294,7 +294,7 @@ class Context:
             start.setEndPoint(end, "endToEnd")
         return start
 
-    def isTouchingBoundary(self, direction, startTi, startOffset, endTi, endOffset):
+    def isTouchingBoundary(self, direction: Any, startTi: Any, startOffset: Any, endTi: Any, endOffset: Any) -> Any:
         if (
             (direction > 0 and endTi == self.textInfos[-1] and endOffset == len(self.texts[-1]))
             or (direction < 0 and startTi == self.textInfos[0] and startOffset == 0)
@@ -302,7 +302,7 @@ class Context:
             return True
         return False
 
-    def findByOffset(self, paragraphInfo, offset):
+    def findByOffset(self, paragraphInfo: Any, offset: Any) -> Any:
         index = self.textInfos.index(paragraphInfo)
         if offset < 0:
             if index == 0:
@@ -315,7 +315,7 @@ class Context:
             self.caretIndex = offset
             self.caretInfo = None
 
-    def find(self, textInfo):
+    def find(self, textInfo: Any) -> Any:
         which = "start"
         for i in range(len(self.textInfos)):
             if textInfo.compareEndPoints(self.textInfos[i], which + "ToStart") >= 0:
@@ -333,10 +333,10 @@ class Context:
 #  Regex builders
 # ──────────────────────────────────────────────
 
-def re_grp(s):
+def re_grp(s: Any) -> Any:
     return "(?:%s)" % s
 
-def re_set(s, allowRanges=False):
+def re_set(s: Any, allowRanges: Any=False) -> Any:
     for c in "\\[]":
         s = s.replace(c, "\\" + c)
     if not allowRanges:
@@ -344,21 +344,21 @@ def re_set(s, allowRanges=False):
             s = "-" + s.replace("-", "")
     return "[" + s + "]"
 
-def re_escape(s):
+def re_escape(s: Any) -> Any:
     for c in "\\.?*()[]{}$^":
         s = s.replace(c, "\\" + c)
     return s
 
-def nlb(s):
+def nlb(s: Any) -> Any:
     return u"(?<!" + s + u"(?=[.]))"
 
-def nla(s):
+def nla(s: Any) -> Any:
     return f"(?!{s})"
 
 
 regexCache: dict[Any, Any] = {}
 
-def getRegex(lang):
+def getRegex(lang: Any) -> Any:
     try:
         return regexCache[lang]
     except KeyError:
@@ -400,7 +400,7 @@ def getRegex(lang):
 
 phraseRegex = None
 
-def getPhraseRegex():
+def getPhraseRegex() -> Any:
     global phraseRegex
     if phraseRegex is not None:
         return phraseRegex
@@ -420,7 +420,7 @@ def getPhraseRegex():
     phraseRegex = result
     return result
 
-def clearRegexCaches():
+def clearRegexCaches() -> Any:
     global phraseRegex
     regexCache.clear()
     phraseRegex = None
@@ -434,7 +434,7 @@ try:
 except (ImportError, AttributeError):
     log.debug("AudioThemes: swallowed ImportError|AttributeError in sentenceNavEngine")
 
-def _unregister_sentence_nav_hooks():
+def _unregister_sentence_nav_hooks() -> Any:
     try:
         from config import post_configSave, post_configReset, post_configProfileSwitch
         for action in (post_configSave, post_configReset, post_configProfileSwitch):
@@ -458,9 +458,9 @@ class SentenceNavMixin:
 
     @staticmethod
     @functools.lru_cache(maxsize=100)
-    def splitParagraphIntoSentences(text, regex):
-        result = [m.end() for m in regex.finditer(text)]
-        def slideForward(i):
+    def splitParagraphIntoSentences(text: Any, regex: Any) -> Any:
+        result: Any = [m.end() for m in regex.finditer(text)]
+        def slideForward(i: Any) -> Any:
             if i == 0:
                 return i
             while i < len(text) and text[i].isspace():
@@ -470,7 +470,7 @@ class SentenceNavMixin:
         result = sorted(list(set(result)))
         return result
 
-    def findCurrentSentence(self, context, regex):
+    def findCurrentSentence(self, context: Any, regex: Any) -> Any:
         texts = context.texts
         tis = context.textInfos
         n = len(texts)
@@ -499,7 +499,7 @@ class SentenceNavMixin:
                             boundaries.append(bAbs)
             boundaries = sorted(set(boundaries))
             # Slide past whitespace (same treatment as regex boundaries)
-            def slideForward(i):
+            def slideForward(i: Any) -> Any:
                 if i == 0:
                     return i
                 while i < len(s) and s[i].isspace():
@@ -526,7 +526,7 @@ class SentenceNavMixin:
         t2offset = boundaries[j] - parStartIndices[t2i]
         return (sentenceStr, t1, t1offset, t2, t2offset)
 
-    def nextParagraph(self, textInfo, direction, shouldTurnPageIfNecessary=False):
+    def nextParagraph(self, textInfo: Any, direction: Any, shouldTurnPageIfNecessary: Any=False) -> Any:
         ti = textInfo.copy()
         for _attempt in [1, 2]:
             ti.collapse()
@@ -549,7 +549,7 @@ class SentenceNavMixin:
                 return ti
         return None
 
-    def expandSentence(self, context, regex, direction, compatibilityFunc=None):
+    def expandSentence(self, context: Any, regex: Any, direction: Any, compatibilityFunc: Any=None) -> Any:
         if direction == 0:
             self.expandSentence(context, regex, -1, compatibilityFunc=compatibilityFunc)
             return self.expandSentence(context, regex, 1, compatibilityFunc=compatibilityFunc)
@@ -578,7 +578,7 @@ class SentenceNavMixin:
         "background-color", "bold", "italic",
     ]
 
-    def getParagraphStyle(self, info):
+    def getParagraphStyle(self, info: Any) -> Any:
         formatField = textInfos.FormatField()
         formatConfig = _cached_doc_formatting
         for field in info.getTextWithFields(formatConfig):
@@ -587,12 +587,12 @@ class SentenceNavMixin:
         result = [formatField.get(fieldName, None) for fieldName in self.styleFields]
         return tuple(result)
 
-    def moveExtended(self, context, direction, regex, errorMsg="Error", reconstructMode="sameIndent"):
+    def moveExtended(self, context: Any, direction: Any, regex: Any, errorMsg: Any="Error", reconstructMode: Any="sameIndent") -> Any:
         chimeIfAcrossParagraphs = False
         if reconstructMode == "always":
             compatibilityFunc = lambda x, y: True
         elif reconstructMode == "sameIndent":
-            def _sameIndent(ti1, ti2):
+            def _sameIndent(ti1: Any, ti2: Any) -> Any:
                 try:
                     loc1 = ti1.NVDAObjectAtStart.location
                     loc2 = ti2.NVDAObjectAtStart.location
@@ -650,7 +650,7 @@ class SentenceNavMixin:
         return sentenceStr2, info, startOffset2
 
     # --- Chime helpers ---
-    def _sn_chimeNoNextSentence(self, errorMsg="Error"):
+    def _sn_chimeNoNextSentence(self, errorMsg: Any="Error") -> Any:
         import globalPlugins.audiothemes as at
         handler = getattr(at.GlobalPlugin, "_instance_handler", None)
         if handler and handler.play_theme_sound("no_next_sentence"):
@@ -661,7 +661,7 @@ class SentenceNavMixin:
         if getSNConfig("noNextSentenceMessage"):
             ui.message(errorMsg)
 
-    def _sn_chimeCrossParagraphBorder(self):
+    def _sn_chimeCrossParagraphBorder(self) -> Any:
         import globalPlugins.audiothemes as at
         handler = getattr(at.GlobalPlugin, "_instance_handler", None)
         if handler and handler.play_theme_sound("paragraph_chime"):
@@ -674,7 +674,7 @@ class SentenceNavMixin:
     NOTE_RE = re.compile("[A-H][#]?")
     _SN_BASE_FREQ = 220
 
-    def _sn_getChordFrequencies(self, chord):
+    def _sn_getChordFrequencies(self, chord: Any) -> Any:
         myAssert(len(self.NOTES) == 12)
         prev = -1
         result = []
@@ -687,13 +687,13 @@ class SentenceNavMixin:
             prev = i
         return result
 
-    def _sn_fancyBeep(self, chord, length, left=10, right=10, category="sentencenav"):
+    def _sn_fancyBeep(self, chord: Any, length: Any, left: Any=10, right: Any=10, category: Any="sentencenav") -> Any:
         from .utils import is_sound_suppressed
         if is_sound_suppressed(category):
             return
         # Apply audio ducking
         try:
-            from .. import frenzy
+            from globalPlugins.audiothemes import frenzy
             df = frenzy.get_ducking_factor(category)
             if df < 1.0:
                 left = int(left * df)
@@ -708,7 +708,7 @@ class SentenceNavMixin:
             bufSize += intSize
             bufSize -= (bufSize % intSize)
         tones.player.stop()
-        result = [0] * (bufSize // intSize)
+        result: Any = [0] * (bufSize // intSize)
         for freq in freqs:
             buf = ctypes.create_string_buffer(bufSize)
             NVDAHelper.localLib.generateBeep(buf, freq, beepLen, right, left)
@@ -721,7 +721,7 @@ class SentenceNavMixin:
         tones.player.feed(packed)
 
     # --- Pass-through check ---
-    def _sn_maybePassThrough(self, gesture):
+    def _sn_maybePassThrough(self, gesture: Any) -> Any:
         focus = api.getFocusObject()
         if not focus or not focus.appModule:
             return False
@@ -734,7 +734,7 @@ class SentenceNavMixin:
     # --- Core move ---
     _sn_virtualCaret = None  # (paragraphText, caretOffset) - bypass VB caret drift
 
-    def _sn_move(self, gesture, regex, increment, errorMsg):
+    def _sn_move(self, gesture: Any, regex: Any, increment: Any, errorMsg: Any) -> Any:
         focus = api.getFocusObject()
         if not getSNConfig("enableInWord") and (
             isinstance(focus, winword.WordDocument) or (
@@ -810,7 +810,7 @@ class SentenceNavMixin:
 
     @script(description=_("Move to next sentence."), category="Advanced Audio Themes", gestures=['kb:Alt+DownArrow'],
             resumeSayAllMode=CURSOR_CARET)
-    def script_nextSentence(self, gesture):
+    def script_nextSentence(self, gesture: Any) -> Any:
         try:
             focus = api.getFocusObject()
             if 'NvdaPythonConsoleUIOutputCtrl' in str(type(focus)):
@@ -825,7 +825,7 @@ class SentenceNavMixin:
 
     @script(description=_("Move to previous sentence."), category="Advanced Audio Themes", gestures=['kb:Alt+UpArrow'],
             resumeSayAllMode=CURSOR_CARET)
-    def script_previousSentence(self, gesture):
+    def script_previousSentence(self, gesture: Any) -> Any:
         try:
             focus = api.getFocusObject()
             if 'NvdaPythonConsoleUIOutputCtrl' in str(type(focus)):
@@ -839,7 +839,7 @@ class SentenceNavMixin:
         self._sn_move(gesture, regex, -1, errorMsg)
 
     @script(description=_("Speak current sentence."), category="Advanced Audio Themes", gestures=['kb:NVDA+Alt+S'])
-    def script_currentSentence(self, gesture):
+    def script_currentSentence(self, gesture: Any) -> Any:
         if self._sn_maybePassThrough(gesture):
             return
         regex = getRegex(getCurrentLanguage())
@@ -847,7 +847,7 @@ class SentenceNavMixin:
 
     @script(description=_("Move to next phrase."), category="Advanced Audio Themes", gestures=['kb:Alt+Windows+DownArrow'],
             resumeSayAllMode=CURSOR_CARET)
-    def script_nextPhrase(self, gesture):
+    def script_nextPhrase(self, gesture: Any) -> Any:
         if self._sn_maybePassThrough(gesture):
             return
         regex = getPhraseRegex()
@@ -856,7 +856,7 @@ class SentenceNavMixin:
 
     @script(description=_("Move to previous phrase."), category="Advanced Audio Themes", gestures=['kb:Alt+Windows+UpArrow'],
             resumeSayAllMode=CURSOR_CARET)
-    def script_previousPhrase(self, gesture):
+    def script_previousPhrase(self, gesture: Any) -> Any:
         if self._sn_maybePassThrough(gesture):
             return
         regex = getPhraseRegex()
@@ -864,25 +864,25 @@ class SentenceNavMixin:
         self._sn_move(gesture, regex, -1, errorMsg)
 
     @script(description=_("Speak current phrase."), category="Advanced Audio Themes", gestures=[])
-    def script_currentPhrase(self, gesture):
+    def script_currentPhrase(self, gesture: Any) -> Any:
         if self._sn_maybePassThrough(gesture):
             return
         regex = getPhraseRegex()
         self._sn_move(gesture, regex, 0, "")
 
     @script(description=_("Move to next paragraph containing text."), category="Advanced Audio Themes", gestures=['kb:Alt+Shift+DownArrow'])
-    def script_nextText(self, gesture):
+    def script_nextText(self, gesture: Any) -> Any:
         if self._sn_maybePassThrough(gesture):
             return
         self._sn_moveToText(gesture, 1, _("No next paragraph with text"))
 
     @script(description=_("Move to previous paragraph containing text."), category="Advanced Audio Themes", gestures=['kb:Alt+Shift+UpArrow'])
-    def script_previousText(self, gesture):
+    def script_previousText(self, gesture: Any) -> Any:
         if self._sn_maybePassThrough(gesture):
             return
         self._sn_moveToText(gesture, -1, _("No previous paragraph with text"))
 
-    def _sn_moveToText(self, gesture, increment, errorMsg="Error"):
+    def _sn_moveToText(self, gesture: Any, increment: Any, errorMsg: Any="Error") -> Any:
         focus = api.getFocusObject()
         if hasattr(focus, "treeInterceptor") and focus.treeInterceptor is not None and hasattr(focus.treeInterceptor, "makeTextInfo"):
             focus = focus.treeInterceptor
