@@ -241,7 +241,7 @@ class Worker(Thread):
         self.task_start_time: float = 0
         self.start()
 
-    def run(self):
+    def run(self) -> None:
         try:
             THREAD_PRIORITY_NORMAL = 0
             ctypes.windll.kernel32.SetThreadPriority(ctypes.windll.kernel32.GetCurrentThread(), THREAD_PRIORITY_NORMAL)

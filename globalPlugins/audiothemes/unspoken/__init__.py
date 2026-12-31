@@ -1083,7 +1083,17 @@ class UnspokenPlayer:
 
 
 
-	def play_file(self, path, volume=None, audio3d=False, ch=None, vkCode=None, angle_x=0, angle_y=0, extended=None):
+	def play_file(
+		self,
+		path: str,
+		volume: int | None = None,
+		audio3d: bool = False,
+		ch: Any = None,
+		vkCode: int | None = None,
+		angle_x: float = 0,
+		angle_y: float = 0,
+		extended: Any = None,
+	) -> None:
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
 		self._last_gate = ""

@@ -23,6 +23,7 @@ import speech.commands
 import textInfos
 import threading
 import time
+from typing import Any
 
 from .common import *
 from . import common
@@ -36,7 +37,7 @@ from config.configFlags import ReportLineIndentation
 
 
 try:
-    _ctypes_mod = __import__('_ctypes')
+    _ctypes_mod: Any = __import__('_ctypes')
 except ImportError:
     _ctypes_mod = None
 
@@ -76,9 +77,9 @@ _frenzy_config_version = 0
 _cached_blacklisted_roles = [19]
 _cached_blacklisted_roles_version = -1
 _cached_delayed_char_descriptions = False
-_cached_doc_formatting = {}
+_cached_doc_formatting: dict[Any, Any] = {}
 _cached_role_formats_json = None
-_cached_role_formats_dict = {}
+_cached_role_formats_dict: dict[Any, Any] = {}
 
 def refreshFrenzyCachedConfig():
     global _frenzy_cached_config, _frenzy_config_version, _cached_delayed_char_descriptions, _cached_doc_formatting
@@ -353,12 +354,12 @@ def monkeyUnpatch():
             log.debug("AudioThemes: swallowed Exception in frenzy.monkeyUnpatch")
         _original_speak = None
 
-roleRules = {}
-stateRules = {}
-negativeStateRules = {}
-formatRules = {}
-numericFormatRules = {}
-otherRules = {}
+roleRules: dict[Any, Any] = {}
+stateRules: dict[Any, Any] = {}
+negativeStateRules: dict[Any, Any] = {}
+formatRules: dict[Any, Any] = {}
+numericFormatRules: dict[Any, Any] = {}
+otherRules: dict[Any, Any] = {}
 
 
 # Audio ducking speech tracking
@@ -366,7 +367,7 @@ last_speech_time = 0.0
 _speech_time_handler = None
 _original_speak = None
 _ducking_categories_json = ""
-_ducking_categories_dict = {}
+_ducking_categories_dict: dict[Any, Any] = {}
 _ducking_categories_lock = threading.Lock()
 
 _DEFAULT_DUCKING_CATEGORIES = {
@@ -480,8 +481,8 @@ def updateRules():
 class _LRUCache:
     """Lock-free reads, locked writes. Under CPython GIL, dict reads are atomic."""
     def __init__(self, capacity: int):
-        self._data = {}
-        self._order = []
+        self._data: dict[Any, Any] = {}
+        self._order: list[Any] = []
         self.capacity = capacity
         self._write_lock = threading.Lock()
 
@@ -1255,7 +1256,7 @@ def _new_getTextInfoSpeech_inner(
 # some random funny Unicode characters
 PROPERTY_SPEECH_SIGNATURE = "🪛🪕🚛"
 PROPERTY_SPEECH_SIGNATURE2 = "🪼‣⁋"
-original_getPropertiesSpeech = None
+original_getPropertiesSpeech: Any = None
 ignore_get_properties_hook = 0
 def new_getPropertiesSpeech(
     reason: OutputReason = OutputReason.QUERY,
@@ -1338,7 +1339,7 @@ def _new_getPropertiesSpeech_inner(
                 if speechBehavior == 2:
                     customText = getattr(rule, 'customSpeechText', "")
 
-    fmt = "0"
+    fmt: Any = "0"
     if role is not None:
         role_key = str(role.value) if hasattr(role, 'value') else str(role)
         fmt = roleFormatsDict.get(role_key, None)

@@ -408,7 +408,7 @@ class SystemStatusMonitor:
         except Exception as e:
             log.debugWarning(f"SystemStatusMonitor: _check_battery_level error: {e}")
 
-    def _check_network_status(self):
+    def _check_network_status(self) -> None:
         try:
             from .handler import SpecialProps
         except Exception:

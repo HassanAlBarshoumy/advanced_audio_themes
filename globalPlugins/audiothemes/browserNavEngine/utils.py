@@ -217,7 +217,9 @@ class DocumentHolder:
                 self.localDocument.document = document
             return document
 
-def getGeckoParagraphIndent(textInfo, documentHolder=None, oneLastAttempt=False):
+def getGeckoParagraphIndent(
+    textInfo: Any, documentHolder: Any = None, oneLastAttempt: bool = False
+) -> int | None:
     if not isinstance(textInfo, Gecko_ia2_TextInfo):
         raise Exception("This function only works with Gecko_ia2_TextInfo")
     # This is an optimized version of flow for Chrome and Firefox browsers, that avoids creating NVDAObject for performance reasons.
