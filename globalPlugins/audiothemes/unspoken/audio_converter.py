@@ -17,10 +17,14 @@ If the target file already exists, the source is left untouched (skipped) so
 an existing file that already maps to the same filename stem keeps winning.
 """
 
-import os
+from __future__ import annotations
+
 import array
-import struct
 import ctypes
+import os
+import struct
+from collections.abc import Callable, Sequence
+
 from logHandler import log
 
 # Every audio format the addon understands. Used by the manual "Convert all
@@ -37,10 +41,10 @@ ALL_AUDIO_EXTS = {
 # touched without an explicit user action.
 CONVERTIBLE_EXTS = {".m4a", ".aac", ".opus", ".wma", ".mp2", ".ac3"}
 
-_flac_enc_lib = None
+_flac_enc_lib: ctypes.CDLL | None = None
 
 
-def _get_flac_encoder_lib():
+def _get_flac_encoder_lib() -> ctypes.CDLL | None:
 	global _flac_enc_lib
 	if _flac_enc_lib is None:
 		try:
@@ -77,7 +81,9 @@ def _get_flac_encoder_lib():
 	return _flac_enc_lib
 
 
-def _decode_any(path, allow_ffmpeg=True):
+def _decode_any(
+	path: str, allow_ffmpeg: bool = True
+) -> tuple[array.array[float], int, int] | None:
 	"""Decode any audio file to (float_array, sample_rate, channels) or None."""
 	ext = os.path.splitext(path)[1].lower()
 	try:
@@ -105,7 +111,9 @@ def _decode_any(path, allow_ffmpeg=True):
 	return None
 
 
-def _normalize_channels(samples, channels):
+def _normalize_channels(
+	samples: array.array[float], channels: int
+) -> tuple[array.array[float], int]:
 	"""Collapse multi-channel audio to mono (matches the addon's convention)."""
 	if channels <= 2:
 		return samples, channels
@@ -118,7 +126,9 @@ def _normalize_channels(samples, channels):
 	return array.array('f', (s * inv for s in mono)), 1
 
 
-def _write_wav(path, samples, sample_rate, channels):
+def _write_wav(
+	path: str, samples: array.array[float], sample_rate: int, channels: int
+) -> None:
 	"""Write float samples as a 16-bit PCM WAV file."""
 	data = array.array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in samples)).tobytes()
 	byte_rate = sample_rate * channels * 2
@@ -133,7 +143,13 @@ def _write_wav(path, samples, sample_rate, channels):
 		f.write(data)
 
 
-def _encode_flac(path, samples, sample_rate, channels, compression=5):
+def _encode_flac(
+	path: str,
+	samples: array.array[float],
+	sample_rate: int,
+	channels: int,
+	compression: int = 5,
+) -> bool:
 	"""Encode float samples to a FLAC file using the bundled libFLAC encoder."""
 	lib = _get_flac_encoder_lib()
 	if lib is None:
@@ -174,7 +190,7 @@ def _encode_flac(path, samples, sample_rate, channels, compression=5):
 			log.debug("AudioThemes: swallowed Exception in unspoken.audio_converter._encode_flac")
 
 
-def _verify_file(path, fmt_ext=".wav"):
+def _verify_file(path: str, fmt_ext: str = ".wav") -> bool:
 	"""Re-decode an output file natively to confirm it is valid and non-empty.
 
 	The temp file carries a ".part" suffix (unknown extension), so the decoder
@@ -192,7 +208,13 @@ def _verify_file(path, fmt_ext=".wav"):
 		return False
 
 
-def convert_file(src_path, target_ext=".wav", delete_original=True, allow_ffmpeg=True, compression=5):
+def convert_file(
+	src_path: str,
+	target_ext: str = ".wav",
+	delete_original: bool = True,
+	allow_ffmpeg: bool = True,
+	compression: int = 5,
+) -> tuple[bool, str]:
 	"""Convert one audio file. Returns (ok, message)."""
 	target_ext = target_ext.lower()
 	if not target_ext.startswith("."):
@@ -254,7 +276,14 @@ def convert_file(src_path, target_ext=".wav", delete_original=True, allow_ffmpeg
 	return (True, "converted")
 
 
-def convert_folder(root, target_ext=".wav", candidate_exts=None, delete_original=True, allow_ffmpeg=True, report=None):
+def convert_folder(
+	root: str,
+	target_ext: str = ".wav",
+	candidate_exts: set[str] | None = None,
+	delete_original: bool = True,
+	allow_ffmpeg: bool = True,
+	report: Callable[[str, bool, str], None] | None = None,
+) -> tuple[int, int, int, list[tuple[str, str]]]:
 	"""Convert all candidate files under root.
 
 	Returns (converted, skipped, failed, errors). `report(src, ok, msg)` is
@@ -289,7 +318,14 @@ def convert_folder(root, target_ext=".wav", candidate_exts=None, delete_original
 	return (converted, skipped, failed, errors)
 
 
-def convert_all(roots, target_ext=".wav", candidate_exts=None, delete_original=True, allow_ffmpeg=True, report=None):
+def convert_all(
+	roots: Sequence[str],
+	target_ext: str = ".wav",
+	candidate_exts: set[str] | None = None,
+	delete_original: bool = True,
+	allow_ffmpeg: bool = True,
+	report: Callable[[str, bool, str], None] | None = None,
+) -> tuple[int, int, int, list[tuple[str, str]]]:
 	"""Convert all candidate files across multiple roots."""
 	converted = 0
 	skipped = 0
