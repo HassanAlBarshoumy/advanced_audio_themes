@@ -18,6 +18,7 @@ except AttributeError:
 import api
 import browseMode
 from contextlib import ExitStack
+from typing import Any
 import controlTypes
 import config
 from . constants import *
@@ -48,7 +49,7 @@ import virtualBuffers
 import winUser
 import wx
 
-_bne_cached_doc_formatting = {}
+_bne_cached_doc_formatting: dict[Any, Any] = {}
 def _bne_refresh_doc_formatting():
     global _bne_cached_doc_formatting
     try:
@@ -358,7 +359,7 @@ class EditBoxUpdateError(Exception):
 
 jupyterUpdateInProgress = False
 
-originalExecuteGesture = None
+originalExecuteGesture: Any = None
 blockBeeper = Beeper()
 
 # دالة NVDA الأصلية قبل الترقيع. لازم تتعرف على مستوى الموديول: فيه دالة

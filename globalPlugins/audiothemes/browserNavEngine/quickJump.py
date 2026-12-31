@@ -31,7 +31,7 @@ import textInfos
 import threading
 import time
 import tones
-from typing import List, Tuple
+from typing import Any, List, Tuple
 import ui
 import weakref
 import wx
@@ -40,7 +40,7 @@ from .addonConfig import getConfig
 
 _qj_output_device = None
 
-_biw_wave_cache = {}
+_biw_wave_cache: dict[Any, Any] = {}
 _biw_cache_lock = threading.Lock()
 
 def _qj_get_output_device():
@@ -78,7 +78,7 @@ try:
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in browserNavEngine.quickJump")
 
-sonifyTextInfo = None # Due to import error we set this value from __init__
+sonifyTextInfo: Any = None # Due to import error we set this value from __init__
 
 from .constants import *
 from . beeper import *
@@ -948,7 +948,7 @@ def new_event_gainFocus(self, obj, nextHandler):
         return nextHandler()
     return original_event_gainFocus(self, obj, nextHandler)
 
-originalReportLiveRegion = None
+originalReportLiveRegion: Any = None
 @ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_wchar_p, ctypes.c_wchar_p)
 def newReportLiveRegion(text: str, politeness: str):
     # We need to figure out current URL, however this can only be done from the main thread.
@@ -1006,7 +1006,7 @@ class AutoSpeakCacheEntry:
         self.lines = lines
         self.enabled = True
 
-AutoSpeakCache = weakref.WeakKeyDictionary()
+AutoSpeakCache: Any = weakref.WeakKeyDictionary()
 def onVirtualBufferUpdate(browse):
     url = getUrl(browse, onlyFromCache=True)
     if url is None:
@@ -1162,7 +1162,7 @@ def playBiwInThread(bookmark=None, earcon=None, volume=None):
         log.debug("AudioThemes: swallowed Exception in browserNavEngine.quickJump.playBiwInThread")
 
 
-wpdCache = weakref.WeakKeyDictionary()
+wpdCache: Any = weakref.WeakKeyDictionary()
 WPDCacheEntry = namedtuple('WPDCacheEntry', ['text'])
 
 earconDelete = "3d/center.wav"
@@ -1792,7 +1792,7 @@ def autoClick(self, gesture, category, site=None, automated=False):
         bookmarks = findApplicableBookmarks(category=category, site=site)
     return _autoClick(self, gesture, bookmarks, site, automated, category=category)
 
-AutoSpeakTextCache = weakref.WeakKeyDictionary()
+AutoSpeakTextCache: Any = weakref.WeakKeyDictionary()
 def _autoClick(self, gesture, bookmarks, site=None, automated=False, category=None):
     """
         Sorry for confusing name.
@@ -1903,7 +1903,7 @@ class AutoSpeakState:
     isVirtualBufferUpdated: bool
     isAutoSpeakHandlerRunning: bool
 
-AutoSpeakStates = weakref.WeakKeyDictionary()
+AutoSpeakStates: Any = weakref.WeakKeyDictionary()
 AutoSpeakStatesLock = threading.Lock()
 
 AUTO_SPEAK_TIME_QUANT_MS = 100 # millis
@@ -2036,7 +2036,7 @@ class HierarchicalLevelsInfo:
                 return i
         return None
 
-hierarchicalCache = weakref.WeakKeyDictionary()
+hierarchicalCache: Any = weakref.WeakKeyDictionary()
 def getIndentFunc(textInfo, documentHolder, future):
     try:
         x = utils.getGeckoParagraphIndent(textInfo, documentHolder)
@@ -2220,7 +2220,7 @@ def _hierarchicalQuickJump(self, gesture, category, direction, level, unbounded,
 
 
 numericScriptNumberEntryInProgress = False
-numericScriptEntries = []
+numericScriptEntries: list[Any] = []
 numericScriptNegativeMultiplier = 1
 numericScriptModifiers = None
 def awaitNumberForNumericScript(self, bookmarks):
