@@ -306,6 +306,12 @@ msgid ""
 "menu."
 msgstr "تم تثبيت الثيم الصوتي بنجاح. يمكنك اختياره الآن من قائمة الثيمات."
 
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr "سمة الصوت {name}: {count} دور بلا صوت ({roles})."
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr "سمة الصوت {name}: {count} ملف صوت بصيغة لا يمكن تشغيلها في هذه النسخة ({files}). فعّل FFmpeg من إعدادات سِمات الصوت أو حوّل هذه الملفات."
+
 msgid "Audio theme: {theme}"
 msgstr "موضوع الصوت: {theme}"
 
@@ -1923,6 +1929,12 @@ msgstr "الملف ffmpeg.exe المستخرج ليس برنامج ويندوز 
 msgid "The published FFmpeg checksum could not be read, so the download was refused."
 msgstr "تعذّرت قراءة بصمة FFmpeg المنشورة، لذلك رُفض التنزيل."
 
+msgid "The selected typing sound pack"
+msgstr "حزمة أصوات الكتابة المختارة"
+
+msgid "The theme's own typing sounds"
+msgstr "أصوات الكتابة الخاصة بالسمة"
+
 msgid "Theme Author"
 msgstr "مؤلف السمة"
 
@@ -1940,6 +1952,9 @@ msgstr "استوديو الموضوع"
 
 msgid "Theme Studio - "
 msgstr "استوديو الموضوع -"
+
+msgid "Theme sounds first, then the pack"
+msgstr "أصوات السمة أولاً ثم حزمة أصوات الكتابة"
 
 msgid "Themes Store"
 msgstr "متجر الثيمات الصوتية (Themes Store)"
@@ -1971,6 +1986,12 @@ msgstr "هذا الإصدار لا ينشر بصمة تحقق، لذلك لا ي
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "هذا الموقع هو نسخة مكررة من موقع آخر موجود %s"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr "هذه السمة لا تحتوي على أصوات كتابة. سيتم استخدام {fallback} بدلًا منها."
+
+msgid "This typing sound pack is not installed."
+msgstr "حزمة أصوات الكتابة هذه غير مثبّتة."
 
 msgid "This value is already used in another rule."
 msgstr "هذه القيمة مستخدمة بالفعل في قاعدة أخرى."
@@ -2047,8 +2068,23 @@ msgstr "حزمة صوت الكتابة (اختياري):"
 msgid "Typing Sounds"
 msgstr "أصوات الكتابة"
 
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr "حزمة أصوات الكتابة {pack} غير مثبّتة. سيتم استخدام أصوات الكتابة الخاصة بالسمة بدلًا منها."
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr "حزمة أصوات الكتابة {pack} غير مثبّتة. سيتم استخدام {fallback} بدلًا منها."
+
 msgid "Typing sound pack:"
 msgstr "حزمة أصوات الكتابة:"
+
+msgid "Typing sound source"
+msgstr "مصدر أصوات الكتابة"
+
+msgid "Typing sound source:"
+msgstr "مصدر أصوات الكتابة:"
+
+msgid "Typing sound source: {source}"
+msgstr "مصدر أصوات الكتابة: {source}"
 
 msgid "Typing sounds disabled"
 msgstr "أصوات الكتابة معطلة"
@@ -2212,6 +2248,9 @@ msgid ""
 msgstr ""
 "سوف تفقد كافة التغييرات التي قمت بها.\n"
 "هل أنت متأكد أنك تريد إنهاء مربع الحوار هذا؟"
+
+msgid "and {count} more"
+msgstr "و{count} غيرها"
 
 msgid "at level {level}"
 msgstr "في المستوى {level}"

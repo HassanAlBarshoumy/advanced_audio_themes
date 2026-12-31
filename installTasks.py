@@ -12,9 +12,13 @@ except AttributeError:
     log.debug("AudioThemes: initTranslation failed in installTasks", exc_info=True)
 
 
-CONFLICT_PENDING_FILE = os.path.join(
-	globalVars.appArgs.configPath, "audio-themes", ".pending_conflict.json"
+THEMES_DIR = os.path.join(globalVars.appArgs.configPath, "audio-themes")
+# Typing sound packs live in the user configuration folder, never inside the
+# add-on folder (NVDA replaces that on every update).
+TYPING_SOUNDS_DIR = os.path.join(
+	globalVars.appArgs.configPath, "audio-themes-typing-sounds"
 )
+CONFLICT_PENDING_FILE = os.path.join(THEMES_DIR, ".pending_conflict.json")
 
 
 def _isPendingRemove(addon):
@@ -67,6 +71,175 @@ def _checkConflictingAddons():
 
 
 
+
+
+def _loadTypingPackStorage():
+	"""Load the pack-storage rules from this add-on, without importing NVDA.
+
+	installTasks runs before the add-on package is loaded, and the module only
+	needs the standard library, so it is loaded by path.
+	"""
+	import importlib.util
+
+	path = os.path.join(
+		os.path.dirname(__file__), "globalPlugins", "audiothemes", "typing_pack_storage.py"
+	)
+	spec = importlib.util.spec_from_file_location("audiothemes_typing_pack_storage", path)
+	module = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(module)
+	return module
+
+
+def _oldTypingPackDirs():
+	"""typingSounds folders of the add-on versions still on disk.
+
+	Packs used to be installed inside the add-on folder, so during an update
+	the previous version's folder (not removed yet while onInstall runs) is
+	where the user's packs are.
+	"""
+	roots = []
+	addonsDir = os.path.join(globalVars.appArgs.configPath, "addons")
+	try:
+		names = sorted(os.listdir(addonsDir))
+	except OSError:
+		return roots
+	for name in names:
+		if name.endswith((".pendingInstall", ".delete")):
+			continue
+		roots.append(
+			os.path.join(addonsDir, name, "globalPlugins", "audiothemes", "typingSounds")
+		)
+	return roots
+
+
+def _migrateTypingSoundPacks():
+	"""Copy typing packs out of the old add-on folder into the user folder."""
+	storage = _loadTypingPackStorage()
+	bundled = os.path.join(
+		os.path.dirname(__file__), "globalPlugins", "audiothemes", "typingSounds"
+	)
+	copied = storage.migrate_packs(_oldTypingPackDirs(), TYPING_SOUNDS_DIR, bundled)
+	if copied:
+		log.info(
+			"AudioThemes: moved %d typing sound pack(s) into the user folder: %s",
+			len(copied),
+			", ".join(copied),
+		)
+	return copied
+
+
+def _removeTree(path, label):
+	"""Delete a folder the add-on owns, without ever raising."""
+	try:
+		if os.path.isdir(path):
+			shutil.rmtree(path, ignore_errors=True)
+			log.info("AudioThemes: removed the %s folder %s", label, path)
+	except OSError:
+		log.debug("AudioThemes: could not remove %s", path, exc_info=True)
+
+
+def _removeConfigSection():
+	"""Delete the add-on's [audiothemes] section from nvda.ini."""
+	try:
+		base = config.conf.profiles[0]
+	except (AttributeError, IndexError):
+		log.debug("AudioThemes: no base configuration to clean", exc_info=True)
+		return
+	if "audiothemes" not in base:
+		return
+	try:
+		del base["audiothemes"]
+	except (KeyError, TypeError):
+		log.debug("AudioThemes: could not delete the audiothemes section", exc_info=True)
+		return
+	try:
+		config.conf.save()
+	except Exception:
+		log.debug("AudioThemes: could not save the configuration after cleanup", exc_info=True)
+
+
+# Audio files a theme can use for typing sounds (the extensions the add-on
+# can play; kept here so installTasks does not need to import the add-on).
+_AUDIO_EXTENSIONS = frozenset(
+	{".wav", ".ogg", ".mp3", ".flac", ".m4a", ".aac", ".opus", ".wma", ".mp2", ".ac3"}
+)
+
+
+def _themeHasTypingSounds(theme_folder):
+	"""True when the installed theme ships playable typing sounds."""
+	if not theme_folder:
+		return False
+	typing_dir = os.path.join(THEMES_DIR, theme_folder, "typingSounds")
+	try:
+		names = os.listdir(typing_dir)
+	except OSError:
+		return False
+	return any(
+		os.path.splitext(name)[1].lower() in _AUDIO_EXTENSIONS for name in names
+	)
+
+
+def _migrateTypingSoundSource():
+	"""Keep an existing theme's typing sounds playing after the update.
+
+	Before this version a theme that shipped its own typingSounds folder always
+	overrode the selected pack.  The new "typing_sound_source" setting defaults
+	to the pack, so a user who never chose would silently lose those sounds on
+	update.  When the setting has never been stored and the active theme has
+	typing sounds, store "mix" (theme sounds first, the pack fills the rest):
+	that keeps what the user hears today and is still a visible, changeable
+	choice.
+	"""
+	try:
+		section = config.conf["audiothemes"]
+	except (KeyError, TypeError):
+		section = None
+	if section is not None and "typing_sound_source" in section:
+		# The user (or a later version) already stored a choice.
+		return None
+	active = "Default"
+	if section is not None:
+		try:
+			active = section.get("active_theme", "Default") or "Default"
+		except (KeyError, TypeError):
+			active = "Default"
+	if not _themeHasTypingSounds(active):
+		return None
+	try:
+		if section is None:
+			config.conf["audiothemes"] = {}
+			section = config.conf["audiothemes"]
+		section["typing_sound_source"] = "mix"
+	except (KeyError, TypeError):
+		log.debug("AudioThemes: could not store the typing sound source", exc_info=True)
+		return None
+	log.info(
+		"AudioThemes: theme %s has its own typing sounds; keeping them with "
+		"typing_sound_source=mix",
+		active,
+	)
+	try:
+		config.conf.save()
+	except Exception:
+		log.debug("AudioThemes: could not save the migrated setting", exc_info=True)
+	return "mix"
+
+
+def onUninstall():
+	"""Remove what the add-on left in the user configuration folder.
+
+	NVDA deletes only the add-on folder itself, so without this the themes
+	folder, the typing sound packs, the pending conflict file and the
+	[audiothemes] section of nvda.ini stayed behind for good.
+	"""
+	_removeTree(THEMES_DIR, "audio themes")
+	_removeTree(TYPING_SOUNDS_DIR, "typing sound packs")
+	try:
+		if os.path.isfile(CONFLICT_PENDING_FILE):
+			os.remove(CONFLICT_PENDING_FILE)
+	except OSError:
+		log.debug("AudioThemes: could not remove the pending conflict file", exc_info=True)
+	_removeConfigSection()
 
 
 def onInstall():
@@ -128,6 +301,16 @@ def onInstall():
 			config.conf["audiothemes"]["active_theme"] = "Default"
 	except Exception:
 		log.debug("AudioThemes: install-time theme migration failed", exc_info=True)
+
+	try:
+		_migrateTypingSoundPacks()
+	except Exception:
+		log.debug("AudioThemes: typing sound pack migration failed", exc_info=True)
+
+	try:
+		_migrateTypingSoundSource()
+	except Exception:
+		log.debug("AudioThemes: typing sound source migration failed", exc_info=True)
 
 	try:
 		_checkConflictingAddons()

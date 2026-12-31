@@ -21,6 +21,7 @@ import controlTypes
 import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
 from .unspoken import UnspokenPlayer, unspoken_config_defaults
+from . import typing_pack_storage
 import globalVars
 
 import NVDAObjects
@@ -154,6 +155,76 @@ def resolve_theme_sound_name(available, sound_name, supported=None):
         if candidate in available:
             return candidate
     return None
+
+
+# --- Typing sound pack storage -------------------------------------------
+# Packs used to be installed inside the add-on folder, which NVDA replaces on
+# every update, so every imported pack was lost after updating (issue #4).
+# They now live in the user configuration folder next to the themes, and
+# installTasks copies the old ones over on install.  The path rules live in
+# typing_pack_storage.py so the install tasks can use the same ones.
+TYPING_SOUNDS_DIR = os.path.join(globalVars.appArgs.configPath, "audio-themes-typing-sounds")
+BUNDLED_TYPING_SOUNDS_DIR = os.path.join(os.path.dirname(__file__), "typingSounds")
+DEFAULT_TYPING_PACK = typing_pack_storage.DEFAULT_PACK
+THEME_TYPING_PACK = typing_pack_storage.THEME_SENTINEL
+TYPING_SOUND_SOURCES = typing_pack_storage.TYPING_SOUND_SOURCES
+TYPING_SOUND_SOURCE_PACK = typing_pack_storage.SOURCE_PACK
+TYPING_SOUND_SOURCE_THEME = typing_pack_storage.SOURCE_THEME
+TYPING_SOUND_SOURCE_MIX = typing_pack_storage.SOURCE_MIX
+# Spoken and shown labels for the three modes.  Only the stable values above
+# are ever stored.
+TYPING_SOUND_SOURCE_LABELS = {
+    TYPING_SOUND_SOURCE_PACK: _("The selected typing sound pack"),
+    TYPING_SOUND_SOURCE_THEME: _("The theme's own typing sounds"),
+    TYPING_SOUND_SOURCE_MIX: _("Theme sounds first, then the pack"),
+}
+
+
+def typing_pack_roots():
+    """Folders searched for typing sound packs, highest priority first."""
+    return (TYPING_SOUNDS_DIR, BUNDLED_TYPING_SOUNDS_DIR)
+
+
+def list_typing_sound_packs(roots=None):
+    """Every installed pack name, user packs first, no duplicates."""
+    return typing_pack_storage.list_packs(
+        typing_pack_roots() if roots is None else roots
+    )
+
+
+def typing_pack_path(name, roots=None):
+    """Folder of the named pack, or None when it is not installed."""
+    return typing_pack_storage.pack_path(
+        name, typing_pack_roots() if roots is None else roots
+    )
+
+
+def normalize_typing_sound_source(value):
+    """The stored mode, or the default for an empty/unknown value."""
+    if value in TYPING_SOUND_SOURCES:
+        return value
+    return TYPING_SOUND_SOURCE_PACK
+
+
+def resolve_typing_sound_dirs(selected, theme_dir=None, source=None, roots=None):
+    """Folders to play typing sounds from (priority order), plus the reason.
+
+    See typing_pack_storage.resolve_typing_dirs: the mode decides whether the
+    selected pack or the theme's own sounds win, and "mix" returns both.
+    """
+    return typing_pack_storage.resolve_typing_dirs(
+        selected,
+        typing_pack_roots() if roots is None else roots,
+        theme_dir,
+        source=normalize_typing_sound_source(source),
+    )
+
+
+def migrate_typing_sound_packs(source_dirs, target_dir, bundled_dir=None):
+    """Copy packs from old add-on folders into the permanent user folder."""
+    return typing_pack_storage.migrate_packs(source_dirs, target_dir, bundled_dir)
+
+
 # When the active audio theme is being changed
 audiotheme_changed = extensionPoints.Action()
 
@@ -177,6 +248,9 @@ audiothemes_config_defaults = {
     "typing_sounds_edit_only": "boolean(default=True)",
     "typing_sounds_volume": "integer(default=10)",
     "typing_sound_pack": "string(default='1blueSwitch')",
+    # "pack" (default), "theme" or "mix": which typing sounds play.  Stored as
+    # a stable value, never as the translated label.
+    "typing_sound_source": "string(default='pack')",
     "typing_sounds_spatial": "boolean(default=False)",
     "typing_sounds_spatial_smart": "boolean(default=False)",
     "announceFormat": "string(default='0')",
@@ -815,6 +889,286 @@ def _drop_unspoken_sound_cache_entry(path):
         log.debug("AudioThemes: swallowed Exception dropping the unspoken sound cache entry")
 
 
+# Roles and states a theme is expected to cover.  A theme that has no sound
+# for one of them used to get a copy of an unrelated sound written into its
+# folder; now the gap is only reported.
+STAPLE_ROLES = (
+    controlTypes.Role.LISTITEM,
+    controlTypes.Role.BUTTON,
+    controlTypes.Role.CHECKBOX,
+    controlTypes.Role.RADIOBUTTON,
+    controlTypes.Role.TREEVIEWITEM,
+    controlTypes.Role.EDITABLETEXT,
+    controlTypes.Role.COMBOBOX,
+    controlTypes.Role.TAB,
+    controlTypes.Role.SLIDER,
+    controlTypes.Role.LINK,
+    controlTypes.Role.HEADING,
+    QUICKNAV_OFFSET + 1,
+    QUICKNAV_OFFSET + 2,
+    QUICKNAV_OFFSET + 3,
+    QUICKNAV_OFFSET + 4,
+) + tuple(
+    getattr(SpecialProps, f"heading{i}") for i in range(1, 10)
+) + tuple(
+    getattr(SpecialProps, name) for name in (
+        "sys_ac_plug", "sys_ac_unplug", "sys_battery_low", "sys_battery_critical",
+        "sys_battery_full", "sys_usb_plug", "sys_usb_unplug", "sys_volume_plug",
+        "sys_volume_unplug", "sys_network_connect", "sys_network_disconnect",
+        "sys_wake", "sys_sleep", "document_saved", "notify", "loaded",
+    )
+) + tuple(
+    role
+    for role in (
+        getattr(controlTypes.Role, name, None)
+        for name in ("TOGGLEBUTTON", "MENUBUTTON", "SPLITBUTTON",
+                     "DROPDOWNBUTTON", "DROPDOWNBUTTONGRID")
+    )
+    if role is not None
+)
+
+
+# The roles a theme must cover for navigation to sound right.  Only these are
+# spoken when they are missing: the optional system-status sounds in
+# STAPLE_ROLES are logged, but a theme is allowed not to ship them.
+CORE_ROLES = (
+    controlTypes.Role.LISTITEM,
+    controlTypes.Role.BUTTON,
+    controlTypes.Role.CHECKBOX,
+    controlTypes.Role.RADIOBUTTON,
+    controlTypes.Role.TREEVIEWITEM,
+    controlTypes.Role.EDITABLETEXT,
+    controlTypes.Role.COMBOBOX,
+    controlTypes.Role.TAB,
+    controlTypes.Role.SLIDER,
+    controlTypes.Role.LINK,
+    controlTypes.Role.HEADING,
+)
+
+
+def missing_core_roles(loaded_roles):
+    """Core roles that have no sound in ``loaded_roles``."""
+    loaded = loaded_roles or ()
+    return [role for role in CORE_ROLES if role not in loaded]
+
+
+def role_display_name(role):
+    """Human name for a role or state key, used in reports."""
+    return theme_roles.get(role) or role_int_to_name.get(role) or str(role)
+
+
+def theme_file_role(filepath, supported=None):
+    """The role a theme audio file represents, or None when it is not one.
+
+    ``supported`` is the set of extensions this build can actually decode, so
+    a file whose format needs FFmpeg is not mistaken for a usable sound.
+    """
+    if supported is None:
+        supported = SUPPORTED_FILE_TYPES
+    filename = os.path.split(filepath)[-1]
+    fnrole, ext = os.path.splitext(filename)
+    if not os.path.isfile(filepath) or ext[1:].lower() not in supported:
+        return None
+    try:
+        return int(fnrole)
+    except ValueError:
+        log.debug("AudioThemes: swallowed ValueError in handler.theme_file_role")
+    key = role_name_to_int.get(fnrole.lower())
+    if key is not None:
+        return key
+    # Check if it's a state name
+    state_key = state_name_to_int.get(fnrole.lower())
+    if state_key is not None:
+        return state_key + STATE_OFFSET
+    return None
+
+
+def missing_staple_roles(loaded_roles):
+    """Staple roles that have no sound in ``loaded_roles``."""
+    loaded = loaded_roles or ()
+    return [role for role in STAPLE_ROLES if role not in loaded]
+
+
+def scan_theme_sounds(directory, player, supported=None, previous=None, drop_cache=None):
+    """Read a theme folder into sound objects without ever writing to it.
+
+    Returns a dict with ``sounds`` (role -> sound object), ``loaded``
+    (path -> (signature, sound object)), ``available`` (lower-case file
+    names), ``missing`` (staple roles with no sound), ``unsupported``
+    (file name, extension) for files whose format this build cannot play,
+    ``unreadable`` for supported files a decoder refused, and ``unmatched``
+    for playable files that map to no role.
+    """
+    if supported is None:
+        supported = SUPPORTED_FILE_TYPES
+    previous = previous or {}
+    result = {
+        "sounds": {},
+        "loaded": {},
+        "available": set(),
+        "missing": [],
+        "missing_core": [],
+        "unsupported": [],
+        "unreadable": [],
+        "unmatched": [],
+    }
+    try:
+        entries = sorted(os.listdir(directory))
+    except OSError:
+        return result
+    sounds = result["sounds"]
+    for filename in entries:
+        result["available"].add(filename.lower())
+        path = os.path.join(directory, filename)
+        if not os.path.isfile(path):
+            continue
+        rep_role = theme_file_role(path, supported)
+        if rep_role is not None:
+            signature = None
+            try:
+                stat_result = os.stat(path)
+                signature = (stat_result.st_mtime_ns, stat_result.st_size)
+            except OSError:
+                signature = None
+            sound_obj = None
+            if signature is not None:
+                cached = previous.get(path)
+                if cached is not None:
+                    if cached[0] == signature:
+                        sound_obj = cached[1]
+                    elif drop_cache is not None:
+                        # The file changed on disk: the shared module-level
+                        # decode cache still holds the old samples for this
+                        # path, so drop that entry.
+                        drop_cache(path)
+            if sound_obj is None:
+                try:
+                    sound_obj = player.make_sound_object(path)
+                except Exception:
+                    sound_obj = None
+                    log.warning(
+                        f"AudioThemes: failed to load sound for role {rep_role}: {path}"
+                    )
+            if sound_obj is not None:
+                sounds[rep_role] = sound_obj
+                if signature is not None:
+                    result["loaded"][path] = (signature, sound_obj)
+            else:
+                result["unreadable"].append(filename)
+            continue
+        ext = os.path.splitext(filename)[1].lstrip(".").lower()
+        if ext in SUPPORTED_FILE_TYPES and ext not in supported:
+            result["unsupported"].append((filename, ext))
+        elif ext in supported:
+            result["unmatched"].append(filename)
+    result["missing"] = missing_staple_roles(sounds)
+    result["missing_core"] = missing_core_roles(sounds)
+    return result
+
+
+def _join_names(names, limit):
+    """Join up to ``limit`` names, then say how many were left out."""
+    shown = [str(name) for name in list(names)[:limit]]
+    remaining = len(names) - len(shown)
+    text = ", ".join(shown)
+    if remaining > 0:
+        text = f"{text}, " + _("and {count} more").format(count=remaining)
+    return text
+
+
+def missing_roles_message(theme_name, missing_roles, limit=5):
+    """User-facing sentence about roles a theme has no sound for, or ''."""
+    if not missing_roles:
+        return ""
+    return _(
+        "Audio theme {name}: {count} roles have no sound ({roles})."
+    ).format(
+        name=theme_name,
+        count=len(missing_roles),
+        roles=_join_names([role_display_name(role) for role in missing_roles], limit),
+    )
+
+
+def unsupported_formats_message(theme_name, unsupported, limit=5):
+    """User-facing sentence about sound files this build cannot play, or ''."""
+    if not unsupported:
+        return ""
+    names = [entry[0] if isinstance(entry, (tuple, list)) else entry for entry in unsupported]
+    return _(
+        "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+    ).format(
+        name=theme_name,
+        count=len(names),
+        files=_join_names(names, limit),
+    )
+
+
+def pick_typing_sound(sources, vk_code=None):
+    """Pick the typing sound file to play from ordered (folder, cache) pairs.
+
+    ``sources`` is a list of ``(directory, {"files": [...], "valid_choices":
+    [...]})`` in priority order.  A special key (enter, backspace, ...) plays
+    the matching file from the first folder that has one, so the "mix" mode can
+    take the theme's own key sound and fall back to the pack.  Any other key
+    plays a random non-special file from the first folder that has one.
+    Returns the absolute path, or None when no folder has a sound.
+    """
+    expected_stem = _SPECIAL_VK_FILE_MAP.get(vk_code) if vk_code is not None else None
+    if expected_stem:
+        for directory, cache in sources:
+            for name in cache.get("files") or ():
+                if os.path.splitext(name)[0].lower() == expected_stem:
+                    return os.path.join(directory, name)
+    for directory, cache in sources:
+        choices = cache.get("valid_choices") or cache.get("files") or ()
+        if choices:
+            return os.path.join(directory, random.choice(choices))
+    return None
+
+
+def active_theme_after_removal(active_folder, removed_folder, remaining_folders):
+    """Theme folder that should be active after a theme folder was deleted.
+
+    Deleting a theme that is not the active one must not change the active
+    theme.  When the active theme itself was deleted the Default theme is
+    preferred, then the first remaining theme.
+    """
+    remaining = [
+        folder for folder in remaining_folders if folder and folder != removed_folder
+    ]
+    if not remaining:
+        return ""
+    if removed_folder != active_folder and active_folder in remaining:
+        return active_folder
+    if "Default" in remaining:
+        return "Default"
+    return remaining[0]
+
+
+def announce_theme_sound_gaps(theme):
+    """Speak a theme's missing / unplayable sounds, once per change.
+
+    load() also runs from worker threads (the deferred migration), where
+    speaking directly is unsafe, so the report is posted through wx.
+    """
+    message = getattr(theme, "gap_message", "")
+    if not message:
+        return
+    if getattr(theme, "_reported_gap_message", None) == message:
+        return
+    theme._reported_gap_message = message
+    try:
+        import ui
+        import wx
+    except ImportError:
+        log.debug("AudioThemes: ui is not available for the theme sound report", exc_info=True)
+        return
+    try:
+        wx.CallAfter(ui.message, message)
+    except Exception:
+        log.debug("AudioThemes: could not post the theme sound report", exc_info=True)
+
+
 @dataclass(order=True)
 class AudioTheme:
     name: str
@@ -824,6 +1178,12 @@ class AudioTheme:
     is_active: bool = False
     sounds: dict = field(default_factory=dict)
     available_files: set = field(default_factory=set)
+    # What the last load() could not play.  Reported to the user instead of
+    # writing a replacement sound into the theme folder.
+    missing_roles: list = field(default_factory=list, repr=False, compare=False)
+    unsupported_files: list = field(default_factory=list, repr=False, compare=False)
+    unreadable_files: list = field(default_factory=list, repr=False, compare=False)
+    gap_message: str = field(default="", repr=False, compare=False)
     # {path: ((mtime_ns, size), sound_object)} from the last load(), used to
     # reuse already-decoded sounds instead of re-decoding every file on every
     # settings save.  Not part of equality/ordering.
@@ -852,65 +1212,6 @@ class AudioTheme:
             "summary": self.summary
         }
 
-    _STAPLE_ROLES = (
-        controlTypes.Role.LISTITEM,
-        controlTypes.Role.BUTTON,
-        controlTypes.Role.CHECKBOX,
-        controlTypes.Role.RADIOBUTTON,
-        controlTypes.Role.TREEVIEWITEM,
-        controlTypes.Role.EDITABLETEXT,
-        controlTypes.Role.COMBOBOX,
-        controlTypes.Role.TAB,
-        controlTypes.Role.SLIDER,
-        controlTypes.Role.LINK,
-        controlTypes.Role.HEADING,
-        QUICKNAV_OFFSET + 1,
-        QUICKNAV_OFFSET + 2,
-        QUICKNAV_OFFSET + 3,
-        QUICKNAV_OFFSET + 4,
-    ) + tuple(
-        getattr(SpecialProps, f"heading{i}") for i in range(1, 10)
-    ) + tuple(
-        getattr(SpecialProps, name) for name in (
-            "sys_ac_plug", "sys_ac_unplug", "sys_battery_low", "sys_battery_critical",
-            "sys_battery_full", "sys_usb_plug", "sys_usb_unplug", "sys_volume_plug",
-            "sys_volume_unplug", "sys_network_connect", "sys_network_disconnect",
-            "sys_wake", "sys_sleep", "document_saved", "notify", "loaded",
-        )
-    ) + tuple(
-        role
-        for role in (
-            getattr(controlTypes.Role, name, None)
-            for name in ("TOGGLEBUTTON", "MENUBUTTON", "SPLITBUTTON",
-                         "DROPDOWNBUTTON", "DROPDOWNBUTTONGRID")
-        )
-        if role is not None
-    )
-
-    def _auto_create_missing_sounds(self, new_sounds, available, player):
-        created = 0
-        for target_role in self._STAPLE_ROLES:
-            if target_role in new_sounds:
-                continue
-            if not new_sounds:
-                return created
-            src_role = next(iter(new_sounds))
-            src_obj = new_sounds[src_role]
-            src_path = src_obj.get("path") if isinstance(src_obj, dict) else getattr(src_obj, 'path', None)
-            if not src_path or not os.path.isfile(src_path):
-                continue
-            _, ext = os.path.splitext(src_path)
-            name = role_int_to_name.get(target_role, str(target_role.value if hasattr(target_role, 'value') else target_role))
-            dst = os.path.join(self.directory, f"{name}{ext}")
-            try:
-                shutil.copy2(src_path, dst)
-            except Exception:
-                continue
-            available.add(f"{name}{ext}".lower())
-            new_sounds[target_role] = player.make_sound_object(dst)
-            created += 1
-        return created
-
     def load(self, player, reuse=False, audio_sig=None):
         """Scan the theme folder and build ``self.sounds``.
 
@@ -920,6 +1221,10 @@ class AudioTheme:
         audio-processing settings signature; reuse is skipped when it differs
         from the one the cached sounds were built with, because the decoded data
         carries the processed samples.
+
+        The folder is only read: a role with no sound is reported through
+        ``self.missing_roles`` instead of being filled with a copy of another
+        sound.
         """
         with self._lock:
             if hasattr(self, 'available_files'):
@@ -931,61 +1236,62 @@ class AudioTheme:
                 previous = dict(self._loaded_sounds)
         if not os.path.isdir(self.directory):
             return
-        new_sounds = {}
-        new_loaded = {}
-        available = set()
-        unmatched = []
-        try:
-            for filename in os.listdir(self.directory):
-                available.add(filename.lower())
-                path = os.path.join(self.directory, filename)
-                rep_role = self.is_valid_audio_file(path)
-                if rep_role is not None:
-                    signature = None
-                    try:
-                        stat_result = os.stat(path)
-                        signature = (stat_result.st_mtime_ns, stat_result.st_size)
-                    except OSError:
-                        signature = None
-                    sound_obj = None
-                    if signature is not None:
-                        cached = previous.get(path)
-                        if cached is not None:
-                            if cached[0] == signature:
-                                sound_obj = cached[1]
-                            else:
-                                # The file changed on disk: the shared
-                                # module-level decode cache still holds the old
-                                # samples for this path, so drop that entry.
-                                _drop_unspoken_sound_cache_entry(path)
-                    if sound_obj is None:
-                        try:
-                            sound_obj = player.make_sound_object(path)
-                        except Exception:
-                            sound_obj = None
-                            log.warning(f"AudioThemes: failed to load sound for role {rep_role}: {path}")
-                    if sound_obj is not None:
-                        new_sounds[rep_role] = sound_obj
-                        if signature is not None:
-                            new_loaded[path] = (signature, sound_obj)
-                else:
-                    if os.path.isfile(path):
-                        _ext = os.path.splitext(filename)[1].lstrip(".").lower()
-                        if _ext in SUPPORTED_FILE_TYPES:
-                            unmatched.append(filename)
-        except OSError:
-            return
-        if unmatched:
+        result = scan_theme_sounds(
+            self.directory,
+            player,
+            supported=get_active_file_types(),
+            previous=previous,
+            drop_cache=_drop_unspoken_sound_cache_entry,
+        )
+        self.report_theme_sound_gaps(result)
+        with self._lock:
+            self.sounds = result["sounds"]
+            self.available_files = result["available"]
+            self._loaded_sounds = result["loaded"]
+            self._loaded_audio_sig = audio_sig
+            self.missing_roles = result["missing"]
+            self.unsupported_files = result["unsupported"]
+            self.unreadable_files = result["unreadable"]
+
+    def report_theme_sound_gaps(self, result):
+        """Record and log what this theme cannot play (see load())."""
+        if result["unmatched"]:
             log.warning(
                 "AudioThemes: theme audio files that match no sound key (ignored): "
-                + ", ".join(sorted(unmatched))
+                + ", ".join(sorted(result["unmatched"]))
             )
-        self._auto_create_missing_sounds(new_sounds, available, player)
-        with self._lock:
-            self.sounds = new_sounds
-            self.available_files = available
-            self._loaded_sounds = new_loaded
-            self._loaded_audio_sig = audio_sig
+        if result["unreadable"]:
+            log.warning(
+                "AudioThemes: theme audio files that could not be decoded: "
+                + ", ".join(sorted(result["unreadable"]))
+            )
+        # Spoken: the roles that shape navigation (plus any file this build
+        # cannot play).  Every gap, including the optional system sounds, is
+        # in the log.
+        messages = [
+            missing_roles_message(self.name, result["missing_core"]),
+            unsupported_formats_message(self.name, result["unsupported"]),
+        ]
+        if result["missing"]:
+            log.warning(
+                "AudioThemes: theme %s has no sound for %d roles: %s"
+                % (
+                    self.folder,
+                    len(result["missing"]),
+                    ", ".join(role_display_name(role) for role in result["missing"]),
+                )
+            )
+        if result["unsupported"]:
+            log.warning(
+                "AudioThemes: theme %s has %d files in a format this build cannot "
+                "play (enable FFmpeg or convert them): %s"
+                % (
+                    self.folder,
+                    len(result["unsupported"]),
+                    ", ".join(name for name, _ext in result["unsupported"]),
+                )
+            )
+        self.gap_message = " ".join(message for message in messages if message)
 
     def unload(self):
         with self._lock:
@@ -999,23 +1305,9 @@ class AudioTheme:
         self.is_active = False
 
     @staticmethod
-    def is_valid_audio_file(filepath):
+    def is_valid_audio_file(filepath, supported=None):
         """Return the role that this file represent (if any) else None."""
-        filename = os.path.split(filepath)[-1]
-        fnrole, ext = os.path.splitext(filename)
-        if os.path.isfile(filepath) and ext[1:] in SUPPORTED_FILE_TYPES.keys():
-            try:
-                key = int(fnrole)
-                return key
-            except ValueError:
-                log.debug("AudioThemes: swallowed ValueError in handler.is_valid_audio_file")
-            key = role_name_to_int.get(fnrole.lower())
-            if key is not None:
-                return key
-            # Check if it's a state name
-            state_key = state_name_to_int.get(fnrole.lower())
-            if state_key is not None:
-                return state_key + STATE_OFFSET
+        return theme_file_role(filepath, supported)
 
 
 def migrate_theme_to_named_files(theme_directory):
@@ -1162,6 +1454,17 @@ def showPendingConflicts():
 
 _typing_dir_cache = {}
 _typing_dir_cache_lock = threading.Lock()
+
+# Reasons returned by resolve_typing_sound_dirs() that the user must hear about:
+# the pack they chose is not playing.
+_TYPING_PACK_FALLBACK_REASONS = frozenset(
+    {
+        typing_pack_storage.FALLBACK_THEME,
+        typing_pack_storage.FALLBACK_DEFAULT,
+        typing_pack_storage.THEME_MISSING,
+        typing_pack_storage.NONE,
+    }
+)
 _is_sound_suppressed_cache = None
 
 
@@ -1776,6 +2079,7 @@ class AudioThemesHandler:
         if theme.exists():
             theme.load(self._ensure_player(), audio_sig=self._audio_settings_signature)
             theme.is_active = True
+            announce_theme_sound_gaps(theme)
             return theme
 
     def _migrate_config(self):
@@ -1951,6 +2255,10 @@ class AudioThemesHandler:
                         exc_info=True,
                     )
             if self.player is not None:
+                # Files may have been added or removed since the last load; the
+                # report is spoken only when it actually changed.
+                announce_theme_sound_gaps(self.active_theme)
+            if self.player is not None:
                 # Straight from configobj: a key that is absent raises, and a
                 # key that came from nvda.ini may still be the raw string
                 # "True"/"0.01".  conf_* never raises and normalises the type,
@@ -2103,6 +2411,9 @@ class AudioThemesHandler:
             "typing_sounds_edit_only": user_config.get("typing_sounds_edit_only", True),
             "typing_sounds_volume": user_config.get("typing_sounds_volume", 10),
             "typing_sound_pack": user_config.get("typing_sound_pack", "1blueSwitch"),
+            "typing_sound_source": normalize_typing_sound_source(
+                user_config.get("typing_sound_source", TYPING_SOUND_SOURCE_PACK)
+            ),
             "app_profiles_enabled": user_config.get("app_profiles_enabled", True),
             "app_sound_overrides": user_config.get("app_sound_overrides", "{}"),
             "disabled_apps_suppress_categories": user_config.get("disabled_apps_suppress_categories", '{"theme_sounds":true,"typing_sounds":true,"earcons":true,"browsernav":true,"sentencenav":true,"textnav":true,"ui_beeps":true}'),
@@ -2194,6 +2505,27 @@ class AudioThemesHandler:
             self.player._cached_config = self._cached_config
         if self._system_monitor is not None:
             self._system_monitor._cached_config = self._cached_config
+        self._note_typing_sound_source()
+
+    def _note_typing_sound_source(self):
+        """Say the new typing sound source once, when it actually changes."""
+        source = self._cached_config.get(
+            "typing_sound_source", TYPING_SOUND_SOURCE_PACK
+        )
+        previous = getattr(self, "_typing_source_seen", None)
+        self._typing_source_seen = source
+        if previous is None or previous == source:
+            return
+        label = TYPING_SOUND_SOURCE_LABELS.get(source, source)
+        log.info("AudioThemes: typing sound source changed to %s", source)
+        try:
+            import ui
+            ui.message(_("Typing sound source: {source}").format(source=label))
+        except Exception:
+            log.debug(
+                "AudioThemes: could not announce the typing sound source",
+                exc_info=True,
+            )
 
     def _refresh_dependent_caches(self):
         try:
@@ -2640,8 +2972,71 @@ class AudioThemesHandler:
             log.debug("AudioThemes: swallowed Exception in handler.play_clipboard_sound")
         return True
 
+    def _typing_sound_cache(self, typing_dir):
+        """Files of one typing sound folder, cached until the caches clear."""
+        with _typing_dir_cache_lock:
+            cache = _typing_dir_cache.get(typing_dir)
+        if cache is not None:
+            return cache
+        if os.path.isdir(typing_dir):
+            try:
+                files = [
+                    f for f in os.listdir(typing_dir)
+                    if os.path.splitext(f)[1].lower().lstrip('.') in SUPPORTED_FILE_TYPES
+                ]
+            except OSError:
+                files = []
+            cache = {
+                'files': files,
+                'valid_choices': [
+                    f for f in files
+                    if os.path.splitext(f)[0].lower() not in SPECIAL_TYPING_FILES
+                ]
+            }
+        else:
+            cache = {'files': [], 'valid_choices': []}
+        with _typing_dir_cache_lock:
+            if len(_typing_dir_cache) > 32:
+                _typing_dir_cache.pop(next(iter(_typing_dir_cache)))
+            _typing_dir_cache[typing_dir] = cache
+        return cache
+
+    def _report_typing_pack_fallback(self, selected_pack, reason, typing_dirs):
+        """Tell the user, once, why another folder plays the typing sounds."""
+        fallback = os.path.basename(typing_dirs[0]) if typing_dirs else ""
+        if reason == typing_pack_storage.FALLBACK_THEME:
+            message = _(
+                "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+            ).format(pack=selected_pack)
+        elif reason == typing_pack_storage.THEME_MISSING:
+            message = _("This theme has no typing sounds. Using {fallback} instead.").format(
+                fallback=fallback
+            )
+        elif reason == typing_pack_storage.NONE:
+            # Reuses the string the pack-cycle script already uses.
+            message = _("No typing sound packs available")
+        else:
+            message = _(
+                "Typing sound pack {pack} is not installed. Using {fallback} instead."
+            ).format(pack=selected_pack, fallback=fallback)
+        reported = getattr(self, "_typing_pack_reports", None)
+        if reported is None:
+            reported = self._typing_pack_reports = set()
+        key = (selected_pack, reason, fallback)
+        if key in reported:
+            return
+        reported.add(key)
+        log.warning("AudioThemes: typing sound fallback (%s): %s", reason, message)
+        try:
+            import ui
+            ui.message(message)
+        except Exception:
+            log.debug(
+                "AudioThemes: could not announce the typing sound fallback", exc_info=True
+            )
+
     def get_typing_pack_for_app(self, app_name):
-        global_pack = self._cached_config.get("typing_sound_pack", "1blueSwitch")
+        global_pack = self._cached_config.get("typing_sound_pack", DEFAULT_TYPING_PACK)
         # Lock-free fast path: no profiles enabled (covers ~90% of calls).
         if not app_name or not self._cached_config.get("app_profiles_enabled", True):
             return global_pack
@@ -2686,70 +3081,38 @@ class AudioThemesHandler:
         if theme is None:
             return
 
-        # 1. Check if the active theme has its own typingSounds folder (cached)
+        # Which folder plays is the user's choice (typing_sound_source):
+        # "pack" (default) = the selected pack always wins, "theme" = the
+        # theme's own typingSounds folder, "mix" = the theme's sounds first and
+        # the pack for the rest.  A per-app profile may store the theme
+        # sentinel, which forces the theme for that app.
+        selected_pack = self.get_typing_pack_for_app(foreground_app)
         theme_typing_dir = os.path.join(theme.directory, "typingSounds")
-        typing_dir = None
-        
-        if theme_typing_dir:
-            _tc_key = ("isdir", theme_typing_dir)
+        source = normalize_typing_sound_source(
+            self._cached_config.get("typing_sound_source")
+        )
+        # One stat per folder per keystroke is too much: the decision is cached
+        # until the caches are cleared (any configure() clears them, and every
+        # pack, source or theme change goes through configure()).
+        cache_key = ("typing-dirs", selected_pack, theme_typing_dir, source)
+        with _typing_dir_cache_lock:
+            resolved = _typing_dir_cache.get(cache_key)
+        if resolved is None:
+            resolved = resolve_typing_sound_dirs(
+                selected_pack, theme_typing_dir, source=source
+            )
             with _typing_dir_cache_lock:
-                _tcached = _typing_dir_cache.get(_tc_key)
-            if _tcached is None:
-                _tcached = os.path.isdir(theme_typing_dir)
-                with _typing_dir_cache_lock:
-                    if len(_typing_dir_cache) > 32:
-                        _typing_dir_cache.pop(next(iter(_typing_dir_cache)))
-                    _typing_dir_cache[_tc_key] = _tcached
-            if _tcached:
-                typing_dir = theme_typing_dir
-        
-        if typing_dir is None:
-            # 2. Fall back to the globally selected typing pack or app-specific pack
-            typing_pack = self.get_typing_pack_for_app(foreground_app)
-            typing_dir = os.path.join(os.path.dirname(__file__), "typingSounds", typing_pack)
-        
-        sound_path = None
-        if typing_dir:
-            with _typing_dir_cache_lock:
-                cache = _typing_dir_cache.get(typing_dir)
-            if cache is None:
-                if os.path.isdir(typing_dir):
-                    try:
-                        files = [
-                            f for f in os.listdir(typing_dir)
-                            if os.path.splitext(f)[1].lower().lstrip('.') in SUPPORTED_FILE_TYPES
-                        ]
-                    except OSError:
-                        files = []
-                    cache = {
-                        'files': files,
-                        'valid_choices': [
-                            f for f in files
-                            if os.path.splitext(f)[0].lower() not in SPECIAL_TYPING_FILES
-                        ]
-                    }
-                else:
-                    cache = {'files': [], 'valid_choices': []}
-                with _typing_dir_cache_lock:
-                    if len(_typing_dir_cache) > 32:
-                        _typing_dir_cache.pop(next(iter(_typing_dir_cache)))
-                    _typing_dir_cache[typing_dir] = cache
-            
-            if cache['files']:
-                if vkCode is not None:
-                    expected_stem = _SPECIAL_VK_FILE_MAP.get(vkCode)
-                    if expected_stem:
-                        for f in cache['files']:
-                            if os.path.splitext(f)[0].lower() == expected_stem:
-                                sound_path = os.path.join(typing_dir, f)
-                                break
+                if len(_typing_dir_cache) > 32:
+                    _typing_dir_cache.pop(next(iter(_typing_dir_cache)))
+                _typing_dir_cache[cache_key] = resolved
+        typing_dirs, reason = resolved
+        if reason in _TYPING_PACK_FALLBACK_REASONS:
+            self._report_typing_pack_fallback(selected_pack, reason, typing_dirs)
 
-                if not sound_path:
-                    valid_choices = cache.get('valid_choices', cache['files'])
-                    if valid_choices:
-                        sound_path = os.path.join(typing_dir, random.choice(valid_choices))
-                    else:
-                        sound_path = os.path.join(typing_dir, random.choice(cache['files']))
+        sound_path = pick_typing_sound(
+            [(directory, self._typing_sound_cache(directory)) for directory in typing_dirs],
+            vkCode,
+        )
         if sound_path:
             self.player.play_file(
                 sound_path,
@@ -2935,13 +3298,15 @@ class AudioThemesHandler:
                 elif infolist and infolist[0].is_dir():
                     pack_name = infolist[0].orig_filename.strip("/")
 
-                addon_dir = os.path.dirname(__file__)
-                typing_root = os.path.abspath(os.path.join(addon_dir, "typingSounds"))
+                # Packs go to the user configuration folder, never inside the
+                # add-on: NVDA replaces the add-on folder on every update, which
+                # is how every imported pack used to disappear (issue #4).
+                typing_root = os.path.abspath(TYPING_SOUNDS_DIR)
                 safe_name = cls._sanitize_folder_name(pack_name)
                 typing_dir = os.path.abspath(os.path.join(typing_root, safe_name))
                 # The old code fed the raw package name into shutil.rmtree, so
                 # a crafted name like ".." could delete an arbitrary directory.
-                # Never let the resolved directory escape typingSounds.
+                # Never let the resolved directory escape the pack root.
                 if typing_dir == typing_root or not is_within(typing_root, typing_dir):
                     typing_dir = os.path.join(typing_root, "Imported_" + uuid4().hex[:8])
 
@@ -3024,12 +3389,5 @@ class AudioThemesHandler:
 
 
 def get_typing_sound_packs():
-    typingSoundsDir = os.path.join(os.path.dirname(__file__), "typingSounds")
-    if os.path.isdir(typingSoundsDir):
-        try:
-            packs = [d for d in os.listdir(typingSoundsDir) if os.path.isdir(os.path.join(typingSoundsDir, d))]
-        except OSError:
-            packs = []
-        if packs:
-            return packs
-    return ["1blueSwitch"]
+    """Every installed typing sound pack: user packs first, then bundled."""
+    return list_typing_sound_packs()

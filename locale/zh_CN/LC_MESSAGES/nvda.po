@@ -310,6 +310,12 @@ msgid ""
 "menu."
 msgstr "音频主题安装成功。您现在可以从主题菜单中选择它。"
 
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
 msgid "Audio theme: {theme}"
 msgstr "音效主题：{theme}"
 
@@ -1919,6 +1925,12 @@ msgstr "解压出的 ffmpeg.exe 不是有效的 Windows 程序。"
 msgid "The published FFmpeg checksum could not be read, so the download was refused."
 msgstr "无法读取已发布的 FFmpeg 校验值，因此下载被拒绝。"
 
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
 msgid "Theme Author"
 msgstr "主题作者"
 
@@ -1936,6 +1948,9 @@ msgstr "主题工作室"
 
 msgid "Theme Studio - "
 msgstr "主题工作室 - "
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
 
 msgid "Themes Store"
 msgstr "主题商店"
@@ -1967,6 +1982,12 @@ msgstr "此版本未发布校验值，因此无法验证更新，也不会安装
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "此网站是另一个现有网站 %s 的副本"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
 
 msgid "This value is already used in another rule."
 msgstr ""
@@ -2045,8 +2066,23 @@ msgstr "打字音效包 (可选)："
 msgid "Typing Sounds"
 msgstr "打字音效"
 
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
 msgid "Typing sound pack:"
 msgstr "打字音效包："
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
 
 msgid "Typing sounds disabled"
 msgstr "打字音效已禁用"
@@ -2211,6 +2247,9 @@ msgid ""
 msgstr ""
 "You will lose all of the changes you have made.\n"
 "Are you sure you want to quit this dialog?"
+
+msgid "and {count} more"
+msgstr ""
 
 msgid "at level {level}"
 msgstr "在级别 {level}"

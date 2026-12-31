@@ -312,6 +312,12 @@ msgstr ""
 "Audio-Theme erfolgreich installiert. Sie können es jetzt im Themenmenü "
 "auswählen."
 
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
 msgid "Audio theme: {theme}"
 msgstr "Audio-Theme: {theme}"
 
@@ -1970,6 +1976,12 @@ msgstr "Die entpackte ffmpeg.exe ist kein gültiges Windows-Programm."
 msgid "The published FFmpeg checksum could not be read, so the download was refused."
 msgstr "Die veröffentlichte FFmpeg-Prüfsumme konnte nicht gelesen werden, daher wurde der Download abgelehnt."
 
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
 msgid "Theme Author"
 msgstr "Theme-Autor"
 
@@ -1987,6 +1999,9 @@ msgstr "Theme Studio"
 
 msgid "Theme Studio - "
 msgstr "Theme Studio - "
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
 
 msgid "Themes Store"
 msgstr "Themes Store"
@@ -2019,6 +2034,12 @@ msgstr "Diese Version veröffentlicht keine Prüfsumme, daher kann das Update ni
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "Diese Site ist ein Duplikat einer anderen vorhandenen Site %s"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
 
 msgid "This value is already used in another rule."
 msgstr "Dieser Wert wird bereits in einer anderen Regel verwendet."
@@ -2096,8 +2117,23 @@ msgstr "Tipp-Sound-Paket (optional):"
 msgid "Typing Sounds"
 msgstr "Tipp-Sounds"
 
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
 msgid "Typing sound pack:"
 msgstr "Tipp-Sound-Paket:"
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
 
 msgid "Typing sounds disabled"
 msgstr "Tipp-Sounds deaktiviert"
@@ -2266,6 +2302,9 @@ msgid ""
 msgstr ""
 "Sie verlieren alle vorgenommenen Änderungen.\n"
 "Sind Sie sicher, dass Sie diesen Dialog beenden möchten?"
+
+msgid "and {count} more"
+msgstr ""
 
 msgid "at level {level}"
 msgstr "auf Ebene {level}"
