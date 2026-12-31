@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import builtins
 import wx
 import hashlib
 import json
@@ -20,7 +21,11 @@ try:
     addonHandler.initTranslation()
 except Exception:
     log.debug("AudioThemes: swallowed Exception in update_checker")
-if "_" not in globals():
+# ``initTranslation()`` puts the real ``_`` in builtins. Defining one here
+# unconditionally would shadow it for this whole module and silently leave every
+# message below in English; the fallback exists only for the case where the
+# translation hook is missing altogether.
+if not hasattr(builtins, "_"):
     def _(msg: str) -> str:
         return msg
 
