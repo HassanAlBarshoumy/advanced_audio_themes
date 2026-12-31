@@ -38,10 +38,10 @@ except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in handler")
 
 
-_at_utils_cache = None
+_at_utils_cache: Any = None
 
 
-def _say_all_running():
+def _say_all_running() -> bool:
     """Say All genuinely running (a crashed/stuck Say All no longer counts).
 
     SayAllHandler.isRunning() only means "a Say All reader object still
@@ -69,7 +69,7 @@ def _say_all_running():
         return False
 
 
-def _note_say_all_speech(reason):
+def _note_say_all_speech(reason: str | None) -> None:
     """Record Say All driven speech so the muting gate can expire again."""
     global _at_utils_cache
     u = _at_utils_cache
@@ -121,7 +121,7 @@ _SPECIAL_VK_FILE_MAP = {
     0x5B: "win", 0x5C: "win"
 }
 
-def get_active_file_types():
+def get_active_file_types() -> Any:
     try:
         from config import conf
         if conf.get("audiothemes", {}).get("enable_ffmpeg", False):
@@ -131,7 +131,7 @@ def get_active_file_types():
     return OrderedDict((k, v) for k, v in SUPPORTED_FILE_TYPES.items() if k in NATIVE_FORMATS)
 
 
-def resolve_theme_sound_name(available, sound_name, supported=None):
+def resolve_theme_sound_name(available: Any, sound_name: str, supported: Any = None) -> str | None:
     """Return the stored file name a requested sound maps to, or None.
 
     A theme sound may be stored under a different extension than the requested
@@ -181,33 +181,35 @@ TYPING_SOUND_SOURCE_LABELS = {
 }
 
 
-def typing_pack_roots():
+def typing_pack_roots() -> tuple[str, str]:
     """Folders searched for typing sound packs, highest priority first."""
     return (TYPING_SOUNDS_DIR, BUNDLED_TYPING_SOUNDS_DIR)
 
 
-def list_typing_sound_packs(roots=None):
+def list_typing_sound_packs(roots: Any = None) -> list[Any]:
     """Every installed pack name, user packs first, no duplicates."""
     return typing_pack_storage.list_packs(
         typing_pack_roots() if roots is None else roots
     )
 
 
-def typing_pack_path(name, roots=None):
+def typing_pack_path(name: str, roots: Any = None) -> str | None:
     """Folder of the named pack, or None when it is not installed."""
     return typing_pack_storage.pack_path(
         name, typing_pack_roots() if roots is None else roots
     )
 
 
-def normalize_typing_sound_source(value):
+def normalize_typing_sound_source(value: Any) -> Any:
     """The stored mode, or the default for an empty/unknown value."""
     if value in TYPING_SOUND_SOURCES:
         return value
     return TYPING_SOUND_SOURCE_PACK
 
 
-def resolve_typing_sound_dirs(selected, theme_dir=None, source=None, roots=None):
+def resolve_typing_sound_dirs(
+    selected: Any, theme_dir: Any = None, source: Any = None, roots: Any = None
+) -> Any:
     """Folders to play typing sounds from (priority order), plus the reason.
 
     See typing_pack_storage.resolve_typing_dirs: the mode decides whether the
@@ -221,7 +223,9 @@ def resolve_typing_sound_dirs(selected, theme_dir=None, source=None, roots=None)
     )
 
 
-def migrate_typing_sound_packs(source_dirs, target_dir, bundled_dir=None):
+def migrate_typing_sound_packs(
+    source_dirs: Any, target_dir: str, bundled_dir: Any = None
+) -> Any:
     """Copy packs from old add-on folders into the permanent user folder."""
     return typing_pack_storage.migrate_packs(source_dirs, target_dir, bundled_dir)
 
@@ -411,7 +415,7 @@ _blacklisted_roles_cache = None
 _blacklisted_roles_cache_raw = None
 _blacklisted_roles_lock = threading.Lock()
 
-def _get_blacklisted_roles():
+def _get_blacklisted_roles() -> Any:
     global _blacklisted_roles_cache, _blacklisted_roles_cache_raw
     raw = config.conf["audiothemes"].get("blacklisted_roles", "[19]")
     with _blacklisted_roles_lock:
@@ -646,7 +650,7 @@ _STATE_PRIORITY = (
 )
 
 
-def state_sort_key(state):
+def state_sort_key(state: Any) -> tuple[Any, Any]:
     """Sort key for controlTypes.State values: _STATE_PRIORITY order first, then name."""
     try:
         name = controlTypes.State(state).name
@@ -671,7 +675,7 @@ ARCHIVE_CONFIG_MAX_ENTRIES = 20000
 ARCHIVE_CONFIG_MAX_TOTAL_BYTES = 512 * 1024 * 1024
 
 
-def is_safe_archive_name(name):
+def is_safe_archive_name(name: str) -> bool:
     """True when an archive entry name cannot escape the extraction root."""
     if not name or "\x00" in name:
         return False
@@ -685,14 +689,14 @@ def is_safe_archive_name(name):
     return True
 
 
-def is_within(base_dir, path):
+def is_within(base_dir: str, path: str) -> bool:
     """True when path is base_dir itself or a descendant of it."""
     base = os.path.abspath(base_dir)
     candidate = os.path.abspath(path)
     return candidate == base or candidate.startswith(base + os.sep)
 
 
-def safe_archive_target(dest_dir, rel_name):
+def safe_archive_target(dest_dir: str, rel_name: str) -> str | None:
     """Absolute extraction path for rel_name under dest_dir, or None if unsafe."""
     if not is_safe_archive_name(rel_name):
         return None
@@ -702,9 +706,12 @@ def safe_archive_target(dest_dir, rel_name):
         return None
 
 
-def validate_archive(pack, max_entries=ARCHIVE_MAX_ENTRIES,
-                     max_total_bytes=ARCHIVE_MAX_TOTAL_BYTES,
-                     max_file_bytes=ARCHIVE_MAX_FILE_BYTES):
+def validate_archive(
+    pack: Any,
+    max_entries: int = ARCHIVE_MAX_ENTRIES,
+    max_total_bytes: int = ARCHIVE_MAX_TOTAL_BYTES,
+    max_file_bytes: int = ARCHIVE_MAX_FILE_BYTES,
+) -> Any:
     """Validate a ZipFile against zip-bomb and traversal limits.
 
     Returns the infolist; raises ValueError on any violation. Declared header
@@ -727,8 +734,13 @@ def validate_archive(pack, max_entries=ARCHIVE_MAX_ENTRIES,
     return infolist
 
 
-def safe_extract_archive(pack, dest_dir, allowed_prefix=None, skip_existing=False,
-                         max_file_bytes=ARCHIVE_MAX_FILE_BYTES):
+def safe_extract_archive(
+    pack: Any,
+    dest_dir: str,
+    allowed_prefix: Any = None,
+    skip_existing: bool = False,
+    max_file_bytes: int = ARCHIVE_MAX_FILE_BYTES,
+) -> int:
     """Extract pack into dest_dir, rejecting traversal and capping file size.
 
     With allowed_prefix, only entries under that prefix are extracted and the
@@ -876,7 +888,7 @@ for _alias, _target in _SYSTEM_SOUND_ALIASES.items():
     role_name_to_int.setdefault(_alias, _target.value)
 
 
-def _drop_unspoken_sound_cache_entry(path):
+def _drop_unspoken_sound_cache_entry(path: str) -> None:
     """Drop one decoded-sound cache entry so a changed file is re-decoded.
 
     ``UnspokenPlayer.make_sound_object`` caches by path only, so a file that was
@@ -947,18 +959,18 @@ CORE_ROLES = (
 )
 
 
-def missing_core_roles(loaded_roles):
+def missing_core_roles(loaded_roles: Any) -> list[Any]:
     """Core roles that have no sound in ``loaded_roles``."""
     loaded = loaded_roles or ()
     return [role for role in CORE_ROLES if role not in loaded]
 
 
-def role_display_name(role):
+def role_display_name(role: Any) -> Any:
     """Human name for a role or state key, used in reports."""
     return theme_roles.get(role) or role_int_to_name.get(role) or str(role)
 
 
-def theme_file_role(filepath, supported=None):
+def theme_file_role(filepath: str, supported: Any = None) -> Any:
     """The role a theme audio file represents, or None when it is not one.
 
     ``supported`` is the set of extensions this build can actually decode, so
@@ -984,13 +996,19 @@ def theme_file_role(filepath, supported=None):
     return None
 
 
-def missing_staple_roles(loaded_roles):
+def missing_staple_roles(loaded_roles: Any) -> list[Any]:
     """Staple roles that have no sound in ``loaded_roles``."""
     loaded = loaded_roles or ()
     return [role for role in STAPLE_ROLES if role not in loaded]
 
 
-def scan_theme_sounds(directory, player, supported=None, previous=None, drop_cache=None):
+def scan_theme_sounds(
+    directory: str,
+    player: Any,
+    supported: Any = None,
+    previous: Any = None,
+    drop_cache: Any = None,
+) -> Any:
     """Read a theme folder into sound objects without ever writing to it.
 
     Returns a dict with ``sounds`` (role -> sound object), ``loaded``
@@ -1003,7 +1021,7 @@ def scan_theme_sounds(directory, player, supported=None, previous=None, drop_cac
     if supported is None:
         supported = SUPPORTED_FILE_TYPES
     previous = previous or {}
-    result = {
+    result: dict[str, Any] = {
         "sounds": {},
         "loaded": {},
         "available": set(),
@@ -1067,7 +1085,7 @@ def scan_theme_sounds(directory, player, supported=None, previous=None, drop_cac
     return result
 
 
-def _join_names(names, limit):
+def _join_names(names: Any, limit: int) -> str:
     """Join up to ``limit`` names, then say how many were left out."""
     shown = [str(name) for name in list(names)[:limit]]
     remaining = len(names) - len(shown)
@@ -1077,7 +1095,7 @@ def _join_names(names, limit):
     return text
 
 
-def missing_roles_message(theme_name, missing_roles, limit=5):
+def missing_roles_message(theme_name: str, missing_roles: Any, limit: int = 5) -> str:
     """User-facing sentence about roles a theme has no sound for, or ''."""
     if not missing_roles:
         return ""
@@ -1090,7 +1108,7 @@ def missing_roles_message(theme_name, missing_roles, limit=5):
     )
 
 
-def unsupported_formats_message(theme_name, unsupported, limit=5):
+def unsupported_formats_message(theme_name: str, unsupported: Any, limit: int = 5) -> str:
     """User-facing sentence about sound files this build cannot play, or ''."""
     if not unsupported:
         return ""
@@ -1104,7 +1122,7 @@ def unsupported_formats_message(theme_name, unsupported, limit=5):
     )
 
 
-def pick_typing_sound(sources, vk_code=None):
+def pick_typing_sound(sources: Any, vk_code: Any = None) -> str | None:
     """Pick the typing sound file to play from ordered (folder, cache) pairs.
 
     ``sources`` is a list of ``(directory, {"files": [...], "valid_choices":
@@ -1127,7 +1145,9 @@ def pick_typing_sound(sources, vk_code=None):
     return None
 
 
-def active_theme_after_removal(active_folder, removed_folder, remaining_folders):
+def active_theme_after_removal(
+    active_folder: Any, removed_folder: Any, remaining_folders: Any
+) -> Any:
     """Theme folder that should be active after a theme folder was deleted.
 
     Deleting a theme that is not the active one must not change the active
@@ -1146,7 +1166,7 @@ def active_theme_after_removal(active_folder, removed_folder, remaining_folders)
     return remaining[0]
 
 
-def announce_theme_sound_gaps(theme):
+def announce_theme_sound_gaps(theme: Any) -> None:
     """Speak a theme's missing / unplayable sounds, once per change.
 
     load() also runs from worker threads (the deferred migration), where
@@ -1196,24 +1216,24 @@ class AudioTheme:
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     @property
-    def info_file_path(self):
+    def info_file_path(self) -> str:
         return os.path.join(self.directory, INFO_FILE_NAME)
 
     @property
-    def folder(self):
+    def folder(self) -> str:
         return os.path.split(self.directory)[-1]
 
-    def exists(self):
+    def exists(self) -> bool:
         return os.path.isdir(self.directory)
 
-    def todict(self):
+    def todict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "author": self.author,
             "summary": self.summary
         }
 
-    def load(self, player, reuse=False, audio_sig=None):
+    def load(self, player: Any, reuse: bool = False, audio_sig: Any = None) -> None:
         """Scan the theme folder and build ``self.sounds``.
 
         ``reuse=True`` reuses sound objects that were already decoded and whose
@@ -1254,7 +1274,7 @@ class AudioTheme:
             self.unsupported_files = result["unsupported"]
             self.unreadable_files = result["unreadable"]
 
-    def report_theme_sound_gaps(self, result):
+    def report_theme_sound_gaps(self, result: Any) -> None:
         """Record and log what this theme cannot play (see load())."""
         if result["unmatched"]:
             log.warning(
@@ -1300,18 +1320,18 @@ class AudioTheme:
             self._loaded_sounds = {}
             self._loaded_audio_sig = None
 
-    def deactivate(self):
+    def deactivate(self) -> None:
         """Deactivate this theme"""
         self.unload()
         self.is_active = False
 
     @staticmethod
-    def is_valid_audio_file(filepath, supported=None):
+    def is_valid_audio_file(filepath: str, supported: Any = None) -> Any:
         """Return the role that this file represent (if any) else None."""
         return theme_file_role(filepath, supported)
 
 
-def migrate_theme_to_named_files(theme_directory):
+def migrate_theme_to_named_files(theme_directory: str) -> None:
     for filename in os.listdir(theme_directory):
         filepath = os.path.join(theme_directory, filename)
         fnrole, ext = os.path.splitext(filename)
@@ -1339,7 +1359,7 @@ def migrate_theme_to_named_files(theme_directory):
 CONFLICT_PENDING_FILE = os.path.join(THEMES_DIR, ".pending_conflict.json")
 
 
-def _isPendingRemove(addon):
+def _isPendingRemove(addon: Any) -> bool:
     """Return True only when the add-on is definitely marked for removal.
 
     ``addonHandler.Addon`` has no ``isPendingRemove`` attribute (only
@@ -1356,7 +1376,7 @@ def _isPendingRemove(addon):
         return False
 
 
-def showPendingConflicts():
+def showPendingConflicts() -> None:
     if config.conf["audiothemes"].get("dont_show_conflicts", False):
         return
     conflicting_ids = {
@@ -1469,7 +1489,7 @@ _TYPING_PACK_FALLBACK_REASONS = frozenset(
 _is_sound_suppressed_cache = None
 
 
-def conf_bool(section, key, default=False):
+def conf_bool(section: Any, key: str, default: bool = False) -> bool:
     """Read a boolean from an NVDA config section, never raising.
 
     The addon registers its config spec only after NVDA has already loaded
@@ -1497,7 +1517,7 @@ def conf_bool(section, key, default=False):
     return bool(value)
 
 
-def conf_str(section, key, default=""):
+def conf_str(section: Any, key: str, default: str = "") -> str:
     """Read a string from an NVDA config section, never raising."""
     try:
         value = section.get(key, default)
@@ -1508,7 +1528,7 @@ def conf_str(section, key, default=""):
     return value if isinstance(value, str) else str(value)
 
 
-def conf_int(section, key, default=0):
+def conf_int(section: Any, key: str, default: int = 0) -> int:
     """Read an integer from an NVDA config section, never raising."""
     try:
         value = section.get(key, default)
@@ -1520,7 +1540,7 @@ def conf_int(section, key, default=0):
         return default
 
 
-def conf_float(section, key, default=0.0):
+def conf_float(section: Any, key: str, default: float = 0.0) -> float:
     """Read a float from an NVDA config section, never raising.
 
     Replaces bare ``float(section.get(key, default))`` on the player-settings
@@ -1537,7 +1557,7 @@ def conf_float(section, key, default=0.0):
         return default
 
 
-def conf_toggle(section, key, default=False):
+def conf_toggle(section: Any, key: str, default: bool = False) -> Any:
     """Flip a boolean flag in an NVDA config section and return its new value.
 
     Replaces the `enabled = not section[key]` pattern, which raised KeyError
@@ -1552,7 +1572,7 @@ def conf_toggle(section, key, default=False):
     return new_value
 
 
-def _spec_default(spec_str, kind):
+def _spec_default(spec_str: str, kind: str) -> Any:
     """Best-effort extraction of the default declared in a configobj spec string.
 
     Used only when the value found in nvda.ini cannot be parsed, so that a
@@ -1610,7 +1630,7 @@ def _spec_default(spec_str, kind):
     return None
 
 
-def normalize_config_section(section, spec):
+def normalize_config_section(section: Any, spec: Any) -> None:
     """Coerce the raw strings held by configobj back into the declared types.
 
     configobj stores every scalar from nvda.ini as a string, and NVDA validates
@@ -1640,7 +1660,7 @@ def normalize_config_section(section, spec):
         if not isinstance(value, str):
             continue
         kind = spec_str.split("(", 1)[0].strip()
-        coerced = None
+        coerced: Any = None
         if kind == "boolean":
             token = value.strip().lower()
             if token in ("true", "1", "yes", "on"):
@@ -1681,10 +1701,10 @@ class AudioThemesHandler:
     """Query and manage audio themes."""
     _installed_themes_cache = None
 
-    def __init__(self):
+    def __init__(self) -> None:
         config.conf.spec["audiothemes"] = audiothemes_config_defaults
         self.enabled = True
-        self.player = None  # Lazy: created on first play via _ensure_player()
+        self.player: Any = None  # Lazy: created on first play via _ensure_player()
         self.active_theme = None
         self._config_lock = threading.RLock()
         # Cache updated on main thread by GlobalPlugin events (avoids COM in hook)
@@ -1696,28 +1716,28 @@ class AudioThemesHandler:
         # Set while the quick-nav script runs, so the browse-mode event it
         # triggers does not double-play the quick-nav sound.
         self._suppress_nav_event = False
-        self._cached_config = {}  # populated by configure()
-        self._theme_cache = {}  # populated by configure()
-        self._app_profiles_cache = {}  # populated by configure()
+        self._cached_config: dict[str, Any] = {}  # populated by configure()
+        self._theme_cache: dict[str, Any] = {}  # populated by configure()
+        self._app_profiles_cache: dict[str, Any] = {}  # populated by configure()
         # Memoised {theme.sounds identity -> frozenset of state sound keys} for
         # the "speak states" option; AudioTheme.load() replaces .sounds wholesale.
-        self._state_sound_cache = {"sounds": None, "keys": frozenset()}
-        self._frenzy_mod = None  # populated by configure()
-        self._utils_mod_cache = None  # populated by configure()
-        self._system_monitor = None
-        self._system_monitor_timer = None
+        self._state_sound_cache: dict[str, Any] = {"sounds": None, "keys": frozenset()}
+        self._frenzy_mod: Any = None  # populated by configure()
+        self._utils_mod_cache: Any = None  # populated by configure()
+        self._system_monitor: Any = None
+        self._system_monitor_timer: Any = None
         self._closed = False
         # Tuple of the audio-processing settings; only a real change may
         # invalidate the decoded sound caches (previously every save did).
-        self._audio_settings_signature = None
+        self._audio_settings_signature: Any = None
         # Per-app sound overrides: {app_lower: {sound_key: target_key_or_name}}
-        self._app_sound_overrides = {}
+        self._app_sound_overrides: dict[str, Any] = {}
         try:
             self.ensure_themes_dir()
         except Exception as e:
             log.error(f"AudioThemes: failed to ensure themes directory: {e}", exc_info=True)
         # Defer migration to background thread — avoids blocking startup on first run.
-        def _deferred_migrate():
+        def _deferred_migrate() -> None:
             try:
                 self.migrate_all_themes_to_named_files()
             except Exception as e:
@@ -1743,7 +1763,7 @@ class AudioThemesHandler:
         )
         for action in self._registered_actions:
             action.register(self.configure)
-        self._NVDA_getPropertiesSpeech = getattr(speech.speech, 'getPropertiesSpeech', None)
+        self._NVDA_getPropertiesSpeech: Any = getattr(speech.speech, 'getPropertiesSpeech', None)
         if self._NVDA_getPropertiesSpeech is not None:
             speech.speech.getPropertiesSpeech = self._hook_getSpeechTextForProperties
         # System status monitor — deferred to avoid Win32 window + thread creation at startup.
@@ -1758,7 +1778,7 @@ class AudioThemesHandler:
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in handler.__init__")
 
-    def _state_sound_keys(self, theme):
+    def _state_sound_keys(self, theme: Any) -> Any:
         """Frozenset of the theme's sound keys that represent control states.
 
         Memoised by ``theme.sounds`` identity: ``AudioTheme.load()`` replaces
@@ -1778,7 +1798,10 @@ class AudioThemesHandler:
         return keys
 
     def _hook_getSpeechTextForProperties(
-        self, reason=NVDAObjects.controlTypes.OutputReason.QUERY, *args, **kwargs
+        self,
+        reason: Any = NVDAObjects.controlTypes.OutputReason.QUERY,
+        *args: Any,
+        **kwargs: Any,
     ):
         try:
             # Remember Say All driven speech; the theme-sound muting gate uses
@@ -1868,7 +1891,7 @@ class AudioThemesHandler:
 
         return self._NVDA_getPropertiesSpeech(reason, *args, **kwargs)
 
-    def _ensure_player(self):
+    def _ensure_player(self) -> Any:
         if self.player is None:
             self.player = UnspokenPlayer()
             try:
@@ -1904,7 +1927,7 @@ class AudioThemesHandler:
                 log.warning("AudioThemes: failed to apply initial config to player", exc_info=True)
         return self.player
 
-    def ensure_themes_dir(self):
+    def ensure_themes_dir(self) -> None:
         if not os.path.isdir(THEMES_DIR):
             try:
                 os.makedirs(THEMES_DIR)
@@ -1958,7 +1981,7 @@ class AudioThemesHandler:
             except OSError:
                 log.debug("AudioThemes: swallowed OSError in handler.ensure_themes_dir")
 
-    def close(self):
+    def close(self) -> None:
         self._closed = True
         if self._system_monitor_timer is not None:
             try:
@@ -1998,7 +2021,7 @@ class AudioThemesHandler:
         with _typing_dir_cache_lock:
             _typing_dir_cache.clear()
 
-    def shouldNukeRoleSpeech(self):
+    def shouldNukeRoleSpeech(self) -> bool:
         if self.player is None:
             return True
         if self.player.use_in_say_all and _say_all_running():
@@ -2007,14 +2030,14 @@ class AudioThemesHandler:
             return False
         return True
 
-    def migrate_all_themes_to_named_files(self):
+    def migrate_all_themes_to_named_files(self) -> None:
         if config.conf["audiothemes"].get("migrated_to_named_files"):
             return
         for theme in self.get_installed_themes():
             migrate_theme_to_named_files(theme.directory)
         config.conf["audiothemes"]["migrated_to_named_files"] = True
 
-    def _auto_convert_non_native(self):
+    def _auto_convert_non_native(self) -> None:
         """Convert FFmpeg-only theme sounds to the configured target format.
 
         Runs on the deferred migration thread. Only files whose format has no
@@ -2059,7 +2082,7 @@ class AudioThemesHandler:
                 exc_info=True,
             )
 
-    def get_active_theme(self):
+    def get_active_theme(self) -> Any:
         try:
             conf = config.conf["audiothemes"]
         except KeyError:
@@ -2083,7 +2106,7 @@ class AudioThemesHandler:
             announce_theme_sound_gaps(theme)
             return theme
 
-    def _migrate_config(self):
+    def _migrate_config(self) -> None:
         try:
             conf = config.conf["audiothemes"]
         except Exception:
@@ -2100,7 +2123,7 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in _migrate_config")
 
-    def _normalize_config_types(self):
+    def _normalize_config_types(self) -> None:
         """Coerce raw nvda.ini strings back into the types the specs declare.
 
         NVDA validates the config before addons register their specs, so the
@@ -2127,7 +2150,7 @@ class AudioThemesHandler:
                 continue
             normalize_config_section(section, spec)
 
-    def configure(self, *args, **kwargs):
+    def configure(self, *args: Any, **kwargs: Any) -> None:
         self._normalize_config_types()
         self._migrate_config()
         new_active_theme = None
@@ -2328,7 +2351,7 @@ class AudioThemesHandler:
             f"sayAll={conf_bool(user_config, 'use_in_say_all', True)}"
         )
 
-    def _clear_player_caches(self):
+    def _clear_player_caches(self) -> None:
         """Drop the live player's processed-audio caches (audio settings changed)."""
         player = self.player
         if player is None:
@@ -2348,7 +2371,7 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception clearing the player file cache")
 
-    def _rebuild_hot_path_caches(self, user_config):
+    def _rebuild_hot_path_caches(self, user_config: Any) -> None:
         self.disabled_apps = []
         raw_disabled = user_config.get("disabled_apps", "")
         if raw_disabled:
@@ -2508,7 +2531,7 @@ class AudioThemesHandler:
             self._system_monitor._cached_config = self._cached_config
         self._note_typing_sound_source()
 
-    def _note_typing_sound_source(self):
+    def _note_typing_sound_source(self) -> None:
         """Say the new typing sound source once, when it actually changes."""
         source = self._cached_config.get(
             "typing_sound_source", TYPING_SOUND_SOURCE_PACK
@@ -2528,7 +2551,7 @@ class AudioThemesHandler:
                 exc_info=True,
             )
 
-    def _refresh_dependent_caches(self):
+    def _refresh_dependent_caches(self) -> None:
         try:
             from .emoji_handler import refreshCachedConfig as _refreshEmojiConfig
             _refreshEmojiConfig()
@@ -2590,7 +2613,7 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in handler.configure")
 
-    def _start_system_status_monitoring(self):
+    def _start_system_status_monitoring(self) -> None:
         # A deferred CallLater may fire after close(); never resurrect the monitor.
         if self._closed:
             return
@@ -2601,7 +2624,7 @@ class AudioThemesHandler:
         except Exception as e:
             log.warning(f"Failed to start system status monitor: {e}", exc_info=True)
 
-    def _is_app_disabled_for_category(self, category):
+    def _is_app_disabled_for_category(self, category: str) -> bool:
         app_name = getattr(self, '_current_app_name', None)
         if not app_name or not self.disabled_apps:
             return False
@@ -2613,7 +2636,7 @@ class AudioThemesHandler:
             _is_sound_suppressed_cache = is_sound_suppressed
         return _is_sound_suppressed_cache(category)
 
-    def _play_system_sound(self, sound_key):
+    def _play_system_sound(self, sound_key: str) -> None:
         if not self._cached_config.get("sys_status_enabled", False):
             return
         if not self.enabled or self.active_theme is None:
@@ -2682,7 +2705,7 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in handler._play_system_sound")
 
-    def play(self, obj_info, sound, _pre_resolved_theme=None):
+    def play(self, obj_info: Any, sound: Any, _pre_resolved_theme: Any = None) -> None:
         """
         Play a themed sound.  obj_info is a plain dict (no COM object).
         _pre_resolved_theme may be passed from playObject() to skip a redundant lookup.
@@ -2822,7 +2845,7 @@ class AudioThemesHandler:
                 exc_info=True,
             )
 
-    def _set_play_gate(self, gate):
+    def _set_play_gate(self, gate: Any) -> None:
         """Record why a sound request was dropped, for check_playback_health().
 
         Every one of these returns used to be completely silent, so a theme
@@ -2837,7 +2860,7 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in handler._set_play_gate")
 
-    def get_theme_for_app(self, app_name):
+    def get_theme_for_app(self, app_name: Any) -> Any:
         # Lock-free fast path: no profiles enabled (covers ~90% of calls).
         # _cached_config is an atomic reference swap, safe to read without lock.
         if not app_name or not self._cached_config.get("app_profiles_enabled", True):
@@ -2868,7 +2891,7 @@ class AudioThemesHandler:
             return theme
         return self.active_theme
 
-    def play_theme_sound(self, sound_name, angle_x=0, angle_y=0):
+    def play_theme_sound(self, sound_name: str, angle_x: float = 0, angle_y: float = 0) -> bool:
         if not self.enabled or (self.active_theme is None):
             return False
         try:
@@ -2909,7 +2932,7 @@ class AudioThemesHandler:
             return False
         return True
 
-    def get_earcon_angles(self):
+    def get_earcon_angles(self) -> tuple[float, float]:
         try:
             from . import _latest_earcon_angles
             return _latest_earcon_angles
@@ -2948,7 +2971,7 @@ class AudioThemesHandler:
         except Exception:
             return 0.0, 0.0
 
-    def play_clipboard_sound(self, special_prop, volume=None):
+    def play_clipboard_sound(self, special_prop: Any, volume: Any = None) -> bool:
         if not self.enabled or self.active_theme is None:
             return False
         try:
@@ -2973,7 +2996,7 @@ class AudioThemesHandler:
             log.debug("AudioThemes: swallowed Exception in handler.play_clipboard_sound")
         return True
 
-    def _typing_sound_cache(self, typing_dir):
+    def _typing_sound_cache(self, typing_dir: str) -> Any:
         """Files of one typing sound folder, cached until the caches clear."""
         with _typing_dir_cache_lock:
             cache = _typing_dir_cache.get(typing_dir)
@@ -3036,7 +3059,7 @@ class AudioThemesHandler:
                 "AudioThemes: could not announce the typing sound fallback", exc_info=True
             )
 
-    def get_typing_pack_for_app(self, app_name):
+    def get_typing_pack_for_app(self, app_name: Any) -> Any:
         global_pack = self._cached_config.get("typing_sound_pack", DEFAULT_TYPING_PACK)
         # Lock-free fast path: no profiles enabled (covers ~90% of calls).
         if not app_name or not self._cached_config.get("app_profiles_enabled", True):
@@ -3050,13 +3073,15 @@ class AudioThemesHandler:
                     return pack
             return global_pack
 
-    def play_typing_sound(self, ch=None, vkCode=None, extended=None):
+    def play_typing_sound(self, ch: Any = None, vkCode: Any = None, extended: Any = None) -> None:
         try:
             self._play_typing_sound_inner(ch, vkCode, extended)
         except Exception as e:
             log.warning(f"play_typing_sound failed: {e}")
 
-    def _play_typing_sound_inner(self, ch=None, vkCode=None, extended=None):
+    def _play_typing_sound_inner(
+        self, ch: Any = None, vkCode: Any = None, extended: Any = None
+    ) -> None:
         if not self._cached_config.get("typing_sounds", False):
             return
         if not self.enabled or (self.active_theme is None):
@@ -3125,7 +3150,7 @@ class AudioThemesHandler:
             )
 
     @classmethod
-    def get_theme_from_folder(cls, folderpath):
+    def get_theme_from_folder(cls, folderpath: str) -> Any:
         expected = os.path.join(THEMES_DIR, folderpath)
         if not os.path.isdir(expected):
             return None
@@ -3149,7 +3174,7 @@ class AudioThemesHandler:
         return AudioTheme(directory=expected, **info)
 
     @classmethod
-    def get_installed_themes(cls):
+    def get_installed_themes(cls) -> list[Any]:
         if cls._installed_themes_cache is not None:
             return list(cls._installed_themes_cache)
         result = []
@@ -3170,11 +3195,11 @@ class AudioThemesHandler:
         return list(result)
 
     @classmethod
-    def _invalidate_themes_cache(cls):
+    def _invalidate_themes_cache(cls) -> None:
         cls._installed_themes_cache = None
 
     @staticmethod
-    def _sanitize_folder_name(name):
+    def _sanitize_folder_name(name: str) -> str:
         name = str(name).strip().replace(" ", "_")
         keep = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.")
         cleaned = "".join(c if c in keep else "_" for c in name)
@@ -3187,7 +3212,7 @@ class AudioThemesHandler:
         return cleaned or "Theme"
 
     @classmethod
-    def install_audio_themePackage(cls, theme_pack):
+    def install_audio_themePackage(cls, theme_pack: Any) -> bool:
         cls._invalidate_themes_cache()
         identified_path = os.path.join(THEMES_DIR, uuid4().hex).lower()
         try:
@@ -3250,7 +3275,7 @@ class AudioThemesHandler:
         return True
 
     @classmethod
-    def install_audio_themeFolder(cls, source_path):
+    def install_audio_themeFolder(cls, source_path: str) -> bool:
         cls._invalidate_themes_cache()
         try:
             folder_name = os.path.basename(os.path.normpath(source_path))
@@ -3271,7 +3296,7 @@ class AudioThemesHandler:
             return False
 
     @classmethod
-    def install_typing_soundPackage(cls, pack_path):
+    def install_typing_soundPackage(cls, pack_path: Any) -> bool:
         pack_name = "Imported_" + uuid4().hex[:8]
         try:
             with ZipFile(pack_path, "r") as pack:
@@ -3329,7 +3354,7 @@ class AudioThemesHandler:
             return False
 
     @classmethod
-    def _install_legacy(cls, pack, final_dst):
+    def _install_legacy(cls, pack: Any, final_dst: str) -> None:
         pack_infolist = pack.infolist()
         if not pack_infolist:
             return
@@ -3389,6 +3414,6 @@ class AudioThemesHandler:
                     zip.write(file, filename)
 
 
-def get_typing_sound_packs():
+def get_typing_sound_packs() -> list[Any]:
     """Every installed typing sound pack: user packs first, then bundled."""
     return list_typing_sound_packs()
