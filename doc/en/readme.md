@@ -84,7 +84,7 @@ The Advanced Audio Themes settings panel contains several tabs to customize ever
 - **Fallback behaviors:** Define what happens when a sound is missing for a specific role or a first/last item (e.g., play silence, play a custom sound, or play the first available sound).
 - **State sounds suppress the role sound:** If an element has a state sound (e.g., checked box), it will prevent the role sound from playing to avoid audio clutter.
 - **Application Blacklist:** A comma-separated list of application executables where audio themes should be completely disabled. You can also customize which specific sound categories are suppressed in these apps.
-- **Typing Sounds:** Enable typewriter or mechanical keyboard sounds. Options include spatial typing (simulating physical keyboard positions), smart spatial mapping, restricting sounds to edit boxes, selecting sound packs, and adjusting volume.
+- **Typing Sounds:** Enable typewriter or mechanical keyboard sounds. Options include spatial typing (simulating physical keyboard positions), smart spatial mapping, restricting sounds to edit boxes, selecting sound packs, and adjusting volume. **Typing sound source:** pick what plays: the selected pack (the default), the theme's own typing sounds, or theme sounds first with the pack filling the rest. Imported packs are stored in `audio-themes-typing-sounds` inside your NVDA configuration folder, so they survive add-on updates.
 - **Configuration Management:** Check for updates, include beta releases, and Export/Import your entire configuration (including themes, rules, and sounds) to a single `.atcfg` file.
 
 #### 2. Audio Engine Tab

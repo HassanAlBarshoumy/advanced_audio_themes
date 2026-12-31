@@ -309,6 +309,12 @@ msgid ""
 msgstr ""
 "Tema audio installato con successo. Ora puoi selezionarlo dal menu dei temi."
 
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
 msgid "Audio theme: {theme}"
 msgstr "Tema audio: {theme}"
 
@@ -1964,6 +1970,12 @@ msgstr "Il file ffmpeg.exe estratto non è un programma Windows valido."
 msgid "The published FFmpeg checksum could not be read, so the download was refused."
 msgstr "Non è stato possibile leggere il checksum pubblicato di FFmpeg, quindi il download è stato rifiutato."
 
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
 msgid "Theme Author"
 msgstr "Autore del Tema"
 
@@ -1981,6 +1993,9 @@ msgstr "Studio Tema"
 
 msgid "Theme Studio - "
 msgstr "Studio Tema - "
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
 
 msgid "Themes Store"
 msgstr "Negozio Temi"
@@ -2011,6 +2026,12 @@ msgstr "Questa versione non pubblica un checksum, quindi l'aggiornamento non pu�
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "Questo sito è un duplicato di un altro sito esistente %s"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
 
 msgid "This value is already used in another rule."
 msgstr "Questo valore è già usato in un'altra regola."
@@ -2090,8 +2111,23 @@ msgstr "Pacchetto Suoni di Digitazione (facoltativo):"
 msgid "Typing Sounds"
 msgstr "Suoni di Digitazione"
 
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
 msgid "Typing sound pack:"
 msgstr "Pacchetto suoni di digitazione:"
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
 
 msgid "Typing sounds disabled"
 msgstr "Suoni di digitazione disabilitati"
@@ -2257,6 +2293,9 @@ msgid ""
 msgstr ""
 "Perderai tutte le modifiche apportate.\n"
 "Sei sicuro di voler uscire da questa finestra?"
+
+msgid "and {count} more"
+msgstr ""
 
 msgid "at level {level}"
 msgstr "al livello {level}"

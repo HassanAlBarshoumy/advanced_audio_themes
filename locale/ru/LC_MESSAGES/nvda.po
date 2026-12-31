@@ -311,6 +311,12 @@ msgid ""
 msgstr ""
 "Аудио тема успешно установлена. Теперь вы можете выбрать её в меню тем."
 
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
 msgid "Audio theme: {theme}"
 msgstr "Аудио тема: {theme}"
 
@@ -1936,6 +1942,12 @@ msgstr "Извлечённый файл ffmpeg.exe не является доп�
 msgid "The published FFmpeg checksum could not be read, so the download was refused."
 msgstr "Опубликованная контрольная сумма FFmpeg не была прочитана, поэтому загрузка отклонена."
 
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
 msgid "Theme Author"
 msgstr "Автор темы"
 
@@ -1953,6 +1965,9 @@ msgstr "Студия тем"
 
 msgid "Theme Studio - "
 msgstr "Студия тем - "
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
 
 msgid "Themes Store"
 msgstr "Магазин тем"
@@ -1984,6 +1999,12 @@ msgstr "В этом выпуске не опубликована контрол�
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "Этот сайт является дубликатом другого существующего сайта %s"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
 
 msgid "This value is already used in another rule."
 msgstr "Это значение уже используется в другом правиле."
@@ -2060,8 +2081,23 @@ msgstr "Пакет звуков набора текста (опциональн�
 msgid "Typing Sounds"
 msgstr "Звуки набора текста"
 
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
 msgid "Typing sound pack:"
 msgstr "Пакет звуков набора текста:"
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
 
 msgid "Typing sounds disabled"
 msgstr "Звуки набора текста отключены"
@@ -2226,6 +2262,9 @@ msgid ""
 msgstr ""
 "Вы потеряете все внесённые изменения.\n"
 "Вы уверены, что хотите закрыть этот диалог?"
+
+msgid "and {count} more"
+msgstr ""
 
 msgid "at level {level}"
 msgstr "на уровне {level}"

@@ -301,6 +301,12 @@ msgstr "Error en la regla de audio"
 msgid "Audio theme successfully installed. You can now select it from the themes menu."
 msgstr "Tema de audio instalado correctamente. Ahora puedes seleccionarlo en el menú de temas."
 
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid "Audio theme {name}: {count} sound files use a format this build cannot play ({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
 msgid "Audio theme: {theme}"
 msgstr "Tema de audio: {theme}"
 
@@ -1751,6 +1757,12 @@ msgstr "El archivo ffmpeg.exe extraído no es un programa de Windows válido."
 msgid "The published FFmpeg checksum could not be read, so the download was refused."
 msgstr "No se pudo leer la suma de verificación publicada de FFmpeg, por lo que se rechazó la descarga."
 
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
 msgid "Theme Author"
 msgstr "Autor del tema"
 
@@ -1768,6 +1780,9 @@ msgstr "Estudio de temas"
 
 msgid "Theme Studio - "
 msgstr "Estudio de temas - "
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
 
 msgid "Themes Store"
 msgstr "Tienda de temas"
@@ -1797,6 +1812,12 @@ msgstr "Esta versión no publica una suma de verificación, por lo que la actual
 
 msgid "This site is a duplicate of another existing site %s"
 msgstr "Este sitio es un duplicado de otro sitio existente %s"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
 
 msgid "This value is already used in another rule."
 msgstr "Este valor ya se utiliza en otra regla."
@@ -1873,8 +1894,23 @@ msgstr "Paquete de sonidos de escritura (opcional):"
 msgid "Typing Sounds"
 msgstr "Sonidos de escritura"
 
+msgid "Typing sound pack {pack} is not installed. Using the theme's typing sounds instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
 msgid "Typing sound pack:"
 msgstr "Paquete de sonidos de escritura:"
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
 
 msgid "Typing sounds disabled"
 msgstr "Sonidos de escritura desactivados"
@@ -2017,6 +2053,9 @@ msgid ""
 msgstr ""
 "Perderás todos los cambios que hayas hecho.\n"
 "¿Estás seguro de que quieres salir de este diálogo?"
+
+msgid "and {count} more"
+msgstr ""
 
 msgid "at level {level}"
 msgstr "en el nivel {level}"

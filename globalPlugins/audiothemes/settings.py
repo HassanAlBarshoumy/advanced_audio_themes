@@ -18,6 +18,19 @@ import config
 import nvwave
 
 from .handler import AudioThemesHandler, audiotheme_changed, THEMES_DIR, _get_blacklisted_roles, theme_roles, role_int_to_name, SpecialProps, SUPPORTED_FILE_TYPES, conf_str, validate_archive, safe_extract_archive, ARCHIVE_CONFIG_MAX_ENTRIES, ARCHIVE_CONFIG_MAX_TOTAL_BYTES, ARCHIVE_MAX_FILE_BYTES
+from .handler import (
+	BUNDLED_TYPING_SOUNDS_DIR,
+	DEFAULT_TYPING_PACK,
+	THEME_TYPING_PACK,
+	TYPING_SOUNDS_DIR,
+	TYPING_SOUND_SOURCE_LABELS,
+	TYPING_SOUND_SOURCE_PACK,
+	TYPING_SOUND_SOURCES,
+	active_theme_after_removal,
+	list_typing_sound_packs,
+	normalize_typing_sound_source,
+	resolve_typing_sound_dirs,
+)
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
 log = logging.getLogger(__name__)
@@ -29,6 +42,11 @@ except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in settings")
 
 from gui.settingsDialogs import SettingsPanel
+
+# One label for "the theme's own typing sounds", shared by the global mode
+# choice and the per-app override, so the same concept reads the same
+# everywhere.  Only values are stored, never this translated label.
+_THEME_TYPING_LABEL = TYPING_SOUND_SOURCE_LABELS[TYPING_SOUND_SOURCE_THEME]
 
 # Theme preview: preferred stems and the order to prefer extensions when a
 # theme ships several formats of the same sound (WAV is the lightest and plays
@@ -529,16 +547,28 @@ class AudioThemesSettingsPanel(SettingsPanel):
         typingVolumeLabel = wx.StaticText(innerPanel, -1, _("Typing sounds volume:"))
         self.typingSoundsVolumeSlider = wx.Slider(innerPanel, -1, minValue=0, maxValue=100, name=_("Typing sounds volume"))
         
+        # Which sounds play: the selected pack (default), the theme's own
+        # typing sounds, or the theme first and the pack for the rest.  The
+        # stored value is the stable mode string, never the translated label.
+        typingSourceLabel = wx.StaticText(innerPanel, -1, _("Typing sound source:"))
+        self.typingSourceValues = list(TYPING_SOUND_SOURCES)
+        self.typingSourceChoices = [
+            TYPING_SOUND_SOURCE_LABELS[value] for value in self.typingSourceValues
+        ]
+        self.typingSourceCombobox = wx.Choice(
+            innerPanel,
+            -1,
+            choices=self.typingSourceChoices,
+            name=_("Typing sound source"),
+        )
+        typingSourceSizer = wx.BoxSizer(wx.HORIZONTAL)
+        typingSourceSizer.Add(self.typingSourceCombobox, 1, wx.EXPAND)
+
         typingPackLabel = wx.StaticText(innerPanel, -1, _("Typing sound pack:"))
-        self.typingPackChoices = []
-        typingSoundsDir = os.path.join(os.path.dirname(__file__), "typingSounds")
-        if os.path.isdir(typingSoundsDir):
-            try:
-                self.typingPackChoices = [d for d in os.listdir(typingSoundsDir) if os.path.isdir(os.path.join(typingSoundsDir, d))]
-            except OSError:
-                self.typingPackChoices = []
-        if not self.typingPackChoices:
-            self.typingPackChoices = ["1blueSwitch"]
+        # The pack list holds real packs only; the mode above decides whether
+        # the theme's own sounds play instead.
+        self.typingPackValues = list_typing_sound_packs()
+        self.typingPackChoices = list(self.typingPackValues)
 
         typingPackSizer = wx.BoxSizer(wx.HORIZONTAL)
         self.typingPackCombobox = wx.Choice(innerPanel, -1, choices=self.typingPackChoices, name=_("Typing sound pack"))
@@ -554,6 +584,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
             (self.typingSoundsEditOnlyCheckbox, 1, wx.ALL, 5),
             (self.typingSoundsSpatialCheckbox, 1, wx.ALL, 5),
             (self.typingSoundsSmartSpatialCheckbox, 1, wx.ALL, 5),
+            (typingSourceLabel, 1, wx.TOP | wx.LEFT | wx.RIGHT, 10),
+            (typingSourceSizer, 0, wx.EXPAND | wx.BOTTOM | wx.LEFT | wx.RIGHT, 5),
             (typingPackLabel, 1, wx.TOP | wx.LEFT | wx.RIGHT, 10),
             (typingPackSizer, 0, wx.EXPAND | wx.BOTTOM | wx.LEFT | wx.RIGHT, 5),
             (typingVolumeLabel, 1, wx.TOP | wx.LEFT | wx.RIGHT, 10),
@@ -641,11 +673,34 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.Bind(wx.EVT_BUTTON, self.onImportConfig, self.importConfigButton)
         self.Bind(wx.EVT_BUTTON, self.onCheckUpdates, self.checkUpdatesButton)
 
+    def selectedTypingPack(self):
+        """Stored value of the typing pack choice (a pack name or the theme)."""
+        index = self.typingPackCombobox.GetSelection()
+        if index == wx.NOT_FOUND or index >= len(self.typingPackValues):
+            return ""
+        return self.typingPackValues[index]
+
+    def selectedTypingSource(self):
+        """Stored mode of the typing sound source choice."""
+        index = self.typingSourceCombobox.GetSelection()
+        if index == wx.NOT_FOUND or index >= len(self.typingSourceValues):
+            return TYPING_SOUND_SOURCE_PACK
+        return self.typingSourceValues[index]
+
+    def selectedTypingPackDir(self):
+        """First folder the current choice plays from, or None."""
+        theme = self.selected_theme
+        theme_dir = (
+            os.path.join(theme.directory, "typingSounds") if theme is not None else None
+        )
+        directories, _reason = resolve_typing_sound_dirs(
+            self.selectedTypingPack(), theme_dir, source=self.selectedTypingSource()
+        )
+        return directories[0] if directories else None
+
     def onTypingPackSelectionChanged(self, event):
-        pack = self.typingPackCombobox.GetStringSelection()
-        if not pack: return
-        typingSoundsDir = os.path.join(os.path.dirname(__file__), "typingSounds", pack)
-        if not os.path.isdir(typingSoundsDir): return
+        typingSoundsDir = self.selectedTypingPackDir()
+        if not typingSoundsDir: return
         try:
             files = [f for f in os.listdir(typingSoundsDir) if os.path.splitext(f)[1].lower().lstrip('.') in SUPPORTED_FILE_TYPES]
         except OSError:
@@ -668,10 +723,17 @@ class AudioThemesSettingsPanel(SettingsPanel):
         webbrowser.open("https://t.me/HassanAlBarshoumy")
 
     def onAboutTypingSounds(self, event):
-        pack = self.typingPackCombobox.GetStringSelection()
+        pack = self.selectedTypingPack()
         if not pack:
             return
-        typingSoundsDir = os.path.join(os.path.dirname(__file__), "typingSounds", pack)
+        typingSoundsDir = self.selectedTypingPackDir()
+        if not typingSoundsDir:
+            wx.MessageBox(
+                _("This typing sound pack is not installed."),
+                _("About Typing Sound Pack"),
+                style=wx.ICON_WARNING,
+            )
+            return
         
         # Count sounds
         try:
@@ -696,8 +758,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
             except Exception as e:
                 import logging
                 logging.getLogger("audiothemes").error(f"AudioThemes Error: {e}", exc_info=True)
+        display_name = pack
+        if (
+            pack == THEME_TYPING_PACK
+            or self.selectedTypingSource() != TYPING_SOUND_SOURCE_PACK
+        ):
+            display_name = os.path.basename(typingSoundsDir)
         msg = _("Name: {name}\nAuthor: {author}\nNumber of sounds: {count}\nLocation: {path}").format(
-            name=pack, author=author, count=count, path=typingSoundsDir
+            name=display_name, author=author, count=count, path=typingSoundsDir
         )
         if description:
             msg += f"\n\n{description}"
@@ -820,6 +888,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.typingSoundsSpatialCheckbox.Enable(enabled)
         spatial_enabled = self.typingSoundsSpatialCheckbox.GetValue()
         self.typingSoundsSmartSpatialCheckbox.Enable(enabled and spatial_enabled)
+        self.typingSourceCombobox.Enable(enabled)
         self.typingPackCombobox.Enable(enabled)
         self.aboutTypingSoundsButton.Enable(enabled)
         self.typingSoundsVolumeSlider.Enable(enabled)
@@ -1460,7 +1529,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
         
         typingPackLabel = wx.StaticText(dlg, -1, _("Typing Sound Pack (optional):"))
         dlgSizer.Add(typingPackLabel, 0, wx.LEFT | wx.RIGHT, 10)
-        typingPackChoices = [""] + self.typingPackChoices
+        # Per app: no override, the theme's own sounds, or a specific pack.
+        typingPackChoices = [""] + [_THEME_TYPING_LABEL] + self.typingPackChoices
+        typingPackValues = [""] + [THEME_TYPING_PACK] + self.typingPackValues
         typingPackChoice = wx.Choice(dlg, -1, choices=typingPackChoices)
         typingPackChoice.SetSelection(0)
         dlgSizer.Add(typingPackChoice, 0, wx.EXPAND | wx.ALL, 10)
@@ -1473,7 +1544,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
             app_name = appEdit.GetValue().strip().lower()
             if app_name and themeChoice.GetSelection() != wx.NOT_FOUND:
                 selected_theme = themes[themeChoice.GetSelection()].folder
-                selected_typing_pack = typingPackChoice.GetStringSelection()
+                index = typingPackChoice.GetSelection()
+                selected_typing_pack = (
+                    typingPackValues[index]
+                    if 0 <= index < len(typingPackValues)
+                    else ""
+                )
                 self._app_profiles_cache[app_name] = {"theme": selected_theme, "typing_pack": selected_typing_pack}
                 self._updateAppProfilesList()
         dlg.Destroy()
@@ -1500,6 +1576,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
             idx = self.appProfilesList.InsertItem(self.appProfilesList.GetItemCount(), app)
             theme_name = folder_to_name.get(theme_folder, theme_folder)
             self.appProfilesList.SetItem(idx, 1, theme_name)
+            if typing_pack == THEME_TYPING_PACK:
+                typing_pack = _THEME_TYPING_LABEL
             self.appProfilesList.SetItem(idx, 2, typing_pack)
 
     def setupMiscPage(self, page):
@@ -2507,9 +2585,20 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.typingSoundsCheckbox.Bind(wx.EVT_CHECKBOX, self._update_typing_controls)
         self.typingSoundsSpatialCheckbox.Bind(wx.EVT_CHECKBOX, self._update_typing_controls)
         
-        pack = conf.get("typing_sound_pack", "1blueSwitch")
-        if pack in self.typingPackChoices:
-            self.typingPackCombobox.SetStringSelection(pack)
+        source = normalize_typing_sound_source(
+            conf_str(conf, "typing_sound_source", TYPING_SOUND_SOURCE_PACK)
+        )
+        if source in self.typingSourceValues:
+            self.typingSourceCombobox.SetSelection(self.typingSourceValues.index(source))
+        pack = conf_str(conf, "typing_sound_pack", DEFAULT_TYPING_PACK)
+        if pack in self.typingPackValues:
+            self.typingPackCombobox.SetSelection(self.typingPackValues.index(pack))
+        elif DEFAULT_TYPING_PACK in self.typingPackValues:
+            self.typingPackCombobox.SetSelection(
+                self.typingPackValues.index(DEFAULT_TYPING_PACK)
+            )
+        else:
+            self.typingPackCombobox.SetSelection(0)
         self.typingSoundsVolumeSlider.SetValue(_i(conf.get("typing_sounds_volume", 10)))
         self._update_typing_controls()
 
@@ -3185,8 +3274,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["typing_sounds_edit_only"] = self.typingSoundsEditOnlyCheckbox.GetValue()
         conf["typing_sounds_spatial"] = self.typingSoundsSpatialCheckbox.GetValue()
         conf["typing_sounds_spatial_smart"] = self.typingSoundsSmartSpatialCheckbox.GetValue()
-        if self.typingPackCombobox.GetSelection() != wx.NOT_FOUND:
-            conf["typing_sound_pack"] = self.typingPackCombobox.GetStringSelection()
+        selected_pack = self.selectedTypingPack()
+        if selected_pack:
+            conf["typing_sound_pack"] = selected_pack
+        selected_source = self.selectedTypingSource()
+        if selected_source:
+            conf["typing_sound_source"] = selected_source
         conf["typing_sounds_volume"] = self.typingSoundsVolumeSlider.GetValue()
 
         # First/Last item fallback
@@ -3500,10 +3593,16 @@ class AudioThemesSettingsPanel(SettingsPanel):
             style=wx.YES_NO | wx.ICON_WARNING,
         )
         if confirm == wx.YES:
+            removed_folder = theme.folder
             AudioThemesHandler.remove_audio_theme(theme)
-            remaining = list(AudioThemesHandler.get_installed_themes())
-            if remaining:
-                config.conf["audiothemes"]["active_theme"] = remaining[0].folder
+            remaining = [t.folder for t in AudioThemesHandler.get_installed_themes()]
+            active = conf_str(config.conf["audiothemes"], "active_theme", "Default")
+            new_active = active_theme_after_removal(active, removed_folder, remaining)
+            # Deleting a theme that is not the active one must not switch the
+            # active theme: only a vanished active theme is replaced.
+            if new_active and new_active != active:
+                config.conf["audiothemes"]["active_theme"] = new_active
+                audiotheme_changed.notify()
             self._maintain_state()
 
     def onAdd(self, event):
@@ -3620,7 +3719,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def onExportConfig(self, event):
         from .phoneticPunctuation import rulesFileName
         from .utils import getSoundsPath
-        addon_dir = os.path.dirname(__file__)
         saveFileDlg = wx.FileDialog(
             self,
             _("Export Audio Themes Configuration"),
@@ -3646,9 +3744,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
                         zipf.writestr("audiothemes_settings.json", json.dumps(settings_data, indent=4))
                         # 3. Audio theme sound files (all installed themes)
                         self._add_directory_to_zip(zipf, THEMES_DIR, "audio-themes")
-                        # 4. Typing sound packs
-                        typing_dir = os.path.join(addon_dir, "typingSounds")
-                        self._add_directory_to_zip(zipf, typing_dir, "typingSounds")
+                        # 4. Typing sound packs: the bundled ones and the
+                        # user's own (which are written last so they win).
+                        self._add_directory_to_zip(
+                            zipf, BUNDLED_TYPING_SOUNDS_DIR, "typingSounds")
+                        self._add_directory_to_zip(
+                            zipf, TYPING_SOUNDS_DIR, "typingSounds")
                         # 5. Built-in earcon sounds
                         sounds_dir = getSoundsPath()
                         self._add_directory_to_zip(zipf, sounds_dir, "sounds")
@@ -3659,7 +3760,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def onImportConfig(self, event):
         from .phoneticPunctuation import rulesFileName, reloadRules
         from .utils import getSoundsPath
-        addon_dir = os.path.dirname(__file__)
         openFileDlg = wx.FileDialog(
             self,
             _("Import Audio Themes Configuration"),
@@ -3724,11 +3824,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
                                 # Only extract themes that don't already exist
                                 self._extract_directory_from_zip(
                                     zipf, "audio-themes", THEMES_DIR, skip_existing=True)
-                        # 4. Typing sounds
+                        # 4. Typing sounds (user folder: never the add-on folder)
                         has_typing = any(n.startswith("typingSounds/") for n in files)
                         if has_typing:
-                            typing_dir = os.path.join(addon_dir, "typingSounds")
-                            self._extract_directory_from_zip(zipf, "typingSounds", typing_dir)
+                            os.makedirs(TYPING_SOUNDS_DIR, exist_ok=True)
+                            self._extract_directory_from_zip(
+                                zipf, "typingSounds", TYPING_SOUNDS_DIR)
                         # 5. Earcon sounds
                         has_sounds = any(n.startswith("sounds/") for n in files)
                         if has_sounds:
