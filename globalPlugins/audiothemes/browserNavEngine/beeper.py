@@ -3,6 +3,8 @@
 #This file is covered by the GNU General Public License.
 #See the file LICENSE  for more details.
 
+from __future__ import annotations
+
 import config
 import ctypes
 import functools
@@ -18,14 +20,15 @@ import threading
 import tones
 import ui
 import wave
+from typing import Any
 
 from . addonConfig import *
 from ..utils import ensure_mono, is_sound_suppressed
 from logHandler import log
 
-_beeper_output_device = None
+_beeper_output_device: Any = None
 
-def _get_beeper_output_device():
+def _get_beeper_output_device() -> Any:
     global _beeper_output_device
     if _beeper_output_device is None:
         try:
@@ -34,7 +37,7 @@ def _get_beeper_output_device():
             _beeper_output_device = config.conf["audio"]["outputDevice"]
     return _beeper_output_device
 
-def refreshBeeperOutputDevice():
+def refreshBeeperOutputDevice() -> None:
     """Re-read the configured output device so beepers use the current one.
 
     The device used to be cached forever; after an output-device change the
@@ -63,7 +66,7 @@ def refreshBeeperOutputDevice():
 
 class Beeper:
     BASE_FREQ = speech.IDT_BASE_FREQUENCY
-    def getPitch(self, indent):
+    def getPitch(self, indent: int) -> float:
         return self.BASE_FREQ*2**(indent/24.0) #24 quarter tones per octave.
 
     BEEP_LEN = 10 # millis
@@ -72,10 +75,10 @@ class Beeper:
     #MAX_BEEP_COUNT = MAX_CRACKLE_LEN // (BEEP_LEN + PAUSE_LEN)
     MAX_BEEP_COUNT = 40 # Corresponds to about 500 paragraphs with the log formula
 
-    def __init__(self):
-        self.player = None
+    def __init__(self) -> None:
+        self.player: Any = None
 
-    def _ensure_player(self):
+    def _ensure_player(self) -> Any:
         if self.player is None:
             outputDevice = _get_beeper_output_device()
             self.player = nvwave.WavePlayer(
@@ -88,7 +91,7 @@ class Beeper:
             )
         return self.player
 
-    def _feed_player(self, player, data):
+    def _feed_player(self, player: Any, data: bytes) -> None:
         try:
             from ..utils import threadPool
             threadPool.add_task(player.feed, data)
@@ -97,7 +100,9 @@ class Beeper:
 
 
 
-    def fancyCrackle(self, levels, volume, initialDelay=0, category="browsernav"):
+    def fancyCrackle(
+        self, levels: list[int], volume: int, initialDelay: int = 0, category: str = "browsernav"
+    ) -> None:
         if is_sound_suppressed(category):
             return
         # Apply audio ducking
@@ -108,7 +113,7 @@ class Beeper:
                 volume = int(volume * df)
         except Exception:
             log.debug("AudioThemes: swallowed Exception in browserNavEngine.beeper.fancyCrackle")
-        l = len(levels)
+        l: float = len(levels)
         coef = 10
         l = coef * math.log(
             1 + l/coef
@@ -133,13 +138,15 @@ class Beeper:
         player.stop()
         self._feed_player(player, buf.raw)
 
-    def simpleCrackle(self, n, volume, initialDelay=0, category="browsernav"):
+    def simpleCrackle(
+        self, n: int, volume: int, initialDelay: int = 0, category: str = "browsernav"
+    ) -> None:
         return self.fancyCrackle([0] * n, volume, initialDelay=initialDelay, category=category)
 
 
     NOTES = "A,B,H,C,C#,D,D#,E,F,F#,G,G#".split(",")
     NOTE_RE = re.compile("[A-H][#]?")
-    def getChordFrequencies(self, chord):
+    def getChordFrequencies(self, chord: str) -> list[int]:
         prev = -1
         result = []
         for m in self.NOTE_RE.finditer(chord):
@@ -154,7 +161,7 @@ class Beeper:
             prev = i
         return result
 
-    def fancyBeep(self, chord, length, left=10, right=10):
+    def fancyBeep(self, chord: str, length: int, left: int = 10, right: int = 10) -> None:
         if is_sound_suppressed("browsernav"):
             return
         # Apply audio ducking
@@ -175,7 +182,7 @@ class Beeper:
             bufSize -= (bufSize % intSize)
         player = self._ensure_player()
         player.stop()
-        result = [0] * (bufSize//intSize)
+        result: Any = [0] * (bufSize//intSize)
         for freq in freqs:
             buf = ctypes.create_string_buffer(bufSize)
             NVDAHelper.localLib.generateBeep(buf, freq, beepLen, right, left)
@@ -187,7 +194,7 @@ class Beeper:
         packed = struct.pack("<%dQ" % (bufSize // intSize), *result)
         self._feed_player(player, packed)
 
-    def uniformSample(self, a, m):
+    def uniformSample(self, a: list[int], m: int) -> list[int]:
         n = len(a)
         if n <= m:
             return a
@@ -196,14 +203,14 @@ class Beeper:
         for i in range(0, m*n, n):
             result.append(a[i  // m])
         return result
-    def stop(self):
+    def stop(self) -> None:
         if self.player is not None:
             self.player.stop()
 
 
 beeper = Beeper()
 
-def endOfDocument(message):
+def endOfDocument(message: str) -> None:
     import globalPlugins.audiothemes as at
     handler = getattr(at.GlobalPlugin, "_instance_handler", None)
     if handler and handler.play_theme_sound("end_of_document"):
@@ -214,7 +221,7 @@ def endOfDocument(message):
         
     if getConfig("noNextTextMessage"):
         ui.message(message)
-def getSoundsPath():
+def getSoundsPath() -> str:
     # Navigate from browserNavEngine/ up to the addon root (audio_themes_NG/)
     # __file__ = .../audio_themes_NG/globalPlugins/audiothemes/browserNavEngine/beeper.py
     thisDir = os.path.abspath(os.path.dirname(__file__))  # browserNavEngine/
@@ -225,11 +232,11 @@ def getSoundsPath():
     return soundsPath
 
 @functools.lru_cache(maxsize=64)
-def adjustVolume(bb, volume):
+def adjustVolume(bb: bytes, volume: int) -> bytes:
     # Assuming bb is encoded 116 bits per value!
     n = len(bb) // 2
     format = f"<{n}h"
-    unpacked = struct.unpack(format, bb)
+    unpacked: Any = struct.unpack(format, bb)
     unpacked = [int(x * volume / 100) for x in unpacked]
     result=  struct.pack(format, *unpacked)
     return result
@@ -240,7 +247,7 @@ spcBuf = None
 spcChannels = 2
 _spc_lock = threading.Lock()
 _spc_play_lock = threading.Lock()
-def skippedParagraphChime():
+def skippedParagraphChime() -> None:
     import globalPlugins.audiothemes as at
     handler = getattr(at.GlobalPlugin, "_instance_handler", None)
     if handler and handler.play_theme_sound("skip_paragraph"):
@@ -269,7 +276,7 @@ def skippedParagraphChime():
             spcFile.setpos(100 *         spcFile.getframerate() // 1000)
             spcBuf = spcFile.readframes(spcFile.getnframes())
             spcFile.close()
-    def playSkipParagraphChime():
+    def playSkipParagraphChime() -> None:
         with _spc_play_lock:
           try:
             spcPlayer.stop()
