@@ -20,13 +20,30 @@ offers, detected on the machine that runs it:
 
 It is deliberately NOT part of build-phonon-limited.yml: that workflow pins
 ``windows-2022`` and needs no patch. Adopt this only if that image stops working.
-To adopt, add one step after the engine patch and before the dependencies:
 
-    - name: Use the installed Visual Studio generator
-      shell: pwsh
-      run: |
-        python scripts/steam-audio-limited/vs_generator_fallback.py "$env:RUNNER_TEMP\\steam-audio" `
-          | Tee-Object -FilePath "$env:RUNNER_TEMP\\vs-generator.log"
+To adopt, two edits, and the second one is not optional:
+
+1. add a step after the engine patch and before the dependencies::
+
+       - name: Use the installed Visual Studio generator
+         shell: pwsh
+         run: |
+           python scripts/steam-audio-limited/vs_generator_fallback.py "$env:RUNNER_TEMP\\steam-audio" `
+             | Tee-Object -FilePath "$env:RUNNER_TEMP\\vs-generator.log"
+
+2. make the workflow record the generator that was really used, not the one it
+   hoped for. In the "Record the toolchain" step, replace::
+
+       generator_used   = "$env:VS_GENERATOR"
+
+   with::
+
+       generator_used   = (Get-Content "$env:RUNNER_TEMP\\steam-audio\\core\\build\\vs-generator.txt" -ErrorAction SilentlyContinue)
+
+   and read the guard's expected value from the same file, so build-info.json, the
+   job summary and the artifact all name the generator the engine was built with.
+   Without this, build-info.json keeps claiming "Visual Studio 17 2022" while the
+   build used something else.
 
 Usage:
     python vs_generator_fallback.py /path/to/steam-audio --dry-run
@@ -185,9 +202,13 @@ def run(root, generator_name, dry_run):
     write(deps_path, deps_text.replace(DEPS_ANCHOR, patched_deps_function(generator), 1))
     write(build_path, build_text.replace(BUILD_ANCHOR, patched_build_function(generator), 1))
     # Record it next to the build so an artifact can say what produced it.
+    # The workflow must read this file for build-info.json (see the adoption notes
+    # at the top of this module): a hardcoded name in the workflow would keep
+    # claiming the generator it expected instead of the one that was used.
     marker = os.path.join(root, "core", "build", "vs-generator.txt")
     write(marker, generator + "\n")
     print("patched both build scripts; wrote %s" % marker)
+    print("adoption reminder: build-info.json must read generator_used from %s" % marker)
     return 0
 
 

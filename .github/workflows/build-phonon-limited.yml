@@ -54,6 +54,7 @@ jobs:
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $vs = if (Test-Path $vswhere) { & $vswhere -latest -products * -property installationVersion } else { "not installed" }
+          $cmakeVersion = (cmake --version | Select-Object -First 1)
           $generators = @((cmake --help) | Select-String 'Visual Studio \d+ \d{4}' | ForEach-Object { $_.Matches[0].Value })
           $info = [ordered]@{
             run_id           = "${{ github.run_id }}"
@@ -61,12 +62,21 @@ jobs:
             runner_image     = "$env:ImageOS"
             steam_audio_tag  = "$env:STEAM_AUDIO_TAG"
             vs_version       = "$vs"
-            cmake            = "$((cmake --version | Select-Object -First 1))"
+            cmake            = "$cmakeVersion"
             cmake_generators = $generators
             generator_used   = "$env:VS_GENERATOR"
             python           = "$((python --version 2>&1))"
           }
           $info | ConvertTo-Json -Depth 4 | Tee-Object -FilePath "$env:RUNNER_TEMP\build-info.json"
+          $summary = @'
+          ### Engine toolchain
+          - runner image: {0}
+          - Visual Studio: {1}
+          - CMake: {2}
+          - generator: **{3}**
+          - Steam Audio: {4}
+          '@ -f $env:ImageOS, $vs, $cmakeVersion, $env:VS_GENERATOR, $env:STEAM_AUDIO_TAG
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           if ($generators -notcontains $env:VS_GENERATOR) {
             throw "This image has no '$env:VS_GENERATOR' generator. Available: $($generators -join ', '). Use scripts/steam-audio-limited/vs_generator_fallback.py (see its header) instead of editing this workflow."
           }
@@ -146,6 +156,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the export list does not match what the add-on needs" }
           $mb = [math]::Round((Get-Item $dll).Length / 1MB, 2)
           Write-Host "phonon.dll is $mb MiB"
+          $summary = @'
+          ### Engine artifact
+          - phonon.dll: **{0} MiB** (the shipped one is 50.50 MiB)
+          - exports: {1} expected, checked above
+          - built with: {2}
+          '@ -f $mb, $env:EXPECTED_EXPORTS, $env:VS_GENERATOR
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           if ($mb -gt [double]$env:SIZE_CEILING_MB) { throw "phonon.dll is $mb MiB, above the $env:SIZE_CEILING_MB MiB ceiling" }
 
       # The reference is the engine inside the package users already have, not a
@@ -179,7 +196,11 @@ jobs:
             --candidate-dll "$env:RUNNER_TEMP\steam-audio\core\bin\windows-x64\phonon.dll" `
             --shim "$env:GITHUB_WORKSPACE\$env:DLL_DIR\steam_audio.dll" `
             --json | Tee-Object -FilePath "$env:RUNNER_TEMP\parity.json"
-          if ($LASTEXITCODE -ne 0) { throw "audio parity failed: the engine does not ship" }
+          if ($LASTEXITCODE -ne 0) {
+            "### Audio parity: FAILED - the engine does not ship" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            throw "audio parity failed: the engine does not ship"
+          }
+          "### Audio parity: passed against the published ${{ inputs.reference_version }} engine" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 
       - name: Diagnostics
         if: failure()
