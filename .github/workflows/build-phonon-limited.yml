@@ -147,7 +147,7 @@ jobs:
             # The type suffix is not always BOOL: build.py passes four of these
             # with -D, and an option whose option() block never runs stays
             # UNINITIALIZED in the cache. The name and the value are the point.
-            $line = $lines | Where-Object { $_ -match "^$option:(BOOL|UNINITIALIZED)=" } | Select-Object -First 1
+            $line = $lines | Where-Object { $_ -match "^${option}:(BOOL|UNINITIALIZED)=" } | Select-Object -First 1
             if (-not $line) { throw "$option is missing from CMakeCache.txt (no BOOL or UNINITIALIZED entry)" }
             $value = ($line -split "=")[1]
             if ($value -notin @("FALSE", "OFF", "0")) { throw "$option is $value, expected $($expected[$option]) -- $line" }
