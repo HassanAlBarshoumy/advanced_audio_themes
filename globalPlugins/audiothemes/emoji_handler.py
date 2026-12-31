@@ -362,7 +362,7 @@ CATEGORY_TO_PROP = {
 }
 
 
-def get_special_prop_for_category(cat):
+def get_special_prop_for_category(cat: int) -> Any:
     return CATEGORY_TO_PROP.get(cat, SpecialProps.emoji)
 
 
@@ -387,23 +387,23 @@ def _get_json_config(key: str, default: str = "{}") -> Any:
         return {}
 
 
-def get_emoji_prefix_text_for_category(cat):
+def get_emoji_prefix_text_for_category(cat: int) -> Any:
     per_cat = _get_json_config("emoji_prefix_text_per_category")
     return per_cat.get(CATEGORY_NAMES.get(cat, "")) or get_emoji_prefix_text()
 
 
-def get_emoji_suffix_text_for_category(cat):
+def get_emoji_suffix_text_for_category(cat: int) -> Any:
     per_cat = _get_json_config("emoji_suffix_text_per_category")
     return per_cat.get(CATEGORY_NAMES.get(cat, "")) or get_emoji_suffix_text()
 
 
-def get_emoji_volume_for_category(cat):
+def get_emoji_volume_for_category(cat: int) -> Any:
     per_cat = _get_json_config("emoji_volume_per_category")
     val = per_cat.get(CATEGORY_NAMES.get(cat))
     return val if val is not None else get_emoji_volume()
 
 
-def get_emoji_sound_position_for_category(cat):
+def get_emoji_sound_position_for_category(cat: int) -> Any:
     per_cat = _get_json_config("emoji_sound_position_per_category")
     val = per_cat.get(CATEGORY_NAMES.get(cat))
     return val if val is not None else get_emoji_sound_position()
@@ -431,7 +431,7 @@ def get_emoji_custom_description(emoji_char: str) -> str | None:
     return descs.get(emoji_char)
 
 
-def is_category_enabled(cat):
+def is_category_enabled(cat: int) -> bool:
     key = _CATEGORY_CONFIG_KEYS.get(cat)
     if key is None:
         return True
