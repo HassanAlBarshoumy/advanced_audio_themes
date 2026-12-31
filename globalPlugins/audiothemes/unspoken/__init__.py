@@ -13,6 +13,7 @@ import queue
 import wave
 from array import array
 from collections import OrderedDict
+from typing import Any
 import ctypes
 import config
 import speech
@@ -341,7 +342,7 @@ def _say_all_is_running() -> bool:
 
 
 class UnspokenPlayer:
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super(UnspokenPlayer, self).__init__(*args, **kwargs)
 		# Re-assert the schema; idempotent, and it keeps a player created later
 		# working even if something replaced the spec in the meantime.
@@ -387,15 +388,15 @@ class UnspokenPlayer:
 		self._last_played_lock = threading.Lock()
 		self._last_navigator_object = None
 
-		self._audio_queue = queue.Queue(maxsize=32)
+		self._audio_queue: queue.Queue[Any] = queue.Queue(maxsize=32)
 		self._generation = 0
 		self._generation_lock = threading.Lock()
-		self._play_cache = OrderedDict()
+		self._play_cache: OrderedDict[str, Any] = OrderedDict()
 		self._play_cache_lock = threading.Lock()
-		self._play_file_cache = OrderedDict()
+		self._play_file_cache: OrderedDict[str, Any] = OrderedDict()
 		self._cache_lock = threading.Lock()
 		self._last_typing_time = 0.0
-		self._cached_config = {}  # overwritten by handler.configure()
+		self._cached_config: dict[str, Any] = {}  # overwritten by handler.configure()
 		# Processing config defaults; overwritten by handler.configure()
 		self._trim_silence = False
 		self._trim_silence_threshold = 0.01
@@ -455,7 +456,7 @@ class UnspokenPlayer:
 			self._dry_level = 30
 			self._width = 100
 
-	def _audio_worker(self):
+	def _audio_worker(self) -> None:
 		"""Persistent worker thread for playing audio data without spawning new threads."""
 		while True:
 			task = self._audio_queue.get()
@@ -495,66 +496,66 @@ class UnspokenPlayer:
 			self._audio_queue.task_done()
 
 	@property
-	def reverb(self):
+	def reverb(self) -> float:
 		return self._reverb
 
 	@reverb.setter
-	def reverb(self, value):
+	def reverb(self, value: float) -> None:
 		if self._reverb != value:
 			self._reverb = value
 			self._update_reverb_settings()
 
 	@property
-	def room_size(self):
+	def room_size(self) -> float:
 		return self._room_size
 
 	@room_size.setter
-	def room_size(self, value):
+	def room_size(self, value: float) -> None:
 		if self._room_size != value:
 			self._room_size = value
 			self._update_reverb_settings()
 
 	@property
-	def damping(self):
+	def damping(self) -> float:
 		return self._damping
 
 	@damping.setter
-	def damping(self, value):
+	def damping(self, value: float) -> None:
 		if self._damping != value:
 			self._damping = value
 			self._update_reverb_settings()
 
 	@property
-	def wet_level(self):
+	def wet_level(self) -> float:
 		return self._wet_level
 
 	@wet_level.setter
-	def wet_level(self, value):
+	def wet_level(self, value: float) -> None:
 		if self._wet_level != value:
 			self._wet_level = value
 			self._update_reverb_settings()
 
 	@property
-	def dry_level(self):
+	def dry_level(self) -> float:
 		return self._dry_level
 
 	@dry_level.setter
-	def dry_level(self, value):
+	def dry_level(self, value: float) -> None:
 		if self._dry_level != value:
 			self._dry_level = value
 			self._update_reverb_settings()
 
 	@property
-	def width(self):
+	def width(self) -> float:
 		return self._width
 
 	@width.setter
-	def width(self, value):
+	def width(self, value: float) -> None:
 		if self._width != value:
 			self._width = value
 			self._update_reverb_settings()
 
-	def _update_reverb_settings(self):
+	def _update_reverb_settings(self) -> None:
 		if not getattr(self, 'steam_audio_active', False):
 			return
 		self.steam_audio.set_reverb_settings(
@@ -565,7 +566,7 @@ class UnspokenPlayer:
 			width=self._width / 100.0,
 		)
 
-	def create_wave_player(self):
+	def create_wave_player(self) -> None:
 		outputDevice = config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
 		self.wave_player = nvwave.WavePlayer(
 			channels=2,
@@ -607,7 +608,7 @@ class UnspokenPlayer:
 		"typing-fast",
 	})
 
-	def _repair_player_if_needed(self):
+	def _repair_player_if_needed(self) -> None:
 		"""Rebuild the wave players after a failed feed(), or if they are missing.
 
 		Called from the main thread just before queueing a sound.  It never
@@ -663,7 +664,7 @@ class UnspokenPlayer:
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken._repair_player_if_needed")
 
-	def check_playback_health(self):
+	def check_playback_health(self) -> None:
 		"""Report a genuine playback stall in one throttled WARNING line.
 
 		Every silent-return path in this addon used to log at DEBUG/DEBUGWARNING,
@@ -704,7 +705,7 @@ class UnspokenPlayer:
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken.check_playback_health")
 
-	def _ensure_processed(self, sound_data):
+	def _ensure_processed(self, sound_data: dict[str, Any]) -> dict[str, Any]:
 		if sound_data.get("_processed"):
 			return sound_data
 		from . import audio_filters as _audio_filters
@@ -753,7 +754,7 @@ class UnspokenPlayer:
 		sound_data["_processed"] = True
 		return sound_data
 
-	def make_sound_object(self, path):
+	def make_sound_object(self, path: str) -> Any:
 		use_cache = self._cached_config.get("AudioCache", True)
 		# Fallback: if the file vanished (e.g. converted to another format on
 		# startup), use the same filename stem with any supported extension.
@@ -842,7 +843,7 @@ class UnspokenPlayer:
 					sounds.pop(next(iter(sounds)))
 		return result
 
-	def _compute_volume(self, volume_override=None):
+	def _compute_volume(self, volume_override: float | None = None) -> float:
 		if volume_override is not None:
 			return clamp(volume_override, 0.0, 1.5)
 		from .. import frenzy as _frenzy
@@ -862,7 +863,7 @@ class UnspokenPlayer:
 			log.debug("AudioThemes: swallowed Exception in unspoken._compute_volume")
 		return clamp(base_vol, 0.0, 1.5)
 
-	def _play_audio_data(self, audio_bytes):
+	def _play_audio_data(self, audio_bytes: bytes) -> None:
 		"""Queue processed audio data for the persistent worker thread"""
 		with self._generation_lock:
 			gen = self._generation
@@ -1258,7 +1259,7 @@ class UnspokenPlayer:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play_file")
 			self._play_audio_data(final_audio)
 
-	def _play_typing_audio(self, player, audio_bytes):
+	def _play_typing_audio(self, player: Any, audio_bytes: bytes) -> None:
 		"""Queue typing audio data for the persistent worker thread"""
 		with self._generation_lock:
 			gen = self._generation
@@ -1274,7 +1275,7 @@ class UnspokenPlayer:
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_typing_audio")
 
-	def terminate(self):
+	def terminate(self) -> None:
 		# Signal termination FIRST — prevents on_synthChanged from creating new
 		# WavePlayers during NVDA shutdown (which triggers the Windows error beep
 		# when the audio device is being released).
@@ -1309,7 +1310,7 @@ class UnspokenPlayer:
 			except Exception as e:
 				log.error(f"AudioThemes Error cleaning up Steam Audio: {e}", exc_info=True)
 
-	def on_synthChanged(self, **kwargs):
+	def on_synthChanged(self, **kwargs: Any) -> None:
 		if self._terminated:
 			return
 		with self._generation_lock:
