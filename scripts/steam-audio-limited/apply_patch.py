@@ -101,6 +101,7 @@ KEEP_EXPORTS = (
     "iplContextCreate", "iplContextRetain", "iplContextRelease",
     "iplHRTFCreate", "iplHRTFRetain", "iplHRTFRelease",
     "iplBinauralEffectCreate", "iplBinauralEffectRetain", "iplBinauralEffectRelease",
+    "iplBinauralEffectApply",
     "iplBinauralEffectReset", "iplBinauralEffectGetTailSize", "iplBinauralEffectGetTail",
     "iplAudioBufferAllocate", "iplAudioBufferFree", "iplAudioBufferInterleave",
     "iplAudioBufferDeinterleave", "iplAudioBufferMix", "iplAudioBufferDownmix",

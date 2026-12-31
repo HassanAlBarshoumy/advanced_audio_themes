@@ -30,7 +30,7 @@ env:
   STEAM_AUDIO_TAG: v4.7.0
   VS_GENERATOR: "Visual Studio 17 2022"
   # What apply_patch.py keeps: 10 required + retain/reset/tail siblings.
-  EXPECTED_EXPORTS: "19"
+  EXPECTED_EXPORTS: "20"
   # A sanity ceiling, not a target: the shipped engine is 50.5 MiB.
   SIZE_CEILING_MB: "8"
   DLL_DIR: globalPlugins/audiothemes/unspoken/lib/x64
