@@ -29,10 +29,10 @@ CLDR_GROUP_TO_CATEGORY = {
     "Component": 1,
 }
 
-_emoji_to_group = {}
-_emoji_to_name = {}
-_emoji_to_category = {}
-_emoji_set = set()
+_emoji_to_group: dict[str, str] = {}
+_emoji_to_name: dict[str, str] = {}
+_emoji_to_category: dict[str, int] = {}
+_emoji_set: set[str] = set()
 _loaded = False
 # True once the on-disk cache has been looked at (found or not).  Kept so the
 # file is read at most once per process instead of on every detection call.
