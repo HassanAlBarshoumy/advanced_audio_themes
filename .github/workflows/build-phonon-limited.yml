@@ -119,6 +119,24 @@ jobs:
           }
           exit 0
 
+      # steam-audio ships a prebuilt mysofa.lib under core/deps and CMake finds
+      # that copy before the one get_dependencies.py just built into
+      # deps-build/mysofa/install. The shipped copy is built with the dynamic CRT
+      # while phonon links the static one, so the link dies on __imp_fopen and
+      # friends no matter which runtime the project is configured with. Put the
+      # library we built (same flags as phonon) where CMake looks for it.
+      - name: Link the mysofa that was built here, not the shipped one
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/steam-audio/core
+        run: |
+          $built = "deps-build/mysofa/install/windows-x64/lib/mysofa.lib"
+          $shipped = "deps/mysofa/lib/windows-x64/release/mysofa.lib"
+          if (-not (Test-Path $built)) { throw "no freshly built mysofa at $built" }
+          if (-not (Test-Path $shipped)) { throw "no shipped mysofa at $shipped" }
+          Get-Item $shipped | Select-Object FullName, Length
+          Copy-Item $built $shipped -Force
+          Get-Item $shipped | Select-Object FullName, Length
+
       # --minimal is upstream's own switch: it turns IPP, Embree, RadeonRays and
       # TrueAudioNext off and leaves PFFFT plus SSE math for the FFT and vectors.
       # The next step proves the generated cache really says so.
@@ -135,7 +153,7 @@ jobs:
           # files the patch deletes, so the whole build stops on its unresolved
           # symbols. Nothing here needs phonon_test; configure again on the same
           # cache with it off.
-          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL 2>&1 |
+          cmake -S .. -B windows-vs2022-x64 -DSTEAMAUDIO_BUILD_TESTS=FALSE 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP\configure.log" -Append
           if ($LASTEXITCODE -ne 0) { throw "reconfigure with STEAMAUDIO_BUILD_TESTS=FALSE failed" }
 
