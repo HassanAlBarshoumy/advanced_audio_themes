@@ -442,7 +442,15 @@ _browsernav_sounds_path_cache = os.path.join(_sounds_path_cache, "browsernav")
 def getBrowsernavSoundsPath() -> str:
     return _browsernav_sounds_path_cache
 
-def _soundsSearchPaths() -> tuple[str, str]:
+# Every format the bundled sound packs may ship in. The packs were converted
+# from WAV to OGG to shrink the download, so a stored path such as
+# "classic\\news.wav" must keep resolving after the conversion. Keep this in
+# sync with handler.NATIVE_FORMATS: these are exactly the formats the add-on
+# decodes with its own bundled DLLs, without FFmpeg.
+BUNDLED_SOUND_EXTENSIONS = (".ogg", ".wav", ".flac", ".mp3")
+
+
+def _soundsSearchPaths() -> tuple[str, ...]:
     return (_sounds_path_cache, _browsernav_sounds_path_cache)
 
 def resolveSoundsCategoryPath(category: str) -> str | None:
@@ -465,25 +473,67 @@ def resolveSoundsCategoryPath(category: str) -> str | None:
         except OSError:
             continue
         for entry in entries:
-            if not entry.lower().endswith(".wav"):
+            if not entry.lower().endswith(BUNDLED_SOUND_EXTENSIONS):
                 continue
             if os.path.isfile(os.path.join(candidatePath, entry)):
                 return candidatePath
     return fallbackPath
 
 def resolveSoundsRelPath(relPath: str) -> str | None:
-    """Return the full path of a stored built-in wave file, or None if missing."""
+    """Return the full path of a stored built-in sound file, or None if missing.
+
+    A saved rule stores the file name it was created with, for example
+    "classic\\news.wav". The bundled packs now ship OGG, so the lookup falls
+    back to the same name stem across every bundled format: rules saved before
+    the conversion, and the shipped default rules, keep working untouched.
+    """
     if not relPath:
         return None
     try:
-        cleanRelPath = str(relPath).replace("/", os.sep)
+        # Stored paths use either separator: accept both, on either platform.
+        cleanRelPath = str(relPath).replace("/", os.sep).replace("\\", os.sep)
     except Exception:
         return None
     for basePath in _soundsSearchPaths():
         candidatePath = os.path.join(basePath, cleanRelPath)
         if os.path.isfile(candidatePath):
             return candidatePath
+    stem, ext = os.path.splitext(cleanRelPath)
+    if ext.lower() in BUNDLED_SOUND_EXTENSIONS:
+        for altExt in BUNDLED_SOUND_EXTENSIONS:
+            if altExt == ext.lower():
+                continue
+            for basePath in _soundsSearchPaths():
+                candidatePath = os.path.join(basePath, stem + altExt)
+                if os.path.isfile(candidatePath):
+                    return candidatePath
     return None
+
+
+def decodeSoundToFloat(path: str) -> tuple[Any, int, int] | None:
+    """Decode a bundled sound file with the add-on's own native decoders.
+
+    Returns ``(float_samples, sample_rate, channels)``, or ``None`` when the
+    file cannot be decoded. The format comes from the extension, which is the
+    same rule the theme loader and the phonetic punctuation player use, so a
+    pack can ship OGG, FLAC, MP3 or WAV without any caller caring which.
+    """
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext == ".ogg":
+            from .unspoken import ogg_vorbis
+            return ogg_vorbis.decode_ogg_to_float(path)
+        if ext == ".flac":
+            from .unspoken import flac_decode
+            return flac_decode.decode_flac_to_float(path)
+        if ext == ".mp3":
+            from .unspoken import mp3_decode
+            return mp3_decode.decode_mp3_to_float(path)
+        from .unspoken import wav_decode
+        return wav_decode.decode_wav_to_float(path)
+    except Exception:
+        log.debug("AudioThemes: could not decode the sound file %s" % path, exc_info=True)
+        return None
 
 _cached_blacklist_string = None
 _cached_blacklist_set: set[Any] = set()

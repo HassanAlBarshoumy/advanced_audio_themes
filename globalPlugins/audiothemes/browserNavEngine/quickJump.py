@@ -1097,9 +1097,10 @@ def playBiwInThread(bookmark: Any = None, earcon: Any = None, volume: Any = None
         if volume is None:
             volume = bookmark.wavFileVolume if bookmark is not None else 100
         volume = 1.0 * volume
-        absPath = os.path.join(
+        storedPath = earcon or bookmark.builtInWavFile
+        absPath = utils.resolveSoundsRelPath(storedPath) or os.path.join(
             utils.getSoundsPath(),
-            earcon or bookmark.builtInWavFile,
+            storedPath,
         )
         
         cache_key = (absPath, volume)
@@ -1111,14 +1112,9 @@ def playBiwInThread(bookmark: Any = None, earcon: Any = None, volume: Any = None
         if cached_data:
             buf, nchannels, framerate, sampwidth = cached_data
         else:
-            try:
-                from ..unspoken import wav_decode
-                decoded = wav_decode.decode_wav_to_float(absPath)
-            except Exception as e:
-                log.warning(f"BrowserNav: WAV decode failed for '{absPath}': {e}")
-                decoded = None
+            decoded = utils.decodeSoundToFloat(absPath)
             if decoded is None:
-                log.warning(f"BrowserNav: unsupported WAV format: '{absPath}'")
+                log.warning(f"BrowserNav: could not decode the sound '{absPath}'")
                 return
             float_samples, framerate, nchannels = decoded
             import array as _array

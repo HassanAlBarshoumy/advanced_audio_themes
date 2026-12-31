@@ -345,28 +345,25 @@ class PpWaveFileCommand(PpSynchronousCommand):
                 return
 
         decoded = None
+        ext = os.path.splitext(self.fileName)[1].lower()
         try:
-            from .unspoken import wav_decode
-            decoded = wav_decode.decode_wav_to_float(self.fileName)
+            from logHandler import log
+            if ext == '.mp3':
+                from .unspoken import mp3_decode
+                decoded = mp3_decode.decode_mp3_to_float(self.fileName)
+            elif ext == '.ogg':
+                from .unspoken import ogg_vorbis
+                decoded = ogg_vorbis.decode_ogg_to_float(self.fileName)
+            elif ext == '.flac':
+                from .unspoken import flac_decode
+                decoded = flac_decode.decode_flac_to_float(self.fileName)
+            else:
+                from .unspoken import wav_decode
+                decoded = wav_decode.decode_wav_to_float(self.fileName)
         except Exception as e:
             from logHandler import log
-            log.warning(f"PpWaveFileCommand: native WAV decode failed for {self.fileName}: {e}")
-
-        if self.buf is None:
-            ext = os.path.splitext(self.fileName)[1].lower()
-            try:
-                from logHandler import log
-                if ext == '.mp3':
-                    from .unspoken import mp3_decode
-                    decoded = mp3_decode.decode_mp3_to_float(self.fileName)
-                elif ext == '.ogg':
-                    from .unspoken import ogg_vorbis
-                    decoded = ogg_vorbis.decode_ogg_to_float(self.fileName)
-                elif ext == '.flac':
-                    from .unspoken import flac_decode
-                    decoded = flac_decode.decode_flac_to_float(self.fileName)
-            except Exception as e:
-                log.error(f"PpWaveFileCommand: native decode failed for {self.fileName}: {e}")
+            log.error(f"PpWaveFileCommand: native decode failed for {self.fileName}: {e}")
+            decoded = None
 
         if self.buf is None and decoded is None:
             try:

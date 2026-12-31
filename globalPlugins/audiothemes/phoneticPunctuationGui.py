@@ -713,11 +713,10 @@ class AudioRuleDialog(wx.Dialog):
         categoryPath = resolveSoundsCategoryPath(category)
         if not categoryPath:
             return []
-        ext = ".wav"
         try:
             return [o for o in os.listdir(categoryPath)
                 if not os.path.isdir(os.path.join(categoryPath, o))
-                    and o.lower().endswith(ext)
+                    and o.lower().endswith(BUNDLED_SOUND_EXTENSIONS)
             ]
         except OSError:
             return []
@@ -730,7 +729,7 @@ class AudioRuleDialog(wx.Dialog):
             if len(relDirName) > 0 and relDirName[0] == "\\":
                 relDirName = relDirName[1:]
             for fileName in fileList:
-                if fileName.lower().endswith((".wav", ".mp3")):
+                if fileName.lower().endswith(BUNDLED_SOUND_EXTENSIONS):
                     result.append(os.path.join(relDirName, fileName))
         return result
 

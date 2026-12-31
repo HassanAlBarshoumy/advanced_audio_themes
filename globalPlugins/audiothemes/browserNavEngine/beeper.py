@@ -19,11 +19,15 @@ import struct
 import threading
 import tones
 import ui
-import wave
 from typing import Any
 
 from . addonConfig import *
-from ..utils import ensure_mono, is_sound_suppressed
+from ..utils import (
+    decodeSoundToFloat,
+    ensure_mono,
+    is_sound_suppressed,
+    resolveSoundsRelPath,
+)
 from logHandler import log
 
 _beeper_output_device: Any = None
@@ -241,7 +245,6 @@ def adjustVolume(bb: bytes, volume: int) -> bytes:
     result=  struct.pack(format, *unpacked)
     return result
 
-spcFile=None
 spcPlayer=None
 spcBuf = None
 spcChannels = 2
@@ -253,29 +256,37 @@ def skippedParagraphChime() -> None:
     if handler and handler.play_theme_sound("skip_paragraph"):
         return
         
-    global spcFile, spcPlayer, spcBuf, spcChannels
+    global spcPlayer, spcBuf, spcChannels
     with _spc_lock:
         if spcPlayer is not None:
             pass
         else:
-            try:
-                spcFile = wave.open(getSoundsPath() + "\\classic\\on.wav","r")
-            except Exception:
+            # The bundled packs ship OGG, so the chime is resolved by name stem
+            # and decoded by format instead of being opened with the wave
+            # module: a WAV-only reader would silently lose the chime.
+            chimePath = resolveSoundsRelPath("classic/on.wav")
+            if not chimePath:
                 return
-            spcChannels = spcFile.getnchannels()
+            decoded = decodeSoundToFloat(chimePath)
+            if decoded is None:
+                return
+            float_samples, framerate, channels = decoded
+            spcChannels = channels
+            import array as _array
+            samples = _array.array(
+                'h', (max(-32768, min(32767, int(s * 32767))) for s in float_samples)
+            )
+            start = 100 * framerate // 1000
+            spcBuf = samples[start * channels:].tobytes()
             outputDevice=_get_beeper_output_device()
             spcPlayer = nvwave.WavePlayer(
                 channels=spcChannels,
-                samplesPerSec=spcFile.getframerate(),
-                bitsPerSample=spcFile.getsampwidth()*8,
+                samplesPerSec=framerate,
+                bitsPerSample=16,
                 outputDevice=outputDevice,
                 wantDucking=False,
                 purpose=nvwave.AudioPurpose.SOUNDS,
             )
-            spcFile.rewind()
-            spcFile.setpos(100 *         spcFile.getframerate() // 1000)
-            spcBuf = spcFile.readframes(spcFile.getnframes())
-            spcFile.close()
     def playSkipParagraphChime() -> None:
         with _spc_play_lock:
           try:
