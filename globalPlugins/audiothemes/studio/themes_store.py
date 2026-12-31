@@ -1,6 +1,8 @@
 from contextlib import suppress
 import hashlib
 import wx
+import urllib.error
+import urllib.parse
 import urllib.request
 import json
 import threading
@@ -31,6 +33,91 @@ PREVIEW_CLEANUP_INTERVAL = 1.0
 def _is_https_url(url):
     """Only an HTTPS URL may be fetched; anything else is rejected."""
     return isinstance(url, str) and url.strip().lower().startswith("https://")
+
+
+# Characters that are legal in a URL and must survive quoting untouched. ``%``
+# is in both sets so a link that already carries an escape keeps its single
+# escape instead of turning %20 into %2520.
+_URL_PATH_SAFE = "/%:@!$&'()*+,;=-._~"
+_URL_QUERY_SAFE = "/%:@!$&'()*+,;=-._~?"
+
+
+def _quote_url(url):
+    """Return ``url`` with the characters a URL may not carry escaped.
+
+    The store index is hand-edited, and two entries ship a space in the file
+    name (``typing_Classic Typewriter.tsp``).  ``urlopen`` refuses such a link
+    with ``InvalidURL: URL can't contain control characters`` before a single
+    byte is fetched, so the download could never work.  Escaping the offending
+    characters here keeps those links working; an already escaped link is
+    returned unchanged.
+    """
+    if not isinstance(url, str):
+        return url
+    candidate = url.strip()
+    try:
+        parts = urllib.parse.urlsplit(candidate)
+    except ValueError:
+        return candidate
+    if not parts.scheme or not parts.netloc:
+        return candidate
+    return urllib.parse.urlunsplit((
+        parts.scheme,
+        parts.netloc,
+        urllib.parse.quote(parts.path, safe=_URL_PATH_SAFE),
+        urllib.parse.quote(parts.query, safe=_URL_QUERY_SAFE),
+        urllib.parse.quote(parts.fragment, safe=_URL_QUERY_SAFE),
+    ))
+
+
+def _classify_download_error(exc):
+    """Classify a download failure into a code the dialog can explain.
+
+    The exception text belongs in the log; the user gets one of a few reasons
+    that map to a sentence they can act on.
+    """
+    if isinstance(exc, urllib.error.HTTPError):
+        # A removed entry is not a connection problem: say what happened.
+        return "missing" if exc.code in (404, 410) else "unreachable"
+    if isinstance(exc, OSError):
+        return "unreachable"
+    if isinstance(exc, ValueError):
+        text = str(exc).lower()
+        if "integrity" in text:
+            return "integrity"
+        if "allowed size" in text:
+            return "too_large"
+        return "invalid_url"
+    return "unknown"
+
+
+def _download_error_reason(code):
+    """The one sentence that names a classified download failure."""
+    if code == "integrity":
+        return _("The downloaded file failed its integrity check.")
+    if code == "too_large":
+        return _("The theme package is larger than the allowed size.")
+    if code == "invalid_url":
+        return _("This theme has an invalid download link.")
+    if code == "missing":
+        return _("This theme is no longer available in the store.")
+    if code == "unreachable":
+        return _("Failed to connect to store. Check your internet connection.")
+    return _("The download failed for an unexpected reason.")
+
+
+def _download_guidance(what):
+    """The next step that goes with a failed download."""
+    if what == "preview":
+        return _(
+            "Check your internet connection and try again, or download the theme "
+            "from the store and try its sounds after installing it."
+        )
+    return _(
+        "Check your internet connection and try again. If the problem continues, "
+        "download the file from the store page in your browser and install it from "
+        "the Add Audio Theme button."
+    )
 
 
 def _sha256_of_file(path):
@@ -199,7 +286,11 @@ class ThemesStoreDialog(wx.Dialog):
                     wx.CallAfter(self.PopulateList, data)
         except Exception:
             if not self._closed:
-                wx.CallAfter(self.statusLabel.SetLabel, _("Failed to connect to store. Check your internet connection."))
+                message = _("Failed to connect to store. Check your internet connection.")
+                wx.CallAfter(self.statusLabel.SetLabel, message)
+                # A status label alone is easy to miss with a screen reader, so
+                # the failure is also spoken in a message box.
+                wx.CallAfter(wx.MessageBox, message, _("Error"), wx.OK | wx.ICON_ERROR, self)
             
     def PopulateList(self, data):
         if isinstance(data, list):
@@ -262,16 +353,26 @@ class ThemesStoreDialog(wx.Dialog):
         self.statusLabel.SetLabel(_("Downloading... Please wait"))
         pkg_type = t.get("type", "theme")
         expected_sha256 = t.get("sha256")
-        threading.Thread(
-            target=self.DownloadAndInstall,
-            args=(url, pkg_type, expected_sha256),
-            daemon=True,
-        ).start()
+        try:
+            threading.Thread(
+                target=self.DownloadAndInstall,
+                # The store index is hand-edited, so the link is escaped before
+                # the worker sees it: a space in a file name is not fatal.
+                args=(_quote_url(url), pkg_type, expected_sha256),
+                daemon=True,
+            ).start()
+        except Exception as exc:
+            # Starting the worker can fail too (no threads left).  Without this
+            # the dialog would sit on "Downloading... Please wait" forever.
+            log.debug("AudioThemes: could not start the theme download", exc_info=True)
+            self._report_download_failure(exc, "theme", self.downloadBtn)
 
     def DownloadAndInstall(self, url, pkg_type, expected_sha256=None):
         tmp_path = None
         file_obj = None
+        stopped = False
         try:
+            url = _quote_url(url)
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
             # Stream straight into the temporary file: the package is never held
             # in memory, and the cap stops a hostile server at the limit.
@@ -289,7 +390,11 @@ class ThemesStoreDialog(wx.Dialog):
                         wx.CallAfter(self.progressBar.SetValue, percent)
                         wx.CallAfter(self.statusLabel.SetLabel, _("Downloading... {}%").format(percent))
 
-                _, stopped = _stream_to_file(
+                # ``_total`` is a dummy name on purpose: ``_`` is the
+                # translation function, and rebinding it here made the
+                # progress callback and the failure message raise instead of
+                # reporting, which killed the worker thread.
+                _total, stopped = _stream_to_file(
                     response,
                     file_obj,
                     THEME_PACKAGE_MAX_BYTES,
@@ -313,16 +418,63 @@ class ThemesStoreDialog(wx.Dialog):
                 wx.CallAfter(self.progressBar.SetValue, 0)
             wx.CallAfter(self.InstallFinished, tmp_path, pkg_type)
             tmp_path = None  # ownership handed to InstallFinished
-        except Exception:
+        except Exception as exc:
             if file_obj is not None:
                 with suppress(Exception):
                     file_obj.close()
             if tmp_path and os.path.exists(tmp_path):
                 with suppress(Exception):
                     os.remove(tmp_path)
-            if not self._closed:
-                wx.CallAfter(self.statusLabel.SetLabel, _("Download failed."))
-                wx.CallAfter(self.downloadBtn.Enable)
+            self._report_download_failure(exc, "theme", self.downloadBtn)
+
+    def _report_download_failure(self, exc, what, retry_button):
+        """Explain a failed download and leave the dialog usable.
+
+        Every failure ends here, whichever thread ran the download.  The
+        dialog is taken out of "Downloading... Please wait", the retry button
+        comes back, and a message box speaks the reason and the next step.
+        Nothing in this method may raise: an exception in the failure path is
+        what left the dialog hanging before.
+        """
+        try:
+            code = _classify_download_error(exc)
+            reason = _download_error_reason(code)
+            guidance = _download_guidance(what)
+        except Exception:
+            log.debug("AudioThemes: could not build the download failure text", exc_info=True)
+            code = "unknown"
+            try:
+                reason = _("Download failed.")
+            except Exception:
+                reason = "Download failed."
+            guidance = ""
+        log.debug("AudioThemes: %s download failed (%s): %s", what, code, exc, exc_info=True)
+        if self._closed:
+            return
+
+        def _apply():
+            try:
+                self.progressBar.SetValue(0)
+            except Exception:
+                log.debug("AudioThemes: could not reset the store progress bar", exc_info=True)
+            try:
+                self.statusLabel.SetLabel(reason)
+            except Exception:
+                log.debug("AudioThemes: could not set the store status label", exc_info=True)
+            try:
+                retry_button.Enable()
+            except Exception:
+                log.debug("AudioThemes: could not re-enable the store button", exc_info=True)
+            try:
+                body = reason if not guidance else reason + "\n\n" + guidance
+                wx.MessageBox(body, _("Error"), wx.OK | wx.ICON_ERROR, self)
+            except Exception:
+                log.debug("AudioThemes: could not show the download failure message", exc_info=True)
+
+        try:
+            wx.CallAfter(_apply)
+        except Exception:
+            log.debug("AudioThemes: could not schedule the download failure message", exc_info=True)
             
     def InstallFinished(self, tmp_path, pkg_type):
         if self._closed or self._cancelled:
@@ -367,6 +519,9 @@ class ThemesStoreDialog(wx.Dialog):
 
     def DownloadAndPreview(self, url, preview_url):
         tmp_path = None
+        # Same hand-edited store index: escape the links before fetching.
+        url = _quote_url(url)
+        preview_url = _quote_url(preview_url)
         try:
             import nvwave
 
@@ -460,9 +615,8 @@ class ThemesStoreDialog(wx.Dialog):
 
             if not self._closed:
                 wx.CallAfter(self.statusLabel.SetLabel, _("Preview finished."))
-        except Exception:
-            if not self._closed:
-                wx.CallAfter(self.statusLabel.SetLabel, _("Audio preview failed."))
+        except Exception as exc:
+            self._report_download_failure(exc, "preview", self.previewBtn)
         finally:
             if not self._closed:
                 wx.CallAfter(self.previewBtn.Enable)

@@ -1,0 +1,304 @@
+# -*- coding: UTF-8 -*-
+"""``_`` is the translation function: no scope may bind it and still call it.
+
+``addonHandler.initTranslation()`` injects ``_`` into every module.  Using it
+as a throwaway name (``_, stopped = ...``, ``for st, _ in ...``) makes it a
+local for the whole function, so every ``_()`` call raises, the error handler
+fails a second time, and the user is told nothing.  Two shipped defects came
+from exactly this pattern, so the rule is checked across every shipped file and
+the two repaired handlers are exercised directly.
+"""
+
+import ast
+import sys
+import types
+import unittest
+
+import support
+
+SETTINGS = "globalPlugins/audiothemes/settings.py"
+PANEL = "AudioThemesSettingsPanel"
+METHOD = "onReportMissingSounds"
+PACKAGE = "aat_settings_under_test"
+
+SCOPE_NODES = (
+    ast.FunctionDef,
+    ast.AsyncFunctionDef,
+    ast.Lambda,
+    ast.ClassDef,
+    ast.ListComp,
+    ast.SetComp,
+    ast.DictComp,
+    ast.GeneratorExp,
+)
+
+
+def bound_underscore(scope):
+    """Line numbers where this scope's own body binds the name ``_``."""
+    lines = []
+
+    def visit(node):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, SCOPE_NODES):
+                # A nested scope binds its own names; a comprehension is its own
+                # scope in Python 3, so neither leaks into this one.
+                continue
+            if isinstance(child, ast.Name) and child.id == "_":
+                if isinstance(child.ctx, ast.Store):
+                    lines.append(child.lineno)
+            elif isinstance(child, ast.arg) and child.arg == "_":
+                lines.append(child.lineno)
+            elif isinstance(child, ast.ExceptHandler) and child.name == "_":
+                lines.append(child.lineno)
+            elif isinstance(child, (ast.Import, ast.ImportFrom)):
+                for alias in child.names:
+                    if (alias.asname or alias.name.split(".")[0]) == "_":
+                        lines.append(child.lineno)
+            visit(child)
+
+    visit(scope)
+    return lines
+
+
+def calls_underscore(scope):
+    """Line numbers of ``_()`` calls anywhere inside this scope."""
+    return [
+        node.lineno
+        for node in ast.walk(scope)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_"
+    ]
+
+
+def scopes_of(tree):
+    found = [("module", tree)]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            found.append(("class %s" % node.name, node))
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            found.append(("def %s" % node.name, node))
+        elif isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            found.append(("comprehension at line %d" % node.lineno, node))
+    return found
+
+
+class TestTranslationShadowing(unittest.TestCase):
+    def test_no_scope_binds_the_translation_function(self):
+        offenders = []
+        for path in support.python_files():
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for label, node in scopes_of(tree):
+                bindings = bound_underscore(node)
+                if not bindings:
+                    continue
+                calls = calls_underscore(node)
+                if calls:
+                    offenders.append(
+                        "%s: %s binds _ at %s and calls _() at %s"
+                        % (
+                            path.relative_to(support.ROOT),
+                            label,
+                            bindings,
+                            calls,
+                        )
+                    )
+        self.assertEqual(
+            offenders,
+            [],
+            "a scope rebinds the translation function _:\n" + "\n".join(offenders),
+        )
+
+
+class FakeTheme:
+    def __init__(self, name, sounds):
+        self.name = name
+        self.folder = name
+        self.sounds = sounds
+        self.loaded = 0
+
+    def exists(self):
+        return True
+
+    def load(self, player):
+        self.loaded += 1
+
+
+class FakeHandler:
+    def __init__(self, themes):
+        self.themes = themes
+
+    def get_installed_themes(self):
+        return list(self.themes)
+
+
+class FakeText:
+    def __init__(self, value):
+        self.value = value
+
+
+class FakeSizer:
+    def __init__(self, orientation=0):
+        self.orientation = orientation
+
+    def Add(self, *args, **kwargs):
+        return None
+
+
+class FakeDialog:
+    def __init__(self, title=""):
+        self.title = title
+        self.texts = []
+        self.shown = 0
+
+    def SetSizer(self, sizer):
+        self.sizer = sizer
+
+    def SetSize(self, size):
+        self.size = size
+
+    def ShowModal(self):
+        self.shown += 1
+        return 5100
+
+    def Destroy(self):
+        self.destroyed = True
+
+
+class FakeWx:
+    DEFAULT_DIALOG_STYLE = 1
+    RESIZE_BORDER = 2
+    VERTICAL = 4
+    EXPAND = 8
+    ALL = 16
+    ALIGN_CENTER = 32
+    TE_MULTILINE = 64
+    TE_READONLY = 128
+    ID_OK = 5100
+    OK = 4
+    ICON_INFORMATION = 64
+    ICON_ERROR = 128
+
+    def __init__(self):
+        self.messages = []
+        self.dialogs = []
+
+    def MessageBox(self, message, caption="", style=0, parent=None):
+        self.messages.append((message, caption))
+        return self.OK
+
+    def Dialog(self, parent, title="", style=0):
+        dialog = FakeDialog(title)
+        self.dialogs.append(dialog)
+        return dialog
+
+    def TextCtrl(self, parent, value="", style=0):
+        text = FakeText(value)
+        parent.texts.append(text)
+        return text
+
+    def Button(self, parent, identifier=0, label=""):
+        return FakeText(label)
+
+    def BoxSizer(self, orientation=0):
+        return FakeSizer(orientation)
+
+
+def extract_method(relative, class_name, method_name, namespace):
+    path = support.ROOT / relative
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if item.name == method_name:
+                        module = ast.Module(body=[item], type_ignores=[])
+                        ast.fix_missing_locations(module)
+                        exec(compile(module, str(path), "exec"), namespace)
+                        return namespace[method_name]
+    raise AssertionError(
+        "%s: %s.%s was not found" % (relative, class_name, method_name)
+    )
+
+
+class TestMissingSoundsReport(unittest.TestCase):
+    """Defect 3: the report rebound ``_`` and then escaped on its own error."""
+
+    def build(self, themes, state_names=None):
+        handler_module = types.ModuleType(PACKAGE + ".handler")
+        handler_module.AudioThemesHandler = FakeHandler(themes)
+        handler_module.role_int_to_name = {1: "Role One", 2: "Role Two"}
+        handler_module.theme_roles = {1: "Role One"}
+        handler_module.SpecialProps = [types.SimpleNamespace(value=9001)]
+        handler_module.STATE_OFFSET = 10000
+        handler_module.state_int_to_name = (
+            {0: "focused", 1: "selected"} if state_names is None else state_names
+        )
+        handler_module.QUICKNAV_PSEUDO_ROLES = []
+        package = types.ModuleType(PACKAGE)
+        package.__path__ = []
+        sys.modules[PACKAGE] = package
+        sys.modules[PACKAGE + ".handler"] = handler_module
+        self.addCleanup(sys.modules.pop, PACKAGE, None)
+        self.addCleanup(sys.modules.pop, PACKAGE + ".handler", None)
+
+        wx_stub = FakeWx()
+        namespace = {
+            "__builtins__": __builtins__,
+            "__file__": str(support.ROOT / SETTINGS),
+            "__name__": "_extracted_settings",
+            "__package__": PACKAGE,
+            "wx": wx_stub,
+            "config": types.SimpleNamespace(
+                conf={"audiothemes": {"active_theme": "Default"}}
+            ),
+            "log": support.StubLog(),
+            "_": lambda text: text,
+        }
+        method = extract_method(SETTINGS, PANEL, METHOD, namespace)
+        return method, wx_stub
+
+    def test_the_report_lists_the_missing_sounds(self):
+        theme = FakeTheme("Default", {1: "a.wav", 10000: "b.wav"})
+        method, wx_stub = self.build([theme])
+
+        method(self, None)
+
+        self.assertEqual(wx_stub.messages, [])
+        self.assertEqual(len(wx_stub.dialogs), 1)
+        dialog = wx_stub.dialogs[0]
+        self.assertEqual(dialog.title, "Missing sounds")
+        self.assertEqual(dialog.shown, 1)
+        text = dialog.texts[0].value
+        self.assertIn("2: Role Two", text)
+        self.assertIn("10001: 10001", text)
+        self.assertIn("9001: 9001", text)
+        self.assertIn("\n", text)
+        self.assertNotIn("\\n", text)
+
+    def test_a_complete_theme_says_so(self):
+        sounds = {1: "a", 2: "b", 10000: "c", 10001: "d", 9001: "e"}
+        method, wx_stub = self.build([FakeTheme("Default", sounds)])
+
+        method(self, None)
+
+        self.assertEqual(len(wx_stub.messages), 1)
+        self.assertEqual(wx_stub.messages[0][0], "All roles/states have a sound.")
+        self.assertEqual(wx_stub.dialogs, [])
+
+    def test_a_broken_report_reaches_the_user(self):
+        # A state name that is not a number cannot be offset: the report must
+        # show the error instead of escaping into the caller.
+        method, wx_stub = self.build(
+            [FakeTheme("Default", {1: "a"})],
+            state_names={"not a number": "focused"},
+        )
+
+        method(self, None)
+
+        self.assertEqual(len(wx_stub.messages), 1)
+        self.assertEqual(wx_stub.messages[0][1], "Error")
+
+
+if __name__ == "__main__":
+    unittest.main()
