@@ -3,11 +3,14 @@
 #This file is covered by the GNU General Public License.
 #See the file LICENSE  for more details.
 
+from __future__ import annotations
+
 import baseObject
 import re
 import textInfos
 import controlTypes
 import api
+from typing import Any, Iterator
 
 class ScriptError(RuntimeError):
     pass
@@ -16,7 +19,7 @@ class ScriptError(RuntimeError):
 class NotFoundError(ScriptError):
     pass
 
-def textInfoRange(info1, info2):
+def textInfoRange(info1: Any, info2: Any) -> Any:
     if isinstance(info1, Paragraph):
         info1 = info1.textInfo
     if isinstance(info2, Paragraph):
@@ -25,11 +28,11 @@ def textInfoRange(info1, info2):
     result.setEndPoint(info2, which='endToEnd')
     return result
 
-def pump():
+def pump() -> None:
     api.processPendingEvents()
 
 
-def retry(func, count=5, delay=200):
+def retry(func: Any, count: int = 5, delay: int = 200) -> Iterator[int]:
     i = 0
     lastError = None
     while True:
@@ -46,17 +49,17 @@ def retry(func, count=5, delay=200):
                 return
         yield delay
 
-def getFocusTextInfo():
+def getFocusTextInfo() -> Any:
     focus  = api.getFocusObject()
     if focus is None or focus.treeInterceptor is None:
         raise ScriptError("Failed to find focused object; please retry.")
     return focus.treeInterceptor.makeTextInfo(textInfos.POSITION_SELECTION)
 
-def getFocusParagraph():
+def getFocusParagraph() -> Paragraph:
     return Paragraph(getFocusTextInfo())
 
 class Paragraph(baseObject.AutoPropertyObject):
-    def __init__(self, textInfo, _normalize=True, _end=None):
+    def __init__(self, textInfo: Any, _normalize: bool = True, _end: Any = None) -> None:
         info = textInfo.copy()
         if _normalize:
             info.collapse()
@@ -65,7 +68,7 @@ class Paragraph(baseObject.AutoPropertyObject):
         # _end can be True, False, or None
         self._end = _end
         
-    def move(self, offset: int, errorMsg=None):
+    def move(self, offset: int, errorMsg: str | None = None) -> Paragraph:
         info = self.textInfo.copy()
         if self._end is False:
             # Special handling if we're at home position
@@ -79,24 +82,24 @@ class Paragraph(baseObject.AutoPropertyObject):
             raise NotFoundError(errorMsg)
         return Paragraph(info)
 
-    def _get_next(self):
+    def _get_next(self) -> Paragraph:
         return self.move(1, errorMsg=_("Next paragraph not found: current position is at the end of the document."))
 
-    def _get_previous(self):
+    def _get_previous(self) -> Paragraph:
         return self.move(-1, errorMsg=_("Previous paragraph not found: current position is at the beginning of the document."))
 
-    def _get_textInfo(self):
+    def _get_textInfo(self) -> Any:
         return self.textInfo.copy()
 
-    def _get_text(self):
+    def _get_text(self) -> str:
         return self.textInfo.text
 
-    def _get_textWithFields(self):
+    def _get_textWithFields(self) -> Any:
         return self.textInfo.getTextWithFields()
 
-    def _get_attributes(self):
+    def _get_attributes(self) -> dict[Any, list[Any]]:
         from . import quickJump
-        result = {}
+        result: dict[Any, list[Any]] = {}
         for attr in quickJump.extractAttributesSet(self.textInfo):
             try:
                 l = result[attr.attribute]
@@ -106,11 +109,11 @@ class Paragraph(baseObject.AutoPropertyObject):
             l.append(attr.value)
         return result
 
-    def _get_roles(self):
+    def _get_roles(self) -> list[Any]:
         from . import quickJump
         return self.attributes.get(quickJump.ParagraphAttribute.ROLE, [])
 
-    def get_headingLevel(self):
+    def get_headingLevel(self) -> int | None:
         from . import quickJump
         try:
             return max([
@@ -121,19 +124,19 @@ class Paragraph(baseObject.AutoPropertyObject):
         except ValueError:
             return None
 
-    def _homeOrEnd(self, end=False):
+    def _homeOrEnd(self, end: bool = False) -> Paragraph:
         info = self.textInfo.copy()
         info.expand(textInfos.UNIT_STORY)
         info.collapse(end)
         return Paragraph(info, _normalize=False, _end=end)
 
-    def _get_home(self):
+    def _get_home(self) -> Paragraph:
         return self._homeOrEnd(end=False)
 
-    def _get_end(self):
+    def _get_end(self) -> Paragraph:
         return self._homeOrEnd(end=True)
 
-    def find(self, text, caseSensitive=False,reverse=False):
+    def find(self, text: str, caseSensitive: bool = False, reverse: bool = False) -> Any:
         info = self.textInfo.copy()
         info.collapse(end=not reverse)
         if info.find(text, caseSensitive=caseSensitive, reverse=reverse):
@@ -147,7 +150,7 @@ class Paragraph(baseObject.AutoPropertyObject):
                 )
             )
             
-    def findRegexp(self, regexp, caseSensitive=False,reverse=False):
+    def findRegexp(self, regexp: str | re.Pattern[str], caseSensitive: bool = False, reverse: bool = False) -> Paragraph:
         if isinstance(regexp, str):
             regexp = re.compile(regexp, flags=0 if caseSensitive else re.IGNORECASE)
         direction = -1 if reverse else 1
@@ -165,7 +168,7 @@ class Paragraph(baseObject.AutoPropertyObject):
             if regexp.search(p.text) is not None:
                 return p
             
-    def quickNavGenerator(self, itemType, reverse=False):
+    def quickNavGenerator(self, itemType: str, reverse: bool = False) -> Any:
         info = self.textInfo.copy()
         info.collapse(end=not reverse)
         vBuf = info.obj
@@ -173,7 +176,7 @@ class Paragraph(baseObject.AutoPropertyObject):
         iterFactory = vBuf._iterNodesByType(itemType,direction=direction,pos=info)
         return iterFactory
 
-    def findQuickNav(self, itemType, reverse=False):
+    def findQuickNav(self, itemType: str, reverse: bool = False) -> Any:
         gen = self.quickNavGenerator(itemType, reverse)
         try:
             return next(gen)
@@ -185,124 +188,124 @@ class Paragraph(baseObject.AutoPropertyObject):
                 )
             ) from None
             
-    def _get_previousHeading(self):
+    def _get_previousHeading(self) -> Any:
         return self.findQuickNav(itemType="heading", reverse=True)
-    def _get_nextHeading(self):
+    def _get_nextHeading(self) -> Any:
         return self.findQuickNav(itemType="heading", reverse=False)
-    def _get_previousHeading1(self):
+    def _get_previousHeading1(self) -> Any:
         return self.findQuickNav(itemType="heading1", reverse=True)
-    def _get_nextHeading1(self):
+    def _get_nextHeading1(self) -> Any:
         return self.findQuickNav(itemType="heading1", reverse=False)
-    def _get_previousHeading2(self):
+    def _get_previousHeading2(self) -> Any:
         return self.findQuickNav(itemType="heading2", reverse=True)
-    def _get_nextHeading2(self):
+    def _get_nextHeading2(self) -> Any:
         return self.findQuickNav(itemType="heading2", reverse=False)
-    def _get_previousHeading3(self):
+    def _get_previousHeading3(self) -> Any:
         return self.findQuickNav(itemType="heading3", reverse=True)
-    def _get_nextHeading3(self):
+    def _get_nextHeading3(self) -> Any:
         return self.findQuickNav(itemType="heading3", reverse=False)
-    def _get_previousHeading4(self):
+    def _get_previousHeading4(self) -> Any:
         return self.findQuickNav(itemType="heading4", reverse=True)
-    def _get_nextHeading4(self):
+    def _get_nextHeading4(self) -> Any:
         return self.findQuickNav(itemType="heading4", reverse=False)
-    def _get_previousHeading5(self):
+    def _get_previousHeading5(self) -> Any:
         return self.findQuickNav(itemType="heading5", reverse=True)
-    def _get_nextHeading5(self):
+    def _get_nextHeading5(self) -> Any:
         return self.findQuickNav(itemType="heading5", reverse=False)
-    def _get_previousHeading6(self):
+    def _get_previousHeading6(self) -> Any:
         return self.findQuickNav(itemType="heading6", reverse=True)
-    def _get_nextHeading6(self):
+    def _get_nextHeading6(self) -> Any:
         return self.findQuickNav(itemType="heading6", reverse=False)
-    def _get_previousTable(self):
+    def _get_previousTable(self) -> Any:
         return self.findQuickNav(itemType="table", reverse=True)
-    def _get_nextTable(self):
+    def _get_nextTable(self) -> Any:
         return self.findQuickNav(itemType="table", reverse=False)
-    def _get_previousLink(self):
+    def _get_previousLink(self) -> Any:
         return self.findQuickNav(itemType="link", reverse=True)
-    def _get_nextLink(self):
+    def _get_nextLink(self) -> Any:
         return self.findQuickNav(itemType="link", reverse=False)
-    def _get_previousVisitedLink(self):
+    def _get_previousVisitedLink(self) -> Any:
         return self.findQuickNav(itemType="visitedLink", reverse=True)
-    def _get_nextVisitedLink(self):
+    def _get_nextVisitedLink(self) -> Any:
         return self.findQuickNav(itemType="visitedLink", reverse=False)
-    def _get_previousUnvisitedLink(self):
+    def _get_previousUnvisitedLink(self) -> Any:
         return self.findQuickNav(itemType="unvisitedLink", reverse=True)
-    def _get_nextUnvisitedLink(self):
+    def _get_nextUnvisitedLink(self) -> Any:
         return self.findQuickNav(itemType="unvisitedLink", reverse=False)
-    def _get_previousFormField(self):
+    def _get_previousFormField(self) -> Any:
         return self.findQuickNav(itemType="formField", reverse=True)
-    def _get_nextFormField(self):
+    def _get_nextFormField(self) -> Any:
         return self.findQuickNav(itemType="formField", reverse=False)
-    def _get_previousList(self):
+    def _get_previousList(self) -> Any:
         return self.findQuickNav(itemType="list", reverse=True)
-    def _get_nextList(self):
+    def _get_nextList(self) -> Any:
         return self.findQuickNav(itemType="list", reverse=False)
-    def _get_previousListItem(self):
+    def _get_previousListItem(self) -> Any:
         return self.findQuickNav(itemType="listItem", reverse=True)
-    def _get_nextListItem(self):
+    def _get_nextListItem(self) -> Any:
         return self.findQuickNav(itemType="listItem", reverse=False)
-    def _get_previousButton(self):
+    def _get_previousButton(self) -> Any:
         return self.findQuickNav(itemType="button", reverse=True)
-    def _get_nextButton(self):
+    def _get_nextButton(self) -> Any:
         return self.findQuickNav(itemType="button", reverse=False)
-    def _get_previousEdit(self):
+    def _get_previousEdit(self) -> Any:
         return self.findQuickNav(itemType="edit", reverse=True)
-    def _get_nextEdit(self):
+    def _get_nextEdit(self) -> Any:
         return self.findQuickNav(itemType="edit", reverse=False)
-    def _get_previousFrame(self):
+    def _get_previousFrame(self) -> Any:
         return self.findQuickNav(itemType="frame", reverse=True)
-    def _get_nextFrame(self):
+    def _get_nextFrame(self) -> Any:
         return self.findQuickNav(itemType="frame", reverse=False)
-    def _get_previousSeparator(self):
+    def _get_previousSeparator(self) -> Any:
         return self.findQuickNav(itemType="separator", reverse=True)
-    def _get_nextSeparator(self):
+    def _get_nextSeparator(self) -> Any:
         return self.findQuickNav(itemType="separator", reverse=False)
-    def _get_previousRadioButton(self):
+    def _get_previousRadioButton(self) -> Any:
         return self.findQuickNav(itemType="radioButton", reverse=True)
-    def _get_nextRadioButton(self):
+    def _get_nextRadioButton(self) -> Any:
         return self.findQuickNav(itemType="radioButton", reverse=False)
-    def _get_previousComboBox(self):
+    def _get_previousComboBox(self) -> Any:
         return self.findQuickNav(itemType="comboBox", reverse=True)
-    def _get_nextComboBox(self):
+    def _get_nextComboBox(self) -> Any:
         return self.findQuickNav(itemType="comboBox", reverse=False)
-    def _get_previousCheckBox(self):
+    def _get_previousCheckBox(self) -> Any:
         return self.findQuickNav(itemType="checkBox", reverse=True)
-    def _get_nextCheckBox(self):
+    def _get_nextCheckBox(self) -> Any:
         return self.findQuickNav(itemType="checkBox", reverse=False)
-    def _get_previousGraphic(self):
+    def _get_previousGraphic(self) -> Any:
         return self.findQuickNav(itemType="graphic", reverse=True)
-    def _get_nextGraphic(self):
+    def _get_nextGraphic(self) -> Any:
         return self.findQuickNav(itemType="graphic", reverse=False)
-    def _get_previousBlockQuote(self):
+    def _get_previousBlockQuote(self) -> Any:
         return self.findQuickNav(itemType="blockQuote", reverse=True)
-    def _get_nextBlockQuote(self):
+    def _get_nextBlockQuote(self) -> Any:
         return self.findQuickNav(itemType="blockQuote", reverse=False)
-    def _get_previousLandmark(self):
+    def _get_previousLandmark(self) -> Any:
         return self.findQuickNav(itemType="landmark", reverse=True)
-    def _get_nextLandmark(self):
+    def _get_nextLandmark(self) -> Any:
         return self.findQuickNav(itemType="landmark", reverse=False)
-    def _get_previousEmbeddedObject(self):
+    def _get_previousEmbeddedObject(self) -> Any:
         return self.findQuickNav(itemType="embeddedObject", reverse=True)
-    def _get_nextEmbeddedObject(self):
+    def _get_nextEmbeddedObject(self) -> Any:
         return self.findQuickNav(itemType="embeddedObject", reverse=False)
-    def _get_previousAnnotation(self):
+    def _get_previousAnnotation(self) -> Any:
         return self.findQuickNav(itemType="annotation", reverse=True)
-    def _get_nextAnnotation(self):
+    def _get_nextAnnotation(self) -> Any:
         return self.findQuickNav(itemType="annotation", reverse=False)
-    def _get_previousError(self):
+    def _get_previousError(self) -> Any:
         return self.findQuickNav(itemType="error", reverse=True)
-    def _get_nextError(self):
+    def _get_nextError(self) -> Any:
         return self.findQuickNav(itemType="error", reverse=False)
-    def _get_previousArticle(self):
+    def _get_previousArticle(self) -> Any:
         return self.findQuickNav(itemType="article", reverse=True)
-    def _get_nextArticle(self):
+    def _get_nextArticle(self) -> Any:
         return self.findQuickNav(itemType="article", reverse=False)
-    def _get_previousGrouping(self):
+    def _get_previousGrouping(self) -> Any:
         return self.findQuickNav(itemType="grouping", reverse=True)
-    def _get_nextGrouping(self):
+    def _get_nextGrouping(self) -> Any:
         return self.findQuickNav(itemType="grouping", reverse=False)
         
-    def _get_document(self):
+    def _get_document(self) -> Any:
         obj = self.textInfo.NVDAObjectAtStart
         Role = controlTypes.Role
         documentRoles = {Role.DOCUMENT, Role.DIALOG}
