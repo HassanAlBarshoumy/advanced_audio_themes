@@ -919,8 +919,10 @@ def _install_patch(module: Any, path: str, patched: Any) -> Any:
         stale = getattr(current, "_aat_replaced", None)
     original = stale if stale is not None else current
     try:
-        patched._aat_replaced = original  # type: ignore[attr-defined]
-        patched._aat_load = _PATCH_LOAD  # type: ignore[attr-defined]
+        # ``patched`` is typed Any (every wrapper here is a plain function), so
+        # marking it needs no ignore.
+        patched._aat_replaced = original
+        patched._aat_load = _PATCH_LOAD
     except Exception:
         log.debug(f"AudioThemes: could not mark {path}", exc_info=True)
     _bnOriginals[path] = original

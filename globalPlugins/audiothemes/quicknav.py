@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import textInfos
 from browseMode import BrowseModeTreeInterceptor
-from typing import Optional, Callable, Any
+from typing import Optional, Callable, Any, cast
 from inputCore import InputGesture
 import controlTypes
 from . import utils
@@ -244,12 +244,13 @@ class BrowseModeQuickNavInterceptor:
         # Anything of ours left underneath by an earlier load is stepped over,
         # so the class ends at the function NVDA shipped.
         guard = 0
-        while (
-            getattr(original, "_aat_load", None) is not utils.PATCH_LOAD
-            and getattr(original, "_aat_replaced", None) is not None
-            and guard < 10
-        ):
-            original = original._aat_replaced
+        while getattr(original, "_aat_load", None) is not utils.PATCH_LOAD and guard < 10:
+            # Read through getattr: the wrapper is a plain function, and the
+            # marker this add-on puts on it is not part of the Callable type.
+            underneath = cast(Optional[Callable], getattr(original, "_aat_replaced", None))
+            if underneath is None:
+                break
+            original = underneath
             guard += 1
         current_function = getattr(current_script, "__func__", current_script)
         if current_function is original:
