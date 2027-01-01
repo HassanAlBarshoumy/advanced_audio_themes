@@ -31,7 +31,8 @@ env:
   VS_GENERATOR: "Visual Studio 17 2022"
   # What apply_patch.py keeps: 10 required + retain/reset/tail siblings.
   EXPECTED_EXPORTS: "20"
-  # A sanity ceiling, not a target: the shipped engine is 50.5 MiB.
+  # A sanity ceiling, not a target: the reference engine v9.53 is 50.5 MiB and
+  # the limited build lands at 5.56 MiB.
   SIZE_CEILING_MB: "8"
   DLL_DIR: globalPlugins/audiothemes/unspoken/lib/x64
 
@@ -249,7 +250,7 @@ jobs:
           Write-Host "phonon.dll is $mb MiB"
           $summary = @'
           ### Engine artifact
-          - phonon.dll: **{0} MiB** (the shipped one is 50.50 MiB)
+          - phonon.dll: **{0} MiB** (the reference v9.53 engine is 50.50 MiB)
           - exports: {1} expected, checked above
           - built with: {2}
           '@ -f $mb, $env:EXPECTED_EXPORTS, $env:VS_GENERATOR
