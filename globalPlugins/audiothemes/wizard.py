@@ -36,6 +36,7 @@ tab and a question asked by the guide cannot drift apart.
 
 from __future__ import annotations
 
+import builtins
 import os
 import random
 from typing import Any
@@ -56,8 +57,13 @@ from logHandler import log
 # translated dialog. Binding the function here keeps every ``_()`` in this file
 # on this add-on's catalogue.
 try:
-    _ = addonHandler.initTranslation()
-except AttributeError:
+    addonHandler.initTranslation()
+    # ``initTranslation`` returns None: it installs the catalogue in
+    # ``builtins`` and stops there. Taking the function from there, at once, is
+    # what keeps this module on this add-on's catalogue - the next add-on that
+    # calls it replaces the builtin, and NVDAExtensionGlobalPlugin does.
+    _ = getattr(builtins, "_")
+except (AttributeError, NameError):
     log.debug("AudioThemes: swallowed AttributeError in the setup guide")
 
     def _identity(message: str) -> str:

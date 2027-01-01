@@ -949,6 +949,33 @@ class TestEveryWordIsTranslated(GuideCase):
                 got = set(re.findall(r"\{[^}]+\}", translations.get(text, "")))
                 self.assertEqual(wanted, got, "%s: %s" % (locale.name, text))
 
+class TestTheTranslationFunctionIsBoundNotItsReturnValue(GuideCase):
+    """``initTranslation`` returns None; binding its return value is a crash.
+
+    It installs the catalogue in ``builtins`` and returns nothing, so
+    ``_ = addonHandler.initTranslation()`` made ``_`` None and the Basic tab
+    raised TypeError on a real NVDA ("'NoneType' object is not callable") while
+    the harness - whose fake returned the function - kept every test green.
+    """
+
+    def test_the_guide_binds_a_callable(self):
+        self.assertTrue(callable(self.module._), "wizard._ is %r" % (self.module._))
+        self.assertEqual("x", self.module._("x"))
+
+    def test_the_basic_page_binds_a_callable(self):
+        page = importlib.import_module(PACKAGE + ".basicPage")
+        self.assertTrue(callable(page._), "basicPage._ is %r" % (page._))
+        # the line that raised on the user's machine
+        groups = page.basic_page_groups()
+        self.assertTrue(groups)
+        self.assertIsInstance(groups[0].title, str)
+
+    def test_the_harness_fake_returns_nothing_like_the_real_one(self):
+        import addonHandler
+
+        self.assertIsNone(addonHandler.initTranslation())
+
+
 class TestTheGuideKeepsItsOwnCatalogue(GuideCase):
     """Another add-on must not take the guide's words away.
 

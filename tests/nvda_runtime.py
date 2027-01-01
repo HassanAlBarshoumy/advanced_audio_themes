@@ -1410,10 +1410,18 @@ class Runtime:
         addon_handler = module("addonHandler")
         addon_handler.getCodeAddon = lambda: Stub("addonHandler.Addon")
         addon_handler.getAvailableAddons = lambda: []
-        # NVDA's initTranslation returns the function it also puts in
-        # ``builtins``, and a module that binds it (``_ = initTranslation()``)
-        # keeps it against another add-on replacing the builtin.
-        addon_handler.initTranslation = lambda: builtins._
+        def _fake_init_translation():
+            """What NVDA does: install the catalogue in ``builtins``, return None.
+
+            Returning the function instead hid a crash that reached a real
+            user: ``_ = addonHandler.initTranslation()`` set ``_`` to None, and
+            the Basic tab raised TypeError the moment it asked for a string,
+            while every test here passed.
+            """
+            builtins._ = nvda_stubs._translate
+            return None
+
+        addon_handler.initTranslation = _fake_init_translation
 
         # -- globalVars --------------------------------------------------------------------------
         global_vars = module("globalVars")

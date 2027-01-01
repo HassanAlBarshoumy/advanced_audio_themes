@@ -37,6 +37,7 @@ that turns it on.
 
 from __future__ import annotations
 
+import builtins
 import logging
 from dataclasses import dataclass
 
@@ -52,8 +53,12 @@ log = logging.getLogger(__name__)
 # translated.  Installing it here, immediately before the strings are read,
 # makes the answer ours again.
 try:
-	_ = addonHandler.initTranslation()
-except AttributeError:
+	addonHandler.initTranslation()
+	# ``initTranslation`` returns None; it installs the catalogue in
+	# ``builtins``. Taking the function from there at once keeps this page on
+	# this add-on's catalogue when another add-on replaces the builtin.
+	_ = getattr(builtins, "_")
+except (AttributeError, NameError):
 	log.debug("AudioThemes: swallowed AttributeError in basicPage")
 
 	def _identity(message: str) -> str:

@@ -139,13 +139,35 @@ def _is_init_translation(node):
     )
 
 
-def sanctioned_bindings(scope):
-    """``_ = addonHandler.initTranslation()``, and the fallback bound beside it.
+def _is_the_installed_builtin(node):
+    """``builtins._``, or ``getattr(builtins, "_")``: the catalogue just installed."""
+    if (
+        isinstance(node, ast.Attribute)
+        and node.attr == "_"
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "builtins"
+    ):
+        return True
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "getattr"
+        and len(node.args) == 2
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "builtins"
+        and isinstance(node.args[1], ast.Constant)
+        and node.args[1].value == "_"
+    )
 
-    Binding ``_`` in the module to the function ``initTranslation`` returns is
-    the opposite of a rebind: it keeps this add-on's own catalogue when another
-    add-on replaces the builtin. Only that call and the ``except`` fallback are
-    allowed; ``_ = something else`` stays a defect.
+
+def sanctioned_bindings(scope):
+    """The two ways a module may keep the translation function for itself.
+
+    ``_ = builtins._`` right after ``addonHandler.initTranslation()`` takes the
+    catalogue that call has just installed, so another add-on replacing the
+    builtin later cannot take this module's strings away. That, and the
+    ``except`` fallback beside it, are the only allowed bindings; ``_ =
+    something else`` stays a defect.
     """
     lines = []
     for node in ast.walk(scope):
@@ -154,7 +176,10 @@ def sanctioned_bindings(scope):
             if (
                 isinstance(target, ast.Name)
                 and target.id == "_"
-                and _is_init_translation(node.value)
+                and (
+                    _is_init_translation(node.value)
+                    or _is_the_installed_builtin(node.value)
+                )
             ):
                 lines.append(node.lineno)
         elif isinstance(node, ast.Try):
