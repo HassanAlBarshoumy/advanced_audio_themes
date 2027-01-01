@@ -2,14 +2,24 @@
 # One command for the mandatory pre-change step: make sure the index is current,
 # then show what a symbol touches before you edit it.
 #
-#   bash scripts/gitnexus-lookup.sh --refresh            # download/update the index only
-#   bash scripts/gitnexus-lookup.sh review --file fsrs_scheduler.py
-#   bash scripts/gitnexus-lookup.sh HaseelaScheduler.review
-#   bash scripts/gitnexus-lookup.sh --file book_reader.py   # every symbol in one file
+#   bash scripts/gitnexus-lookup.sh --refresh
+#       download or build the index only, then stop.
+#
+#   bash scripts/gitnexus-lookup.sh conf_bool --file globalPlugins/audiothemes/handler.py
+#       who calls conf_bool, and which flows run through it.
+#
+#   bash scripts/gitnexus-lookup.sh play_theme_sound --file globalPlugins/audiothemes/handler.py
+#       the same for a sound the whole add-on plays through.
+#
+#   bash scripts/gitnexus-lookup.sh --file globalPlugins/audiothemes/basicPage.py
+#       every symbol in one file, which is the cheap way to start on a module.
 #
 # Output: risk, direct callers, affected flows, and a one-line record you can
 # paste into the change description. Exit code 2 when risk is HIGH/CRITICAL or
 # the answer is UNKNOWN, so a caller can treat it as "look before you type".
+#
+# A local index that was built on another commit is rebuilt before the question
+# is answered: a stale index answers about code that no longer exists.
 #
 # Resolution of the CLI: $GITNEXUS_BIN, then `gitnexus` on PATH, then npx.
 
@@ -27,7 +37,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --refresh) REFRESH=1; shift ;;
     --file) FILE="$2"; shift 2 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,/^$/p' "$0"; exit 0 ;;
     *) SYMBOL="$1"; shift ;;
   esac
 done
@@ -39,14 +49,17 @@ cli() {
 }
 
 refresh() {
-  if [ -f scripts/gitnexus-index.sh ]; then
-    bash scripts/gitnexus-index.sh
-  elif [ -f scripts/gitnexus.sh ]; then
+  if [ -f scripts/gitnexus.sh ]; then
     bash scripts/gitnexus.sh index
   else
-    echo "no index script found (scripts/gitnexus-index.sh or scripts/gitnexus.sh)" >&2
+    echo "scripts/gitnexus.sh is missing: nothing here can build the index" >&2
     return 1
   fi
+}
+
+# The index this checkout carries, or "" when there is none.
+local_index_commit() {
+  [ -f .gitnexus/local-sha ] && head -n1 .gitnexus/local-sha || true
 }
 
 if [ "$REFRESH" = "1" ]; then
@@ -59,9 +72,20 @@ if [ -z "$SYMBOL" ] && [ -z "$FILE" ]; then
   exit 2
 fi
 
-if [ ! -d .gitnexus ]; then
-  echo "index missing locally; running the download step first" >&2
+want="$(git rev-parse HEAD)"
+have="$(local_index_commit)"
+if [ ! -d .gitnexus ] || [ "$have" != "$want" ]; then
+  if [ -n "$have" ]; then
+    echo "index is on ${have:0:8}, HEAD is ${want:0:8}; refreshing it first" >&2
+  else
+    echo "no index for this checkout; getting one first" >&2
+  fi
   refresh >&2 || { echo "could not get an index; do not edit blind" >&2; exit 3; }
+  have="$(local_index_commit)"
+  if [ "$have" != "$want" ]; then
+    echo "the index is still on ${have:0:8} while HEAD is ${want:0:8}: refusing to answer about the wrong tree" >&2
+    exit 3
+  fi
 fi
 
 args=(impact)

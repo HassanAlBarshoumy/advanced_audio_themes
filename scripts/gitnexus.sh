@@ -98,6 +98,13 @@ fetch_index() {
   tar -xzf "$tmp/index.tgz" -C "$ROOT"
   rm -rf "$tmp"
   [ -d .gitnexus ] || { say "gitnexus.sh: archive did not contain .gitnexus/"; return 1; }
+  # The index records the absolute paths of the machine that built it (the CI
+  # checkout). The CLI refuses an index whose paths are not this checkout, with
+  # "Storage metadata identifies a different repository", so a downloaded index
+  # was unusable everywhere except on the runner that produced it. Point the
+  # recorded paths at where the index now lives.
+  python3 "$ROOT/scripts/rewrite_index_paths.py" "$ROOT" >/dev/null || \
+    say "gitnexus.sh: could not rewrite the index paths"
   mkdir -p .gitnexus
   printf '%s\n' "$want" > "$STAMP"
   say "gitnexus.sh: index ready at $want"

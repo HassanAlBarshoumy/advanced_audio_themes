@@ -23,15 +23,18 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 import support
 
 SCRIPT = support.ROOT / "scripts" / "check_index_freshness.py"
+REWRITE = support.ROOT / "scripts" / "rewrite_index_paths.py"
+LOOKUP = support.ROOT / "scripts" / "gitnexus-lookup.sh"
 WORKFLOW = support.ROOT / ".github" / "workflows" / "gitnexus-index.yml"
 
 
-def load_script():
-    spec = importlib.util.spec_from_file_location("check_index_freshness", SCRIPT)
+def load_script(path=None, name="check_index_freshness"):
+    spec = importlib.util.spec_from_file_location(name, path or SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -145,6 +148,92 @@ class TestTheWorkflowUsesTheCheck(unittest.TestCase):
         push_block = text.split("push:", 1)[1].split("workflow_dispatch:", 1)[0]
         self.assertNotIn("paths:", push_block)
         self.assertIn("branches: [main, master]", push_block)
+
+
+class TestADownloadedIndexBelongsToThisCheckout(unittest.TestCase):
+    """A downloaded index records the CI paths; the CLI refuses it as foreign."""
+
+    def setUp(self):
+        self.module = load_script(REWRITE, "rewrite_index_paths")
+        self.root = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.root, ".gitnexus"))
+
+    def write_manifest(self, name, payload):
+        path = os.path.join(self.root, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle)
+        return path
+
+    def test_the_recorded_paths_move_to_the_checkout(self):
+        rewritten = self.module.rewrite(
+            {
+                "repoPath": "/home/runner/work/advanced_audio_themes/advanced_audio_themes",
+                "storagePath": "/home/runner/work/advanced_audio_themes/advanced_audio_themes/.gitnexus",
+                "lastCommit": "a" * 40,
+            },
+            self.root,
+        )
+        self.assertEqual(self.root, rewritten["repoPath"])
+        self.assertEqual(os.path.join(self.root, ".gitnexus"), rewritten["storagePath"])
+        self.assertEqual("a" * 40, rewritten["lastCommit"])
+
+    def test_a_path_outside_the_ci_checkout_is_left_alone(self):
+        payload = {"runner": "/opt/hostedtoolcache/node/22.24.0/x64/bin/node"}
+        self.assertEqual(payload, self.module.rewrite(payload, self.root))
+
+    def test_both_manifests_are_rewritten(self):
+        for name in (".gitnexus/meta.json", ".gitnexus/gitnexus.json"):
+            self.write_manifest(
+                name,
+                {"repoPath": "/home/runner/work/advanced_audio_themes/advanced_audio_themes"},
+            )
+        changed = self.module.rewrite_files(Path(self.root))
+        self.assertEqual(2, len(changed))
+        for name in (".gitnexus/meta.json", ".gitnexus/gitnexus.json"):
+            data = json.loads(Path(self.root, name).read_text(encoding="utf-8"))
+            self.assertEqual(self.root, data["repoPath"])
+
+    def test_the_download_step_calls_it(self):
+        text = (support.ROOT / "scripts" / "gitnexus.sh").read_text(encoding="utf-8")
+        self.assertIn("rewrite_index_paths.py", text)
+
+
+class TestTheLookupScriptSpeaksThisRepository(unittest.TestCase):
+    def lookup(self):
+        return LOOKUP.read_text(encoding="utf-8")
+
+    def test_every_example_file_exists_here(self):
+        # The examples were copied from another project (fsrs_scheduler.py,
+        # book_reader.py) and named files this repository does not have.
+        import re
+
+        examples = re.findall(
+            r"^#\s+bash scripts/gitnexus-lookup\.sh (?:\w+ )?--file ([^\s#]+)",
+            self.lookup(),
+            re.MULTILINE,
+        )
+        self.assertTrue(examples, "the header shows no example")
+        for relative in examples:
+            self.assertTrue(
+                (support.ROOT / relative).is_file(),
+                "the example points at %s, which is not in this repository" % relative,
+            )
+
+    def test_every_example_symbol_exists_in_the_file_it_names(self):
+        import re
+
+        for symbol, relative in re.findall(
+            r"^#\s+bash scripts/gitnexus-lookup\.sh (\w+) --file ([^\s#]+)",
+            self.lookup(),
+            re.MULTILINE,
+        ):
+            text = (support.ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn("def %s(" % symbol, text, "%s is not in %s" % (symbol, relative))
+
+    def test_it_refuses_to_answer_about_a_stale_local_index(self):
+        text = self.lookup()
+        self.assertIn("local_index_commit", text)
+        self.assertIn("refusing to answer about the wrong tree", text)
 
 
 class TestTheLocalScriptNeverStopsAtAStaleIndex(unittest.TestCase):
