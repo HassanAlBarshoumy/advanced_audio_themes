@@ -40,7 +40,7 @@ Step beyond traditional screen reading and unleash a breathtaking auditory dimen
 	# version
 	"addon_version": "10.0",
 	# Author(s)
-	"addon_author": u"Hassan AlBarshoumy, Ahmed Sami, Musharraf Omer, Tony Malykh, Austin Hicks, Bryan Smart",
+	"addon_author": u"Hassan AlBarshoumy",
 	# URL for the add-on documentation support
 	"addon_url": "https://github.com/HassanAlBarshoumy/advanced_audio_themes",
 	# URL for the add-on repository where the source code can be found
