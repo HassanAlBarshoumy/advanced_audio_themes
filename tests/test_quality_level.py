@@ -155,3 +155,64 @@ class TestSystemMonitor(QualityCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FakeTimer:
+    def __init__(self):
+        self.running = False
+        self.starts = []
+
+    def IsRunning(self):
+        return self.running
+
+    def Start(self, milliseconds):
+        self.starts.append(milliseconds)
+        self.running = True
+
+    def Stop(self):
+        self.running = False
+
+
+class TestNavigationTimer(QualityCase):
+    """The 250 ms timer must not wake for sounds that are switched off."""
+
+    def plugin(self, enabled):
+        # The real method, bound to a stand-in for the plugin.
+        class Fake:
+            pass
+
+        plugin = Fake()
+        plugin.handler = self.h.handler
+        plugin._navigation_timer = FakeTimer()
+        plugin.NAV_TIMER_MS = self.h.addon.GlobalPlugin.NAV_TIMER_MS
+        plugin._sync_navigation_timer = types.MethodType(
+            self.h.addon.GlobalPlugin._sync_navigation_timer, plugin
+        )
+        self.h.handler._cached_config = dict(self.h.config_defaults)
+        self.h.handler._cached_config["enable_audio_themes"] = enabled
+        return plugin
+
+    def test_it_runs_while_theme_sounds_are_on(self):
+        plugin = self.plugin(enabled=True)
+        plugin._sync_navigation_timer()
+        self.assertTrue(plugin._navigation_timer.running)
+        self.assertEqual([250], plugin._navigation_timer.starts)
+
+    def test_it_stops_when_theme_sounds_are_off(self):
+        plugin = self.plugin(enabled=False)
+        plugin._navigation_timer.Start(250)
+        plugin._sync_navigation_timer()
+        self.assertFalse(plugin._navigation_timer.running)
+
+    def test_switching_the_sounds_back_on_restarts_it(self):
+        plugin = self.plugin(enabled=False)
+        plugin._sync_navigation_timer()
+        self.h.handler._cached_config["enable_audio_themes"] = True
+        plugin._sync_navigation_timer()
+        self.assertTrue(plugin._navigation_timer.running)
+
+    def test_it_is_not_restarted_when_already_running(self):
+        plugin = self.plugin(enabled=True)
+        plugin._sync_navigation_timer()
+        plugin._sync_navigation_timer()
+        self.assertEqual([250], plugin._navigation_timer.starts)

@@ -478,7 +478,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # does not go through CursorManager.
         self._navigation_timer = wx.Timer()
         self._navigation_timer.Bind(wx.EVT_TIMER, self._onNavigationTimer)
-        self._navigation_timer.Start(250)
+        self._navigation_timer.Start(self.NAV_TIMER_MS)
 
         # Event-driven navigation state (vision extension points).
         # NOTE: the extension points are attributes of the single
@@ -688,6 +688,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         """Re-apply the beacon shortcut and drop cached snapshots."""
         self._apply_beacon_gesture()
         self._drop_all_snapshots()
+        # The sounds may have just been switched on or off.
+        self._sync_navigation_timer()
 
     def _beacon_gesture_identifier(self) -> Any:
         try:
@@ -1227,6 +1229,32 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debug(f"AudioThemes swallowed Exception in _play_caret_line_cue: {e}", exc_info=True)
 
+    # The navigation timer is the browse-mode fallback and the playback health
+    # check.  It is kept at 250 ms on purpose: slowing it down while idle would
+    # add up to a second of latency to the first browse-mode sound, and the
+    # product is the sound.  What it must not do is run for nothing.
+    NAV_TIMER_MS = 250
+
+    def _sync_navigation_timer(self) -> None:
+        """Run the navigation timer only while theme sounds are on.
+
+        With the add-on's sounds switched off there is nothing to dispatch and
+        nothing to health-check, so the timer stops instead of waking four times
+        a second and reading the navigator object through COM.
+        """
+        try:
+            enabled = bool(self.handler._cached_config.get("enable_audio_themes", True))
+        except Exception:
+            enabled = True
+        try:
+            if enabled:
+                if not self._navigation_timer.IsRunning():
+                    self._navigation_timer.Start(self.NAV_TIMER_MS)
+            else:
+                self._navigation_timer.Stop()
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception syncing the navigation timer")
+
     def _onNavigationTimer(self, event: Any) -> Any:
         """Check if the navigator object changed (e.g. arrow keys in browse mode)."""
         # Self-heal the event registration if NVDA rebuilt the vision
@@ -1260,7 +1288,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.debug("AudioThemes: swallowed Exception in check_playback_health dispatch")
         try:
             try:
-                if not self.handler._cached_config.get("enable_audio_themes", True) or not self.handler.active_theme:
+                if not self.handler._cached_config.get("enable_audio_themes", True):
+                    # Nothing to dispatch while the sounds are off: stop the
+                    # timer until they are switched back on.
+                    self._sync_navigation_timer()
+                    return
+                if not self.handler.active_theme:
                     return
             except Exception:
                 return
