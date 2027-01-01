@@ -561,6 +561,9 @@ msgstr "تأكيد الإنهاء"
 msgid "Connecting to store..."
 msgstr "جاري الاتصال بالمتجر..."
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "حوّل أصوات الثيم اللي محتاجة FFmpeg لملفات WAV أو FLAC على القرص"
+
 msgid "Copied to clipboard: {}"
 msgstr "تم النسخ إلى الحافظة: {}"
 

@@ -504,6 +504,9 @@ msgstr "Підтвердження виходу"
 msgid "Connecting to store..."
 msgstr "Підключення до магазину..."
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "Перетворювати звуки теми, яким потрібен FFmpeg, у файли WAV або FLAC на диску"
+
 msgid "Copied to clipboard: {}"
 msgstr "Скопійовано до буфера обміну: {}"
 

@@ -509,6 +509,9 @@ msgstr "Confirmar salida"
 msgid "Connecting to store..."
 msgstr "Conectando con la tienda..."
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "Convertir en el disco los sonidos del tema que necesitan FFmpeg a archivos WAV o FLAC"
+
 msgid "Copied to clipboard: {}"
 msgstr "Copiado al portapapeles: {}"
 

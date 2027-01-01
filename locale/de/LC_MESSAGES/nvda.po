@@ -577,6 +577,9 @@ msgstr "Beenden bestätigen"
 msgid "Connecting to store..."
 msgstr "Verbinde mit Store..."
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "Theme-Klänge, die FFmpeg brauchen, auf dem Datenträger in WAV- oder FLAC-Dateien umwandeln"
+
 msgid "Copied to clipboard: {}"
 msgstr "In die Zwischenablage kopiert: {}"
 

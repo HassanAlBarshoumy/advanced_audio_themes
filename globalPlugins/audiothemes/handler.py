@@ -280,7 +280,10 @@ audiothemes_config_defaults = {
     "ffmpeg_path": "string(default='')",
     "enable_ffmpeg": "boolean(default=False)",
     "convert_target": "string(default='wav')",
-    "auto_convert_non_native": "boolean(default=True)",
+    # Converting a theme's sounds writes new files into the theme folder, so it
+    # is off by default: a non-native file plays through the in-memory decoder
+    # without anything being written.  Turning it on converts the folder.
+    "auto_convert_non_native": "boolean(default=False)",
     "dont_show_conflicts": "boolean(default=False)",
     "ducking_categories": "string(default='{\"theme_sounds\":true,\"typing_sounds\":true,\"earcons\":true,\"browsernav\":true,\"sentencenav\":true,\"textnav\":true,\"ui_beeps\":true}')",
     "disabled_apps_suppress_categories": "string(default='{\"theme_sounds\":true,\"typing_sounds\":true,\"earcons\":true,\"browsernav\":true,\"sentencenav\":true,\"textnav\":true,\"ui_beeps\":true}')",
@@ -2211,7 +2214,7 @@ class AudioThemesHandler:
         written natively, permanently removing the FFmpeg dependency.
         """
         try:
-            if not self._cached_config.get("auto_convert_non_native", True):
+            if not self._cached_config.get("auto_convert_non_native", False):
                 return
             target = self._cached_config.get("convert_target", "wav")
             if not target:
@@ -2230,8 +2233,14 @@ class AudioThemesHandler:
             except Exception:
                 allow_ffmpeg = False
             from .unspoken import audio_converter
+            # delete_original=False on purpose: a converted theme file is newer
+            # than its source, so the scan plays it, and the user's own file is
+            # never removed from their theme folder.
             converted, skipped, failed, errors = audio_converter.convert_all(
-                [THEMES_DIR], target_ext=target, allow_ffmpeg=allow_ffmpeg
+                [THEMES_DIR],
+                target_ext=target,
+                allow_ffmpeg=allow_ffmpeg,
+                delete_original=False,
             )
             for src, msg in errors:
                 log.warning(f"AudioThemes: auto-convert failed for {src}: {msg}")
@@ -2720,7 +2729,7 @@ class AudioThemesHandler:
             "AudioCache": unspoken_cfg.get("AudioCache", True),
             "enable_ffmpeg": user_config.get("enable_ffmpeg", False),
             "convert_target": user_config.get("convert_target", "wav"),
-            "auto_convert_non_native": user_config.get("auto_convert_non_native", True),
+            "auto_convert_non_native": user_config.get("auto_convert_non_native", False),
         }
         if self.player is not None:
             self.player._cached_config = self._cached_config
