@@ -994,7 +994,12 @@ class SetupGuideDialog(wx.Dialog):
         if not 0 <= index < len(options):
             return
         _label, value = options[index]
-        self.guide.apply(step, value)
+        if not self.guide.apply(step, value):
+            # The write itself failed.  The answer is not in effect, and a
+            # preview would have told the user it was: say the failure and play
+            # nothing.
+            ui.message(_("That answer could not be applied, so nothing was changed."))
+            return
         note = self.guide.off_note(step) if step in BOOLEAN_KEYS and not value else ""
         if note:
             ui.message(note)

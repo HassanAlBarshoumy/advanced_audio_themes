@@ -99,3 +99,22 @@ class TestAFailedGuideIsNotLost(JourneyCase):
         said = self.drain()
         self.assertIn("Basic tab", said)
         self.assertIn("Simple setup guide", said)
+
+
+class TestAFailedAnswerIsNotSilent(JourneyCase):
+    def test_an_answer_that_cannot_be_written_says_so_and_plays_nothing(self):
+        class Refusing(dict):
+            def __setitem__(self, key, value):
+                if key == "document_role_sounds":
+                    raise RuntimeError("the configuration is read-only")
+                dict.__setitem__(self, key, value)
+
+        self.module._section = lambda conf=None: Refusing(dict(self.conf))
+        dialog = self.dialog()
+        self.walk_to(dialog, "document_role_sounds")
+        self.clear()
+        dialog.press_arrow(-1)
+        said = self.drain()
+        self.assertIn("could not be applied", said)
+        self.assertEqual([], self.theme_sounds())
+        self.assertFalse(self.conf.get("document_role_sounds"))
