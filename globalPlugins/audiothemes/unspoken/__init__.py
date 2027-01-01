@@ -33,6 +33,9 @@ except ImportError as e:
 
 sounds: dict[str, object] = dict()  # For holding instances in RAM.
 sounds_lock = threading.Lock()  # Protects `sounds` from concurrent access across threads.
+# Used only for a sound dict that was built without its own lock; every dict
+# make_sound_object builds carries one (see UnspokenPlayer._ensure_processed).
+_processing_lock = threading.Lock()
 
 # Decoded audio kept in RAM, in bytes.  Nothing here is ever written to disk: the
 # cache holds only what was decoded from the theme files, and a sound that is
@@ -944,16 +947,54 @@ class UnspokenPlayer:
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken.prepare_sound")
 
+	def _limit_with_peak(
+		self, samples: array[float], peak: float
+	) -> array[float]:
+		"""Scale a buffer that the cached peak says is past full scale.
+
+		Identical to _limit_peak(samples) whenever ``peak`` really is the
+		buffer's largest absolute sample - same factor, same waveform - but it
+		skips the two full scans that _limit_peak needs to find it.
+		"""
+		if peak <= 1.0:
+			return samples
+		factor = 1.0 / peak
+		return array('f', [s * factor for s in samples])
+
+	def _source_peak(self, sound_data: dict[str, Any]) -> float:
+		"""The largest absolute sample of a processed sound, measured once.
+
+		_limit_peak() rescans the whole buffer on every cache miss only to learn
+		whether the volume pushed it past full scale.  The processed buffer does
+		not change between plays and the only thing applied on top is a positive
+		gain, so its peak is measured once and multiplied instead: a sound that
+		stays under full scale at the current volume then costs no scan at all.
+		"""
+		peak = sound_data.get("_peak")
+		if peak is None:
+			samples = sound_data.get("data")
+			try:
+				peak = max(max(samples), -min(samples)) if samples else 0.0
+			except (TypeError, ValueError):
+				peak = 0.0
+			sound_data["_peak"] = peak
+		if peak != peak:
+			# A NaN sample: _limit_peak() already turns such a buffer into
+			# silence, so leave that decision to it rather than skip it.
+			return float("inf")
+		return peak
+
 	def _ensure_processed(self, sound_data: dict[str, Any]) -> dict[str, Any]:
 		if sound_data.get("_processed"):
 			return sound_data
 		# One lock per sound: the prefetch thread may be processing this sound
 		# when a play arrives for it.  The second caller waits for the result
 		# instead of processing (and allocating) the same samples twice.
-		lock = sound_data.get("_lock")
-		if lock is None:
-			lock = threading.Lock()
-			sound_data["_lock"] = lock
+		#
+		# The lock is created with the sound dict itself, never here: a
+		# check-then-set let both threads build their own and both process the
+		# same buffer.  A dict built elsewhere falls back to one shared lock.
+		lock = sound_data.get("_lock") or _processing_lock
 		with lock:
 			if sound_data.get("_processed"):
 				return sound_data
@@ -961,7 +1002,11 @@ class UnspokenPlayer:
 
 	def _process_sound_locked(self, sound_data: dict[str, Any]) -> dict[str, Any]:
 		from . import audio_filters as _audio_filters
-		float_samples = sound_data["raw_data"]
+		float_samples = sound_data.get("raw_data")
+		if float_samples is None:
+			# Nothing was decoded for this sound (play() refuses those), so
+			# there is no buffer to process and no "data" key to build.
+			return sound_data
 		sample_rate = sound_data["sample_rate"]
 		channels = sound_data.get("channels", 1)
 		# Convert to the fixed 44100 Hz playback rate once (cached afterwards).
@@ -1083,7 +1128,16 @@ class UnspokenPlayer:
 
 		# Store raw float data; optional processing (trim, normalize, etc.)
 		# is deferred to first play via _ensure_processed().
-		result = {"raw_data": float_samples, "sample_rate": sample_rate, "path": path, "channels": channels, "_processed": False}
+		result = {
+			"raw_data": float_samples,
+			"sample_rate": sample_rate,
+			"path": path,
+			"channels": channels,
+			"_processed": False,
+			# Built here so that _ensure_processed never has to create one:
+			# two threads racing to create it could each get their own.
+			"_lock": threading.Lock(),
+		}
 
 		if use_cache:
 			with sounds_lock:
@@ -1260,6 +1314,11 @@ class UnspokenPlayer:
 
 		if not isinstance(sound, dict) or "path" not in sound:
 			return
+		# A theme sound whose file the decoder refused carries its path and
+		# nothing else.  Playing it used to raise KeyError("raw_data") out of
+		# every navigation event; there is simply nothing to play.
+		if "raw_data" not in sound and not sound.get("data"):
+			return
 
 		# Use an LRU cache for processed audio to reduce Steam Audio overhead.
 		# Include the 3D state: it changes is_mono (mono output mode is bypassed
@@ -1306,7 +1365,18 @@ class UnspokenPlayer:
 				# go through _limit_peak first.  Doing it here too stops a boosted
 				# sound (volume above 100%, plus the 0.25 the HRTF option adds) from
 				# being clipped sample by sample inside the DLL.
-				adjusted_audio = _limit_peak(adjusted_audio)
+				#
+				# The peak of the processed buffer is measured once and cached,
+				# so the usual case (nothing to scale) costs nothing instead of a
+				# full rescan on every cache miss.  A pitch shift interpolates,
+				# which can only lower the peak, so the buffer is rescanned then
+				# to keep the factor exactly the one _limit_peak would pick.
+				peak = self._source_peak(sound_data) * volume
+				if peak > 1.0:
+					if pitch_factor == 1.0:
+						adjusted_audio = self._limit_with_peak(adjusted_audio, peak)
+					else:
+						adjusted_audio = _limit_peak(adjusted_audio)
 				# Steam Audio works in 1024-sample blocks.
 				padding = (-len(adjusted_audio)) % 1024
 				padded_audio = adjusted_audio
@@ -1506,7 +1576,11 @@ class UnspokenPlayer:
 			# and pad to the 1024-sample blocks the DLL is initialized with.  The
 			# theme path always did both; this one did neither, so a short typing
 			# sound handed the DLL a partial block.
-			adjusted_audio = _limit_peak(adjusted_audio)
+			# No pitch shift here, so the cached peak times the volume is the
+			# buffer's exact peak and no rescan is needed.
+			peak = self._source_peak(sound) * final_volume
+			if peak > 1.0:
+				adjusted_audio = self._limit_with_peak(adjusted_audio, peak)
 			padding = (-len(adjusted_audio)) % 1024
 			padded_audio = adjusted_audio
 			if padding:
