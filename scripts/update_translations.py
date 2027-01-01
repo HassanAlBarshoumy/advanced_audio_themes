@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import ast
 import sys
+import tempfile
 from pathlib import Path
 
 import polib
@@ -173,9 +174,13 @@ def check() -> list[str]:
         if not mo_file.is_file():
             problems.append("%s: missing" % mo_file.relative_to(ROOT))
             continue
-        scratch = ROOT / "build" / ("%s-check.mo" % locale)
-        compile_mo(po, scratch)
-        if catalogue_map(scratch) != catalogue_map(mo_file):
+        # A scratch file outside the repository: check writes nothing at all,
+        # so it is safe to run on a read-only checkout and in CI.
+        with tempfile.TemporaryDirectory() as scratch_dir:
+            scratch = Path(scratch_dir) / ("%s-check.mo" % locale)
+            compile_mo(po, scratch)
+            compiled = catalogue_map(scratch)
+        if compiled != catalogue_map(mo_file):
             problems.append("%s: is not what its .po compiles to (run update)"
                             % mo_file.relative_to(ROOT))
     return problems
