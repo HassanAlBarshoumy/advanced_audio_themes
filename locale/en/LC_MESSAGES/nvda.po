@@ -536,6 +536,9 @@ msgstr ""
 msgid "Connecting to store..."
 msgstr ""
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+
 msgid "Copied to clipboard: {}"
 msgstr ""
 

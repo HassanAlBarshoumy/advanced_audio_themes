@@ -573,6 +573,9 @@ msgstr "Conferma Chiusura"
 msgid "Connecting to store..."
 msgstr "Connessione al negozio in corso..."
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "Converti su disco in file WAV o FLAC i suoni del tema che richiedono FFmpeg"
+
 msgid "Copied to clipboard: {}"
 msgstr "Copiato negli appunti: {}"
 

@@ -566,6 +566,9 @@ msgstr "确认退出"
 msgid "Connecting to store..."
 msgstr "正在连接到商店..."
 
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "将需要 FFmpeg 的主题声音在磁盘上转换为 WAV 或 FLAC 文件"
+
 msgid "Copied to clipboard: {}"
 msgstr "已复制到剪贴板：{}"
 
