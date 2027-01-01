@@ -299,6 +299,7 @@ class ThemeBlenderDialog(BaseDialog):
                     self.save_theme_package(filename)
             saveFileDlg.Destroy()
         self.theme_state.initial_state = tuple(self.theme_state.state)
+        self._release_preview_hold()
         self.EndModal(wx.ID_OK)
 
     def onExportAsATP(self, event: wx.CommandEvent) -> None:
@@ -330,6 +331,7 @@ class ThemeBlenderDialog(BaseDialog):
             )
             if result == wx.NO:
                 return
+        self._release_preview_hold()
         self.EndModal(wx.ID_CANCEL)
 
     def onEdit(self, event: wx.CommandEvent) -> None:
@@ -421,9 +423,17 @@ class ThemeBlenderDialog(BaseDialog):
     def onEntriesListSelectionChanged(self, event: wx.CommandEvent) -> None:
         selected_sound = self.selected_sound
         if selected_sound is not None and self.player is not None:
-            self.player.play_file(selected_sound.src)
+            # ``preview=True`` keeps the list item's own navigation sound from
+            # stopping this preview: both play through the same wave player.
+            self.player.play_file(selected_sound.src, preview=True)
         self.editButton.Enable(selected_sound is not None)
         self.removeButton.Enable(selected_sound is not None)
+
+    def _release_preview_hold(self) -> None:
+        """Navigation sounds come back as soon as the preview is left."""
+        release = getattr(self.player, "release_preview_hold", None)
+        if release is not None:
+            release()
 
     def save_theme_package(self, dst_dir: str) -> None:
         theme = self.theme_state.theme

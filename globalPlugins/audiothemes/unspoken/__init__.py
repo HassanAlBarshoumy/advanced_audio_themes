@@ -394,6 +394,56 @@ def _say_all_is_running() -> bool:
             return False
 
 
+class PreviewHold:
+	"""Keeps navigation sounds out of the way while a sound preview plays.
+
+	The preview and the theme sounds share one wave player, and playing a
+	theme sound stops whatever that player is playing.  So a preview started
+	from the theme editor was cut off as soon as the user moved the selection:
+	the list item's own sound replaced it.  While a preview is playing the
+	theme sounds are dropped instead; the hold ends when the preview's audio
+	is over, or at once when the user leaves the preview.
+	"""
+
+	def __init__(self, clock: Any = None) -> None:
+		self._clock = clock or time.monotonic
+		self._until = 0.0
+
+	def hold(self, seconds: float) -> None:
+		"""Keep navigation sounds away for this long; never shortens a hold."""
+		try:
+			seconds = float(seconds)
+		except (TypeError, ValueError):
+			return
+		until = self._clock() + max(0.0, seconds)
+		if until > self._until:
+			self._until = until
+
+	def release(self) -> None:
+		self._until = 0.0
+
+	def active(self) -> bool:
+		if self._until <= 0.0:
+			return False
+		if self._clock() >= self._until:
+			self._until = 0.0
+			return False
+		return True
+
+
+#: The wave players are 44100 Hz, stereo, 16 bit: 176400 bytes per second.
+_PLAYER_BYTES_PER_SECOND = 44100 * 2 * 2
+
+
+def _preview_seconds(audio_bytes: Any) -> float:
+	"""How long the player will be busy with this audio, plus a small margin."""
+	try:
+		size = len(audio_bytes)
+	except TypeError:
+		return 0.5
+	return (size / float(_PLAYER_BYTES_PER_SECOND)) + 0.25
+
+
 class UnspokenPlayer:
 	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super(UnspokenPlayer, self).__init__(*args, **kwargs)
@@ -438,6 +488,7 @@ class UnspokenPlayer:
 			)
 		self._last_played_object: dict[str, Any] | None = None
 		self._last_played_time: float = 0.0
+		self._preview_hold = PreviewHold()
 		self._last_played_lock = threading.Lock()
 		self._last_navigator_object = None
 
@@ -658,7 +709,7 @@ class UnspokenPlayer:
 	# dropped.
 	_DESIGN_GATES = frozenset({
 		"themes-disabled", "no-sounds", "say-all", "app-disabled",
-		"typing-fast",
+		"typing-fast", "preview",
 	})
 
 	def _repair_player_if_needed(self) -> None:
@@ -895,6 +946,24 @@ class UnspokenPlayer:
 				_trim_sounds_cache(keep=path)
 		return result
 
+	def _preview_hold_active(self) -> bool:
+		"""True while a preview owns the wave player (see PreviewHold)."""
+		hold = getattr(self, "_preview_hold", None)
+		if hold is None:
+			hold = self._preview_hold = PreviewHold()
+		return hold.active()
+
+	def hold_for_preview(self, seconds: float) -> None:
+		"""Keep navigation sounds away while a preview plays."""
+		self._preview_hold_active()  # make sure the holder exists
+		self._preview_hold.hold(seconds)
+
+	def release_preview_hold(self) -> None:
+		"""Let navigation sounds through again the moment the preview is left."""
+		hold = getattr(self, "_preview_hold", None)
+		if hold is not None:
+			hold.release()
+
 	def _compute_volume(self, volume_override: float | None = None) -> float:
 		if volume_override is not None:
 			return clamp(volume_override, 0.0, 1.5)
@@ -954,6 +1023,11 @@ class UnspokenPlayer:
 			self._last_gate = "say-all"
 			return
 		self._last_gate = ""
+		if self._preview_hold_active():
+			# A preview from the theme editor owns the wave player until its
+			# audio is over; a navigation sound here would stop it halfway.
+			self._last_gate = "preview"
+			return
 
 		curtime = time.time()
 		# De-duplicate: skip if same name played < 50ms ago, unless it's a progress bar updating
@@ -1144,10 +1218,14 @@ class UnspokenPlayer:
 		angle_x: float = 0,
 		angle_y: float = 0,
 		extended: Any = None,
+		preview: bool = False,
 	) -> None:
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
 		self._last_gate = ""
+		if not preview and self._preview_hold_active():
+			self._last_gate = "preview"
+			return
 		from .. import frenzy as _frenzy
 		if volume is not None:
 			# Typing sounds use absolute volume
@@ -1239,6 +1317,8 @@ class UnspokenPlayer:
 			else:
 				self.wave_player.stop()
 				self._play_audio_data(final_audio)
+				if preview:
+					self.hold_for_preview(_preview_seconds(final_audio))
 			return
 
 		sound = self.make_sound_object(path)
@@ -1319,6 +1399,8 @@ class UnspokenPlayer:
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play_file")
 			self._play_audio_data(final_audio)
+			if preview:
+				self.hold_for_preview(_preview_seconds(final_audio))
 
 	def _play_typing_audio(self, player: Any, audio_bytes: bytes) -> None:
 		"""Queue typing audio data for the persistent worker thread"""
