@@ -171,5 +171,13 @@ jobs:
       - name: Syntax-check every Python source
         run: python -m compileall -q installTasks.py build_addon.py scripts globalPlugins
 
+      - name: Install the tools the suite exercises
+        run: |
+          # polib drives the catalogue check, and the conversion tests run
+          # ffmpeg for real: both are requirements of the tests, not of the
+          # add-on, so the runner provides them.
+          python -m pip install --quiet polib
+          choco install --no-progress -y ffmpeg
+
       - name: Run the repository test suite
         run: python -m unittest discover -s tests
