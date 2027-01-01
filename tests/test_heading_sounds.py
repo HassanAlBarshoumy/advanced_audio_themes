@@ -144,5 +144,51 @@ class TestOneSoundPerField(HeadingSoundCase):
         )
 
 
+class TestHookWiring(unittest.TestCase):
+    """The hook must reach the real plugin, not only the decision helper."""
+
+    def setUp(self):
+        self.h = rt.harness()
+        self.h.__enter__()
+        import importlib
+
+        self.frenzy = importlib.import_module("globalPlugins.audiothemes.frenzy")
+        self.plugin = self.h.plugin
+        self.control = self.h.runtime.modules["controlTypes"][0]
+        self.frenzy._last_role_sound = (None, None, None, 0.0)
+        self.frenzy.original_getControlFieldSpeech = lambda *a, **k: []
+        self.frenzy.isPhoneticPunctuationEnabled = lambda: False
+        self.played = []
+        self.plugin._unspoken_play_role = (
+            lambda role, states, heading_level=None: self.played.append((role, heading_level))
+        )
+
+    def tearDown(self):
+        self.h.__exit__(None, None, None)
+
+    def test_the_plugin_registers_itself_with_the_hook(self):
+        self.assertIs(self.plugin, self.frenzy._role_sound_plugin)
+
+    def test_a_control_field_reaches_the_plugin(self):
+        heading = self.control.Role.HEADING
+        self.frenzy._new_getControlFieldSpeech_inner(
+            {"role": heading, "level": 3, "states": set()},
+            [],
+            "start_addedToControlFieldStack",
+        )
+        self.assertEqual(1, len(self.played))
+        self.assertEqual(3, self.played[0][1])
+
+    def test_an_ignored_field_never_reaches_the_plugin(self):
+        self.frenzy._new_getControlFieldSpeech_inner(
+            {"role": self.control.Role.DOCUMENT, "states": set()}, [], "start"
+        )
+        self.assertEqual([], self.played)
+
+    def test_a_finished_plugin_is_forgotten(self):
+        self.plugin.terminate()
+        self.assertIsNone(self.frenzy._role_sound_plugin)
+
+
 if __name__ == "__main__":
     unittest.main()

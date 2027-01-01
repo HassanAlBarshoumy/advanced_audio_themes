@@ -7,7 +7,44 @@ from typing import Optional, Callable, Any
 from inputCore import InputGesture
 import controlTypes
 from . import utils
-from .handler import role_name_to_int
+from .handler import role_name_to_int, SpecialProps
+
+# Sound key for each heading level, so a heading plays its own level sound
+# instead of the generic heading one.
+_HEADING_SOUND_KEYS = {
+    level: getattr(SpecialProps, "heading%d" % level).value for level in range(1, 10)
+}
+
+
+def _landed_heading_level(new_selection: Any) -> Any:
+    """The heading level of the element the caret landed on, or None.
+
+    Quick-nav "h" lands on a heading of any level, and "1".."6" can still land
+    on another level in a page whose markup disagrees with the key. The sound
+    should be that heading's own level.
+    """
+    if new_selection is None:
+        return None
+    try:
+        obj = new_selection.NVDAObjectAtStart
+    except Exception:
+        return None
+    if obj is None:
+        return None
+    for attr in ("headingLevel", "value", "description"):
+        try:
+            raw = getattr(obj, attr, None)
+        except Exception:
+            continue
+        if raw is None:
+            continue
+        try:
+            level = int(str(raw).strip())
+        except (TypeError, ValueError):
+            continue
+        if 1 <= level <= 9:
+            return level
+    return None
 
 log = logging.getLogger(__name__)
 
@@ -214,6 +251,16 @@ class BrowseModeQuickNavInterceptor:
             else:
                 if itemType.startswith("heading"):
                     role = controlTypes.Role.HEADING
+                    # The level of the heading actually landed on wins; the
+                    # key's own level ("heading3") is the fallback.
+                    level = _landed_heading_level(new_selection)
+                    if level is None and itemType != "heading":
+                        try:
+                            level = int(itemType[len("heading"):])
+                        except ValueError:
+                            level = None
+                    if level is not None:
+                        sound_key = _HEADING_SOUND_KEYS.get(level)
                 elif itemType in ("link", "visitedLink"):
                     role = controlTypes.Role.LINK
                 elif itemType in ("table", "list"):
@@ -226,7 +273,8 @@ class BrowseModeQuickNavInterceptor:
                 # Resolve the sound key: exact lowercase name first (covers the
                 # pseudo quick-nav keys like unvisitedlink/nonheading/quote/annotation
                 # and role names), then fall back to the resolved role int.
-                sound_key = role_name_to_int.get(itemType.lower())
+                if sound_key is None:
+                    sound_key = role_name_to_int.get(itemType.lower())
                 if sound_key is None and role is not None:
                     sound_key = role
 
