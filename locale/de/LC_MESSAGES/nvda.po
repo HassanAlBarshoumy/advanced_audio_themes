@@ -1501,6 +1501,9 @@ msgstr "Phrasentrenner:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Reiner Text nicht gefunden: Suche nach '{text}' {direction} versucht."
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "Klang abspielen, wenn das Lesezeichen auf der Seite erscheint"
 

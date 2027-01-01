@@ -1474,6 +1474,9 @@ msgstr "Разделители фраз:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Простой текст не найден: попытка поиска '{text}' {direction}."
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Воспроизводить звук для каждой роли в документах и веб-страницах"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "Воспроизводить звук, когда закладка появляется на странице"
 

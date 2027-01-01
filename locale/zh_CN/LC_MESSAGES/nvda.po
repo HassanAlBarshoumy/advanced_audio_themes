@@ -1464,6 +1464,9 @@ msgstr "短语分隔符："
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "未找到纯文本：试图搜索 '{text}' {direction}。"
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "为文档和网页中的每个角色播放声音"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "当书签出现在页面上时播放提示音"
 
