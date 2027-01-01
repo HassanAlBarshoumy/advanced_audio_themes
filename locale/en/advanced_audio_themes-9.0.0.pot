@@ -1,1145 +1,3993 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: advanced_audio_themes 9.0.0\n"
-"Report-Msgid-Bugs-To:     <https://t.me/HassanAlBarshoumy>\n"
-"POT-Creation-Date: 2026-05-06 00:09+0300\n"
+"Project-Id-Version: advanced_audio_themes 10.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 01:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: globalPlugins\audiothemes\common.py:41
-msgid "Text regular expressions"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:42
-msgid "Characters"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:43
-msgid "Roles"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:44
-msgid "States"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:45
-msgid "Negative states"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:46
-msgid "Text formatting"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:47
-msgid "Numeric text formatting"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:48
-msgid "Other audio rules"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:52
-msgid "Text regular expression pattern"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:53
-msgid "Character"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:54
-msgid "Role"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:55
-msgid "State"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:56
-msgid "Negative state"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:57
-msgid "Format"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:58
-msgid "Numeric format"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:59
-msgid "Other audio rule"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:79
-msgid "Bold"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:80
-msgid "Italic"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:81
-msgid "Underline"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:82
-msgid "Strikethrough"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:83
-msgid "Heading"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:84
-msgid "Highlighted"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:85
-msgid "Heading level 1"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:86
-msgid "Heading level 2"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:87
-msgid "Heading level 3"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:88
-msgid "Heading level 4"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:89
-msgid "Heading level 5"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:90
-msgid "Heading level 6"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:98
-msgid "Font size"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:99
-msgid "Heading level"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:108
-msgid "Out of container"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:109
-msgid "Blank announcement"
-msgstr ""
-
-#: globalPlugins\audiothemes\common.py:110
-msgid "No indent announcement"
-msgstr ""
-
-#: globalPlugins\audiothemes\frenzy.py:873
-msgid "out of"
-msgstr ""
-
-#. Translators: The file type to be shown in a dialog used to browse for audio files.
-#: globalPlugins\audiothemes\handler.py:35
-msgid "Ogg audio files"
-msgstr ""
-
-#. Translators: The file type to be shown in a dialog used to browse for audio files.
-#: globalPlugins\audiothemes\handler.py:37
-msgid "Wave audio files"
-msgstr ""
-
-#. Translators: The label of the sound which will be played when focusing a protected edit control.
-#: globalPlugins\audiothemes\handler.py:74
-msgid "Protected Edit Field"
-msgstr ""
-
-#. Translators: The label of the sound which will be played when focusing the first item in a list.
-#: globalPlugins\audiothemes\handler.py:76
-msgid "First Item"
-msgstr ""
-
-#. Translators: The label of the sound which will be played when focusing the last item in a list.
-#: globalPlugins\audiothemes\handler.py:78
-msgid "Last Item"
-msgstr ""
-
-#. Translators: The label of the sound which will be played when a help balloon or a toast is shown.
-#: globalPlugins\audiothemes\handler.py:80
-msgid "New Notification Sound"
-msgstr ""
-
-#. Translators: The label of the sound which will be played when a web page is loaded.
-#: globalPlugins\audiothemes\handler.py:82
-msgid "Web Page Loaded"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuation.py:339
 msgid ""
-"Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
-"We have automatically migrated all your phonetic punctuation rules to "
-"Earcons and Speech Rules add-on, so no further action is required.\n"
-"Please feel free to explore add-on settings to discover new features.\n"
+"\n"
+"Do you want to import them?"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuation.py:343
-msgid "Earcons and Speech Rules add-on"
+msgid " (and {n} more)"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuation.py:379
+msgid " (and {n} more; see the NVDA log)"
+msgstr ""
+
+msgid " - Copy"
+msgstr ""
+
 msgid ""
-"Error initializing some text rules of Earcons and Speech Rules add-on since "
-"they contain URL filter.\n"
-"URL detection feature requires BrowserNav v2.6.2 or later add-on to be "
-"installed.\n"
-"However it is either not installed, or failed to initialize.\n"
-"Please install the latest BrowserNav add-on from add-on store and restart "
-"NVDA.\n"
-"In the mean time all text rules with URL filter will be disabled.\n"
+"%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. "
+"Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuation.py:385
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:433
-msgid "Earcons and speech rules add-on Error"
+msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
 msgstr ""
 
-#. Translators: This is spoken when the given line has no indentation.
-#: globalPlugins\audiothemes\phoneticPunctuation.py:867
-msgid "no indent"
+msgid "%(quality)s: %(size)s on disk for every pack."
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:53
-msgid "&Built in wave"
+msgid "%d Hz"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:54
-msgid "&Wave file"
+msgid "%d dB"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:55
-msgid "&Beep"
+msgid "%d%%"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:56
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:57
-msgid "&Prosody"
+msgid "%s percent"
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:58
-msgid "&Text"
+msgid "%s was removed."
 msgstr ""
 
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:59
-msgid "&Keep original"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:67
-msgid "Edit audio rule"
-msgstr ""
-
-#. Translators: label for pattern  edit field in add Audio Rule dialog.
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:117
-msgid "&Pattern"
-msgstr ""
-
-#. Translators: label for rule_enabled  checkbox in add audio rule dialog.
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:131
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:854
-msgid "Rule enabled"
-msgstr ""
-
-#. Translators: label for enable passthrough checkbox
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:135
-msgid ""
-"Pass raw text through to synth. Typically you want to enable this only for "
-"punctuation marks and disable for all other rules."
-msgstr ""
-
-#. Translators:  label for type selector radio buttons in add audio rule dialog
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:140
-msgid "&Type"
-msgstr ""
-
-#. Translators: built in wav category  combo box
-#. Translators: frenzy type combo box
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:157
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:739
-msgid "&Category:"
-msgstr ""
-
-#. Translators: built in wav file combo box
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:167
-msgid "&Wave:"
-msgstr ""
-
-#. Translators: wav file edit box
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:179
-msgid "Wav file"
-msgstr ""
-
-#. Translators: This is the button to browse for wav file
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:184
-msgid "&Browse..."
-msgstr ""
-
-#. Volume slider
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:188
-msgid "Volume"
-msgstr ""
-
-#. Speech Behavior Radio Box
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:196
-msgid "Do not speak anything"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:196
-msgid "Keep original text"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:196
-msgid "Edit spoken text"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:197
-msgid "Speech Action"
-msgstr ""
-
-#. Custom Speech Text
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:204
-msgid "Custom Text"
-msgstr ""
-
-#. Translators: label for adjust start
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:210
-msgid ""
-"Start adjustment in millis - positive to cut off start, negative for extra "
-"pause in the beginning."
-msgstr ""
-
-#. Translators: label for adjust end
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:215
-msgid ""
-"End adjustment in millis - positive for early cut off, negative for extra "
-"pause in the end"
-msgstr ""
-
-#. Translators: label for tone
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:220
-msgid "&Tone"
-msgstr ""
-
-#. Translators: label for duration
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:225
-msgid "Duration in milliseconds:"
-msgstr ""
-
-#. Translators: prosody name comboBox
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:230
-msgid "&Prosody name:"
-msgstr ""
-
-#. Translators: label for prosody offset
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:240
-msgid "Prosody offset:"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:246
-msgid "Minimum font size or heading level"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:251
-msgid "Maximum font size or heading level"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:256
-msgid "Minimum prosody offset"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:261
-msgid "Maximum prosody offset"
-msgstr ""
-
-#. Text replacement edit box
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:278
-msgid "&Replacement pattern"
-msgstr ""
-
-#. suppressStateClutter checkbox
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:282
-msgid "Suppress this state in non-verbose mode."
-msgstr ""
-
-#. Translators: label for comment edit box
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:286
-msgid "&Comment"
-msgstr ""
-
-#. Translators: This is the button to test audio rule
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:289
-msgid "&Test, press twice for repeated sound"
-msgstr ""
-
-#. application name filter regex
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:293
-msgid "Filter applications regex"
-msgstr ""
-
-#. Window title filter regex
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:296
-msgid "Filter window title regex"
-msgstr ""
-
-#. URL filter regex
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:299
-msgid "Filter URL regex"
-msgstr ""
-
-#. Translators: This is an error message to let the user know that the pattern field is not valid.
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:396
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:441
-msgid "A pattern is required."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:396
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:403
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:407
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:421
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:441
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:445
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:460
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:468
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:476
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:483
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:495
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:505
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:512
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:524
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:536
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:554
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:558
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:562
-msgid "Dictionary Entry Error"
-msgstr ""
-
-#. Translators: Invalid regular expression
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:403
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:421
-msgid "Invalid regular expression."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:407
-msgid ""
-"Regular expression pattern matches empty string. This is not allowed. Please "
-"change the pattern."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:427
-msgid ""
-"Error: you have entered URL filter for this rule.\n"
-"URL detection feature requires BrowserNav v2.6.2 or later add-on to be "
-"installed.\n"
-"However it is either not installed, or failed to initialize.\n"
-"Please install the latest BrowserNav add-on from add-on store and restart "
-"NVDA.\n"
-"Alternatively, please clear URL regex field to enable this rule on all web "
-"sites.\n"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:445
-msgid "Please enter a single character as pattern."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:460
-msgid "Minimum numeric value must be strictly less than maximum numeric value."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:468
-msgid "This value is already used in another rule."
-msgstr ""
-
-#. Translators: wav file not found
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:476
-msgid "Wav file not found."
-msgstr ""
-
-#. Translators: Invalid wav file
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:483
-msgid "Invalid wav file."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:494
-msgid ""
-"Invalid replacement pattern: {}\n"
-"Plesae use curly braces {} as a format placeholder; please don't use any "
-"other curly braces in replacement string."
-msgstr ""
-
-#. Translators: Invalid regular expression
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:505
-msgid "Start adjustment must be a number."
-msgstr ""
-
-#. Translators: Invalid regular expression
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:512
-msgid "End adjustment must be a number."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:524
-msgid "tone must be an integer between 0 and 50000"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:536
-msgid "duration must be an integer between 0 and 60000"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:554
-msgid "prosody offset must be an integer between -100 and 100"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:558
-msgid "You must specify prosody offset."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:562
-msgid "Prosody offset cannot be zero."
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:603
-msgid "Error creating audio rule: {e}"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:604
-msgid "Audio rule Error"
-msgstr ""
-
-#. Translators: browse wav file message
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:620
-msgid "Select wav file:"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:641
-msgid "Hello"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:642
-msgid "world"
-msgstr ""
-
-#. Translators: Title for the settings dialog
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:729
-msgid "Audio Themes: Earcons & Speech Rules"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:752
-msgid "&Rules"
-msgstr ""
-
-#. Translators: The label for a column in symbols list used to identify a symbol.
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:762
-msgid "Pattern"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:763
-msgid "Status"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:764
-msgid "Type"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:765
-msgid "Effect"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:770
-msgid "Toggle"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:772
-msgid "Move &up"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:774
-msgid "Move &down"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:776
-msgid "Add &audio rule"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:778
-msgid "&Edit"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:780
-msgid "Re&move rule"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:784
-msgid "Disable PhoneticPuntuation in applications (comma-separated list)"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:799
-msgid "Enabled"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:799
-msgid "Disabled"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:844
-msgid "Disable (&toggle)"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:846
-msgid "Enable (&toggle)"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:856
-msgid "Rule disabled"
-msgstr ""
-
-#: globalPlugins\audiothemes\phoneticPunctuationGui.py:862
-msgid "Add audio rule"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:655
-msgid "لا توجد جملة تالية"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:670
-msgid "لا توجد جملة سابقة"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:686
-msgid "لا يوجد مقطع تالي"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:695
-msgid "لا يوجد مقطع سابق"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:705
-msgid "Move to next paragraph containing text."
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:709
-msgid "No next paragraph with text"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:711
-msgid "Move to previous paragraph containing text."
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:715
-msgid "No previous paragraph with text"
-msgstr ""
-
-#: globalPlugins\audiothemes\sentenceNavEngine.py:739
-msgid "TextNav error: Infinite loop"
-msgstr ""
-
-#. Translators: Title for the settings panel in NVDA's multi-category settings
-#: globalPlugins\audiothemes\settings.py:32
-#: globalPlugins\audiothemes\__init__.py:69
-msgid "Audio Themes NG"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:40
-msgid "General"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:45
-msgid "Reverb"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:50
-msgid "Earcons & Speech Rules"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:55
-msgid "Miscellaneous"
-msgstr ""
-
-#. Translators: label for the checkbox to enable or disable audio themes
-#: globalPlugins\audiothemes\settings.py:64
-#: globalPlugins\audiothemes\__init__.py:280
-msgid "Enable audio themes"
-msgstr ""
-
-#. Translators: label for a combobox containing a list of installed audio themes
-#: globalPlugins\audiothemes\settings.py:67
-msgid "Select theme:"
-msgstr ""
-
-#. Translators: label for a button to show info about an audio theme
-#: globalPlugins\audiothemes\settings.py:70
 msgid "&About"
 msgstr ""
 
-#. Translators: label for a button to remove an audio theme
-#: globalPlugins\audiothemes\settings.py:72
+msgid "&Add"
+msgstr ""
+
+msgid "&Add Profile"
+msgstr ""
+
+msgid "&Add..."
+msgstr ""
+
+msgid "&Attributes (space separated list):"
+msgstr ""
+
+msgid "&Audio Themes Studio"
+msgstr ""
+
+msgid "&Beep"
+msgstr ""
+
+msgid "&Bookmark"
+msgstr ""
+
+msgid "&Bookmarks"
+msgstr ""
+
+msgid "&Browse"
+msgstr ""
+
+msgid "&Browse..."
+msgstr ""
+
+msgid "&Built in wave"
+msgstr ""
+
+msgid "&Cancel"
+msgstr ""
+
+msgid "&Case sensitive pattern matching"
+msgstr ""
+
+msgid "&Category:"
+msgstr ""
+
+msgid "&Change..."
+msgstr ""
+
+msgid "&Close"
+msgstr ""
+
+msgid "&Comment"
+msgstr ""
+
+msgid "&Convert all theme sounds now"
+msgstr ""
+
+msgid "&Display name (optional)"
+msgstr ""
+
+msgid "&Download"
+msgstr ""
+
+msgid "&Download & Install"
+msgstr ""
+
+msgid "&Download and Install FFmpeg"
+msgstr ""
+
+msgid "&Edit"
+msgstr ""
+
+msgid "&Edit site"
+msgstr ""
+
+msgid "&Export emoji settings..."
+msgstr ""
+
+msgid "&Export rules"
+msgstr ""
+
+msgid "&Focus mode"
+msgstr ""
+
+msgid "&Import emoji settings..."
+msgstr ""
+
+msgid "&Import rules"
+msgstr ""
+
+msgid "&Import website from file"
+msgstr ""
+
+msgid "&Keep original"
+msgstr ""
+
+msgid "&Live Preview"
+msgstr ""
+
+msgid "&Live region mode"
+msgstr ""
+
+msgid "&Match type"
+msgstr ""
+
+msgid "&Pattern"
+msgstr ""
+
+msgid "&Preview"
+msgstr ""
+
+msgid "&Prosody"
+msgstr ""
+
+msgid "&Prosody name:"
+msgstr ""
+
+msgid "&Quality:"
+msgstr ""
+
+msgid "&Refresh"
+msgstr ""
+
+msgid "&Reinstall"
+msgstr ""
+
 msgid "&Remove"
 msgstr ""
 
-#. Translators: label for a button to add a new audio theme
-#: globalPlugins\audiothemes\settings.py:74
-msgid "Add &New..."
+msgid "&Remove Profile"
 msgstr ""
 
-#. Translators: label for a button to open the themes store
-#: globalPlugins\audiothemes\settings.py:76
-msgid "متجر الثيمات (Themes Store)"
+msgid "&Remove bookmark"
 msgstr ""
 
-#. Translators: label for a checkbox to toggle the 3D mode
-#: globalPlugins\audiothemes\settings.py:78
-msgid "Play sounds in 3D mode"
+msgid "&Remove site"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:81
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "&Replace with this quality"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:85
-msgid "Speak roles during say all"
+msgid "&Replacement pattern"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:89
-msgid "Use speech synthesizer volume"
+msgid "&Rules"
 msgstr ""
 
-#. Translators: label for a slider to set the volume of this add-on
-#: globalPlugins\audiothemes\settings.py:92
-msgid "Audio themes volume:"
+msgid "&Save"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:94
-msgid "Audio themes volume"
+msgid "&Search rules:"
 msgstr ""
 
-#. Unspoken Stability and UX Features
-#: globalPlugins\audiothemes\settings.py:130
-msgid "تسريع الأداء (تخزين الأصوات في الذاكرة لتخفيف الضغط)"
+msgid "&Site this bookmark belongs to:"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:131
-msgid "تسوية مستوى الصوت التلقائية (منع الأصوات المزعجة)"
+msgid "&Sites"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:132
-msgid "تنعيم أطراف الصوت (منع طقطقة السماعات)"
+msgid "&Sort"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:133
-msgid "توزيع مكاني 3D انسيابي للصوت"
+msgid "&Test"
 msgstr ""
 
-#. Typing Sounds Group
-#: globalPlugins\audiothemes\settings.py:145
-msgid "Typing Sounds"
+msgid "&Test, press twice for repeated sound"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:146
-#: globalPlugins\audiothemes\__init__.py:287
-msgid "Enable typing sounds"
+msgid "&Text"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:147
-msgid "Play typing sounds only in edit boxes"
+msgid "&Tone"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:148
-msgid "Typing sounds volume:"
+msgid "&Type"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:151
-msgid "Typing sound pack:"
+msgid "&URL"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:173
-msgid "E&xport Configuration..."
+msgid "&Version (optional for exported bookmarks)"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:174
-msgid "I&mport Configuration..."
+msgid "&Wave file"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:223
-msgid "Enable Reverb"
+msgid "&Wave:"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:226
-msgid "Room Size:"
+msgid "&Website"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:227
-msgid "Room Size"
+msgid "&Website name"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:233
-msgid "Damping:"
+msgid "&Websites"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:234
-msgid "Damping"
+msgid "(Plays 3D sound even if 3D mode is disabled)"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:240
-msgid "Wet Level:"
+msgid "0 (off)"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:241
-msgid "Wet Level"
+msgid "3D Spatial (Stereo)"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:247
-msgid "Dry Level:"
+msgid "3D audio disabled"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:248
-msgid "Dry Level"
+msgid "3D audio enabled"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:254
-msgid "Width:"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:255
-msgid "Width"
-msgstr ""
-
-#. --- Sentence navigation group ---
-#: globalPlugins\audiothemes\settings.py:282
-msgid "التنقل عبر الجمل (Alt+الأسهم)"
-msgstr ""
-
-#. Paragraph chime volume
-#: globalPlugins\audiothemes\settings.py:285
-msgid "مستوى التنبيه الصوتي عند عبور حدود الفقرة:"
-msgstr ""
-
-#. No next sentence chime
-#: globalPlugins\audiothemes\settings.py:291
-msgid "مستوى التنبيه الصوتي عند عدم وجود جمل إضافية:"
-msgstr ""
-
-#. Speak formatted text
-#: globalPlugins\audiothemes\settings.py:297
-msgid "نطق النص المنسق"
-msgstr ""
-
-#. Enable in Word
-#: globalPlugins\audiothemes\settings.py:301
-msgid "تفعيل الدعم التجريبي لبرامج Word و WordPad (يلغي وظائف NVDA الافتراضية)"
-msgstr ""
-
-#. Break on Wiki References
-#: globalPlugins\audiothemes\settings.py:305
-msgid "تجاوز مراجع ويكيبيديا عند تحديد نهاية الجملة"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:310
-msgid "دائماً"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:310
-msgid "نفس المسافة البادئة والنمط"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:310
-msgid "مطلقاً"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:311
-msgid "إعادة بناء الجمل عبر الفقرات:"
-msgstr ""
-
-#. Sentence breakers
-#: globalPlugins\audiothemes\settings.py:317
-msgid "محددات نهاية الجملة:"
-msgstr ""
-
-#. Full width sentence breakers
-#: globalPlugins\audiothemes\settings.py:323
-msgid "محددات نهاية الجملة (عرض كامل):"
-msgstr ""
-
-#. Phrase breakers
-#: globalPlugins\audiothemes\settings.py:329
-msgid "محددات المقاطع:"
-msgstr ""
-
-#. Full width phrase breakers
-#: globalPlugins\audiothemes\settings.py:335
-msgid "محددات المقاطع (عرض كامل):"
-msgstr ""
-
-#. Skippable punctuation
-#: globalPlugins\audiothemes\settings.py:341
-msgid "علامات الترقيم القابلة للتخطي:"
-msgstr ""
-
-#. Capital letters
-#: globalPlugins\audiothemes\settings.py:347
-msgid "الأحرف الكبيرة (بدون مسافات):"
-msgstr ""
-
-#. Lower case letters
-#: globalPlugins\audiothemes\settings.py:353
-msgid "الأحرف الصغيرة (بدون مسافات):"
-msgstr ""
-
-#. Exceptional abbreviations
-#: globalPlugins\audiothemes\settings.py:359
-msgid "الاختصارات الاستثنائية (مفصولة بمسافة):"
-msgstr ""
-
-#. Blacklist
-#: globalPlugins\audiothemes\settings.py:365
-msgid "تعطيل التنقل عبر الجمل في التطبيقات التالية (مفصولة بفاصلة):"
-msgstr ""
-
-#. --- Text navigation group ---
-#: globalPlugins\audiothemes\settings.py:373
-msgid "التنقل عبر الفقرات النصية (Alt+Shift+الأسهم)"
-msgstr ""
-
-#. Crackling Volume
-#: globalPlugins\audiothemes\settings.py:376
-msgid "مستوى صوت الطقطقة للفقرات:"
-msgstr ""
-
-#. No next text chime
-#: globalPlugins\audiothemes\settings.py:382
-msgid "مستوى التنبيه الصوتي عند عدم وجود فقرة نصية:"
-msgstr ""
-
-#. Speak error message
-#: globalPlugins\audiothemes\settings.py:388
-msgid "نطق رسالة عند عدم وجود فقرة نصية"
-msgstr ""
-
-#. --- BrowserNav navigation group ---
-#: globalPlugins\audiothemes\settings.py:395
-msgid "التنقل المتقدم في المتصفح (BrowserNav)"
-msgstr ""
-
-#. Crackling volume
-#: globalPlugins\audiothemes\settings.py:398
-msgid "مستوى صوت الطقطقة (أثناء التنقل):"
-msgstr ""
-
-#. Beep volume
-#: globalPlugins\audiothemes\settings.py:404
-msgid "مستوى التنبيه المستمر (Beeping):"
-msgstr ""
-
-#. Skip Clutter volume
-#: globalPlugins\audiothemes\settings.py:410
-msgid "مستوى التنبيه عند تجاوز الفوضى (Skip Clutter):"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:419
 msgid ""
-"تستخدم إضافة SentenceNav اختصار Alt+Up/Down للتنقل بين الجمل، و Alt+Win+Up/"
-"Down للتنقل بين المقاطع.\n"
-"تستخدم إضافة TextNav اختصار Alt+Shift+Up/Down للتنقل عبر الفقرات النصية.\n"
-"تستخدم إضافة BrowserNav اختصار NVDA+Alt+Arrows للتنقل المتقدم في المتصفح.\n"
-"أزرار الأسهم العادية تحتفظ بسلوك NVDA الافتراضي."
-msgstr ""
-
-#. Translators: content of a message box containing theme information
-#: globalPlugins\audiothemes\settings.py:624
-msgid ""
-"Name: {name}\n"
-"Author: {author}\n"
+"A new version is available: {tag}\n"
 "\n"
-"{summary}"
+"Current version: {current}\n"
+"\n"
+"Would you like to download and install the update?"
 msgstr ""
 
-#. Translators: title for a message containing theme information
-#: globalPlugins\audiothemes\settings.py:628
+msgid "A pattern is required."
+msgstr ""
+
+msgid "A second audio theme, by Hamza Abou Sleema."
+msgstr ""
+
+msgid "A second set of browser navigation sounds."
+msgstr ""
+
+msgid "AAC audio files"
+msgstr ""
+
+msgid "AAC/M4A audio files"
+msgstr ""
+
+msgid "AC Power Connected"
+msgstr ""
+
+msgid "AC Power Disconnected"
+msgstr ""
+
+msgid "AC power connected/disconnected"
+msgstr ""
+
+msgid "AC3 audio files"
+msgstr ""
+
 msgid "About Audio Theme"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:642
+msgid "About Typing Sound Pack"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Active Navigation Modes:"
+msgstr ""
+
+msgid "Activities"
+msgstr ""
+
+msgid "Add &New..."
+msgstr ""
+
+msgid "Add &audio rule"
+msgstr ""
+
+msgid "Add App Profile"
+msgstr ""
+
+msgid "Add Audio Theme"
+msgstr ""
+
+msgid "Add Sound"
+msgstr ""
+
+msgid "Add audio rule"
+msgstr ""
+
+msgid "Added '{item} to matched attributes edit box.'"
+msgstr ""
+
+msgid "Adjusts BrowserNav rotor"
+msgstr ""
+
+msgid "Advanced Audio Themes"
+msgstr ""
+
+msgid "Advanced Browser Navigation (BrowserNav)"
+msgstr ""
+
+msgid "Advanced Settings"
+msgstr ""
+
+msgid "After"
+msgstr ""
+
+msgid "After emoji"
+msgstr ""
+
+msgid "All Supported Audio Formats"
+msgstr ""
+
+msgid "All files"
+msgstr ""
+
+msgid "All of the fields are required. Exiting..."
+msgstr ""
+
+msgid "All roles/states have a sound."
+msgstr ""
+
+msgid "All rules disabled"
+msgstr ""
+
+msgid "All rules enabled"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Animals & Nature"
+msgstr ""
+
+msgid "Annotation"
+msgstr ""
+
+msgid "Announcement Mode"
+msgstr ""
+
+msgid "Announcement delay (ms):"
+msgstr ""
+
+msgid "Announcement format"
+msgstr ""
+
 msgid ""
-"This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Another website with this name already exists. Please choose a different "
+"name."
 msgstr ""
 
-#. Translators: title of a message asking the user to confirm the removal of an audio theme
-#: globalPlugins\audiothemes\settings.py:645
-msgid "Remove Audio Theme"
+msgid "Any adjacent item – standard"
 msgstr ""
 
-#. Translators: the title of a file dialog to browse to an audio theme package
-#: globalPlugins\audiothemes\settings.py:656
-msgid "Choose an audio theme package"
+msgid "App Profiles"
 msgstr ""
 
-#. Translators: theme file type description
-#: globalPlugins\audiothemes\settings.py:658
+msgid "App profiles disabled"
+msgstr ""
+
+msgid "App profiles enabled"
+msgstr ""
+
+msgid "Application (e.g. chrome.exe)"
+msgstr ""
+
+msgid "Application Profiles"
+msgstr ""
+
+msgid "Application executable name (e.g. notepad.exe):"
+msgstr ""
+
+msgid "Apply to all roles"
+msgstr ""
+
+msgid "Apply to selected roles only"
+msgstr ""
+
+msgid ""
+"Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
+msgstr ""
+
+msgid "Articles"
+msgstr ""
+
+msgid ""
+"Assign sounds for clipboard actions in the Audio Themes Studio.\n"
+"Place sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\n"
+"in your theme folder, or use the Studio to assign any audio file."
+msgstr ""
+
+msgid "Attack (ms):"
+msgstr ""
+
+msgid "Audio Ducking (lower volume when NVDA speaks)"
+msgstr ""
+
+msgid "Audio Ducking Categories"
+msgstr ""
+
+msgid "Audio Engine"
+msgstr ""
+
+msgid "Audio Formats"
+msgstr ""
+
+msgid "Audio Output Mode"
+msgstr ""
+
+msgid "Audio Output Mode:"
+msgstr ""
+
+msgid "Audio Sonar"
+msgstr ""
+
+msgid ""
+"Audio Sonar: Sweeps the active window to create an audio map of its "
+"elements."
+msgstr ""
+
+msgid "Audio Theme"
+msgstr ""
+
+msgid "Audio Theme Conversion"
+msgstr ""
+
+msgid "Audio Theme Package (*.atp)|*.atp"
+msgstr ""
+
 msgid "Audio Theme Packages"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:700
-msgid "Export Audio Themes Configuration"
+msgid "Audio Theme:"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:701
-#: globalPlugins\audiothemes\settings.py:740
+msgid "Audio Themes Commands"
+msgstr ""
+
 msgid "Audio Themes Configuration (*.atcfg)|*.atcfg"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:729
+msgid "Audio Themes Studio"
+msgstr ""
+
+msgid "Audio Themes: Earcons & Speech Rules"
+msgstr ""
+
+msgid "Audio beacon dropped at current location"
+msgstr ""
+
+msgid "Audio beacon removed"
+msgstr ""
+
+msgid "Audio beacon shortcut"
+msgstr ""
+
+msgid "Audio beacon shortcut:"
+msgstr ""
+
+msgid "Audio ducking disabled"
+msgstr ""
+
+msgid "Audio ducking enabled"
+msgstr ""
+
+msgid "Audio file not found."
+msgstr ""
+
+msgid "Audio files"
+msgstr ""
+
+msgid "Audio quality"
+msgstr ""
+
+msgid "Audio quality:"
+msgstr ""
+
+msgid "Audio rule Error"
+msgstr ""
+
+msgid ""
+"Audio theme successfully installed. You can now select it from the themes "
+"menu."
+msgstr ""
+
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr ""
+
+msgid ""
+"Audio theme {name}: {count} sound files use a format this build cannot play "
+"({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+
+msgid "Audio theme: {theme}"
+msgstr ""
+
+msgid "Audio themes"
+msgstr ""
+
+msgid ""
+"Audio themes command layer. Press this then a command key (e.g. h for help)."
+msgstr ""
+
+msgid "Audio themes disabled"
+msgstr ""
+
+msgid "Audio themes enabled"
+msgstr ""
+
+msgid "Audio themes volume"
+msgstr ""
+
+msgid "Audio themes volume:"
+msgstr ""
+
+msgid "Auto-exit layer after 10 seconds of inactivity"
+msgstr ""
+
+msgid ""
+"AutoClick  according to BrowserNav AutoClick bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+msgid ""
+"AutoClick  according to BrowserNav AutoClick2 bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+msgid ""
+"AutoClick  according to BrowserNav AutoClick3 bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+msgid "AutoSpeak disabled"
+msgstr ""
+
+msgid "AutoSpeak mode"
+msgstr ""
+
+msgid "Available BrowserNav websites"
+msgstr ""
+
+msgid ""
+"Available attributes in current paragraph (press space to add to current "
+"bookmark):"
+msgstr ""
+
+msgid "Bass Boost"
+msgstr ""
+
+msgid "Bass boost cutoff"
+msgstr ""
+
+msgid "Bass boost gain"
+msgstr ""
+
+msgid "Battery Critical"
+msgstr ""
+
+msgid "Battery Fully Charged"
+msgstr ""
+
+msgid "Battery Low"
+msgstr ""
+
+msgid "Battery Thresholds"
+msgstr ""
+
+msgid "Battery check interval"
+msgstr ""
+
+msgid "Battery check interval (seconds):"
+msgstr ""
+
+msgid "Battery level changes (low, critical, full)"
+msgstr ""
+
+msgid "Beep on every focus event"
+msgstr ""
+
+msgid "Beep on every successful autoClick"
+msgstr ""
+
+msgid "Beep on every update from live region"
+msgstr ""
+
+msgid "Beeping sound volume"
+msgstr ""
+
+msgid "Beeping sound volume:"
+msgstr ""
+
+msgid "Beeping volume (Beeping)"
+msgstr ""
+
+msgid "Before"
+msgstr ""
+
+msgid "Before and after"
+msgstr ""
+
+msgid "Before emoji"
+msgstr ""
+
+msgid "Behavior:"
+msgstr ""
+
+msgid "Blacklist applications"
+msgstr ""
+
+msgid "Blacklist applications for sentence navigation (comma separated):"
+msgstr ""
+
+msgid "Blank announcement"
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Bookmark Entry Error"
+msgstr ""
+
+msgid "Bookmark Entry error"
+msgstr ""
+
+msgid "Bookmark Entry warning"
+msgstr ""
+
+msgid "Bookmark Error"
+msgstr ""
+
+msgid "Bookmark enabled"
+msgstr ""
+
+msgid "Bookmark entry error"
+msgstr ""
+
+msgid "Bookmark points to non-focusable NVDA object, cannot click it."
+msgstr ""
+
+msgid "Bookmark store communication error"
+msgstr ""
+
+msgid ""
+"Bookmarks that span across paragraphs is not supported by BrowserNav. Please"
+" clear the selection or select something within a single paragraph."
+msgstr ""
+
+msgid ""
+"Both hierarchical and numeric script bookmarks are configured for this "
+"website. This is not supported; please disable either hierarchical or "
+"numeric script bookmarks."
+msgstr ""
+
+msgid "Break sentences at element boundaries (links, separators, etc.)"
+msgstr ""
+
+msgid "Browser navigation engine"
+msgstr ""
+
+msgid "Browser navigation engine:"
+msgstr ""
+
+msgid ""
+"Browser state has changed. Different element on the page is now focused."
+msgstr ""
+
+msgid ""
+"Browser state has changed. Focused element is not an edit box. Role: %d."
+msgstr ""
+
+msgid "BrowserNav QuickSearch websites and bookmarks"
+msgstr ""
+
+msgid "BrowserNav Settings"
+msgstr ""
+
+msgid ""
+"BrowserNav error: inconsistent indents in the document. Recomputing indents,"
+" please try again."
+msgstr ""
+
+msgid "BrowserNav navigates by "
+msgstr ""
+
+msgid "BrowserNav sounds (indentation, navigation)"
+msgstr ""
+
+msgid "BrowserNav temporary action configured only for this website."
+msgstr ""
+
+msgid ""
+"BrowserNav warning: Two or more sites matching this URL are configured to "
+"perform autoClick on load. This is not supported."
+msgstr ""
+
+msgid "BrowserNav website import conflict"
+msgstr ""
+
+msgid "Buttons"
+msgstr ""
+
+msgid "C&hime:"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancelled. Nothing was changed."
+msgstr ""
+
+msgid "Cancelling the download."
+msgstr ""
+
+msgid "Cannot combine tilde with digits for numeric script!"
+msgstr ""
+
+msgid ""
+"Cannot copy text out of edit box. Please make sure edit box is not empty and"
+" not read-only!"
+msgstr ""
+
+msgid "Cannot edit in this window."
+msgstr ""
+
+msgid "Cannot go back any more"
+msgstr ""
+
+msgid "Capital letters"
+msgstr ""
+
+msgid "Capital letters (no spaces):"
+msgstr ""
+
+msgid "Caret move sounds"
+msgstr ""
+
+msgid "Categories to Suppress in Disabled Apps"
+msgstr ""
+
+msgid "Categories to suppress in disabled apps..."
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Centered (Mono)"
+msgstr ""
+
+msgid "Change the quality"
+msgstr ""
+
+msgid "Character"
+msgstr ""
+
+msgid "Characters"
+msgstr ""
+
+msgid "Check Intervals"
+msgstr ""
+
+msgid "Check boxes"
+msgstr ""
+
+msgid "Check for &Updates..."
+msgstr ""
+
+msgid "Check for updates &automatically"
+msgstr ""
+
+msgid ""
+"Check your internet connection and try again, or download the theme from the"
+" store and try its sounds after installing it."
+msgstr ""
+
+msgid ""
+"Check your internet connection and try again. If the problem continues, "
+"download the file from the store page in your browser and install it from "
+"the Add Audio Theme button."
+msgstr ""
+
+msgid "Checking for updates..."
+msgstr ""
+
+msgid "Chime &category:"
+msgstr ""
+
+msgid "Choose a folder containing audio files to import"
+msgstr ""
+
+msgid "Choose a folder containing audio theme files"
+msgstr ""
+
+msgid "Choose an audio file"
+msgstr ""
+
+msgid "Choose an audio theme package"
+msgstr ""
+
+msgid "Clicked {n} objects."
+msgstr ""
+
+msgid "Clipboard"
+msgstr ""
+
+msgid "Clipboard Alternate Redo"
+msgstr ""
+
+msgid "Clipboard Copy"
+msgstr ""
+
+msgid "Clipboard Cut"
+msgstr ""
+
+msgid "Clipboard Paste"
+msgstr ""
+
+msgid "Clipboard Paste Plain Text"
+msgstr ""
+
+msgid "Clipboard Redo"
+msgstr ""
+
+msgid "Clipboard Select All"
+msgstr ""
+
+msgid "Clipboard Undo"
+msgstr ""
+
+msgid "Clipboard actions"
+msgstr ""
+
+msgid "Clipboard announcement delay"
+msgstr ""
+
+msgid "Clipboard announcement mode"
+msgstr ""
+
+msgid "Clipboard announcements disabled"
+msgstr ""
+
+msgid "Clipboard announcements enabled"
+msgstr ""
+
+msgid "Clipboard sound volume"
+msgstr ""
+
+msgid "Combo boxes"
+msgstr ""
+
+msgid "Command layer. Press h for commands list, F1 for help."
+msgstr ""
+
 msgid ""
 "Comprehensive export completed successfully!\n"
 "Includes: settings, rules, themes, typing sounds, and earcon sounds."
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:729
-#: globalPlugins\audiothemes\settings.py:810
-msgid "Success"
+msgid "Comprehensive import completed successfully!"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:731
+msgid "Concise state reporting"
+msgstr ""
+
+msgid "Configure each clipboard action individually:"
+msgstr ""
+
+msgid ""
+"Configure per-category prefix text, sound position, and volume.\n"
+"Leave a field empty to use the global setting."
+msgstr ""
+
+msgid ""
+"Configure specific audio themes to automatically activate when certain "
+"applications are focused."
+msgstr ""
+
+msgid "Confirm Quit"
+msgstr ""
+
+msgid "Conflicting Add-ons"
+msgstr ""
+
+msgid "Conflicting add-ons"
+msgstr ""
+
+msgid "Connecting to store..."
+msgstr ""
+
+msgid "Contact on Telegram"
+msgstr ""
+
+msgid "Controls how first/last items are identified."
+msgstr ""
+
+msgid ""
+"Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
+msgstr ""
+
+msgid ""
+"Conversion done: {converted} converted, {skipped} skipped, {failed} failed. "
+"Details in the NVDA log."
+msgstr ""
+
+msgid ""
+"Conversion finished: {converted} converted, {skipped} skipped, {failed} "
+"failed."
+msgstr ""
+
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr ""
+
+msgid "Convert theme sounds:"
+msgstr ""
+
+msgid "Converting theme sounds to {target}..."
+msgstr ""
+
+msgid "Converting theme sounds..."
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Copied to clipboard: {}"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy the last text from semi-accessible edit box to clipboard."
+msgstr ""
+
+msgid "Could not check for updates. Please check your internet connection."
+msgstr ""
+
+msgid "Could not copy file {src} to directory {dst}."
+msgstr ""
+
+msgid "Could not load website from {}: {}"
+msgstr ""
+
+msgid ""
+"Could not reach the download server. Check your internet connection and try "
+"again."
+msgstr ""
+
+msgid "Could not save website to {}: {}"
+msgstr ""
+
+msgid "Crackling sound volume"
+msgstr ""
+
+msgid "Crackling sound volume (during navigation):"
+msgstr ""
+
+msgid "Crackling volume"
+msgstr ""
+
+msgid "Create &New Audio Theme"
+msgstr ""
+
+msgid "Create a new audio theme package from scratch"
+msgstr ""
+
+msgid "Create new bookmark from current paragraph for site {site}"
+msgstr ""
+
+msgid "Create new website for domain %s"
+msgstr ""
+
+msgid "Create new website with custom URL matching options"
+msgstr ""
+
+msgid "Creating New Theme - {name}"
+msgstr ""
+
+msgid "Critical battery threshold"
+msgstr ""
+
+msgid "Critical battery threshold (%):"
+msgstr ""
+
+msgid "Current object has no location"
+msgstr ""
+
+msgid "Current selection spans across multiple paragraphs."
+msgstr ""
+
+msgid "Custom &Keystroke"
+msgstr ""
+
+msgid "Custom &Keystroke: %s"
+msgstr ""
+
+msgid "Custom Clipboard Speech Text"
+msgstr ""
+
+msgid "Custom Display Name (optional)"
+msgstr ""
+
+msgid "Custom Sound Files"
+msgstr ""
+
+msgid "Custom Sounds"
+msgstr ""
+
+msgid "Custom Text"
+msgstr ""
+
+msgid "Custom descriptions (JSON format, e.g. {\"😊\": \"face smile\"}):"
+msgstr ""
+
+msgid "Custom emoji descriptions"
+msgstr ""
+
+msgid "Custom text for %s"
+msgstr ""
+
+msgid "Customize &Existing Audio Theme"
+msgstr ""
+
+msgid "Customize an installed audio theme with your prefered  sounds."
+msgstr ""
+
+msgid "Customize announcement format per role:"
+msgstr ""
+
+msgid "Customize speech text..."
+msgstr ""
+
+msgid ""
+"Customize what NVDA speaks for each clipboard action.\n"
+"Leave empty to use defaults."
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "Cutoff (Hz):"
+msgstr ""
+
+msgid "Cycle Audio Themes"
+msgstr ""
+
+msgid "Cycle Typing Sounds"
+msgstr ""
+
+msgid "Cycles the audio output mode between stereo and mono."
+msgstr ""
+
+msgid "Cycles through available audio themes."
+msgstr ""
+
+msgid "Cycles through available typing sound packs."
+msgstr ""
+
+msgid "D&uplicate"
+msgstr ""
+
+msgid "Damping"
+msgstr ""
+
+msgid "Damping:"
+msgstr ""
+
+msgid "Debug &beep mode"
+msgstr ""
+
+msgid "Decrease Audio Themes Volume"
+msgstr ""
+
+msgid "Decreases the audio themes volume by 5 percent."
+msgstr ""
+
+msgid "Default &Keystroke: %s"
+msgstr ""
+
+msgid "Default (name, role then state)"
+msgstr ""
+
+msgid "Delay after emoji sound"
+msgstr ""
+
+msgid "Delay after sound (ms):"
+msgstr ""
+
+msgid "Delay before emoji sound"
+msgstr ""
+
+msgid "Delay before initial autoClick in milliseconds:"
+msgstr ""
+
+msgid "Delay before sound (ms):"
+msgstr ""
+
+msgid "Delay between recurring autoClicks  in milliseconds:"
+msgstr ""
+
+msgid "Deselect All"
+msgstr ""
+
+msgid "Detect as first item"
+msgstr ""
+
+msgid "Detect as last item"
+msgstr ""
+
+msgid "Detection mode"
+msgstr ""
+
+msgid "Detection scope"
+msgstr ""
+
+msgid "Dictionary Entry Error"
+msgstr ""
+
+msgid "Disable (&toggle)"
+msgstr ""
+
+msgid "Disable A&ll"
+msgstr ""
+
+msgid "Disable Audio Themes in these applications (comma separated):"
+msgstr ""
+
+msgid "Disable PhoneticPunctuation in applications (comma-separated list)"
+msgstr ""
+
+msgid "Disable audio themes"
+msgstr ""
+
+msgid "Disable in applications"
+msgstr ""
+
+msgid "Disable typing sounds"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Do not speak anything"
+msgstr ""
+
+msgid "Document Saved"
+msgstr ""
+
+msgid "Domain"
+msgstr ""
+
+msgid "Don't detect solo items"
+msgstr ""
+
+msgid "Don't play any sound"
+msgstr ""
+
+msgid "Don't show this dialog again"
+msgstr ""
+
+msgid "Done."
+msgstr ""
+
+msgid "Download complete. The add-on installation dialog will now open."
+msgstr ""
+
+msgid "Download extra themes and sound packs"
+msgstr ""
+
+msgid "Download failed."
+msgstr ""
+
+msgid "Downloading %s."
+msgstr ""
+
+msgid "Downloading Update"
+msgstr ""
+
+msgid "Downloading audio preview..."
+msgstr ""
+
+msgid "Downloading preview... {}%"
+msgstr ""
+
+msgid "Downloading the latest version..."
+msgstr ""
+
+msgid "Downloading..."
+msgstr ""
+
+msgid "Downloading... Please wait"
+msgstr ""
+
+msgid "Downloading... {}%"
+msgstr ""
+
+msgid "Dry Level"
+msgstr ""
+
+msgid "Dry Level:"
+msgstr ""
+
+msgid "Ducked Volume"
+msgstr ""
+
+msgid "Ducked Volume (%):"
+msgstr ""
+
+msgid "Ducking categories..."
+msgstr ""
+
+msgid "Duration in milliseconds:"
+msgstr ""
+
+msgid "E&xport Configuration..."
+msgstr ""
+
+msgid "E&xport as .atp..."
+msgstr ""
+
+msgid "E&xport site and all bookmarks"
+msgstr ""
+
+msgid "Earcons & Speech Rules"
+msgstr ""
+
+msgid "Earcons and Speech Rules"
+msgstr ""
+
+msgid "Earcons and Speech Rules add-on"
+msgstr ""
+
+msgid "Earcons and Speech Rules off"
+msgstr ""
+
+msgid "Earcons and Speech Rules on"
+msgstr ""
+
+msgid "Earcons and speech rules add-on Error"
+msgstr ""
+
+msgid "Edit &Description"
+msgstr ""
+
+msgid "Edit &bookmarks"
+msgstr ""
+
+msgid "Edit &script in new window; press Control+Enter when Done."
+msgstr ""
+
+msgid "Edit audio rule"
+msgstr ""
+
+msgid ""
+"Edit bookmark {bookmark} of category {category} that doesn't match "
+"formatting for current paragraph from site {site}"
+msgstr ""
+
+msgid "Edit bookmarks for %s"
+msgstr ""
+
+msgid "Edit browserNav bookmark"
+msgstr ""
+
+msgid "Edit existing website %s"
+msgstr ""
+
+msgid "Edit fields"
+msgstr ""
+
+msgid "Edit per-action settings..."
+msgstr ""
+
+msgid ""
+"Edit perfect match bookmark {bookmark} of category {category} from site "
+"{site}"
+msgstr ""
+
+msgid "Edit semi-accessible edit box."
+msgstr ""
+
+msgid "Edit site configuration"
+msgstr ""
+
+msgid "Edit site description"
+msgstr ""
+
+msgid "Edit spoken text"
+msgstr ""
+
+msgid "Edit text"
+msgstr ""
+
+msgid "Editing Audio Theme: {name}"
+msgstr ""
+
+msgid "Editing script for %s"
+msgstr ""
+
+msgid "Effect"
+msgstr ""
+
+msgid "Emoji"
+msgstr ""
+
+msgid "Emoji Activities Sound"
+msgstr ""
+
+msgid "Emoji After Sound"
+msgstr ""
+
+msgid "Emoji Animals Sound"
+msgstr ""
+
+msgid "Emoji Before Sound"
+msgstr ""
+
+msgid "Emoji Categories"
+msgstr ""
+
+msgid "Emoji Flags Sound"
+msgstr ""
+
+msgid "Emoji Food Sound"
+msgstr ""
+
+msgid "Emoji Objects Sound"
+msgstr ""
+
+msgid "Emoji People Sound"
+msgstr ""
+
+msgid "Emoji Smileys Sound"
+msgstr ""
+
+msgid "Emoji Sound"
+msgstr ""
+
+msgid "Emoji Symbols Sound"
+msgstr ""
+
+msgid "Emoji Travel Sound"
+msgstr ""
+
+msgid "Emoji blacklist"
+msgstr ""
+
+msgid "Emoji blacklist (type or paste emoji characters to exclude):"
+msgstr ""
+
+msgid "Emoji prefix repeat"
+msgstr ""
+
+msgid "Emoji prefix text"
+msgstr ""
+
+msgid "Emoji settings exported successfully."
+msgstr ""
+
+msgid ""
+"Emoji settings imported successfully.\n"
+"Close and reopen settings to see changes."
+msgstr ""
+
+msgid "Emoji sound position"
+msgstr ""
+
+msgid "Emoji sound repeat"
+msgstr ""
+
+msgid "Emoji sound volume"
+msgstr ""
+
+msgid ""
+"Emoji sounds can be assigned in your theme by creating sound files\n"
+"named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
+"Per-category files take priority over the general emoji.wav."
+msgstr ""
+
+msgid "Emoji sounds disabled"
+msgstr ""
+
+msgid "Emoji sounds enabled"
+msgstr ""
+
+msgid "Emoji suffix text"
+msgstr ""
+
+msgid "Enable (&toggle)"
+msgstr ""
+
+msgid "Enable A&ll"
+msgstr ""
+
+msgid "Enable Audio Themes"
+msgstr ""
+
+msgid "Enable Bass Boost (enhance low frequencies)"
+msgstr ""
+
+msgid "Enable Noise Gate (remove quiet background noise)"
+msgstr ""
+
+msgid "Enable RAM Caching (Improves performance and latency)"
+msgstr ""
+
+msgid "Enable Reverb"
+msgstr ""
+
+msgid "Enable audio themes"
+msgstr ""
+
+msgid "Enable clipboard announcements"
+msgstr ""
+
+msgid "Enable emoji sounds and speech prefix"
+msgstr ""
+
+msgid "Enable experimental support for Word and WordPad"
+msgstr ""
+
+msgid "Enable first/last item detection"
+msgstr ""
+
+msgid "Enable recurrent auto click"
+msgstr ""
+
+msgid "Enable spatial typing sounds (simulates a physical keyboard)"
+msgstr ""
+
+msgid "Enable system status sounds"
+msgstr ""
+
+msgid "Enable typing sounds"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid ""
+"End adjustment in millis - positive for early cut off, negative for extra "
+"pause in the end"
+msgstr ""
+
+msgid "End adjustment must be a number."
+msgstr ""
+
+msgid "Enter Theme Information"
+msgstr ""
+
+msgid "Enters the navigation layer to move by various text and web units."
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Error during installation."
+msgstr ""
+
+msgid "Error during switch to window stage, focused element role is %d"
+msgstr ""
+
 msgid ""
 "Error exporting configuration:\n"
 "{}"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:731
-#: globalPlugins\audiothemes\settings.py:812
-msgid "Error"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:739
-msgid "Import Audio Themes Configuration"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:778
 msgid ""
-"This package contains audio themes.\n"
-"Do you want to overwrite existing themes with the same name?"
+"Error exporting emoji settings:\n"
+"%s"
 msgstr ""
 
-#: globalPlugins\audiothemes\settings.py:779
-msgid "Import Themes"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:810
-msgid "Comprehensive import completed successfully!"
-msgstr ""
-
-#: globalPlugins\audiothemes\settings.py:812
 msgid ""
 "Error importing configuration:\n"
 "{}"
 msgstr ""
 
-#. Translators: label for the audio themes studio menu item
-#: globalPlugins\audiothemes\__init__.py:137
-msgid "&Audio Themes Studio"
+msgid ""
+"Error importing emoji settings:\n"
+"%s"
 msgstr ""
 
-#. Translators: title for the audio themes studio dialog
-#: globalPlugins\audiothemes\__init__.py:216
-msgid "Audio Themes Studio"
+msgid ""
+"Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+"However it is either not installed, or failed to initialize.\n"
+"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+"In the mean time all text rules with URL filter will be disabled.\n"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:219
-msgid "Report the object under the cursor with full 3D audio coordinates."
+msgid ""
+"Error retrieving contents of BrowserNav bookmark store: {}.\n"
+"Please check your Internet connectivity and try again.\n"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:282
-msgid "Disable audio themes"
+msgid "Error saving rules. Check file permissions."
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:289
-msgid "Disable typing sounds"
+msgid ""
+"Error! Focused element on the page has changed while pasting updated text. "
+"Possibly content of a different edit box has changed. Please inspect edit "
+"boxes manually and undo if needed."
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:290
+msgid ""
+"Error! When switching back to browser window, a different edit box is "
+"focused."
+msgstr ""
+
+msgid ""
+"Error: you have entered URL filter for this rule.\n"
+"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+"However it is either not installed, or failed to initialize.\n"
+"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+"Alternatively, please clear URL regex field to enable this rule on all web sites.\n"
+msgstr ""
+
+msgid "Event-driven (recommended)"
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Exact URL match"
+msgstr ""
+
+msgid "Exact paragraph match"
+msgstr ""
+
+msgid "Exceptional abbreviations"
+msgstr ""
+
+msgid "Exceptional abbreviations (space separated):"
+msgstr ""
+
+msgid "Exited navigation layer"
+msgstr ""
+
+msgid ""
+"Experimental: go back to the previous location of cursor in current document"
+msgstr ""
+
+msgid "Export Audio Themes Configuration"
+msgstr ""
+
+msgid "Export Earcons & Speech Rules"
+msgstr ""
+
+msgid "Export Emoji Settings"
+msgstr ""
+
+msgid "Export Error"
+msgstr ""
+
+msgid "FFmpeg download failed."
+msgstr ""
+
+msgid ""
+"FFmpeg is required to play {ext} files but is not installed.\n"
+"Please install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
+msgstr ""
+
+msgid "FFmpeg status: checking..."
+msgstr ""
+
+msgid "FFmpeg: available at {path}"
+msgstr ""
+
+msgid "FFmpeg: not available"
+msgstr ""
+
+msgid "FFmpeg: not installed"
+msgstr ""
+
+msgid "FLAC (lossless, smaller)"
+msgstr ""
+
+msgid "FLAC audio files"
+msgstr ""
+
+msgid "Failed to compile regular expression: %s"
+msgstr ""
+
+msgid "Failed to connect to store. Check your internet connection."
+msgstr ""
+
+msgid "Failed to download the update: {error}"
+msgstr ""
+
+msgid "Failed to export rules: {}"
+msgstr ""
+
+msgid "Failed to import rules: {}"
+msgstr ""
+
+msgid ""
+"Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\n"
+"Check the NVDA log for details."
+msgstr ""
+
+msgid "Failed to open settings. Please open through NVDA Preferences."
+msgstr ""
+
+msgid "Failed to open the update file: {error}"
+msgstr ""
+
+msgid ""
+"Failed to read clipboard data. Please make sure clipboard is not empty - "
+"copy some text to clipboard."
+msgstr ""
+
+msgid "Failed to test rule: {}"
+msgstr ""
+
+msgid "Fallback sound:"
+msgstr ""
+
+msgid "File does not contain a valid rules list"
+msgstr ""
+
+msgid "File exists"
+msgstr ""
+
+msgid "File {} already exists. Would you like to replace it?"
+msgstr ""
+
+msgid "Filter URL regex"
+msgstr ""
+
+msgid "Filter applications regex"
+msgstr ""
+
+msgid "Filter window title regex"
+msgstr ""
+
+msgid "First Item"
+msgstr ""
+
+msgid "First item fallback role"
+msgstr ""
+
+msgid "First item sound:"
+msgstr ""
+
+msgid "First/Last Item"
+msgstr ""
+
+msgid "First/Last item fallback"
+msgstr ""
+
+msgid "Flags"
+msgstr ""
+
+msgid "Font size"
+msgstr ""
+
+msgid "Food & Drink"
+msgstr ""
+
+msgid "Form fields"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "Format not found."
+msgstr ""
+
+msgid ""
+"Found {count} matching file(s):\n"
+"\n"
+msgstr ""
+
+msgid "Frames"
+msgstr ""
+
+msgid "Full"
+msgstr ""
+
+msgid "Full width phrase breakers"
+msgstr ""
+
+msgid "Full width phrase breakers:"
+msgstr ""
+
+msgid "Full width sentence breakers"
+msgstr ""
+
+msgid "Full width sentence breakers:"
+msgstr ""
+
+msgid "Gain (dB):"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "General fallback"
+msgstr ""
+
+msgid "General fallback role"
+msgstr ""
+
+msgid "Global announcement format for all elements:"
+msgstr ""
+
+msgid "Go to line"
+msgstr ""
+
+msgid "Go to line:"
+msgstr ""
+
+msgid "HAS Future theme"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Heading Level 1"
+msgstr ""
+
+msgid "Heading Level 2"
+msgstr ""
+
+msgid "Heading Level 3"
+msgstr ""
+
+msgid "Heading Level 4"
+msgstr ""
+
+msgid "Heading Level 5"
+msgstr ""
+
+msgid "Heading Level 6"
+msgstr ""
+
+msgid "Heading Level 7"
+msgstr ""
+
+msgid "Heading Level 8"
+msgstr ""
+
+msgid "Heading Level 9"
+msgstr ""
+
+msgid "Heading level"
+msgstr ""
+
+msgid "Heading level 1"
+msgstr ""
+
+msgid "Heading level 2"
+msgstr ""
+
+msgid "Heading level 3"
+msgstr ""
+
+msgid "Heading level 4"
+msgstr ""
+
+msgid "Heading level 5"
+msgstr ""
+
+msgid "Heading level 6"
+msgstr ""
+
+msgid "Headings"
+msgstr ""
+
+msgid "Hello"
+msgstr ""
+
+msgid "Hello 😊 world 🌍!"
+msgstr ""
+
+msgid "Help file not found."
+msgstr ""
+
+msgid "Hierarchical quick jump"
+msgstr ""
+
+msgid "High quality"
+msgstr ""
+
+msgid "Highlighted"
+msgstr ""
+
+msgid "I&mport Configuration..."
+msgstr ""
+
+msgid "Ignore all focus events - good for websites that misuse focus events"
+msgstr ""
+
+msgid "Images"
+msgstr ""
+
+msgid "Import &Folder..."
+msgstr ""
+
+msgid "Import &ZIP or .atp file..."
+msgstr ""
+
+msgid "Import &folder..."
+msgstr ""
+
+msgid "Import Audio Themes Configuration"
+msgstr ""
+
+msgid "Import Earcons & Speech Rules"
+msgstr ""
+
+msgid "Import Emoji Settings"
+msgstr ""
+
+msgid "Import Error"
+msgstr ""
+
+msgid "Import Folder"
+msgstr ""
+
+msgid "Import Rules"
+msgstr ""
+
+msgid "Import Themes"
+msgstr ""
+
+msgid "Import website from bookmar&k store"
+msgstr ""
+
+msgid "Include &pre-release (beta) versions"
+msgstr ""
+
+msgid "Increase Audio Themes Volume"
+msgstr ""
+
+msgid "Increases the audio themes volume by 5 percent."
+msgstr ""
+
+msgid "Installation failed."
+msgstr ""
+
+msgid "Installation successful!"
+msgstr ""
+
+msgid "Installed."
+msgstr ""
+
+msgid "Installing..."
+msgstr ""
+
+msgid "Invalid WAV file."
+msgstr ""
+
+msgid ""
+"Invalid keystroke %s: Cannot use keystrokes with shift modifier for "
+"quickJump bookmarks!"
+msgstr ""
+
+msgid "Invalid keystroke %s: cannot overload essential  NVDA keystrokes!"
+msgstr ""
+
+msgid "Invalid level for numeric script: '{level}'"
+msgstr ""
+
+msgid "Invalid regular expression"
+msgstr ""
+
+msgid "Invalid regular expression."
+msgstr ""
+
+msgid ""
+"Invalid replacement pattern: {}\n"
+"Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
+msgstr ""
+
+msgid "Italic"
+msgstr ""
+
+msgid "JSON files (*.json)|*.json"
+msgstr ""
+
+msgid ""
+"Jump to next hierarchical bookmark {levelStr}; please check browserNav "
+"configuration panel for hierarchical bookmark configuration."
+msgstr ""
+
+msgid ""
+"Jump to previous hierarchical bookmark {levelStr}; please check browserNav "
+"configuration panel for hierarchical bookmark configuration."
+msgstr ""
+
+msgid "Jupyter cell update in progress!"
+msgstr ""
+
+msgid "Keep default NVDA focus behavior"
+msgstr ""
+
+msgid "Keep existing website definition, but overwrite all &bookmarks"
+msgstr ""
+
+msgid "Keep original text"
+msgstr ""
+
+msgid "Keystroke reset to default"
+msgstr ""
+
+msgid "Landmarks"
+msgstr ""
+
+msgid "Last Item"
+msgstr ""
+
+msgid "Last Jupyter text has been copied to clipboard."
+msgstr ""
+
+msgid "Last edited text has been copied to the clipboard."
+msgstr ""
+
+msgid "Last item fallback role"
+msgstr ""
+
+msgid "Last item sound:"
+msgstr ""
+
+msgid "Level {announceLevel}"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Line number must be a positive integer!"
+msgstr ""
+
+msgid "Lines"
+msgstr ""
+
+msgid "Links"
+msgstr ""
+
+msgid "List items"
+msgstr ""
+
+msgid "Lists"
+msgstr ""
+
+msgid "Lossless, the same as the original"
+msgstr ""
+
+msgid "Low battery threshold"
+msgstr ""
+
+msgid "Low battery threshold (%):"
+msgstr ""
+
+msgid "Lower case letters"
+msgstr ""
+
+msgid "Lower case letters (no spaces):"
+msgstr ""
+
+msgid "MP2 audio files"
+msgstr ""
+
+msgid "MPEG audio files"
+msgstr ""
+
+msgid "Match all sites (domain field ignored) "
+msgstr ""
+
+msgid "Match domain and its subdomains"
+msgstr ""
+
+msgid "Match domain name"
+msgstr ""
+
+msgid "Match empty URL only, that is pages without URL"
+msgstr ""
+
+msgid "Match substring in URL"
+msgstr ""
+
+msgid "Match type"
+msgstr ""
+
+msgid "Maximum font size or heading level"
+msgstr ""
+
+msgid "Maximum prosody offset"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Minimum font size or heading level"
+msgstr ""
+
+msgid ""
+"Minimum numeric value must be strictly less than maximum numeric value."
+msgstr ""
+
+msgid "Minimum prosody offset"
+msgstr ""
+
+msgid "Miscellaneous"
+msgstr ""
+
+msgid "Missing sounds"
+msgstr ""
+
+msgid "Monitor all USB devices (keyboard, mouse, storage, etc.)"
+msgstr ""
+
+msgid "Mouse hover delay"
+msgstr ""
+
+msgid "Mouse hover delay (ms):"
+msgstr ""
+
+msgid "Move &down"
+msgstr ""
+
+msgid "Move &up"
+msgstr ""
+
+msgid "Move to next paragraph containing text."
+msgstr ""
+
+msgid "Move to next phrase."
+msgstr ""
+
+msgid "Move to next sentence."
+msgstr ""
+
+msgid "Move to previous paragraph containing text."
+msgstr ""
+
+msgid "Move to previous phrase."
+msgstr ""
+
+msgid "Move to previous sentence."
+msgstr ""
+
+msgid "Moves to next child in browser"
+msgstr ""
+
+msgid "Moves to next parent in browser"
+msgstr ""
+
+msgid "Moves to next sibling in browser"
+msgstr ""
+
+msgid "Moves to previous child in browser"
+msgstr ""
+
+msgid "Moves to previous sibling in browser"
+msgstr ""
+
+msgid "Mute live regions"
+msgstr ""
+
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr ""
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"\n"
+"{summary}"
+msgstr ""
+
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"Location: {path}"
+msgstr ""
+
+msgid "Navigate to table cells by pressing T and Shift+T"
+msgstr ""
+
+msgid "Navigation Layer (NVDA+Windows+N)"
+msgstr ""
+
+msgid "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
+msgstr ""
+
+msgid "Negative state"
+msgstr ""
+
+msgid "Negative states"
+msgstr ""
+
+msgid "Network Connected"
+msgstr ""
+
+msgid "Network Disconnected"
+msgstr ""
+
+msgid "Network check interval"
+msgstr ""
+
+msgid "Network check interval (seconds):"
+msgstr ""
+
+msgid "Network connect/disconnect"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "New Notification Sound"
+msgstr ""
+
+msgid "Next Audio Theme"
+msgstr ""
+
+msgid ""
+"Next paragraph not found: current position is at the end of the document."
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No Audio Themes"
+msgstr ""
+
+msgid "No URL"
+msgstr ""
+
+msgid "No audio themes available"
+msgstr ""
+
+msgid "No beeps"
+msgstr ""
+
+msgid "No bookmarks matched!"
+msgstr ""
+
+msgid "No cursor history available"
+msgstr ""
+
+msgid "No focused application."
+msgstr ""
+
+msgid "No heading level information"
+msgstr ""
+
+msgid ""
+"No hierarchical quickJump bookmarks configured for current website. Please "
+"add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
+msgstr ""
+
+msgid ""
+"No hierarchical quickJump bookmarks or numeric script bookmarks configured "
+"for current website. Please add QuickJump bookmarks in BrowserNav settings "
+"in NVDA settings window."
+msgstr ""
+
+msgid "No indent announcement"
+msgstr ""
+
+msgid "No last Jupyter text., or last Jupyter text is empty."
+msgstr ""
+
+msgid "No match!"
+msgstr ""
+
+msgid "No matching audio files found in the selected folder."
+msgstr ""
+
+msgid "No more sentences chime volume"
+msgstr ""
+
+msgid "No more sentences chime volume:"
+msgstr ""
+
+msgid "No more text units chime volume"
+msgstr ""
+
+msgid "No more text units chime volume:"
+msgstr ""
+
+msgid ""
+"No next QuickJump result. To configure QuickJump rules, please go to "
+"BrowserNav settings in NVDA configuration window."
+msgstr ""
+
+msgid "No next format change!"
+msgstr ""
+
+msgid "No next hierarchical bookmark {levelStr}"
+msgstr ""
+
+msgid "No next paragraph  with {qualifier} {mode} in the document"
+msgstr ""
+
+msgid "No next paragraph with text"
+msgstr ""
+
+msgid "No next paragraph with the same {mode} in the document"
+msgstr ""
+
+msgid "No next phrase"
+msgstr ""
+
+msgid "No next sentence"
+msgstr ""
+
+msgid "No optional sounds are available."
+msgstr ""
+
+msgid "No prefix"
+msgstr ""
+
+msgid "No previous hierarchical bookmark {levelStr}"
+msgstr ""
+
+msgid "No previous paragraph  with {qualifier} {mode} in the document"
+msgstr ""
+
+msgid "No previous paragraph with text"
+msgstr ""
+
+msgid "No previous paragraph with the same {mode} in the document"
+msgstr ""
+
+msgid "No previous phrase"
+msgstr ""
+
+msgid "No previous sentence"
+msgstr ""
+
+msgid ""
+"No quickJump bookmarks configured for current website. Please add QuickJump "
+"bookmarks in BrowserNav settings in NVDA settings window."
+msgstr ""
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr ""
+
+msgid "No sites are configured for current URL."
+msgstr ""
+
+msgid "No sound"
+msgstr ""
+
+msgid "No theme found."
+msgstr ""
+
+msgid "No theme selected"
+msgstr ""
+
+msgid "No typing sound packs available"
+msgstr ""
+
+msgid ""
+"No {category} bookmarks configured for current website. Please add "
+"{category} bookmarks in BrowserNav settings in NVDA settings window."
+msgstr ""
+
+msgid "Noise Gate"
+msgstr ""
+
+msgid "Noise gate attack"
+msgstr ""
+
+msgid "Noise gate release"
+msgstr ""
+
+msgid "Noise gate threshold"
+msgstr ""
+
+msgid "Non-Heading Element"
+msgstr ""
+
+msgid "Not editable"
+msgstr ""
+
+msgid "Not supported here"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid ""
+"Note: Fallback behavior when no first/last sound exists can be configured in"
+" the General tab under \"When no sound for first/last item\"."
+msgstr ""
+
+msgid ""
+"Note: These settings adjust the audio feedback for SentenceNav, TextNav, and"
+" BrowserNav integrations."
+msgstr ""
+
+msgid "Numeric Script"
+msgstr ""
+
+msgid ""
+"Numeric Script - script that can consume a numeric argument by pressing "
+"Alt+digits"
+msgstr ""
+
+msgid "Numeric format"
+msgstr ""
+
+msgid "Numeric text formatting"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Objects"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid ""
+"Offset in paragraphs - select a value to place the cursor on following or "
+"preceding paragraph from the bookmark match:"
+msgstr ""
+
+msgid "Ogg audio files"
+msgstr ""
+
+msgid "On battery"
+msgstr ""
+
+msgid "Once per emoji character"
+msgstr ""
+
+msgid "Once per text block"
+msgstr ""
+
+msgid "Open Audio Themes Settings"
+msgstr ""
+
+msgid "Open Audio Themes Studio"
+msgstr ""
+
+msgid "Open Help File"
+msgstr ""
+
+msgid "Open the Audio Theme Studio to create and edit themes"
+msgstr ""
+
+msgid "Opens the Audio Themes Studio to create and edit themes."
+msgstr ""
+
+msgid "Opens the Audio Themes settings panel."
+msgstr ""
+
+msgid "Opens the add-on help file for your language."
+msgstr ""
+
+msgid "Optional &sounds"
+msgstr ""
+
+msgid "Optional &sounds..."
+msgstr ""
+
+msgid "Optional sounds"
+msgstr ""
+
+msgid ""
+"Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are "
+"not downloaded yet. Selected quality: %(quality)s."
+msgstr ""
+
+msgid "Opus audio files"
+msgstr ""
+
+msgid "Other audio rule"
+msgstr ""
+
+msgid "Other audio rules"
+msgstr ""
+
+msgid "Out of container"
+msgstr ""
+
+msgid "Output mode: {mode}"
+msgstr ""
+
+msgid "Over&write existing website definition"
+msgstr ""
+
+msgid "P&review"
+msgstr ""
+
+msgid "Pan Chimes sounds"
+msgstr ""
+
+msgid "Pan Mode:"
+msgstr ""
+
+msgid "Pan Range:"
+msgstr ""
+
+msgid "Paragraph"
+msgstr ""
+
+msgid "Paragraph boundary chime volume"
+msgstr ""
+
+msgid "Paragraph boundary chime volume:"
+msgstr ""
+
+msgid "Paragraph crackle volume"
+msgstr ""
+
+msgid "Paragraph crackle volume:"
+msgstr ""
+
+msgid ""
+"Pass raw text through to synth. Typically you want to enable this only for "
+"punctuation marks and disable for all other rules."
+msgstr ""
+
+msgid "Pass-through unknown keys (Auto-exit on typing)"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+msgid "Paste Plain"
+msgstr ""
+
+msgid "Pattern"
+msgstr ""
+
+msgid "Pattern &match type:"
+msgstr ""
+
+msgid "Pattern cannot be empty!"
+msgstr ""
+
+msgid "People & Body"
+msgstr ""
+
+msgid "Per field"
+msgstr ""
+
+msgid "Per field and line"
+msgstr ""
+
+msgid "Per-Action Clipboard Settings"
+msgstr ""
+
+msgid "Per-Action Settings"
+msgstr ""
+
+msgid "Per-Category Emoji Settings"
+msgstr ""
+
+msgid "Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
+msgstr ""
+
+msgid "Per-category prefix text, sound position, and volume..."
+msgstr ""
+
+msgid "Perform autoClick on page load automatically:"
+msgstr ""
+
+msgid ""
+"Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+"We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
+"Please feel free to explore add-on settings to discover new features.\n"
+msgstr ""
+
+msgid "Phonetic punctuation earcons (Alt+P)"
+msgstr ""
+
+msgid "Phrase breakers"
+msgstr ""
+
+msgid "Phrase breakers:"
+msgstr ""
+
+msgid "Pitch shift with progress (higher pitch = more progress)"
+msgstr ""
+
+msgid ""
+"Place .wav files in your theme folder with these names:\n"
+"sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
+"sys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\n"
+"sys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\n"
+"sys_network_connect.wav, sys_network_disconnect.wav,\n"
+"sys_wake.wav, sys_sleep.wav"
+msgstr ""
+
+msgid "Plain text not found: tried to search for '{text}' {direction}."
+msgstr ""
+
+msgid "Play Sound"
+msgstr ""
+
+msgid "Play a sound for every role inside documents and web pages"
+msgstr ""
+
+msgid "Play chime when bookmark appears on the page"
+msgstr ""
+
+msgid "Play chime when bookmark disappears from the page"
+msgstr ""
+
+msgid "Play chime when text matched by bookmark changes"
+msgstr ""
+
+msgid "Play sound when emoji is encountered"
+msgstr ""
+
+msgid "Play sounds for layer actions"
+msgstr ""
+
+msgid "Play sounds in 3D mode"
+msgstr ""
+
+msgid "Play the first available sound"
+msgstr ""
+
+msgid "Play the item's role sound"
+msgstr ""
+
+msgid "Play the object's role sound"
+msgstr ""
+
+msgid "Play theme sounds during arrow navigation"
+msgstr ""
+
+msgid "Play theme sounds when hovering with the mouse"
+msgstr ""
+
+msgid "Play typing sounds only in edit boxes"
+msgstr ""
+
+msgid "Please create a new site configuration in site submenu."
+msgstr ""
+
+msgid "Please enter a single character as pattern."
+msgstr ""
+
+msgid ""
+"Please enter a version in order to  export this website.\n"
+"We recommend to use date-based versions, like v2025.01.31.\n"
+msgstr ""
+
+msgid "Please enter website name in order to export it."
+msgstr ""
+
+msgid "Plugged in"
+msgstr ""
+
+msgid "Polling timer (legacy)"
+msgstr ""
+
+msgid "Prefix Text"
+msgstr ""
+
+msgid "Prefix position"
+msgstr ""
+
+msgid "Prefix position:"
+msgstr ""
+
+msgid "Prefix repeat:"
+msgstr ""
+
+msgid "Prefix text for %s"
+msgstr ""
+
+msgid "Prefix text:"
+msgstr ""
+
+msgid "Press desired keystroke now"
+msgstr ""
+
 msgid ""
 "Pressing it once toggles audio themes on and off. Pressing twice toggles "
 "typing sounds."
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:380
-msgid "Toggle Earcons and Speech Rules."
+msgid "Preview finished."
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:386
-msgid "Earcons and Speech Rules on"
+msgid "Previous Audio Theme"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:388
-msgid "Earcons and Speech Rules off"
+msgid ""
+"Previous paragraph not found: current position is at the beginning of the "
+"document."
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:391
-msgid "Toggle state verbosity reporting."
+msgid "Progress Bar Spatial Audio"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:397
-msgid "Verbose state reporting"
+msgid "Progress Pan Mode"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:399
-msgid "Concise state reporting"
+msgid "Progress pan range"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:403
+msgid "Progress-based (left to right)"
+msgstr ""
+
+msgid "Prosody offset cannot be zero."
+msgstr ""
+
+msgid "Prosody offset:"
+msgstr ""
+
+msgid "Protected Edit Field"
+msgstr ""
+
+msgid "Quality"
+msgstr ""
+
+msgid "Quick speak"
+msgstr ""
+
+msgid "Quick speak 2"
+msgstr ""
+
+msgid "QuickClick"
+msgstr ""
+
+msgid "QuickClick2"
+msgstr ""
+
+msgid "QuickClick3"
+msgstr ""
+
+msgid "QuickJump"
+msgstr ""
+
+msgid "QuickJump - assigned to J by default"
+msgstr ""
+
+msgid ""
+"QuickJump back according to BrowserNav QuickJump bookmarks; please check "
+"browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+msgid ""
+"QuickJump forward according to BrowserNav QuickJump bookmarks; please check "
+"browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+msgid "QuickJump2"
+msgstr ""
+
+msgid "QuickJump3"
+msgstr ""
+
+msgid "QuickNav item not found: tried to search for '{text}' {direction}."
+msgstr ""
+
+msgid "QuickSearch & Bookmarks"
+msgstr ""
+
+msgid ""
+"QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+msgid "Quotation"
+msgstr ""
+
+msgid "Quotes"
+msgstr ""
+
+msgid "Radio buttons"
+msgstr ""
+
+msgid "Re&move rule"
+msgstr ""
+
+msgid "React to focus event, but prevent entering focus mode"
+msgstr ""
+
+msgid "Read an error message instead of playing a chime"
+msgstr ""
+
+msgid "Reconstruct sentences across paragraphs"
+msgstr ""
+
+msgid "Reconstruct sentences across paragraphs:"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Redo (Alt)"
+msgstr ""
+
+msgid "Regex match of URL"
+msgstr ""
+
+msgid "Regex paragraph match"
+msgstr ""
+
+msgid "Regex search"
+msgstr ""
+
+msgid "Regexp text not found: tried to search for '{text}' {direction}."
+msgstr ""
+
+msgid ""
+"Regular expression pattern matches empty string. This is not allowed. Please"
+" change the pattern."
+msgstr ""
+
+msgid "Release (ms):"
+msgstr ""
+
+msgid "Reload a theme sound when its file changes on disk"
+msgstr ""
+
+msgid "Remove Audio Theme"
+msgstr ""
+
+msgid "Remove selected"
+msgstr ""
+
+msgid "Replace installed item?"
+msgstr ""
+
+msgid "Report"
+msgstr ""
+
+msgid "Report System Power Status"
+msgstr ""
+
+msgid "Report roles/states without a sound"
+msgstr ""
+
+msgid "Report the object under the cursor with full 3D audio coordinates."
+msgstr ""
+
+msgid "Reports current system power status (battery and AC)."
+msgstr ""
+
+msgid "Restart Required"
+msgstr ""
+
+msgid "Reverb"
+msgstr ""
+
+msgid "Ringtones"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Role and state, then name"
+msgstr ""
+
+msgid "Role and state, then name (Role State Label)"
+msgstr ""
+
+msgid "Role not found."
+msgstr ""
+
+msgid "Roles"
+msgstr ""
+
+msgid "Room Size"
+msgstr ""
+
+msgid "Room Size:"
+msgstr ""
+
+msgid "Rotate global speech order"
+msgstr ""
+
+msgid "Rotates the global speech order format."
+msgstr ""
+
+msgid "Rule disabled"
+msgstr ""
+
+msgid "Rule enabled"
+msgstr ""
+
+msgid "Rule not found."
+msgstr ""
+
+msgid "Rules exported to {}"
+msgstr ""
+
+msgid "Rules imported successfully"
+msgstr ""
+
+msgid "Same indent and style"
+msgstr ""
+
+msgid "Same-element sound suppression"
+msgstr ""
+
+msgid "Save Audio Theme Package"
+msgstr ""
+
+msgid "Save this website under a different &name"
+msgstr ""
+
+msgid "Screen position (bar location on screen)"
+msgstr ""
+
+msgid "Script"
+msgstr ""
+
+msgid "Script compilation failed "
+msgstr ""
+
+msgid "Script: runs a custom Python script"
+msgstr ""
+
+msgid "Scroll to all possible elements backward"
+msgstr ""
+
+msgid "Scroll to all possible elements forward"
+msgstr ""
+
+msgid "Scrolling backward. This may load more elements on the page."
+msgstr ""
+
+msgid "Scrolling forward. This may load more elements on the page."
+msgstr ""
+
+msgid "Search for a role"
+msgstr ""
+
+msgid "Search for a role:"
+msgstr ""
+
+msgid "Search:"
+msgstr ""
+
+msgid "Searches"
+msgstr ""
+
+msgid "Select All"
+msgstr ""
+
+msgid "Select An Audio Theme"
+msgstr ""
+
+msgid "Select Roles..."
+msgstr ""
+
+msgid "Select Spoken Roles"
+msgstr ""
+
+msgid "Select a theme to edit or remix:"
+msgstr ""
+
+msgid "Select an audio themes command to execute:"
+msgstr ""
+
+msgid "Select audio file:"
+msgstr ""
+
+msgid "Select roles for first/last detection"
+msgstr ""
+
+msgid "Select roles..."
+msgstr ""
+
+msgid "Select the roles that should have first/last item detection:"
+msgstr ""
+
+msgid ""
+"Select the roles you want NVDA to speak (if the global speak roles setting "
+"is enabled):"
+msgstr ""
+
+msgid "Select theme"
+msgstr ""
+
+msgid "Select theme:"
+msgstr ""
+
+msgid "Select which sound categories should be ducked when NVDA speaks:"
+msgstr ""
+
+msgid ""
+"Select which sound categories to suppress when the foreground app is in the "
+"disabled list:"
+msgstr ""
+
+msgid "Sentence"
+msgstr ""
+
+msgid "Sentence Navigation (Alt+Arrows)"
+msgstr ""
+
+msgid "Sentence breakers"
+msgstr ""
+
+msgid "Sentence breakers:"
+msgstr ""
+
+msgid "SentenceNav sounds (Alt+Up/Down)"
+msgstr ""
+
+msgid "Separators"
+msgstr ""
+
+msgid ""
+"Sets an audio beacon at the current navigator object. Navigate around to "
+"hear a sonar ping relative to this beacon."
+msgstr ""
+
+msgid "Show BrowserNav popup menu."
+msgstr ""
+
+msgid "Shows audio themes commands help."
+msgstr ""
+
+msgid ""
+"Silence theme sounds for container elements (documents, panes, windows)"
+msgstr ""
+
+msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
+msgstr ""
+
+msgid "Site Entry Error"
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Skip Clutter chime volume"
+msgstr ""
+
+msgid "Skip Clutter chime volume:"
+msgstr ""
+
+msgid "Skip Wikipedia references in sentence endings"
+msgstr ""
+
+msgid "Skip clutter off for line navigation"
+msgstr ""
+
+msgid "Skip clutter off for paragraph navigation"
+msgstr ""
+
+msgid "Skip clutter on for line navigation"
+msgstr ""
+
+msgid "Skip clutter on for paragraph navigation"
+msgstr ""
+
+msgid "SkipClutter"
+msgstr ""
+
+msgid ""
+"SkipClutter - will automatically skip this paragraph or line when navigating"
+" via Control+Up/Down or Up/Down keystrokes; must match the whole paragraph. "
+"or "
+msgstr ""
+
+msgid "Skippable punctuation"
+msgstr ""
+
+msgid "Skippable punctuation:"
+msgstr ""
+
+msgid ""
+"Smart (Recommended) – ignore separators, fall back to any adjacent item"
+msgstr ""
+
+msgid "Smart Volume Normalization"
+msgstr ""
+
+msgid ""
+"Smart spatial positioning (maps characters to their exact physical keys)"
+msgstr ""
+
+msgid "Smileys & Emotion"
+msgstr ""
+
+msgid "Smooth 3D Panning (Glide effect for moving objects)"
+msgstr ""
+
+msgid "Smooth Envelope (Fade In/Out to prevent popping)"
+msgstr ""
+
+msgid "Solo item behavior"
+msgstr ""
+
+msgid "Solo items"
+msgstr ""
+
+msgid "Solo items are items that have no siblings of the same type."
+msgstr ""
+
+msgid "Sound"
+msgstr ""
+
+msgid "Sound For"
+msgstr ""
+
+msgid "Sound For:"
+msgstr ""
+
+msgid "Sound Position"
+msgstr ""
+
+msgid "Sound Settings"
+msgstr ""
+
+msgid "Sound only"
+msgstr ""
+
+msgid "Sound position for %s"
+msgstr ""
+
+msgid "Sound position:"
+msgstr ""
+
+msgid "Sound repeat:"
+msgstr ""
+
+msgid "Sound volume:"
+msgstr ""
+
+msgid "Sounds when the caret moves in text fields:"
+msgstr ""
+
+msgid "Space saving"
+msgstr ""
+
+msgid "Speak Current URL"
+msgstr ""
+
+msgid "Speak Message"
+msgstr ""
+
+msgid "Speak Object 3D Coordinates"
+msgstr ""
+
+msgid "Speak background color"
+msgstr ""
+
+msgid "Speak bold and italic text"
+msgstr ""
+
+msgid "Speak changed paragraphs"
+msgstr ""
+
+msgid "Speak current URL."
+msgstr ""
+
+msgid "Speak current heading level"
+msgstr ""
+
 msgid "Speak current heading level."
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:427
+msgid "Speak current phrase."
+msgstr ""
+
+msgid "Speak current sentence."
+msgstr ""
+
+msgid "Speak font color"
+msgstr ""
+
+msgid "Speak font family"
+msgstr ""
+
+msgid "Speak formatted text"
+msgstr ""
+
+msgid "Speak live regions"
+msgstr ""
+
+msgid "Speak message when no more text units found"
+msgstr ""
+
+msgid "Speak only changed words (diff)"
+msgstr ""
+
+msgid "Speak prefix text before emoji descriptions"
+msgstr ""
+
+msgid "Speak roles disabled"
+msgstr ""
+
+msgid "Speak roles during say all"
+msgstr ""
+
+msgid "Speak roles enabled"
+msgstr ""
+
+msgid "Speak roles such as button, edit box , link etc. "
+msgstr ""
+
+msgid "Speak states such as checked, expanded, selected etc."
+msgstr ""
+
+msgid "Speech"
+msgstr ""
+
+msgid "Speech Action"
+msgstr ""
+
+msgid "Speech Order"
+msgstr ""
+
+msgid "Speech Prefix Settings"
+msgstr ""
+
+msgid "Speech and Sound"
+msgstr ""
+
+msgid "Speech only"
+msgstr ""
+
+msgid "Speech order: Default (Name, Role, State)"
+msgstr ""
+
+msgid "Speech order: Role, State, Name"
+msgstr ""
+
+msgid "Speech order: State, Name"
+msgstr ""
+
+msgid "Spoken &message when bookmark is found:"
+msgstr ""
+
+msgid ""
+"Start adjustment in millis - positive to cut off start, negative for extra "
+"pause in the beginning."
+msgstr ""
+
+msgid "Start adjustment must be a number."
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "State sounds suppress the role sound"
+msgstr ""
+
+msgid "State, then name"
+msgstr ""
+
+msgid "State, then name (State Label)"
+msgstr ""
+
+msgid "States"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Storage Volume Mounted"
+msgstr ""
+
+msgid "Storage Volume Unmounted"
+msgstr ""
+
+msgid "Storage volume mount/unmount"
+msgstr ""
+
+msgid "Store URL:"
+msgstr ""
+
+msgid "Strict – same role only"
+msgstr ""
+
+msgid "Strikethrough"
+msgstr ""
+
+msgid "Substring paragraph match"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Suffix Text"
+msgstr ""
+
+msgid "Suffix text for %s"
+msgstr ""
+
+msgid "Suffix text:"
+msgstr ""
+
+msgid "Suppress aria label announcements for landmarks and regions"
+msgstr ""
+
+msgid "Suppress aria name announcements for editables and combo boxes"
+msgstr ""
+
+msgid "Suppress aria role text announcements"
+msgstr ""
+
+msgid "Suppress descriptions"
+msgstr ""
+
+msgid "Suppress repeated sounds for the same element (ms, 0 = off):"
+msgstr ""
+
+msgid "Suppress role sound (e.g. \"list item\") when emoji is present"
+msgstr ""
+
+msgid "Suppress this state in non-verbose mode."
+msgstr ""
+
+msgid "Suppress tree level announcements"
+msgstr ""
+
+msgid "Switches to the next audio theme."
+msgstr ""
+
+msgid "Switches to the previous audio theme."
+msgstr ""
+
+msgid "Symbols"
+msgstr ""
+
+msgid "System Sleep"
+msgstr ""
+
+msgid "System Status"
+msgstr ""
+
+msgid "System Wake"
+msgstr ""
+
+msgid "System status sounds disabled"
+msgstr ""
+
+msgid "System status sounds enabled"
+msgstr ""
+
+msgid "System status sounds volume"
+msgstr ""
+
+msgid "System status sounds volume:"
+msgstr ""
+
+msgid "System status: {ac}, battery status unknown"
+msgstr ""
+
+msgid "System status: {ac}, battery {percent}%"
+msgstr ""
+
+msgid "System wake/sleep"
+msgstr ""
+
+msgid "T&est rule"
+msgstr ""
+
+msgid "Tables"
+msgstr ""
+
+msgid "Target format:"
+msgstr ""
+
+msgid "Test Emoji Processing"
+msgstr ""
+
+msgid "Test Rule"
+msgstr ""
+
+msgid "Test emoji text"
+msgstr ""
+
+msgid "Text Navigation (Alt+Shift+Arrows)"
+msgstr ""
+
+msgid "Text formatting"
+msgstr ""
+
+msgid "Text regular expression pattern"
+msgstr ""
+
+msgid "Text regular expressions"
+msgstr ""
+
+msgid "TextNav error: Infinite loop"
+msgstr ""
+
+msgid "TextNav sounds (Alt+Shift+Up/Down)"
+msgstr ""
+
+msgid "The FFmpeg archive is larger than the allowed size."
+msgstr ""
+
+msgid "The FFmpeg download address is not HTTPS."
+msgstr ""
+
+msgid "The download address is not valid."
+msgstr ""
+
+msgid "The download failed for an unexpected reason."
+msgstr ""
+
+msgid "The download is larger than the allowed size."
+msgstr ""
+
+msgid "The downloaded FFmpeg archive failed its integrity check."
+msgstr ""
+
+msgid ""
+"The downloaded audio theme could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
+msgstr ""
+
+msgid "The downloaded file failed its integrity check."
+msgstr ""
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr ""
+
+msgid "The downloaded pack could not be unpacked. Nothing was changed."
+msgstr ""
+
+msgid ""
+"The downloaded typing sound pack could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid typing pack."
+msgstr ""
+
+msgid "The extracted ffmpeg.exe is not a valid Windows program."
+msgstr ""
+
+msgid ""
+"The following add-ons are now included in Advanced Audio Themes.\n"
+"Select the ones you want to remove to prevent conflicts:"
+msgstr ""
+
+msgid ""
+"The following add-ons are now included in Advanced Audio Themes. Select the "
+"ones you want to remove to prevent conflicts:"
+msgstr ""
+
+msgid "The following roles/states have no sound in theme '{name}':"
+msgstr ""
+
+msgid ""
+"The installed version could not be determined.\n"
+"The latest published version is {tag}."
+msgstr ""
+
+msgid ""
+"The published FFmpeg checksum could not be read, so the download was "
+"refused."
+msgstr ""
+
+msgid ""
+"The selected conflicting add-ons will be removed after you restart NVDA."
+msgstr ""
+
+msgid ""
+"The selected file could not be installed as an audio theme.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
+msgstr ""
+
+msgid "The selected typing sound pack"
+msgstr ""
+
+msgid "The store address must start with https://"
+msgstr ""
+
+msgid "The theme package is larger than the allowed size."
+msgstr ""
+
+msgid "The theme's own typing sounds"
+msgstr ""
+
+msgid "Theme Author"
+msgstr ""
+
+msgid "Theme Description"
+msgstr ""
+
+msgid "Theme Name"
+msgstr ""
+
+msgid "Theme Sounds"
+msgstr ""
+
+msgid "Theme Studio"
+msgstr ""
+
+msgid "Theme Studio - "
+msgstr ""
+
+msgid "Theme folder missing."
+msgstr ""
+
+msgid "Theme sounds (roles, states, focus)"
+msgstr ""
+
+msgid "Theme sounds first, then the pack"
+msgstr ""
+
+msgid "Themes Store"
+msgstr ""
+
+msgid "Themes successfully fetched. Select a theme:"
+msgstr ""
+
+msgid ""
+"There is already a website with this name. Please enter a different name."
+msgstr ""
+
+msgid ""
+"This can not be undone.\n"
+"Are you sure you  want to remove audio theme {name}?"
+msgstr ""
+
+msgid "This pack is in use, so it cannot be removed now."
+msgstr ""
+
+msgid "This pack is not available for download yet."
+msgstr ""
+
+msgid ""
+"This package contains audio themes.\n"
+"Do you want to overwrite existing themes with the same name?"
+msgstr ""
+
+msgid ""
+"This release does not publish a checksum, so the update cannot be verified and will not be installed.\n"
+"\n"
+"Download it manually from the release page if you trust the source."
+msgstr ""
+
+msgid "This rule type cannot be tested in isolation."
+msgstr ""
+
+msgid "This site is a duplicate of another existing site %s"
+msgstr ""
+
+msgid "This theme has an invalid download link."
+msgstr ""
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr ""
+
+msgid "This theme is no longer available in the store."
+msgstr ""
+
+msgid "This typing sound pack is not installed."
+msgstr ""
+
+msgid "This value is already used in another rule."
+msgstr ""
+
+msgid "This website doesn't have a name. Cannot import it."
+msgstr ""
+
+msgid "This website doesn't have a version. Cannot import it."
+msgstr ""
+
+msgid ""
+"This will replace ALL current rules with the imported rules.\n"
+"A backup of your current rules will be saved.\n"
+"\n"
+"Continue?"
+msgstr ""
+
+msgid "Threshold:"
+msgstr ""
+
+msgid "Timed out during release modifiers stage"
+msgstr ""
+
+msgid "Timed out during switch to browser window stage"
+msgstr ""
+
+msgid "Timed out during switch to window stage"
+msgstr ""
+
+msgid "Timeout while trying to focus current edit box."
+msgstr ""
+
+msgid "Toggle"
+msgstr ""
+
+msgid "Toggle 3D Audio"
+msgstr ""
+
+msgid "Toggle App Profiles"
+msgstr ""
+
+msgid "Toggle Audio Beacon"
+msgstr ""
+
+msgid "Toggle Audio Ducking"
+msgstr ""
+
+msgid "Toggle Audio Themes"
+msgstr ""
+
+msgid "Toggle Clipboard Announcements"
+msgstr ""
+
+msgid "Toggle Earcons and Speech Rules"
+msgstr ""
+
+msgid "Toggle Earcons and Speech Rules."
+msgstr ""
+
+msgid "Toggle Emoji Sounds"
+msgstr ""
+
+msgid "Toggle Output Mode (Stereo/Mono)"
+msgstr ""
+
+msgid "Toggle Speak Roles"
+msgstr ""
+
+msgid "Toggle System Status Sounds"
+msgstr ""
+
+msgid "Toggle Typing Sounds"
+msgstr ""
+
+msgid "Toggle audio themes on or off"
+msgstr ""
+
+msgid "Toggle skip clutter for line navigation"
+msgstr ""
+
+msgid "Toggle skip clutter for paragraph navigation"
+msgstr ""
+
+msgid "Toggle state verbosity"
+msgstr ""
+
+msgid "Toggle state verbosity reporting."
+msgstr ""
+
+msgid "Toggles 3D spatial audio mode on and off."
+msgstr ""
+
+msgid "Toggles app-specific audio profiles on and off."
+msgstr ""
+
+msgid "Toggles audio ducking on and off."
+msgstr ""
+
+msgid "Toggles clipboard announcement sounds on and off."
+msgstr ""
+
+msgid "Toggles emoji enhancement sounds on and off."
+msgstr ""
+
+msgid "Toggles speaking of object roles on and off."
+msgstr ""
+
+msgid "Toggles system status monitoring sounds on and off."
+msgstr ""
+
+msgid "Toggles typing sounds on and off."
+msgstr ""
+
+msgid "Total: {total} | Enabled: {enabled} | Disabled: {disabled}"
+msgstr ""
+
+msgid "Travel & Places"
+msgstr ""
+
+msgid "Trim silence from beginning and end of sounds"
+msgstr ""
+
+msgid "Trim silence threshold"
+msgstr ""
+
+msgid "Two ringtone sounds for the built-in sound picker."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Type text with emoji to preview:"
+msgstr ""
+
+msgid "Typing Sound Pack"
+msgstr ""
+
+msgid "Typing Sound Pack (optional):"
+msgstr ""
+
+msgid "Typing Sounds"
+msgstr ""
+
+msgid "Typing pack installation successful!"
+msgstr ""
+
+msgid "Typing sound pack"
+msgstr ""
+
+msgid "Typing sound pack successfully installed."
+msgstr ""
+
+msgid ""
+"Typing sound pack {pack} is not installed. Using the theme's typing sounds "
+"instead."
+msgstr ""
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr ""
+
+msgid "Typing sound pack:"
+msgstr ""
+
+msgid "Typing sound source"
+msgstr ""
+
+msgid "Typing sound source:"
+msgstr ""
+
+msgid "Typing sound source: {source}"
+msgstr ""
+
+msgid "Typing sounds"
+msgstr ""
+
+msgid "Typing sounds disabled"
+msgstr ""
+
+msgid "Typing sounds enabled"
+msgstr ""
+
+msgid "Typing sounds volume"
+msgstr ""
+
+msgid "Typing sounds volume:"
+msgstr ""
+
+msgid "Typing sounds: {pack}"
+msgstr ""
+
+msgid "UI feedback beeps (layer, error, beacon)"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "USB Device Plugged"
+msgstr ""
+
+msgid "USB Device Unplugged"
+msgstr ""
+
+msgid "USB Monitoring"
+msgstr ""
+
+msgid "USB device plug/unplug"
+msgstr ""
+
+msgid "Unable to retrieve system power status"
+msgstr ""
+
+msgid "Underline"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Unknown error"
+msgstr ""
+
+msgid "Unvisited Link"
+msgstr ""
+
+msgid "Unvisited links"
+msgstr ""
+
+msgid "Update Available"
+msgstr ""
+
+msgid "Update Check"
+msgstr ""
+
+msgid "Update Error"
+msgstr ""
+
+msgid ""
+"Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
+msgstr ""
+
+msgid "Use custom role sound"
+msgstr ""
+
+msgid "Use custom role sounds"
+msgstr ""
+
+msgid "Use global setting"
+msgstr ""
+
+msgid "Use speech synthesizer volume"
+msgstr ""
+
+msgid "Verbose state reporting"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Vertical margin between paragraphs"
+msgstr ""
+
+msgid "Visited links"
+msgstr ""
+
+msgid "Volume"
+msgstr ""
+
+msgid "Volume (0-100)"
+msgstr ""
+
+msgid "Volume for %s"
+msgstr ""
+
+msgid "Volume of Skip Clutter (skipClutter) chime"
+msgstr ""
+
+msgid "Volume of the No Next Text chime"
+msgstr ""
+
+msgid "Volume {vol}"
+msgstr ""
+
+msgid "Volume:"
+msgstr ""
+
+msgid "WAV (compatible with everything)"
+msgstr ""
+
+msgid "WAV files"
+msgstr ""
+
+msgid ""
+"WAV, OGG, MP3, and FLAC are supported natively.\n"
+"M4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\n"
+"Conversion permanently rewrites such files to WAV or FLAC inside\n"
+"their theme folder, so FFmpeg is no longer needed for them.\n"
+"FFmpeg is still required to decode the source during conversion.\n"
+"Download size: ~110 MB; only ffmpeg.exe is kept."
+msgstr ""
+
+msgid "WMA audio files"
+msgstr ""
+
+msgid ""
+"Warning! While copying text out of edit box, focused elementon the page has "
+"changed. Please try again."
+msgstr ""
+
+msgid ""
+"Warning: you are about to create or update a skip clutter bookmark. If your "
+"pattern is too generic, it might hide significant part of your website. For "
+"example, if you specify a single whitespace as pattern and substring match, "
+"then all paragraphs containing at least a single whitespace would disappear."
+" Please make sure you understand how skip clutter works and how to undo this"
+" change if you have to. Would you like to continue?"
+msgstr ""
+
+msgid ""
+"Warning: you are about to move this bookmark to site %(new_site)s. This "
+"bookmark will disappear from the old site %(old_site)s. Would you like to "
+"proceed?"
+msgstr ""
+
+msgid ""
+"Warning: you are trying to  move this bookmark to site %(new_site)s. However"
+" it already contains a bookmark with the same UUID. This is not supported. "
+"Please create a new bookmark instead."
+msgstr ""
+
+msgid "Wav file"
+msgstr ""
+
+msgid "Wave audio files"
+msgstr ""
+
+msgid "Web Page Loaded"
+msgstr ""
+
+msgid "Website export Error"
+msgstr ""
+
+msgid ""
+"Welcome To The Audio Themes Studio:\n"
+"Here you can create new audio themes and package them for sharing with others.\n"
+"You can also customize anyone of your installed audio themes with your own sounds."
+msgstr ""
+
+msgid "Wet Level"
+msgstr ""
+
+msgid "Wet Level:"
+msgstr ""
+
+msgid "When no sound for first/last item:"
+msgstr ""
+
+msgid "When no sound is found for a role or state:"
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+msgid "Width:"
+msgstr ""
+
+msgid "Word"
+msgstr ""
+
+msgid "Wrong domain format. An example is: en.wikipedia.com "
+msgstr ""
+
+msgid "Wrong line number"
+msgstr ""
+
+msgid "Wrong regex"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid ""
+"You already have website {} in your BrowserNav configuration.\n"
+"Existing site version: {}.\n"
+"To be imported site version: {}.\n"
+"What would you like to do?"
+msgstr ""
+
+msgid "You are already running the latest version ({version})."
+msgstr ""
+
+msgid ""
+"You do not have any audio themes installed.\n"
+"Please install or create an audio theme first."
+msgstr ""
+
+msgid "You must specify blank domain for this match option."
+msgstr ""
+
+msgid "You must specify non-empty string as domain"
+msgstr ""
+
+msgid "You must specify prosody offset."
+msgstr ""
+
+msgid ""
+"You will lose all of the changes you have made.\n"
+"Are you sure you want to quit this dialog?"
+msgstr ""
+
+msgid "and {count} more"
+msgstr ""
+
+msgid "at level {level}"
+msgstr ""
+
+msgid "backward"
+msgstr ""
+
+msgid "duration must be an integer between 0 and 60000"
+msgstr ""
+
+msgid "font size"
+msgstr ""
+
+msgid "font size and same style"
+msgstr ""
+
+msgid "forward"
+msgstr ""
+
+msgid "greater"
+msgstr ""
+
+msgid "horizontal offset"
+msgstr ""
+
+msgid "installed, %s, %s on disk"
+msgstr ""
+
+msgid "no indent"
+msgstr ""
+
+msgid "not downloaded, %s on disk when installed"
+msgstr ""
+
+msgid "out of"
+msgstr ""
+
+msgid "prosody offset must be an integer between -100 and 100"
+msgstr ""
+
+msgid "smaller"
+msgstr ""
+
+msgid "text blocks"
+msgstr ""
+
+msgid "tone must be an integer between 0 and 50000"
+msgstr ""
+
+msgid "unknown quality"
+msgstr ""
+
+msgid "unknown size"
+msgstr ""
+
+msgid "world"
+msgstr ""
+
+msgid ""
+"{name} is already installed. Replacing it removes the installed copy. "
+"Continue?"
+msgstr ""
+
 msgid "{roleText} level {level}"
 msgstr ""
 
-#: globalPlugins\audiothemes\__init__.py:430
-msgid "No heading level information"
+msgid "{size} kilobytes"
 msgstr ""
 
-#. Add-on summary, usually the user visible name of the addon.
-#. Translators: Summary for this add-on to be shown
-#. on installation and add-on information.
-#: buildVars.py:22
-msgid "Audio Themes NG & Phonetic Punctuation"
+msgid "{size} megabytes"
 msgstr ""
 
-#. Add-on description
-#. Translators: Long description to be shown for this add-on
-#. on add-on information from add-ons manager
-#: buildVars.py:26
 msgid ""
-"استكمال العمل على إضافة سمات الصوت (Audio Themes)، مع إضافة دعم للإصدارات "
-"الأحدث من NVDA.\n"
-"تقوم هذه الإضافة بإنشاء عرض صوتي افتراضي يشغل أصواتاً عند التركيز أو التنقل "
-"بين العناصر.\n"
-"كما تتيح لك الإضافة تفعيل، تثبيت، إزالة، تحرير، إنشاء، وتوزيع حزم السمات "
-"الصوتية.\n"
+"{summary}\n"
 "\n"
-"تم دمجها مع إضافة Earcons and Speech rules:\n"
-"تسمح بإعداد أصوات مخصصة للكلمات، الأحرف، أنواع العناصر، الحالات، ومعلومات "
-"التنسيق.\n"
-"\n"
-"تم دمج إضافة SentenceNav للتنقل بالجمل (Alt+أسهم).\n"
-"تم دمج إضافة BrowserNav للتنقل المتقدم في المتصفح (NVDA+Alt+أسهم).\n"
+"{detail}"
 msgstr ""
