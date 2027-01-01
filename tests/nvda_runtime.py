@@ -790,6 +790,8 @@ class DocumentedRadioBox(DocumentedWidget):
         name="",
     ):
         super().__init__(parent, id, label, name=name)
+        self.style = style
+        self.major_dimension = majorDimension
         self.items = list(choices)
         self.selection = 0 if self.items else -1
 

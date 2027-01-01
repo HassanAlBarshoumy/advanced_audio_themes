@@ -871,13 +871,17 @@ class SetupGuideDialog(wx.Dialog):
         if not options:
             return
         question = self.guide.question(step)
+        # One answer per line, so Up and Down move between them: the answers are
+        # a short list, a screen reader user expects to walk it with the arrow
+        # keys, and a single row put them side by side where Up and Down do
+        # nothing and the second answer is easy to miss.
         self.choices = wx.RadioBox(
             self,
             -1,
             label=question,
             choices=[label for label, _value in options],
             majorDimension=1,
-            style=wx.RA_SPECIFY_ROWS,
+            style=wx.RA_SPECIFY_COLS,
             name=question,
         )
         selected = self.guide.selected_index(step)

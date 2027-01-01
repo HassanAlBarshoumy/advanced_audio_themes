@@ -117,7 +117,7 @@ class TestTheGesturePatchCannotEatAKey(unittest.TestCase):
     def test_the_original_is_recovered_instead_of_returning_early(self):
         import importlib
 
-        with rt.harness(build_plugin=True, strict_widgets=True) as h:
+        with rt.harness(build_plugin=True, strict_widgets=True):
             engine = importlib.import_module("globalPlugins.audiothemes.browserNavEngine")
             called = []
             engine.originalExecuteGesture = None
