@@ -188,3 +188,28 @@ class TestALazilyLoadedTab(PanelCase):
         panel._onLazyLoadTab(TabEvent(index))
         self.h.runtime.flush_call_afters()
         self.assertEqual("", " ".join(self.messages()))
+
+
+class TestTheDescriptionsMatchTheBehaviour(PanelCase):
+    def basic_option(self, key):
+        basic = importlib.import_module(PACKAGE + ".basicPage")
+        for option in basic.basic_options():
+            if option.key == key:
+                return option
+        raise AssertionError(key)
+
+    def test_the_mouse_line_does_not_promise_that_nvda_stops_reading(self):
+        option = self.basic_option("mouse_sounds_enabled")
+        self.assertNotIn("instead of reading", option.description)
+        self.assertIn("in addition", option.description)
+
+    def test_the_say_all_label_names_both_halves_the_key_gates(self):
+        option = self.basic_option("use_in_say_all")
+        panel = self.panel()
+        control = panel.useInSayAllCheckbox
+        label = control.kwargs.get("label") or (control.args[2] if len(control.args) > 2 else "")
+        self.assertEqual(option.label, label)
+        self.assertIn("role", option.label.lower())
+        self.assertIn("sound", option.label.lower())
+        self.assertIn("role", option.description.lower())
+        self.assertIn("sound", option.description.lower())

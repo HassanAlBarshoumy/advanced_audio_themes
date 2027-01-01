@@ -558,9 +558,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.speakRoleCheckbox = wx.CheckBox(
             themePanel, -1, _("Speak roles such as button, edit box, link, etc.")
         )
-        # Translators: label for a checkbox to toggle the use of audio themes during say all
+        # Translators: label for a checkbox that keeps role names and theme sounds going during say all
+        # Same wording as the Basic tab: the key gates role names and theme
+        # sounds together (handler.py:2574, unspoken/__init__.py:1287), so a
+        # label naming only one of them was wrong in both places.
         self.useInSayAllCheckbox = wx.CheckBox(
-            themePanel, -1, _("Speak roles during say all")
+            themePanel, -1, _("Keep roles and theme sounds during say all")
         )
         # Translators: label for a checkbox to toggle whether the volume of this add-on should follow the synthesizer volume
         self.useSynthVolumeCheckbox = wx.CheckBox(
