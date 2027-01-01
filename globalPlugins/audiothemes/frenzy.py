@@ -1529,6 +1529,18 @@ _ROLE_SOUND_THROTTLE_S = 0.15
 _last_role_sound: Any = (None, None, None, 0.0)
 
 
+# The plugin that plays role sounds for control fields.  Registered by the
+# global plugin: the hook runs for every control field NVDA speaks, so it must
+# not scan the plugin list or compare module names on that path.
+_role_sound_plugin: Any = None
+
+
+def set_role_sound_plugin(plugin: Any) -> None:
+    """Register (or clear, with None) the plugin that plays role sounds."""
+    global _role_sound_plugin
+    _role_sound_plugin = plugin
+
+
 def _document_role_sounds(plugin: Any) -> bool:
     """Whether role sounds inside documents were switched on (off by default)."""
     try:
@@ -1593,14 +1605,20 @@ def _new_getControlFieldSpeech_inner(
 ) -> Any:
     if not isPhoneticPunctuationEnabled():
         try:
-            for plugin in globalPluginHandler.runningPlugins:
-                if plugin.__module__ == "globalPlugins.audiothemes":
-                    decision = _control_field_role_sound(attrs, fieldType, plugin)
-                    if decision is not None:
-                        plugin._unspoken_play_role(
-                            decision[0], attrs.get("states", set()), heading_level=decision[1]
-                        )
-                    break
+            plugin = _role_sound_plugin
+            if plugin is None:
+                # No registration yet (the plugin registers itself in its
+                # constructor): fall back to the plugin list once.
+                for candidate in globalPluginHandler.runningPlugins:
+                    if candidate.__module__ == "globalPlugins.audiothemes":
+                        plugin = candidate
+                        break
+            if plugin is not None:
+                decision = _control_field_role_sound(attrs, fieldType, plugin)
+                if decision is not None:
+                    plugin._unspoken_play_role(
+                        decision[0], attrs.get("states", set()), heading_level=decision[1]
+                    )
         except Exception:
             log.debug("AudioThemes: swallowed Exception in frenzy._new_getControlFieldSpeech_inner")
         return original_getControlFieldSpeech(attrs, ancestorAttrs, fieldType, formatConfig, extraDetail, reason)

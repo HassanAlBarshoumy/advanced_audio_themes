@@ -450,6 +450,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._audio_beacon_location: Any = None
         # Theme folder watch: when the active theme's folder was last read.
         self._last_theme_watch = 0.0
+        # Register with the control-field speech hook: it runs for every field
+        # NVDA speaks and must not scan the plugin list there.
+        with suppress(Exception):
+            frenzy.set_role_sound_plugin(self)
         self._audio_beacon_desktop: Any = None
         self._sonar_sweep_active = False
         self._last_focus_is_editable = False
@@ -901,6 +905,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def terminate(self) -> Any:
         self._terminated = True
+        with suppress(Exception):
+            frenzy.set_role_sound_plugin(None)
         with suppress(Exception):
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
                 AudioThemesSettingsPanel
