@@ -86,29 +86,36 @@ def _decode_any(
 ) -> tuple[array.array[float], int, int] | None:
 	"""Decode any audio file to (float_array, sample_rate, channels) or None."""
 	ext = os.path.splitext(path)[1].lower()
+	decoded = None
 	try:
 		if ext == ".wav":
 			from . import wav_decode
-			return wav_decode.decode_wav_to_float(path)
-		if ext == ".ogg":
+			decoded = wav_decode.decode_wav_to_float(path)
+		elif ext == ".ogg":
 			from . import ogg_vorbis
-			return ogg_vorbis.decode_ogg_to_float(path)
-		if ext == ".mp3":
+			decoded = ogg_vorbis.decode_ogg_to_float(path)
+		elif ext == ".mp3":
 			from . import mp3_decode
-			return mp3_decode.decode_mp3_to_float(path)
-		if ext == ".flac":
+			decoded = mp3_decode.decode_mp3_to_float(path)
+		elif ext == ".flac":
 			from . import flac_decode
-			return flac_decode.decode_flac_to_float(path)
+			decoded = flac_decode.decode_flac_to_float(path)
 	except Exception as e:
 		log.error(f"Native decode failed for {path}: {e}")
-		return None
-	if allow_ffmpeg:
+		decoded = None
+	# A file whose extension has a bundled decoder but whose contents it cannot
+	# read (an IMA ADPCM WAV, an Ogg Opus stream, a damaged file) must still
+	# reach FFmpeg when FFmpeg is enabled.  This used to return straight out of
+	# the branch above, so the fallback was unreachable for every native
+	# extension and a convertible file was reported as "decode failed".
+	if decoded is None and allow_ffmpeg:
 		try:
 			from . import ffmpeg_utils
-			return ffmpeg_utils.decode_with_ffmpeg(path)
+			decoded = ffmpeg_utils.decode_with_ffmpeg(path)
 		except Exception as e:
 			log.error(f"FFmpeg decode failed for {path}: {e}")
-	return None
+			decoded = None
+	return decoded
 
 
 def _normalize_channels(
@@ -117,20 +124,45 @@ def _normalize_channels(
 	"""Collapse multi-channel audio to mono (matches the addon's convention)."""
 	if channels <= 2:
 		return samples, channels
-	n = len(samples) // channels
-	mono = array.array('f', [0.0]) * n
-	for c in range(channels):
-		for i in range(n):
-			mono[i] += samples[i * channels + c]
-	inv = 1.0 / channels
-	return array.array('f', (s * inv for s in mono)), 1
+	from . import audio_filters
+	return audio_filters.fold_down_to_mono(samples, channels)
+
+
+def _pcm16_values(samples: Sequence[float]) -> list[int]:
+	"""Float samples to 16-bit codes: peak-limited, rounded, then clamped.
+
+	``int(s * 32767.0)`` truncated towards zero and used 32767 as the scale, so
+	every sample that came from a 16-bit source landed exactly one code low (a
+	WAV to FLAC null test read -90.3 dBFS where a lossless path must read -inf),
+	and a float sample above full scale reached libFLAC wider than the 16 bits
+	the stream declares: the decoded file then held samples up to +96 dBFS.
+	Scaling the whole buffer by one factor is the rule the playback path already
+	uses (unspoken._limit_peak): the waveform keeps its shape and nothing can
+	leave the 16-bit range.
+	"""
+	peak = 0.0
+	for sample in samples:
+		if sample < 0.0:
+			if -sample > peak:
+				peak = -sample
+		elif sample > peak:
+			peak = sample
+	scale = 1.0 if peak <= 1.0 else 1.0 / peak
+	return [max(-32768, min(32767, int(round(s * scale * 32768.0)))) for s in samples]
+
+
+def _remove_quietly(path: str) -> None:
+	try:
+		os.remove(path)
+	except Exception:
+		log.debug("AudioThemes: swallowed Exception in unspoken.audio_converter._remove_quietly")
 
 
 def _write_wav(
 	path: str, samples: array.array[float], sample_rate: int, channels: int
 ) -> None:
 	"""Write float samples as a 16-bit PCM WAV file."""
-	data = array.array('h', (max(-32768, min(32767, int(s * 32767.0))) for s in samples)).tobytes()
+	data = array.array('h', _pcm16_values(samples)).tobytes()
 	byte_rate = sample_rate * channels * 2
 	with open(path, "wb") as f:
 		f.write(b"RIFF")
@@ -169,7 +201,7 @@ def _encode_flac(
 			log.error(f"FLAC encoder init_file failed: status {ret}")
 			return False
 		n = len(samples) // channels
-		int_arr = array.array('i', (max(-2147483648, min(2147483647, int(s * 32767.0))) for s in samples))
+		int_arr = array.array('i', _pcm16_values(samples))
 		buf = (ctypes.c_int32 * len(int_arr)).from_buffer(int_arr)
 		ok = lib.FLAC__stream_encoder_process_interleaved(enc, buf, n)
 		fin = lib.FLAC__stream_encoder_finish(enc)
@@ -190,11 +222,21 @@ def _encode_flac(
 			log.debug("AudioThemes: swallowed Exception in unspoken.audio_converter._encode_flac")
 
 
-def _verify_file(path: str, fmt_ext: str = ".wav") -> bool:
-	"""Re-decode an output file natively to confirm it is valid and non-empty.
+def _verify_file(
+	path: str,
+	fmt_ext: str = ".wav",
+	expected_frames: int | None = None,
+	strict: bool = False,
+) -> bool:
+	"""Re-decode an output file natively to confirm it is valid.
 
 	The temp file carries a ".part" suffix (unknown extension), so the decoder
 	is selected from the target format rather than the file extension.
+
+	``strict`` is used for a file this module has just written: it also demands a
+	usable sample rate and channel count, every sample inside full scale (a FLAC
+	written from an over-full-scale float source used to decode to samples of
+	+96 dBFS and still pass), and the expected frame count.
 	"""
 	try:
 		if fmt_ext == ".flac":
@@ -203,7 +245,19 @@ def _verify_file(path: str, fmt_ext: str = ".wav") -> bool:
 		else:
 			from . import wav_decode
 			decoded = wav_decode.decode_wav_to_float(path)
-		return decoded is not None and len(decoded[0]) > 0
+		if decoded is None or len(decoded[0]) == 0:
+			return False
+		if not strict:
+			return True
+		samples, sample_rate, channels = decoded
+		if sample_rate <= 0 or channels < 1:
+			return False
+		for sample in samples:
+			if sample != sample or sample > 1.0 or sample < -1.0:
+				return False
+		if expected_frames is not None and len(samples) // channels != expected_frames:
+			return False
+		return True
 	except Exception:
 		return False
 
@@ -258,10 +312,16 @@ def convert_file(
 			_write_wav(tmp_path, samples, sample_rate, channels)
 		elif target_ext == ".flac":
 			if not _encode_flac(tmp_path, samples, sample_rate, channels, compression):
+				# Returning here used to leave the ".part" file behind: only the
+				# except branch below removed it.
+				_remove_quietly(tmp_path)
 				return (False, "FLAC encode failed")
 		else:
 			return (False, "unsupported target: %s" % target_ext)
-		if not _verify_file(tmp_path, target_ext):
+		if not _verify_file(
+			tmp_path, target_ext, expected_frames=len(samples) // channels, strict=True
+		):
+			_remove_quietly(tmp_path)
 			return (False, "output verification failed")
 		os.replace(tmp_path, target_path)
 	except Exception as e:
