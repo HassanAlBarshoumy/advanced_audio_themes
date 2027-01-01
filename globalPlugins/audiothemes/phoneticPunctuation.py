@@ -38,6 +38,18 @@ import languageHandler
 import shutil
 from typing import Any
 
+# This module installs the add-on's own catalogue: ``initTranslation`` puts the
+# translation function in ``builtins``, where every add-on that calls it later
+# replaces that one name for the whole process.  A module that only reads ``_``
+# gets whichever add-on installed it last, and its strings come out in English.
+import addonHandler
+
+try:
+	addonHandler.initTranslation()
+except AttributeError:
+	log.debug("AudioThemes: swallowed AttributeError in phoneticPunctuation.py")
+
+
 
 # audioRuleTypes and audioRule* constants are imported from .common via wildcard import above.
 # Do NOT redefine them here — common.py has the complete list including numericProsody, textSubstitution, and noop.

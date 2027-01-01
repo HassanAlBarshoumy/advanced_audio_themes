@@ -12,6 +12,19 @@ import controlTypes
 import api
 from typing import Any, Iterator
 
+# This module installs the add-on's own catalogue: ``initTranslation`` puts the
+# translation function in ``builtins``, where every add-on that calls it later
+# replaces that one name for the whole process.  A module that only reads ``_``
+# gets whichever add-on installed it last, and its strings come out in English.
+import addonHandler
+import logging
+
+try:
+	addonHandler.initTranslation()
+except AttributeError:
+	logging.getLogger(__name__).debug("AudioThemes: swallowed AttributeError in paragraph.py")
+
+
 class ScriptError(RuntimeError):
     pass
 

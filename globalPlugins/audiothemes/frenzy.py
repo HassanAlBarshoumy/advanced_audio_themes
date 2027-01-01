@@ -40,6 +40,18 @@ from array import array as _array  # noqa: E402
 from controlTypes import OutputReason
 from config.configFlags import ReportLineIndentation
 
+# This module installs the add-on's own catalogue: ``initTranslation`` puts the
+# translation function in ``builtins``, where every add-on that calls it later
+# replaces that one name for the whole process.  A module that only reads ``_``
+# gets whichever add-on installed it last, and its strings come out in English.
+import addonHandler
+
+try:
+	addonHandler.initTranslation()
+except AttributeError:
+	log.debug("AudioThemes: swallowed AttributeError in frenzy.py")
+
+
 
 try:
     _ctypes_mod: Any = __import__('_ctypes')
