@@ -1670,6 +1670,8 @@ class Runtime:
         self.message_boxes = []
         self.settings_dialog_calls = []
         self.windll_calls = []
+        self.addons = []
+        self.synth = None
         self.played_wave_files = []
         self.settings_categories = []
         self.queue = []
@@ -1893,7 +1895,6 @@ class Runtime:
             "StaticText",
             "StaticBox",
             "StaticLine",
-            "BoxSizer",
             "StaticBoxSizer",
             "GridSizer",
             "FlexGridSizer",
@@ -1913,6 +1914,25 @@ class Runtime:
         # the constants; a hand-written copy of them was wrong in four places
         # (ICON_INFORMATION, ICON_QUESTION, PD_APP_MODAL, CANCEL_DEFAULT), and
         # a test comparing against a wrong number proves nothing.
+        wx.Gauge = type("Gauge", (FakeWidget,), {
+            "SetValue": lambda self, value: setattr(self, "value", value),
+            "GetValue": lambda self: getattr(self, "value", 0),
+            "SetRange": lambda self, maximum: setattr(self, "range", maximum),
+            "Pulse": lambda self: setattr(self, "pulsed", getattr(self, "pulsed", 0) + 1),
+        })
+        wx.ListView = type("ListView", (FakeWidget,), {
+            "EnableCheckBoxes": lambda self, enable=True: setattr(self, "checkboxes", enable),
+            "InsertColumn": lambda self, *a, **k: None,
+            "InsertItem": lambda self, *a, **k: None,
+            "GetItemCount": lambda self: 0,
+            "SetItem": lambda self, *a, **k: None,
+        })
+        _ids = [5000]
+        def _new_id():
+            _ids[0] += 1
+            return _ids[0]
+        wx.NewId = _new_id
+        wx.YieldIfNeeded = lambda: None
         wx.GetActiveWindow = lambda: None
 
         # The events and keys the strict widgets compare against.
@@ -1944,6 +1964,8 @@ class Runtime:
 
         # -- tones ------------------------------------------------------------
         tones = module("tones")
+        # NVDA's tones.py: SAMPLE_RATE = 44100
+        tones.SAMPLE_RATE = 44100
         tones.beep = self._beep
 
         # -- api --------------------------------------------------------------
@@ -1966,6 +1988,9 @@ class Runtime:
         speech.speakSpelling = lambda text, *a, **k: runtime.spoken.append(text)
         speech.speakTextInfo = lambda info, *a, **k: runtime.spoken.append(info)
         speech.cancelSpeech = lambda *a, **k: None
+        speech.getCurrentLanguage = lambda: runtime.language
+        speech.speech = module("speech.speech")
+        speech.speech.getControlFieldSpeech = lambda *a, **k: []
         # NVDA's base pitch: Beeper derives every beep frequency from it.
         # 220, from NVDA's own speech/speech.py, not the 440 this harness used
         # to carry.
@@ -1973,6 +1998,14 @@ class Runtime:
         say_all = module("speech.sayAll")
         say_all.SayAllHandler = Stub("speech.sayAll.SayAllHandler")
         speech.sayAll = say_all
+
+        # -- speech.manager / synthDriverHandler --------------------------------
+        speech_manager = module("speech.manager")
+        speech_manager.pre_synthSpeak = FakeExtensionPoint("pre_synthSpeak")
+        speech.manager = speech_manager
+        synth_driver = module("synthDriverHandler")
+        synth_driver.synthChanged = FakeExtensionPoint("synthChanged")
+        synth_driver.getSynth = lambda: runtime.synth
 
         # -- keyboardHandler ----------------------------------------------------
         keyboard = module("keyboardHandler")
@@ -2006,7 +2039,7 @@ class Runtime:
             def __init__(self, parent=None):
                 FakeWidget.__init__(self, parent)
                 self.parent = parent
-                self.sizer = Stub("wx.BoxSizer")
+                self.sizer = wx.BoxSizer(wx.VERTICAL)
                 self.makeSettings(self.sizer)
 
             def makeSettings(self, settingsSizer):
@@ -2273,7 +2306,7 @@ class Runtime:
             return CodeAddon(str(support.ROOT), support.parse_manifest())
 
         addon_handler.getCodeAddon = _real_addon
-        addon_handler.getAvailableAddons = lambda: []
+        addon_handler.getAvailableAddons = lambda *a, **k: list(runtime.addons)
         def _fake_init_translation():
             """What NVDA does: install the catalogue in ``builtins``, return None.
 
@@ -2408,6 +2441,71 @@ class Runtime:
 
     def _set_callbacks(self, **kwargs):
         self.hook_calls.append(kwargs)
+
+
+class FakeExtensionPoint:
+    """An NVDA extension point: handlers register, unregister, and get notified.
+
+    A stand-in answered ``register`` with another stand-in, so a handler the
+    add-on registers was never stored and no test could fire it.
+    """
+
+    def __init__(self, name="extensionPoint"):
+        self.name = name
+        self.handlers = []
+
+    def register(self, handler):
+        self.handlers.append(handler)
+        return handler
+
+    def unregister(self, handler):
+        if handler in self.handlers:
+            self.handlers.remove(handler)
+        return None
+
+    def notify(self, **kwargs):
+        results = []
+        for handler in list(self.handlers):
+            results.append(handler(**kwargs))
+        return results
+
+
+class PitchCommand:
+    """NVDA's speech.commands.PitchCommand, with its real rules.
+
+    Either an offset or a multiplier, never both, and the comparison is on the
+    values: a test that asks "did the code ask for a higher pitch" reads these.
+    """
+
+    settingName = "pitch"
+
+    def __init__(self, offset=0, multiplier=1):
+        if offset != 0 and multiplier != 1:
+            raise ValueError("offset and multiplier both specified")
+        self._offset = offset
+        self._multiplier = multiplier
+        self.isDefault = offset == 0 and multiplier == 1
+
+    @property
+    def offset(self):
+        return self._offset
+
+    @property
+    def multiplier(self):
+        return self._multiplier
+
+    def __eq__(self, other):
+        return (
+            isinstance(other, PitchCommand)
+            and self._offset == other._offset
+            and self._multiplier == other._multiplier
+        )
+
+    def __hash__(self):
+        return hash((self._offset, self._multiplier))
+
+    def __repr__(self):
+        return "PitchCommand(offset=%r, multiplier=%r)" % (self._offset, self._multiplier)
 
 
 class FakeAction:

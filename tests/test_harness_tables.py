@@ -250,6 +250,67 @@ class TextPositionCase(unittest.TestCase):
             self.assertIsInstance(value, str)
 
 
+class RealApiCase(unittest.TestCase):
+    """The NVDA and wx APIs the add-on leans on are objects, not stand-ins."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.h = rt.harness(build_plugin=False)
+        cls.h.__enter__()
+        cls.runtime = cls.h.runtime
+        cls.speech = cls.runtime.modules["speech"][0]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.h.__exit__(None, None, None)
+
+    def test_a_speech_extension_point_keeps_and_fires_its_handlers(self):
+        point = self.speech.manager.pre_synthSpeak
+        seen = []
+        def handler(**kwargs):
+            seen.append(kwargs)
+        point.register(handler)
+        self.assertEqual([handler], point.handlers)
+        point.notify(what="text")
+        self.assertEqual([{"what": "text"}], seen)
+        point.unregister(handler)
+        self.assertEqual([], point.handlers)
+
+    def test_the_current_language_is_a_function(self):
+        self.runtime.language = "ar"
+        self.assertEqual("ar", self.speech.getCurrentLanguage())
+        self.runtime.language = "en"
+
+    def test_the_pitch_command_has_nvdas_rules(self):
+        command = rt.PitchCommand(multiplier=1.5)
+        self.assertEqual(1.5, command.multiplier)
+        self.assertFalse(command.isDefault)
+        self.assertEqual(rt.PitchCommand(offset=10), rt.PitchCommand(offset=10))
+        self.assertNotEqual(rt.PitchCommand(offset=10), rt.PitchCommand(offset=20))
+        with self.assertRaises(ValueError):
+            rt.PitchCommand(offset=10, multiplier=2)
+
+    def test_the_gauge_and_the_list_view_record_their_state(self):
+        wx = self.runtime.modules["wx"][0]
+        gauge = wx.Gauge(None, -1)
+        gauge.SetRange(100)
+        gauge.SetValue(42)
+        gauge.Pulse()
+        self.assertEqual(42, gauge.GetValue())
+        self.assertEqual(100, gauge.range)
+        self.assertEqual(1, gauge.pulsed)
+        view = wx.ListView(None, -1)
+        view.EnableCheckBoxes(True)
+        self.assertTrue(view.checkboxes)
+        self.assertEqual(0, view.GetItemCount())
+
+    def test_new_id_hands_out_different_ids(self):
+        wx = self.runtime.modules["wx"][0]
+        first = wx.NewId()
+        second = wx.NewId()
+        self.assertNotEqual(first, second)
+
+
 class RoleValueCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
