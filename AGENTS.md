@@ -1,3 +1,20 @@
+## قاعدة إلزامية: كل تعديل كود يبدأ من فهرس GitNexus
+## Mandatory rule: every code change starts from the GitNexus index
+
+هذا ليس تفضيلًا. أي وكيل أو إنسان يعدّل رمزًا يمر بهذه الخطوات بالترتيب:
+Every change to a symbol goes through these steps, in order:
+
+1. حدّث الفهرس: `bash scripts/gitnexus.sh index` (يستخدم الفهرس المنشور على tag `codemap-index`، ويفهرس محليًا لو مفيش نت).
+2. استعلم عن الرمز قبل أن تلمسه: `bash scripts/gitnexus-lookup.sh <symbol> --file <path>`.
+3. اقرأ الناتج: عدد المتأثرين، النداءات المباشرة، التدفقات، و`risk`. لو `HIGH` أو `CRITICAL` أو `UNKNOWN`، راجع النداءات بنفسك وأكّد بـ`grep -rn` قبل التعديل.
+4. سجّل سطر `record: ...` في وصف التغيير أو رسالة الكوميت.
+
+ممنوع تعديل أو حذف أو إعادة تسمية رمز قبل تشغيل الخطوة 2.
+ممنوع الاستنتاج من `impact` وحده أن رمزًا غير مستخدم: الفهرس يُسقط النداءات التي لا يعرف نوع مستقبِلها، والأداة تقول ذلك في `caveat`.
+لو الفهرس أو الأداة غير متاحة، قل ذلك صراحة في وصف التغيير قبل أن تعدّل، ولا تعدّل على أساس تخمين.
+
+Why this is a step and not advice: `handler.py` is 224 KB and `settings.py` 237 KB. `grep` finds the name; it does not find the flows that reach it. `impact` does, and the `record:` line is the proof it ran.
+
 # Non-negotiable user rules
 
 ## Rule 1 - Never build the add-on locally, now or in the future (permanent)
