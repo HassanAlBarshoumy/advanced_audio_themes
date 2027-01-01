@@ -19,13 +19,8 @@ def _normalize_channels(
         return float_samples, 1
     if channels == 2:
         return float_samples, 2
-    n = len(float_samples) // channels
-    mono = array('f', [0.0]) * n
-    for c in range(channels):
-        for i in range(n):
-            mono[i] += float_samples[i * channels + c]
-    inv = 1.0 / channels
-    return array('f', (s * inv for s in mono)), 1
+    from . import audio_filters
+    return audio_filters.fold_down_to_mono(float_samples, channels)
 
 
 def _decode_pcm_8(frames: bytes) -> array[float]:
@@ -117,6 +112,16 @@ def decode_wav_to_float(
     except Exception as e:
         log.error(f"Failed to read {path}: {e}")
         return None
+    return decode_wav_bytes_to_float(raw, path)
+
+
+def decode_wav_bytes_to_float(
+    raw: bytes, path: str | None = None
+) -> tuple[array[float], int, int] | None:
+    """Decode WAV bytes already in memory (used for the FFmpeg pipe).
+
+    Returns (float_array, sample_rate, channels) or None on failure.
+    """
     if len(raw) < 44 or raw[:4] != b'RIFF' or raw[8:12] != b'WAVE':
         return None
 
@@ -168,6 +173,9 @@ def decode_wav_to_float(
         else:
             return None
     elif fmt_tag == 2:  # MS ADPCM
+        if path is None:
+            # The in-memory entry point only ever sees FFmpeg's PCM output.
+            return None
         try:
             from . import ms_adpcm
             return ms_adpcm.decode_ms_adpcm_to_float(path)

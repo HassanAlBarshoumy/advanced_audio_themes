@@ -1,7 +1,37 @@
 # Audio filters for sound processing
 
 import math
+from array import array
 from collections.abc import Sequence
+
+# Fold-down weights for a mono mix of a multi-channel file: front left and
+# right 0.707, centre 1.0, LFE 0.5, surrounds 0.707, anything beyond that 0.5.
+# Every channel used to be averaged with the same weight, so content that lives
+# in a single channel of a 5.1 file (the centre, typically) lost 15.6 dB.
+_FOLD_DOWN_WEIGHTS = (0.7071, 0.7071, 1.0, 0.5, 0.7071, 0.7071)
+
+
+def fold_down_to_mono(samples, channels):
+    """Mix an interleaved multi-channel buffer down to one channel."""
+    if channels <= 1:
+        return samples, channels
+    frames = len(samples) // channels
+    if frames < 1:
+        return samples, channels
+    weights = [
+        _FOLD_DOWN_WEIGHTS[c] if c < len(_FOLD_DOWN_WEIGHTS) else 0.5
+        for c in range(channels)
+    ]
+    total = sum(weights)
+    if total <= 0:
+        return samples, channels
+    out = array('f', [0.0]) * frames
+    for c, weight in enumerate(weights):
+        gain = weight / total
+        offset = c
+        for i in range(frames):
+            out[i] += samples[offset + i * channels] * gain
+    return out, 1
 
 
 def apply_noise_gate(

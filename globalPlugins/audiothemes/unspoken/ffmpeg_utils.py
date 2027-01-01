@@ -7,8 +7,10 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable
+from typing import Any
 
 from logHandler import log
 
@@ -74,74 +76,145 @@ def get_ffmpeg_path() -> str | None:
         return candidate
     return None
 
+_DURATION_RE = re.compile(rb"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
+# Encoder padding and decoder flush can leave a file a few tens of milliseconds
+# off the length its container declares.  A difference larger than this is not
+# padding: the file is what it is, and guessing would risk cutting real audio.
+_DURATION_SLACK = 0.1
+
+
+def _declared_seconds(stderr: bytes) -> float | None:
+    """Read the container duration out of FFmpeg's own input description."""
+    match = _DURATION_RE.search(stderr or b"")
+    if not match:
+        return None
+    hours, minutes, seconds = match.groups()
+    try:
+        return int(hours) * 3600.0 + int(minutes) * 60.0 + float(seconds)
+    except ValueError:
+        return None
+
+
+def _fit_declared_duration(
+    samples: array.array[float], channels: int, rate: int, seconds: float | None
+) -> array.array[float]:
+    """Trim encoder padding or pad a short decode to the length the file declares.
+
+    AAC in MP4 keeps its encoder padding in the decoded stream (a 0.5 s file
+    came back 478 samples long), and FFmpeg's WMA decoder drops the last frame
+    (the same file came back 1570 samples short).  Neither is something the
+    add-on can invent or recreate, but the container says how long the sound is,
+    so the decoded buffer is matched to it: trailing samples are only removed
+    when they are silent, so a wrong duration can never cut audio.
+    """
+    if not seconds or seconds <= 0 or channels < 1 or rate <= 0 or not samples:
+        return samples
+    frames = len(samples) // channels
+    declared = int(round(seconds * rate))
+    slack = max(1, int(rate * _DURATION_SLACK))
+    if declared <= 0 or abs(frames - declared) > slack or frames == declared:
+        return samples
+    if frames > declared:
+        tail = samples[declared * channels:]
+        for sample in tail:
+            if sample > 1e-4 or sample < -1e-4:
+                return samples
+        return samples[: declared * channels]
+    missing = (declared - frames) * channels
+    return samples + array.array("f", [0.0]) * missing
+
+
 def decode_with_ffmpeg(path: str) -> tuple[array.array[float], int, int] | None:
     """Decode any audio file to float32 PCM using FFmpeg only.
-    Runs FFmpeg via Popen with a polling loop that yields to wx events,
-    preventing main-thread freeze. Timeout is 5 seconds.
-    Returns (float_array, sample_rate, channels) or None on failure.
+
+    FFmpeg writes a WAV stream to a pipe, so nothing reaches the disk: the old
+    code decoded into a temp file under %TEMP% and read it back.  The source
+    keeps its own sample rate and full float precision, where the old command
+    forced 44100 Hz and 16 bits on every file.
+
+    ``communicate()`` runs on a helper thread so both pipes are drained while
+    the polling loop below yields to wx; a pipe nobody drains would block
+    FFmpeg once its buffer filled.  Returns (float_array, sample_rate,
+    channels) or None on failure.
     """
     ffmpeg = get_ffmpeg_path()
     if not ffmpeg:
         return None
-    out_path = None
+    timeout = 5
+    proc = None
     try:
-        # Decode to a temp file instead of a pipe: the polling loop below never
-        # drains stdout, so a pipe would fill up and deadlock ffmpeg for any
-        # real audio file (the pipe buffer fills in a few KB).
-        fd, out_path = tempfile.mkstemp(suffix=".wav")
-        os.close(fd)
-        cmd = [ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+        # "info" is what makes FFmpeg print the input's Duration, which is the
+        # only statement of the sound's real length available without ffprobe.
+        cmd = [ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "info",
                "-i", path,
-               "-f", "wav", "-acodec", "pcm_s16le",
-               "-ar", "44100", out_path]
-        with open(out_path, "wb") as out_f:
-            proc = subprocess.Popen(
-                cmd,
-                stdout=out_f,
-                stderr=subprocess.PIPE,
-                stdin=subprocess.DEVNULL,
-            )
-            start = time.time()
-            timeout = 5
-            while time.time() - start < timeout:
-                if proc.poll() is not None:
-                    break
-                time.sleep(0.05)
-                try:
-                    import wx
-                    wx.YieldIfNeeded()
-                except Exception:
-                    log.debug("AudioThemes: swallowed Exception in unspoken.ffmpeg_utils.decode_with_ffmpeg")
-            else:
-                proc.kill()
-                proc.wait()
-                log.error(f"FFmpeg decode timed out (>={timeout}s) for {path}")
-                return None
-            stderr = proc.communicate()[1]
-            if proc.returncode != 0:
-                err_text = stderr.decode('utf-8', errors='replace')[:200] if stderr else "unknown error"
-                log.error(f"FFmpeg decode failed for {path}: {err_text}")
-                return None
-        if not os.path.getsize(out_path):
+               "-f", "wav", "-acodec", "pcm_f32le", "-"]
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
+        )
+        result: dict[str, Any] = {}
+
+        def _drain() -> None:
+            try:
+                result["out"], result["err"] = proc.communicate()
+            except Exception as exc:
+                result["error"] = str(exc)
+
+        reader = threading.Thread(
+            target=_drain, name="AudioThemes ffmpeg decode", daemon=True
+        )
+        reader.start()
+        start = time.time()
+        while time.time() - start < timeout:
+            if proc.poll() is not None:
+                break
+            time.sleep(0.02)
+            try:
+                import wx
+                wx.YieldIfNeeded()
+            except Exception:
+                log.debug("AudioThemes: swallowed Exception in unspoken.ffmpeg_utils.decode_with_ffmpeg")
+        else:
+            proc.kill()
+            proc.wait()
+            reader.join(1.0)
+            log.error(f"FFmpeg decode timed out (>={timeout}s) for {path}")
             return None
-        import wave
-        with wave.open(out_path, "rb") as wf:
-            frames = wf.readframes(wf.getnframes())
-            sample_rate = wf.getframerate()
-            channels = wf.getnchannels()
-            arr = array.array('h')
-            arr.frombytes(frames)
-            float_samples = array.array('f', [s / 32768.0 for s in arr])
-            return (float_samples, sample_rate, channels)
+        reader.join(timeout)
+        stderr = result.get("err") or b""
+        if proc.returncode != 0:
+            # The tail, not the head: at info level the banner comes first and
+            # the actual error is last.
+            err_text = stderr.decode("utf-8", errors="replace")[-300:] if stderr else "unknown error"
+            log.error(f"FFmpeg decode failed for {path}: {err_text}")
+            return None
+        raw = result.get("out") or b""
+        if not raw:
+            return None
+        from . import wav_decode
+        decoded = wav_decode.decode_wav_bytes_to_float(raw)
+        if decoded is None:
+            return None
+        samples, rate, channels = decoded
+        return (
+            _fit_declared_duration(samples, channels, rate, _declared_seconds(stderr)),
+            rate,
+            channels,
+        )
     except Exception as e:
         log.error(f"FFmpeg decode error for {path}: {e}")
         return None
     finally:
-        try:
-            if out_path and os.path.exists(out_path):
-                os.remove(out_path)
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in unspoken.ffmpeg_utils.decode_with_ffmpeg")
+        if proc is not None:
+            for stream in (proc.stdout, proc.stderr):
+                try:
+                    if stream is not None:
+                        stream.close()
+                except Exception:
+                    log.debug("AudioThemes: swallowed Exception in unspoken.ffmpeg_utils.decode_with_ffmpeg")
+
 
 def download_ffmpeg(
     progress_callback: Callable[[int, str], None] | None = None,

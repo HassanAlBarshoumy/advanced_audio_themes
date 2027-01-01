@@ -21,6 +21,16 @@ import tones
 from .utils import *
 from logHandler import log
 
+def _pcm16(sample: float) -> int:
+    """One float sample to a 16-bit code: rounded against the full scale.
+
+    ``int(sample * 32767)`` truncated towards zero, so every sample that came
+    from a 16-bit file landed one code low.  The playback engine uses the same
+    rule (unspoken._pcm16).
+    """
+    return max(-32768, min(32767, int(round(sample * 32768.0))))
+
+
 def _get_synchronous_player() -> Any:
     return nvwave.WavePlayer(channels=2, samplesPerSec=int(tones.SAMPLE_RATE), bitsPerSample=16, outputDevice=_get_output_device(), wantDucking=True, purpose=nvwave.AudioPurpose.SOUNDS)
 
@@ -382,10 +392,10 @@ class PpWaveFileCommand(PpSynchronousCommand):
         if decoded is not None:
             float_samples, sample_rate, channels = decoded
             import array as _array
-            int_arr = _array.array('h', (max(-32768, min(32767, int(s * 32767))) for s in float_samples))
+            int_arr = _array.array('h', (_pcm16(s) for s in float_samples))
             if self.volume != 100:
                 vol_mult = self.volume / 100.0
-                int_arr = _array.array('h', (max(-32768, min(32767, int(x * vol_mult))) for x in int_arr))
+                int_arr = _array.array('h', (max(-32768, min(32767, int(round(x * vol_mult)))) for x in int_arr))
             if self.startAdjustment > 0:
                 pos = self.startAdjustment * sample_rate // 1000
                 pos *= channels
