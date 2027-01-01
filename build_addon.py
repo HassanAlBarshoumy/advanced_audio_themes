@@ -14,6 +14,8 @@ Usage (GitHub Actions only):
     python build_addon.py
 """
 
+from __future__ import annotations
+
 import os
 import re
 import sys
@@ -42,7 +44,7 @@ class LocalBuildRefused(Exception):
 	"""Raised when the packager is invoked outside GitHub Actions."""
 
 
-def enforce_ci_only_build():
+def enforce_ci_only_build() -> None:
 	"""Abort unless running inside a GitHub Actions workflow job.
 
 	There is deliberately no local override: the user wants every build of
@@ -77,6 +79,7 @@ EXCLUDE_DIRS = {
 	"dist",
 	"htmlcov",
 	"node_modules",
+	"packs-src",
 	"scripts",
 	"tests",
 }
@@ -135,7 +138,7 @@ class BuildError(Exception):
 	"""Raised when the package cannot be produced for a clear reason."""
 
 
-def parse_manifest(path=MANIFEST_PATH):
+def parse_manifest(path: str = MANIFEST_PATH) -> dict[str, str]:
 	"""Return the top-level ``key = value`` pairs of an NVDA manifest.ini.
 
 	Multi line values (the triple quoted ``description``) are removed first so
@@ -144,7 +147,7 @@ def parse_manifest(path=MANIFEST_PATH):
 	with open(path, "rb") as manifest_file:
 		text = manifest_file.read().decode("utf-8-sig")
 	text = re.sub(r'""".*?"""', '""', text, flags=re.S)
-	values = {}
+	values: dict[str, str] = {}
 	for line in text.splitlines():
 		match = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$", line)
 		if not match:
@@ -156,7 +159,7 @@ def parse_manifest(path=MANIFEST_PATH):
 	return values
 
 
-def addon_name_and_version():
+def addon_name_and_version() -> tuple[str, str]:
 	"""Return ``(name, version)`` after validating the mandatory manifest keys."""
 	values = parse_manifest()
 	missing = [key for key in REQUIRED_MANIFEST_KEYS if not values.get(key)]
@@ -165,7 +168,7 @@ def addon_name_and_version():
 	return values["name"], values["version"]
 
 
-def should_exclude(relative_path):
+def should_exclude(relative_path: str) -> bool:
 	"""Tell whether a path inside the add-on directory must stay out of the package."""
 	normalised_path = relative_path.replace("\\", "/")
 	for excluded_path in EXCLUDE_PATHS:
@@ -181,7 +184,7 @@ def should_exclude(relative_path):
 	return file_name.endswith(EXCLUDE_SUFFIXES)
 
 
-def write_github_outputs(**outputs):
+def write_github_outputs(**outputs: str) -> None:
 	"""Publish step outputs when running on GitHub Actions (no-op elsewhere)."""
 	output_file = os.environ.get("GITHUB_OUTPUT")
 	if not output_file:
@@ -191,7 +194,7 @@ def write_github_outputs(**outputs):
 			handle.write("%s=%s\n" % (key, value))
 
 
-def build():
+def build() -> str:
 	"""Create ``<name>-<version>.nvda-addon`` next to this script."""
 	enforce_ci_only_build()
 	name, version = addon_name_and_version()
@@ -229,7 +232,7 @@ def build():
 	return output_path
 
 
-def main():
+def main() -> int:
 	try:
 		build()
 	except LocalBuildRefused as refusal:

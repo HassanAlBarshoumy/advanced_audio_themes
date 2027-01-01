@@ -1,0 +1,83 @@
+# Measure the package. Build only: this workflow produces the .nvda-addon and
+# uploads it as a run artifact, and never touches a release or a tag.
+#
+# It exists to answer one question with a number: how big is the package right
+# now. That question comes before any publishing decision, and again after any
+# change to the bundled assets.
+#
+#   Actions -> Measure the package -> Run workflow   (any branch)
+#
+# Like the other workflows here, nothing runs automatically.
+name: Measure the package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Build and measure .nvda-addon
+    # Pinned: the ubuntu-latest label migrates to Ubuntu 26 after 2026-10-19.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13 (the interpreter NVDA 2026.x ships)
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Verify that manifest.ini and buildVars.py agree
+        run: python scripts/addon_version.py check
+
+      - name: Syntax-check every Python source
+        run: python -m compileall -q installTasks.py build_addon.py scripts globalPlugins
+
+      - name: Run the repository test suite
+        run: python -m unittest discover -s tests
+
+      - name: Lint for real errors (undefined names, syntax, __all__)
+        run: |
+          python -m pip install --quiet ruff
+          ruff check .
+
+      - name: Build the package
+        id: build
+        run: python build_addon.py
+
+      - name: Report the size
+        run: |
+          set -euo pipefail
+          FILE="${{ steps.build.outputs.filename }}"
+          BYTES=$(stat -c %s "$FILE")
+          echo "package: $FILE" >> "$GITHUB_STEP_SUMMARY"
+          echo "bytes: $BYTES" >> "$GITHUB_STEP_SUMMARY"
+          echo "MiB: $(awk -v b="$BYTES" 'BEGIN { printf "%.2f", b / 1048576 }')" >> "$GITHUB_STEP_SUMMARY"
+          echo "sha256: $(sha256sum "$FILE" | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Measured $FILE: $BYTES bytes"
+          # The biggest members, so a size change points at its cause.
+          python - "$FILE" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              rows = sorted(z.infolist(), key=lambda i: i.file_size, reverse=True)[:15]
+          print("| member | bytes |")
+          print("| --- | --- |")
+          for info in rows:
+              print(f"| {info.filename} | {info.file_size} |")
+          PY
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: measured-addon
+          path: |
+            ${{ steps.build.outputs.filename }}
+            ${{ steps.build.outputs.filename }}.sha256
+          if-no-files-found: error

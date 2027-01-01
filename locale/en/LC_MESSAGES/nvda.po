@@ -13,826 +13,896 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid " - Copy"
-msgstr ""
+msgstr " - Copy"
 
 msgid "&About"
-msgstr ""
+msgstr "&About"
 
 msgid "&Add"
-msgstr ""
+msgstr "&Add"
 
 msgid "&Add Profile"
-msgstr ""
+msgstr "&Add Profile"
 
 msgid "&Add..."
-msgstr ""
+msgstr "&Add..."
 
 msgid "&Attributes (space separated list):"
-msgstr ""
+msgstr "&Attributes (space separated list):"
 
 msgid "&Audio Themes Studio"
-msgstr ""
+msgstr "&Audio Themes Studio"
 
 msgid "&Beep"
-msgstr ""
+msgstr "&Beep"
 
 msgid "&Bookmark"
-msgstr ""
+msgstr "&Bookmark"
 
 msgid "&Bookmarks"
-msgstr ""
+msgstr "&Bookmarks"
 
 msgid "&Browse"
-msgstr ""
+msgstr "&Browse"
 
 msgid "&Browse..."
-msgstr ""
+msgstr "&Browse..."
 
 msgid "&Built in wave"
-msgstr ""
+msgstr "&Built in wave"
 
 msgid "&Category:"
-msgstr ""
+msgstr "&Category:"
 
 msgid "&Change..."
-msgstr ""
+msgstr "&Change..."
 
 msgid "&Close"
-msgstr ""
+msgstr "&Close"
 
 msgid "&Comment"
-msgstr ""
+msgstr "&Comment"
 
 msgid "&Display name (optional)"
-msgstr ""
+msgstr "&Display name (optional)"
 
 msgid "&Download & Install"
-msgstr ""
+msgstr "&Download & Install"
 
 msgid "&Edit"
-msgstr ""
+msgstr "&Edit"
 
 msgid "&Edit site"
-msgstr ""
+msgstr "&Edit site"
 
 msgid "&Focus mode"
-msgstr ""
+msgstr "&Focus mode"
 
 msgid "&Import website from file"
-msgstr ""
+msgstr "&Import website from file"
 
 msgid "&Keep original"
-msgstr ""
+msgstr "&Keep original"
 
 msgid "&Live Preview"
-msgstr ""
+msgstr "&Live Preview"
 
 msgid "&Live region mode"
-msgstr ""
+msgstr "&Live region mode"
 
 msgid "&Match type"
-msgstr ""
+msgstr "&Match type"
 
 msgid "&Pattern"
-msgstr ""
+msgstr "&Pattern"
 
 msgid "&Preview"
-msgstr ""
+msgstr "&Preview"
 
 msgid "&Prosody"
-msgstr ""
+msgstr "&Prosody"
 
 msgid "&Prosody name:"
-msgstr ""
+msgstr "&Prosody name:"
 
 msgid "&Record from Microphone"
-msgstr ""
+msgstr "&Record from Microphone"
 
 msgid "&Refresh"
-msgstr ""
+msgstr "&Refresh"
 
 msgid "&Remove"
-msgstr ""
+msgstr "&Remove"
 
 msgid "&Remove Profile"
-msgstr ""
+msgstr "&Remove Profile"
 
 msgid "&Remove bookmark"
-msgstr ""
+msgstr "&Remove bookmark"
 
 msgid "&Remove site"
-msgstr ""
+msgstr "&Remove site"
 
 msgid "&Replacement pattern"
-msgstr ""
+msgstr "&Replacement pattern"
 
 msgid "&Rules"
-msgstr ""
+msgstr "&Rules"
 
 msgid "&Save"
-msgstr ""
+msgstr "&Save"
 
 msgid "&Search rules:"
-msgstr ""
+msgstr "&Search rules:"
 
 msgid "&Site this bookmark belongs to:"
-msgstr ""
+msgstr "&Site this bookmark belongs to:"
 
 msgid "&Sites"
-msgstr ""
+msgstr "&Sites"
 
 msgid "&Sort"
-msgstr ""
+msgstr "&Sort"
 
 msgid "&Stop Recording"
-msgstr ""
+msgstr "&Stop Recording"
 
 msgid "&Test, press twice for repeated sound"
-msgstr ""
+msgstr "&Test, press twice for repeated sound"
 
 msgid "&Text"
-msgstr ""
+msgstr "&Text"
 
 msgid "&Tone"
-msgstr ""
+msgstr "&Tone"
 
 msgid "&Type"
-msgstr ""
+msgstr "&Type"
 
 msgid "&URL"
-msgstr ""
+msgstr "&URL"
 
 msgid "&Version (optional for exported bookmarks)"
-msgstr ""
+msgstr "&Version (optional for exported bookmarks)"
 
 msgid "&Wave file"
-msgstr ""
+msgstr "&Wave file"
 
 msgid "&Wave:"
-msgstr ""
+msgstr "&Wave:"
 
 msgid "&Website"
-msgstr ""
+msgstr "&Website"
 
 msgid "&Website name"
-msgstr ""
+msgstr "&Website name"
 
 msgid "&Websites"
-msgstr ""
+msgstr "&Websites"
 
 msgid "3D Spatial (Stereo)"
-msgstr ""
+msgstr "3D Spatial (Stereo)"
 
 msgid "A pattern is required."
-msgstr ""
+msgstr "A pattern is required."
 
 msgid "About Audio Theme"
-msgstr ""
+msgstr "About Audio Theme"
 
 msgid "Add &New..."
-msgstr ""
+msgstr "Add &New..."
 
 msgid "Add &audio rule"
-msgstr ""
+msgstr "Add &audio rule"
 
 msgid "Add App Profile"
-msgstr ""
+msgstr "Add App Profile"
 
 msgid "Add Sound"
-msgstr ""
+msgstr "Add Sound"
 
 msgid "Add audio rule"
-msgstr ""
+msgstr "Add audio rule"
 
 msgid "Added '{item} to matched attributes edit box.'"
-msgstr ""
+msgstr "Added '{item} to matched attributes edit box.'"
 
 msgid "Adjusts BrowserNav rotor"
-msgstr ""
+msgstr "Adjusts BrowserNav rotor"
 
 msgid "Advanced Audio Themes"
-msgstr ""
+msgstr "Advanced Audio Themes"
 
 msgid "Advanced Browser Navigation (BrowserNav)"
-msgstr ""
+msgstr "Advanced Browser Navigation (BrowserNav)"
 
 msgid "All Supported Audio Formats"
-msgstr ""
+msgstr "All Supported Audio Formats"
 
 msgid "All of the fields are required. Exiting..."
-msgstr ""
+msgstr "All of the fields are required. Exiting..."
 
 msgid "All rules disabled"
-msgstr ""
+msgstr "All rules disabled"
 
 msgid "All rules enabled"
-msgstr ""
+msgstr "All rules enabled"
 
 msgid "Always"
-msgstr ""
+msgstr "Always"
 
 msgid ""
 "Another website with this name already exists. Please choose a different "
 "name."
 msgstr ""
+"Another website with this name already exists. Please choose a different "
+"name."
 
 msgid "App Profiles"
-msgstr ""
+msgstr "App Profiles"
 
 msgid "Application (e.g. chrome.exe)"
-msgstr ""
+msgstr "Application (e.g. chrome.exe)"
 
 msgid "Application executable name (e.g. notepad.exe):"
-msgstr ""
+msgstr "Application executable name (e.g. notepad.exe):"
 
 msgid "Audio Ducking (lower volume when NVDA speaks)"
-msgstr ""
+msgstr "Audio Ducking (lower volume when NVDA speaks)"
 
 msgid "Audio Engine"
-msgstr ""
+msgstr "Audio Engine"
 
 msgid "Audio Output Mode:"
-msgstr ""
+msgstr "Audio Output Mode:"
 
 msgid "Audio Sonar"
-msgstr ""
+msgstr "Audio Sonar"
 
 msgid ""
 "Audio Sonar: Sweeps the active window to create an audio map of its "
 "elements."
 msgstr ""
+"Audio Sonar: Sweeps the active window to create an audio map of its "
+"elements."
 
 msgid "Audio Theme"
-msgstr ""
+msgstr "Audio Theme"
 
 msgid "Audio Theme Package (*.atp)|*.atp"
-msgstr ""
+msgstr "Audio Theme Package (*.atp)|*.atp"
 
 msgid "Audio Theme Packages"
-msgstr ""
+msgstr "Audio Theme Packages"
 
 msgid "Audio Theme:"
-msgstr ""
+msgstr "Audio Theme:"
 
 msgid "Audio Themes Commands"
-msgstr ""
+msgstr "Audio Themes Commands"
 
 msgid "Audio Themes Configuration (*.atcfg)|*.atcfg"
-msgstr ""
+msgstr "Audio Themes Configuration (*.atcfg)|*.atcfg"
 
 msgid "Audio Themes NG"
-msgstr ""
+msgstr "Audio Themes NG"
 
 msgid "Audio Themes Studio"
-msgstr ""
+msgstr "Audio Themes Studio"
 
 msgid "Audio Themes: Earcons & Speech Rules"
-msgstr ""
+msgstr "Audio Themes: Earcons & Speech Rules"
 
 msgid "Audio beacon dropped at current location"
-msgstr ""
+msgstr "Audio beacon dropped at current location"
 
 msgid "Audio beacon removed"
-msgstr ""
+msgstr "Audio beacon removed"
+
+msgid "Audio beacon shortcut"
+msgstr "Audio beacon shortcut"
+
+msgid "Audio beacon shortcut:"
+msgstr "Audio beacon shortcut:"
 
 msgid "Audio preview failed."
-msgstr ""
+msgstr "Audio preview failed."
+
+msgid "Audio quality"
+msgstr "Audio quality"
+
+msgid "Audio quality:"
+msgstr "Audio quality:"
 
 msgid "Audio rule Error"
-msgstr ""
+msgstr "Audio rule Error"
 
 msgid ""
 "Audio theme successfully installed. You can now select it from the themes "
 "menu."
 msgstr ""
+"Audio theme successfully installed. You can now select it from the themes "
+"menu."
+
+msgid "Audio theme {name}: {count} roles have no sound ({roles})."
+msgstr "Audio theme {name}: {count} roles have no sound ({roles})."
+
+msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
+msgstr "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
+
+msgid ""
+"Audio theme {name}: {count} sound files use a format this build cannot play "
+"({files}). Enable FFmpeg in the Audio Themes settings or convert them."
+msgstr ""
+"Audio theme {name}: {count} sound files use a format this build cannot play "
+"({files}). Enable FFmpeg in the Audio Themes settings or convert them."
 
 msgid "Audio theme: {theme}"
-msgstr ""
+msgstr "Audio theme: {theme}"
 
 msgid "Audio themes"
-msgstr ""
+msgstr "Audio themes"
 
 msgid ""
 "Audio themes command layer. Press this then a command key (e.g. h for help)."
 msgstr ""
+"Audio themes command layer. Press this then a command key (e.g. h for help)."
 
 msgid "Audio themes disabled"
-msgstr ""
+msgstr "Audio themes disabled"
 
 msgid "Audio themes enabled"
-msgstr ""
+msgstr "Audio themes enabled"
 
 msgid "Audio themes volume"
-msgstr ""
+msgstr "Audio themes volume"
 
 msgid "Audio themes volume:"
-msgstr ""
+msgstr "Audio themes volume:"
 
 msgid ""
 "AutoClick  according to BrowserNav AutoClick bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr ""
+"AutoClick  according to BrowserNav AutoClick bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
 
 msgid ""
 "AutoClick  according to BrowserNav AutoClick2 bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr ""
+"AutoClick  according to BrowserNav AutoClick2 bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
 
 msgid ""
 "AutoClick  according to BrowserNav AutoClick3 bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr ""
+"AutoClick  according to BrowserNav AutoClick3 bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
 
 msgid "AutoSpeak disabled"
-msgstr ""
+msgstr "AutoSpeak disabled"
 
 msgid "AutoSpeak mode"
-msgstr ""
+msgstr "AutoSpeak mode"
 
 msgid "Automatically detect and speak changes to this bookmark"
-msgstr ""
+msgstr "Automatically detect and speak changes to this bookmark"
 
 msgid "Available BrowserNav websites"
-msgstr ""
+msgstr "Available BrowserNav websites"
 
 msgid ""
 "Available attributes in current paragraph (press space to add to current "
 "bookmark):"
 msgstr ""
+"Available attributes in current paragraph (press space to add to current "
+"bookmark):"
 
 msgid "Beep on every focus event"
-msgstr ""
+msgstr "Beep on every focus event"
 
 msgid "Beep on every successful autoClick"
-msgstr ""
+msgstr "Beep on every successful autoClick"
 
 msgid "Beep on every update from live region"
-msgstr ""
+msgstr "Beep on every update from live region"
 
 msgid "Beeping sound volume:"
-msgstr ""
+msgstr "Beeping sound volume:"
 
 msgid "Beeping volume (Beeping)"
-msgstr ""
+msgstr "Beeping volume (Beeping)"
 
 msgid "Blacklist applications for sentence navigation (comma separated):"
-msgstr ""
+msgstr "Blacklist applications for sentence navigation (comma separated):"
 
 msgid "Blank announcement"
-msgstr ""
+msgstr "Blank announcement"
 
 msgid "Bold"
-msgstr ""
+msgstr "Bold"
 
 msgid "Bookmark Entry Error"
-msgstr ""
+msgstr "Bookmark Entry Error"
 
 msgid "Bookmark Entry error"
-msgstr ""
+msgstr "Bookmark Entry error"
 
 msgid "Bookmark Entry warning"
-msgstr ""
+msgstr "Bookmark Entry warning"
 
 msgid "Bookmark Error"
-msgstr ""
+msgstr "Bookmark Error"
 
 msgid "Bookmark enabled"
-msgstr ""
+msgstr "Bookmark enabled"
 
 msgid "Bookmark entry error"
-msgstr ""
+msgstr "Bookmark entry error"
 
 msgid "Bookmark points to non-focusable NVDA object, cannot click it."
-msgstr ""
+msgstr "Bookmark points to non-focusable NVDA object, cannot click it."
 
 msgid "Bookmark store communication error"
-msgstr ""
+msgstr "Bookmark store communication error"
 
 msgid ""
 "Bookmarks that span across paragraphs is not supported by BrowserNav. Please"
 " clear the selection or select something within a single paragraph."
 msgstr ""
+"Bookmarks that span across paragraphs is not supported by BrowserNav. Please"
+" clear the selection or select something within a single paragraph."
 
 msgid ""
 "Both hierarchical and numeric script bookmarks are configured for this "
 "website. This is not supported; please disable either hierarchical or "
 "numeric script bookmarks."
 msgstr ""
+"Both hierarchical and numeric script bookmarks are configured for this "
+"website. This is not supported; please disable either hierarchical or "
+"numeric script bookmarks."
 
 msgid ""
 "Browser state has changed. Different element on the page is now focused."
 msgstr ""
+"Browser state has changed. Different element on the page is now focused."
 
 msgid ""
 "Browser state has changed. Focused element is not an edit box. Role: %d."
 msgstr ""
+"Browser state has changed. Focused element is not an edit box. Role: %d."
 
 msgid "BrowserNav"
-msgstr ""
+msgstr "BrowserNav"
 
 msgid "BrowserNav QuickSearch websites and bookmarks"
-msgstr ""
+msgstr "BrowserNav QuickSearch websites and bookmarks"
 
 msgid "BrowserNav Settings"
-msgstr ""
+msgstr "BrowserNav Settings"
 
 msgid ""
 "BrowserNav error: inconsistent indents in the document. Recomputing indents,"
 " please try again."
 msgstr ""
+"BrowserNav error: inconsistent indents in the document. Recomputing indents,"
+" please try again."
 
 msgid "BrowserNav navigates by "
-msgstr ""
+msgstr "BrowserNav navigates by "
 
 msgid "BrowserNav temporary action configured only for this website."
-msgstr ""
+msgstr "BrowserNav temporary action configured only for this website."
 
 msgid ""
 "BrowserNav warning: Two or more sites matching this URL are configured to "
 "perform autoClick on load. This is not supported."
 msgstr ""
+"BrowserNav warning: Two or more sites matching this URL are configured to "
+"perform autoClick on load. This is not supported."
 
 msgid "BrowserNav website import conflict"
-msgstr ""
+msgstr "BrowserNav website import conflict"
 
 msgid "C&hime:"
-msgstr ""
+msgstr "C&hime:"
 
 msgid "Cancel"
-msgstr ""
+msgstr "Cancel"
 
 msgid "Cannot combine tilde with digits for numeric script!"
-msgstr ""
+msgstr "Cannot combine tilde with digits for numeric script!"
 
 msgid ""
 "Cannot copy text out of edit box. Please make sure edit box is not empty and"
 " not read-only!"
 msgstr ""
+"Cannot copy text out of edit box. Please make sure edit box is not empty and"
+" not read-only!"
 
 msgid "Cannot edit in this window."
-msgstr ""
+msgstr "Cannot edit in this window."
 
 msgid "Cannot go back any more"
-msgstr ""
+msgstr "Cannot go back any more"
 
 msgid "Capital letters (no spaces):"
-msgstr ""
+msgstr "Capital letters (no spaces):"
 
 msgid "Category"
-msgstr ""
+msgstr "Category"
 
 msgid "Centered (Mono)"
-msgstr ""
+msgstr "Centered (Mono)"
 
 msgid "Character"
-msgstr ""
+msgstr "Character"
 
 msgid "Characters"
-msgstr ""
+msgstr "Characters"
 
 msgid "Chime &category:"
-msgstr ""
+msgstr "Chime &category:"
 
 msgid "Choose an audio file"
-msgstr ""
+msgstr "Choose an audio file"
 
 msgid "Choose an audio theme package"
-msgstr ""
+msgstr "Choose an audio theme package"
 
 msgid "Clicked {n} objects."
-msgstr ""
+msgstr "Clicked {n} objects."
 
 msgid ""
 "Comprehensive export completed successfully!\n"
 "Includes: settings, rules, themes, typing sounds, and earcon sounds."
 msgstr ""
+"Comprehensive export completed successfully!\n"
+"Includes: settings, rules, themes, typing sounds, and earcon sounds."
 
 msgid "Comprehensive import completed successfully!"
-msgstr ""
+msgstr "Comprehensive import completed successfully!"
 
 msgid "Concise state reporting"
-msgstr ""
+msgstr "Concise state reporting"
 
 msgid ""
 "Configure specific audio themes to automatically activate when certain "
 "applications are focused."
 msgstr ""
+"Configure specific audio themes to automatically activate when certain "
+"applications are focused."
 
 msgid "Confirm Quit"
-msgstr ""
+msgstr "Confirm Quit"
 
 msgid "Connecting to store..."
-msgstr ""
+msgstr "Connecting to store..."
+
+msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
+msgstr "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
 
 msgid "Copied to clipboard: {}"
-msgstr ""
+msgstr "Copied to clipboard: {}"
 
 msgid "Copy the last text from semi-accessible edit box to clipboard."
-msgstr ""
+msgstr "Copy the last text from semi-accessible edit box to clipboard."
 
 msgid "Could not copy file {src} to directory {dst}."
-msgstr ""
+msgstr "Could not copy file {src} to directory {dst}."
 
 msgid "Could not load website from {}: {}"
-msgstr ""
+msgstr "Could not load website from {}: {}"
 
 msgid "Could not save website to {}: {}"
-msgstr ""
+msgstr "Could not save website to {}: {}"
 
 msgid "Crackling sound volume (during navigation):"
-msgstr ""
+msgstr "Crackling sound volume (during navigation):"
 
 msgid "Crackling volume"
-msgstr ""
+msgstr "Crackling volume"
 
 msgid "Create &New Audio Theme"
-msgstr ""
+msgstr "Create &New Audio Theme"
 
 msgid "Create a new audio theme package from scratch"
-msgstr ""
+msgstr "Create a new audio theme package from scratch"
 
 msgid "Create new bookmark from current paragraph for site {site}"
-msgstr ""
+msgstr "Create new bookmark from current paragraph for site {site}"
 
 msgid "Create new website for domain %s"
-msgstr ""
+msgstr "Create new website for domain %s"
 
 msgid "Create new website with custom URL matching options"
-msgstr ""
+msgstr "Create new website with custom URL matching options"
 
 msgid "Creating New Theme - {name}"
-msgstr ""
+msgstr "Creating New Theme - {name}"
 
 msgid "Current object has no location"
-msgstr ""
+msgstr "Current object has no location"
 
 msgid "Current selection spans across multiple paragraphs."
-msgstr ""
+msgstr "Current selection spans across multiple paragraphs."
 
 msgid "Custom &Keystroke"
-msgstr ""
+msgstr "Custom &Keystroke"
 
 msgid "Custom &Keystroke: %s"
-msgstr ""
+msgstr "Custom &Keystroke: %s"
 
 msgid "Custom Display Name (optional)"
-msgstr ""
+msgstr "Custom Display Name (optional)"
 
 msgid "Custom Text"
-msgstr ""
+msgstr "Custom Text"
 
 msgid "Customize &Existing Audio Theme"
-msgstr ""
+msgstr "Customize &Existing Audio Theme"
 
 msgid "Customize an installed audio theme with your prefered  sounds."
-msgstr ""
+msgstr "Customize an installed audio theme with your prefered  sounds."
 
 msgid "Customize announcement format per role:"
-msgstr ""
+msgstr "Customize announcement format per role:"
 
 msgid "Cycle Audio Themes"
-msgstr ""
+msgstr "Cycle Audio Themes"
 
 msgid "Cycle Typing Sounds"
-msgstr ""
+msgstr "Cycle Typing Sounds"
 
 msgid "Cycles through available audio themes."
-msgstr ""
+msgstr "Cycles through available audio themes."
 
 msgid "Cycles through available typing sound packs."
-msgstr ""
+msgstr "Cycles through available typing sound packs."
 
 msgid "D&uplicate"
-msgstr ""
+msgstr "D&uplicate"
 
 msgid "Damping"
-msgstr ""
+msgstr "Damping"
 
 msgid "Damping:"
-msgstr ""
+msgstr "Damping:"
 
 msgid "Debug &beep mode"
-msgstr ""
+msgstr "Debug &beep mode"
 
 msgid "Decrease Audio Themes Volume"
-msgstr ""
+msgstr "Decrease Audio Themes Volume"
 
 msgid "Decreases the audio themes volume by 5 percent."
-msgstr ""
+msgstr "Decreases the audio themes volume by 5 percent."
 
 msgid "Default &Keystroke: %s"
-msgstr ""
+msgstr "Default &Keystroke: %s"
 
 msgid "Default (name, role then state)"
-msgstr ""
+msgstr "Default (name, role then state)"
 
 msgid "Delay before initial autoClick in milliseconds:"
-msgstr ""
+msgstr "Delay before initial autoClick in milliseconds:"
 
 msgid "Delay between recurring autoClicks  in milliseconds:"
-msgstr ""
+msgstr "Delay between recurring autoClicks  in milliseconds:"
 
 msgid "Deselect All"
-msgstr ""
+msgstr "Deselect All"
 
 msgid "Dictionary Entry Error"
-msgstr ""
+msgstr "Dictionary Entry Error"
 
 msgid "Disable (&toggle)"
-msgstr ""
+msgstr "Disable (&toggle)"
 
 msgid "Disable A&ll"
-msgstr ""
+msgstr "Disable A&ll"
 
 msgid "Disable Audio Themes in these applications (comma separated):"
-msgstr ""
+msgstr "Disable Audio Themes in these applications (comma separated):"
 
 msgid "Disable PhoneticPuntuation in applications (comma-separated list)"
-msgstr ""
+msgstr "Disable PhoneticPuntuation in applications (comma-separated list)"
 
 msgid "Disable audio themes"
-msgstr ""
+msgstr "Disable audio themes"
 
 msgid "Disable typing sounds"
-msgstr ""
+msgstr "Disable typing sounds"
 
 msgid "Disabled"
-msgstr ""
+msgstr "Disabled"
 
 msgid "Do not speak anything"
-msgstr ""
+msgstr "Do not speak anything"
 
 msgid "Domain"
-msgstr ""
+msgstr "Domain"
 
 msgid "Done."
-msgstr ""
+msgstr "Done."
 
 msgid "Download failed."
-msgstr ""
+msgstr "Download failed."
 
 msgid "Downloading audio preview..."
-msgstr ""
+msgstr "Downloading audio preview..."
 
 msgid "Downloading... Please wait"
-msgstr ""
+msgstr "Downloading... Please wait"
 
 msgid "Dry Level"
-msgstr ""
+msgstr "Dry Level"
 
 msgid "Dry Level:"
-msgstr ""
+msgstr "Dry Level:"
 
 msgid "Ducked Volume (%):"
-msgstr ""
+msgstr "Ducked Volume (%):"
 
 msgid "Duration in milliseconds:"
-msgstr ""
+msgstr "Duration in milliseconds:"
 
 msgid "E&xport Configuration..."
-msgstr ""
+msgstr "E&xport Configuration..."
 
 msgid "E&xport as .atp..."
-msgstr ""
+msgstr "E&xport as .atp..."
 
 msgid "E&xport site and all bookmarks"
-msgstr ""
+msgstr "E&xport site and all bookmarks"
 
 msgid "Earcons & Speech Rules"
-msgstr ""
+msgstr "Earcons & Speech Rules"
 
 msgid "Earcons and Speech Rules add-on"
-msgstr ""
+msgstr "Earcons and Speech Rules add-on"
 
 msgid "Earcons and Speech Rules off"
-msgstr ""
+msgstr "Earcons and Speech Rules off"
 
 msgid "Earcons and Speech Rules on"
-msgstr ""
+msgstr "Earcons and Speech Rules on"
 
 msgid "Earcons and speech rules add-on Error"
-msgstr ""
+msgstr "Earcons and speech rules add-on Error"
 
 msgid "Edit &Description"
-msgstr ""
+msgstr "Edit &Description"
 
 msgid "Edit &bookmarks"
-msgstr ""
+msgstr "Edit &bookmarks"
 
 msgid "Edit &script in new window; press Control+Enter when Done."
-msgstr ""
+msgstr "Edit &script in new window; press Control+Enter when Done."
 
 msgid "Edit audio rule"
-msgstr ""
+msgstr "Edit audio rule"
 
 msgid ""
 "Edit bookmark {bookmark} of category {category} that doesn't match "
 "formatting for current paragraph from site {site}"
 msgstr ""
+"Edit bookmark {bookmark} of category {category} that doesn't match "
+"formatting for current paragraph from site {site}"
 
 msgid "Edit bookmarks for %s"
-msgstr ""
+msgstr "Edit bookmarks for %s"
 
 msgid "Edit browserNav bookmark"
-msgstr ""
+msgstr "Edit browserNav bookmark"
 
 msgid "Edit existing website %s"
-msgstr ""
+msgstr "Edit existing website %s"
 
 msgid ""
 "Edit perfect match bookmark {bookmark} of category {category} from site "
 "{site}"
 msgstr ""
+"Edit perfect match bookmark {bookmark} of category {category} from site "
+"{site}"
 
 msgid "Edit semi-accessible edit box."
-msgstr ""
+msgstr "Edit semi-accessible edit box."
 
 msgid "Edit site configuration"
-msgstr ""
+msgstr "Edit site configuration"
 
 msgid "Edit site description"
-msgstr ""
+msgstr "Edit site description"
 
 msgid "Edit spoken text"
-msgstr ""
+msgstr "Edit spoken text"
 
 msgid "Edit text"
-msgstr ""
+msgstr "Edit text"
 
 msgid "Editing Audio Theme: {name}"
-msgstr ""
+msgstr "Editing Audio Theme: {name}"
 
 msgid "Editing script for %s"
-msgstr ""
+msgstr "Editing script for %s"
 
 msgid "Effect"
-msgstr ""
+msgstr "Effect"
 
 msgid "Enable (&toggle)"
-msgstr ""
+msgstr "Enable (&toggle)"
 
 msgid "Enable A&ll"
-msgstr ""
+msgstr "Enable A&ll"
 
 msgid "Enable Audio Themes"
-msgstr ""
+msgstr "Enable Audio Themes"
 
 msgid "Enable RAM Caching (Improves performance and latency)"
-msgstr ""
+msgstr "Enable RAM Caching (Improves performance and latency)"
 
 msgid "Enable Reverb"
-msgstr ""
+msgstr "Enable Reverb"
 
 msgid "Enable audio themes"
-msgstr ""
+msgstr "Enable audio themes"
 
 msgid "Enable experimental support for Word and WordPad"
-msgstr ""
+msgstr "Enable experimental support for Word and WordPad"
 
 msgid "Enable recurrent auto click"
-msgstr ""
+msgstr "Enable recurrent auto click"
 
 msgid "Enable recurrent auto speak of "
-msgstr ""
+msgstr "Enable recurrent auto speak of "
 
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
-msgstr ""
+msgstr "Enable spatial typing sounds (simulates a physical keyboard)"
 
 msgid "Enable typing sounds"
-msgstr ""
+msgstr "Enable typing sounds"
 
 msgid "Enabled"
-msgstr ""
+msgstr "Enabled"
 
 msgid ""
 "End adjustment in millis - positive for early cut off, negative for extra "
 "pause in the end"
 msgstr ""
+"End adjustment in millis - positive for early cut off, negative for extra "
+"pause in the end"
 
 msgid "End adjustment must be a number."
-msgstr ""
+msgstr "End adjustment must be a number."
 
 msgid "Enter Theme Information"
-msgstr ""
+msgstr "Enter Theme Information"
 
 msgid "Error"
-msgstr ""
+msgstr "Error"
 
 msgid "Error during installation."
-msgstr ""
+msgstr "Error during installation."
 
 msgid "Error during switch to window stage, focused element role is %d"
-msgstr ""
+msgstr "Error during switch to window stage, focused element role is %d"
 
 msgid ""
 "Error exporting configuration:\n"
 "{}"
 msgstr ""
+"Error exporting configuration:\n"
+"{}"
 
 msgid ""
 "Error importing configuration:\n"
 "{}"
 msgstr ""
+"Error importing configuration:\n"
+"{}"
 
 msgid ""
 "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
@@ -841,22 +911,34 @@ msgid ""
 "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
 "In the mean time all text rules with URL filter will be disabled.\n"
 msgstr ""
+"Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+"However it is either not installed, or failed to initialize.\n"
+"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+"In the mean time all text rules with URL filter will be disabled.\n"
 
 msgid ""
 "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 "Please check your Internet connectivity and try again.\n"
 msgstr ""
+"Error retrieving contents of BrowserNav bookmark store: {}.\n"
+"Please check your Internet connectivity and try again.\n"
 
 msgid ""
 "Error! Focused element on the page has changed while pasting updated text. "
 "Possibly content of a different edit box has changed. Please inspect edit "
 "boxes manually and undo if needed."
 msgstr ""
+"Error! Focused element on the page has changed while pasting updated text. "
+"Possibly content of a different edit box has changed. Please inspect edit "
+"boxes manually and undo if needed."
 
 msgid ""
 "Error! When switching back to browser window, a different edit box is "
 "focused."
 msgstr ""
+"Error! When switching back to browser window, a different edit box is "
+"focused."
 
 msgid ""
 "Error: you have entered URL filter for this rule.\n"
@@ -865,273 +947,305 @@ msgid ""
 "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
 "Alternatively, please clear URL regex field to enable this rule on all web sites.\n"
 msgstr ""
+"Error: you have entered URL filter for this rule.\n"
+"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+"However it is either not installed, or failed to initialize.\n"
+"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+"Alternatively, please clear URL regex field to enable this rule on all web sites.\n"
 
 msgid "Exact URL match"
-msgstr ""
+msgstr "Exact URL match"
 
 msgid "Exact paragraph match"
-msgstr ""
+msgstr "Exact paragraph match"
 
 msgid "Exceptional abbreviations (space separated):"
-msgstr ""
+msgstr "Exceptional abbreviations (space separated):"
 
 msgid ""
 "Experimental: go back to the previous location of cursor in current document"
 msgstr ""
+"Experimental: go back to the previous location of cursor in current document"
 
 msgid "Export Audio Themes Configuration"
-msgstr ""
+msgstr "Export Audio Themes Configuration"
 
 msgid "Failed to compile regular expression: %s"
-msgstr ""
+msgstr "Failed to compile regular expression: %s"
 
 msgid "Failed to connect to store. Check your internet connection."
-msgstr ""
+msgstr "Failed to connect to store. Check your internet connection."
 
 msgid "Failed to open settings. Please open through NVDA Preferences."
-msgstr ""
+msgstr "Failed to open settings. Please open through NVDA Preferences."
 
 msgid ""
 "Failed to read clipboard data. Please make sure clipboard is not empty - "
 "copy some text to clipboard."
 msgstr ""
+"Failed to read clipboard data. Please make sure clipboard is not empty - "
+"copy some text to clipboard."
 
 msgid "File exists"
-msgstr ""
+msgstr "File exists"
 
 msgid "File {} already exists. Would you like to replace it?"
-msgstr ""
+msgstr "File {} already exists. Would you like to replace it?"
 
 msgid "Filter URL regex"
-msgstr ""
+msgstr "Filter URL regex"
 
 msgid "Filter applications regex"
-msgstr ""
+msgstr "Filter applications regex"
 
 msgid "Filter window title regex"
-msgstr ""
+msgstr "Filter window title regex"
 
 msgid "First Item"
-msgstr ""
+msgstr "First Item"
 
 msgid "Font size"
-msgstr ""
+msgstr "Font size"
 
 msgid "Format"
-msgstr ""
+msgstr "Format"
+
+msgid "Full"
+msgstr "Full"
 
 msgid "Full width phrase breakers:"
-msgstr ""
+msgstr "Full width phrase breakers:"
 
 msgid "Full width sentence breakers:"
-msgstr ""
+msgstr "Full width sentence breakers:"
 
 msgid "General"
-msgstr ""
+msgstr "General"
 
 msgid "Global announcement format for all elements:"
-msgstr ""
+msgstr "Global announcement format for all elements:"
 
 msgid "Go to line"
-msgstr ""
+msgstr "Go to line"
 
 msgid "Go to line:"
-msgstr ""
+msgstr "Go to line:"
 
 msgid "Heading"
-msgstr ""
+msgstr "Heading"
 
 msgid "Heading level"
-msgstr ""
+msgstr "Heading level"
 
 msgid "Heading level 1"
-msgstr ""
+msgstr "Heading level 1"
 
 msgid "Heading level 2"
-msgstr ""
+msgstr "Heading level 2"
 
 msgid "Heading level 3"
-msgstr ""
+msgstr "Heading level 3"
 
 msgid "Heading level 4"
-msgstr ""
+msgstr "Heading level 4"
 
 msgid "Heading level 5"
-msgstr ""
+msgstr "Heading level 5"
 
 msgid "Heading level 6"
-msgstr ""
+msgstr "Heading level 6"
 
 msgid "Hello"
-msgstr ""
+msgstr "Hello"
 
 msgid "Hierarchical quick jump"
-msgstr ""
+msgstr "Hierarchical quick jump"
 
 msgid "Highlighted"
-msgstr ""
+msgstr "Highlighted"
 
 msgid "I&mport Configuration..."
-msgstr ""
+msgstr "I&mport Configuration..."
 
 msgid "Ignore all focus events - good for websites that misuse focus events"
-msgstr ""
+msgstr "Ignore all focus events - good for websites that misuse focus events"
 
 msgid "Import Audio Themes Configuration"
-msgstr ""
+msgstr "Import Audio Themes Configuration"
 
 msgid "Import Themes"
-msgstr ""
+msgstr "Import Themes"
 
 msgid "Import website from bookmar&k store"
-msgstr ""
+msgstr "Import website from bookmar&k store"
 
 msgid "Increase Audio Themes Volume"
-msgstr ""
+msgstr "Increase Audio Themes Volume"
 
 msgid "Increases the audio themes volume by 5 percent."
-msgstr ""
+msgstr "Increases the audio themes volume by 5 percent."
 
 msgid "Installation successful!"
-msgstr ""
+msgstr "Installation successful!"
 
 msgid ""
 "Invalid keystroke %s: Cannot use keystrokes with shift modifier for "
 "quickJump bookmarks!"
 msgstr ""
+"Invalid keystroke %s: Cannot use keystrokes with shift modifier for "
+"quickJump bookmarks!"
 
 msgid "Invalid keystroke %s: cannot overload essential  NVDA keystrokes!"
-msgstr ""
+msgstr "Invalid keystroke %s: cannot overload essential  NVDA keystrokes!"
 
 msgid "Invalid level for numeric script: '{level}'"
-msgstr ""
+msgstr "Invalid level for numeric script: '{level}'"
 
 msgid "Invalid regular expression"
-msgstr ""
+msgstr "Invalid regular expression"
 
 msgid "Invalid regular expression."
-msgstr ""
+msgstr "Invalid regular expression."
 
 msgid ""
 "Invalid replacement pattern: {}\n"
 "Plesae use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
 msgstr ""
+"Invalid replacement pattern: {}\n"
+"Plesae use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
 
 msgid "Invalid wav file."
-msgstr ""
+msgstr "Invalid wav file."
 
 msgid "Italic"
-msgstr ""
+msgstr "Italic"
 
 msgid ""
 "Jump to next hierarchical bookmark {levelStr}; please check browserNav "
 "configuration panel for hierarchical bookmark configuration."
 msgstr ""
+"Jump to next hierarchical bookmark {levelStr}; please check browserNav "
+"configuration panel for hierarchical bookmark configuration."
 
 msgid ""
 "Jump to previous hierarchical bookmark {levelStr}; please check browserNav "
 "configuration panel for hierarchical bookmark configuration."
 msgstr ""
+"Jump to previous hierarchical bookmark {levelStr}; please check browserNav "
+"configuration panel for hierarchical bookmark configuration."
 
 msgid "Keep default NVDA focus behavior"
-msgstr ""
+msgstr "Keep default NVDA focus behavior"
 
 msgid "Keep existing website definition, but overwrite all &bookmarks"
-msgstr ""
+msgstr "Keep existing website definition, but overwrite all &bookmarks"
 
 msgid "Keep original text"
-msgstr ""
+msgstr "Keep original text"
 
 msgid "Keystroke reset to default"
-msgstr ""
+msgstr "Keystroke reset to default"
 
 msgid "Last Item"
-msgstr ""
+msgstr "Last Item"
 
 msgid "Last Jupyter text has been copied to clipboard."
-msgstr ""
+msgstr "Last Jupyter text has been copied to clipboard."
 
 msgid "Last edited text has been copied to the clipboard."
-msgstr ""
+msgstr "Last edited text has been copied to the clipboard."
 
 msgid "Level {announceLevel}"
-msgstr ""
+msgstr "Level {announceLevel}"
+
+msgid "Light"
+msgstr "Light"
 
 msgid "Line number must be a positive integer!"
-msgstr ""
+msgstr "Line number must be a positive integer!"
 
 msgid "Lower case letters (no spaces):"
-msgstr ""
+msgstr "Lower case letters (no spaces):"
 
 msgid "Match all sites (domain field ignored) "
-msgstr ""
+msgstr "Match all sites (domain field ignored) "
 
 msgid "Match domain and its subdomains"
-msgstr ""
+msgstr "Match domain and its subdomains"
 
 msgid "Match domain name"
-msgstr ""
+msgstr "Match domain name"
 
 msgid "Match empty URL only, that is pages without URL"
-msgstr ""
+msgstr "Match empty URL only, that is pages without URL"
 
 msgid "Match substring in URL"
-msgstr ""
+msgstr "Match substring in URL"
 
 msgid "Match type"
-msgstr ""
+msgstr "Match type"
 
 msgid "Maximum font size or heading level"
-msgstr ""
+msgstr "Maximum font size or heading level"
 
 msgid "Maximum prosody offset"
-msgstr ""
+msgstr "Maximum prosody offset"
+
+msgid "Medium"
+msgstr "Medium"
 
 msgid "Minimum font size or heading level"
-msgstr ""
+msgstr "Minimum font size or heading level"
 
 msgid ""
 "Minimum numeric value must be strictly less than maximum numeric value."
 msgstr ""
+"Minimum numeric value must be strictly less than maximum numeric value."
 
 msgid "Minimum prosody offset"
-msgstr ""
+msgstr "Minimum prosody offset"
 
 msgid "Miscellaneous"
-msgstr ""
+msgstr "Miscellaneous"
 
 msgid "Move &down"
-msgstr ""
+msgstr "Move &down"
 
 msgid "Move &up"
-msgstr ""
+msgstr "Move &up"
 
 msgid "Move to next paragraph containing text."
-msgstr ""
+msgstr "Move to next paragraph containing text."
 
 msgid "Move to previous paragraph containing text."
-msgstr ""
+msgstr "Move to previous paragraph containing text."
 
 msgid "Moves to next child in browser"
-msgstr ""
+msgstr "Moves to next child in browser"
 
 msgid "Moves to next parent in browser"
-msgstr ""
+msgstr "Moves to next parent in browser"
 
 msgid "Moves to next sibling in browser"
-msgstr ""
+msgstr "Moves to next sibling in browser"
 
 msgid "Moves to previous child in browser"
-msgstr ""
+msgstr "Moves to previous child in browser"
 
 msgid "Moves to previous sibling in browser"
-msgstr ""
+msgstr "Moves to previous sibling in browser"
 
 msgid "Mute live regions"
-msgstr ""
+msgstr "Mute live regions"
+
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr "NVDA+Shift+B (replaces NVDA's battery report)"
 
 msgid "Name"
-msgstr ""
+msgstr "Name"
 
 msgid ""
 "Name: {name}\n"
@@ -1139,849 +1253,963 @@ msgid ""
 "\n"
 "{summary}"
 msgstr ""
+"Name: {name}\n"
+"Author: {author}\n"
+"\n"
+"{summary}"
 
 msgid "Navigate to table cells by pressing T and Shift+T"
-msgstr ""
+msgstr "Navigate to table cells by pressing T and Shift+T"
 
 msgid "Negative state"
-msgstr ""
+msgstr "Negative state"
 
 msgid "Negative states"
-msgstr ""
+msgstr "Negative states"
 
 msgid "Never"
-msgstr ""
+msgstr "Never"
 
 msgid "New Notification Sound"
-msgstr ""
+msgstr "New Notification Sound"
 
 msgid "Next Audio Theme"
-msgstr ""
+msgstr "Next Audio Theme"
 
 msgid ""
 "Next paragraph not found: current position is at the end of the document."
 msgstr ""
+"Next paragraph not found: current position is at the end of the document."
 
 msgid "No Audio Themes"
-msgstr ""
+msgstr "No Audio Themes"
 
 msgid "No URL"
-msgstr ""
+msgstr "No URL"
 
 msgid "No audio themes available"
-msgstr ""
+msgstr "No audio themes available"
 
 msgid "No beeps"
-msgstr ""
+msgstr "No beeps"
 
 msgid "No bookmarks matched!"
-msgstr ""
+msgstr "No bookmarks matched!"
 
 msgid "No cursor history available"
-msgstr ""
+msgstr "No cursor history available"
 
 msgid "No heading level information"
-msgstr ""
+msgstr "No heading level information"
 
 msgid ""
 "No hierarchical quickJump bookmarks configured for current website. Please "
 "add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
 msgstr ""
+"No hierarchical quickJump bookmarks configured for current website. Please "
+"add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
 
 msgid ""
 "No hierarchical quickJump bookmarks or numeric script bookmarks configured "
 "for current website. Please add QuickJump bookmarks in BrowserNav settings "
 "in NVDA settings window."
 msgstr ""
+"No hierarchical quickJump bookmarks or numeric script bookmarks configured "
+"for current website. Please add QuickJump bookmarks in BrowserNav settings "
+"in NVDA settings window."
 
 msgid "No indent announcement"
-msgstr ""
+msgstr "No indent announcement"
 
 msgid "No last Jupyter text., or last Jupyter text is empty."
-msgstr ""
+msgstr "No last Jupyter text., or last Jupyter text is empty."
 
 msgid "No match!"
-msgstr ""
+msgstr "No match!"
 
 msgid "No more sentences chime volume:"
-msgstr ""
+msgstr "No more sentences chime volume:"
 
 msgid "No more text units chime volume:"
-msgstr ""
+msgstr "No more text units chime volume:"
 
 msgid ""
 "No next QuickJump result. To configure QuickJump rules, please go to "
 "BrowserNav settings in NVDA configuration window."
 msgstr ""
+"No next QuickJump result. To configure QuickJump rules, please go to "
+"BrowserNav settings in NVDA configuration window."
 
 msgid "No next format change!"
-msgstr ""
+msgstr "No next format change!"
 
 msgid "No next hierarchical bookmark {levelStr}"
-msgstr ""
+msgstr "No next hierarchical bookmark {levelStr}"
 
 msgid "No next paragraph  with {qualifier} {mode} in the document"
-msgstr ""
+msgstr "No next paragraph  with {qualifier} {mode} in the document"
 
 msgid "No next paragraph with text"
-msgstr ""
+msgstr "No next paragraph with text"
 
 msgid "No next paragraph with the same {mode} in the document"
-msgstr ""
+msgstr "No next paragraph with the same {mode} in the document"
 
 msgid "No next phrase"
-msgstr ""
+msgstr "No next phrase"
 
 msgid "No next sentence"
-msgstr ""
+msgstr "No next sentence"
 
 msgid "No previous hierarchical bookmark {levelStr}"
-msgstr ""
+msgstr "No previous hierarchical bookmark {levelStr}"
 
 msgid "No previous paragraph  with {qualifier} {mode} in the document"
-msgstr ""
+msgstr "No previous paragraph  with {qualifier} {mode} in the document"
 
 msgid "No previous paragraph with text"
-msgstr ""
+msgstr "No previous paragraph with text"
 
 msgid "No previous paragraph with the same {mode} in the document"
-msgstr ""
+msgstr "No previous paragraph with the same {mode} in the document"
 
 msgid "No previous phrase"
-msgstr ""
+msgstr "No previous phrase"
 
 msgid "No previous sentence"
-msgstr ""
+msgstr "No previous sentence"
 
 msgid ""
 "No quickJump bookmarks configured for current website. Please add QuickJump "
 "bookmarks in BrowserNav settings in NVDA settings window."
 msgstr ""
+"No quickJump bookmarks configured for current website. Please add QuickJump "
+"bookmarks in BrowserNav settings in NVDA settings window."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr "No shortcut (use the command layer, NVDA+Shift+A then a)"
 
 msgid "No sites are configured for current URL."
-msgstr ""
+msgstr "No sites are configured for current URL."
 
 msgid "No typing sound packs available"
-msgstr ""
+msgstr "No typing sound packs available"
 
 msgid ""
 "No {category} bookmarks configured for current website. Please add "
 "{category} bookmarks in BrowserNav settings in NVDA settings window."
 msgstr ""
+"No {category} bookmarks configured for current website. Please add "
+"{category} bookmarks in BrowserNav settings in NVDA settings window."
 
 msgid "Not editable"
-msgstr ""
+msgstr "Not editable"
 
 msgid ""
 "Note: These settings adjust the audio feedback for SentenceNav, TextNav, and"
 " BrowserNav integrations."
 msgstr ""
+"Note: These settings adjust the audio feedback for SentenceNav, TextNav, and"
+" BrowserNav integrations."
 
 msgid "Numeric Script"
-msgstr ""
+msgstr "Numeric Script"
 
 msgid ""
 "Numeric Script - script that can consume a numeric argument by pressing "
 "Alt+digits"
 msgstr ""
+"Numeric Script - script that can consume a numeric argument by pressing "
+"Alt+digits"
 
 msgid "Numeric format"
-msgstr ""
+msgstr "Numeric format"
 
 msgid "Numeric text formatting"
-msgstr ""
+msgstr "Numeric text formatting"
 
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 msgid ""
 "Offset in paragraphs - select a value to place the cursor on following or "
 "preceding paragraph from the bookmark match:"
 msgstr ""
+"Offset in paragraphs - select a value to place the cursor on following or "
+"preceding paragraph from the bookmark match:"
 
 msgid "Ogg audio files"
-msgstr ""
+msgstr "Ogg audio files"
 
 msgid "Other audio rule"
-msgstr ""
+msgstr "Other audio rule"
 
 msgid "Other audio rules"
-msgstr ""
+msgstr "Other audio rules"
 
 msgid "Out of container"
-msgstr ""
+msgstr "Out of container"
 
 msgid "Over&write existing website definition"
-msgstr ""
+msgstr "Over&write existing website definition"
 
 msgid "P&review"
-msgstr ""
+msgstr "P&review"
 
 msgid "Paragraph boundary chime volume:"
-msgstr ""
+msgstr "Paragraph boundary chime volume:"
 
 msgid "Paragraph crackle volume:"
-msgstr ""
+msgstr "Paragraph crackle volume:"
 
 msgid ""
 "Pass raw text through to synth. Typically you want to enable this only for "
 "punctuation marks and disable for all other rules."
 msgstr ""
+"Pass raw text through to synth. Typically you want to enable this only for "
+"punctuation marks and disable for all other rules."
 
 msgid "Pattern"
-msgstr ""
+msgstr "Pattern"
 
 msgid "Pattern &match type:"
-msgstr ""
+msgstr "Pattern &match type:"
 
 msgid "Pattern cannot be empty!"
-msgstr ""
+msgstr "Pattern cannot be empty!"
 
 msgid "Perform autoClick on page load automatically:"
-msgstr ""
+msgstr "Perform autoClick on page load automatically:"
 
 msgid "Perform autoSpeak (live region) for:"
-msgstr ""
+msgstr "Perform autoSpeak (live region) for:"
 
 msgid ""
 "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
 "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
 "Please feel free to explore add-on settings to discover new features.\n"
 msgstr ""
+"Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+"We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
+"Please feel free to explore add-on settings to discover new features.\n"
 
 msgid "Phrase breakers:"
-msgstr ""
+msgstr "Phrase breakers:"
 
 msgid "Plain text not found: tried to search for '{text}' {direction}."
-msgstr ""
+msgstr "Plain text not found: tried to search for '{text}' {direction}."
+
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Play a sound for every role inside documents and web pages"
 
 msgid "Play chime when bookmark appears on the page"
-msgstr ""
+msgstr "Play chime when bookmark appears on the page"
 
 msgid "Play chime when bookmark disappears from the page"
-msgstr ""
+msgstr "Play chime when bookmark disappears from the page"
 
 msgid "Play chime when text matched by bookmark changes"
-msgstr ""
+msgstr "Play chime when text matched by bookmark changes"
 
 msgid "Play sounds in 3D mode"
-msgstr ""
+msgstr "Play sounds in 3D mode"
 
 msgid "Play typing sounds only in edit boxes"
-msgstr ""
+msgstr "Play typing sounds only in edit boxes"
 
 msgid "Please create a new site configuration in site submenu."
-msgstr ""
+msgstr "Please create a new site configuration in site submenu."
 
 msgid "Please enter a single character as pattern."
-msgstr ""
+msgstr "Please enter a single character as pattern."
 
 msgid ""
 "Please enter a version in order to  export this website.\n"
 "We recommend to use date-based versions, like v2025.01.31.\n"
 msgstr ""
+"Please enter a version in order to  export this website.\n"
+"We recommend to use date-based versions, like v2025.01.31.\n"
 
 msgid "Please enter website name in order to export it."
-msgstr ""
+msgstr "Please enter website name in order to export it."
 
 msgid "Press desired keystroke now"
-msgstr ""
+msgstr "Press desired keystroke now"
 
 msgid ""
 "Pressing it once toggles audio themes on and off. Pressing twice toggles "
 "typing sounds."
 msgstr ""
+"Pressing it once toggles audio themes on and off. Pressing twice toggles "
+"typing sounds."
 
 msgid "Preview finished."
-msgstr ""
+msgstr "Preview finished."
 
 msgid "Previous Audio Theme"
-msgstr ""
+msgstr "Previous Audio Theme"
 
 msgid ""
 "Previous paragraph not found: current position is at the beginning of the "
 "document."
 msgstr ""
+"Previous paragraph not found: current position is at the beginning of the "
+"document."
 
 msgid "Prosody offset cannot be zero."
-msgstr ""
+msgstr "Prosody offset cannot be zero."
 
 msgid "Prosody offset:"
-msgstr ""
+msgstr "Prosody offset:"
 
 msgid "Protected Edit Field"
-msgstr ""
+msgstr "Protected Edit Field"
 
 msgid "Quick speak"
-msgstr ""
+msgstr "Quick speak"
 
 msgid "Quick speak 2"
-msgstr ""
+msgstr "Quick speak 2"
 
 msgid "QuickClick"
-msgstr ""
+msgstr "QuickClick"
 
 msgid "QuickClick2"
-msgstr ""
+msgstr "QuickClick2"
 
 msgid "QuickClick3"
-msgstr ""
+msgstr "QuickClick3"
 
 msgid "QuickJump"
-msgstr ""
+msgstr "QuickJump"
 
 msgid "QuickJump - assigned to J by default"
-msgstr ""
+msgstr "QuickJump - assigned to J by default"
 
 msgid ""
 "QuickJump back according to BrowserNav QuickJump bookmarks; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr ""
+"QuickJump back according to BrowserNav QuickJump bookmarks; please check "
+"browserNav configuration panel for the list of bookmarks."
 
 msgid ""
 "QuickJump forward according to BrowserNav QuickJump bookmarks; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr ""
+"QuickJump forward according to BrowserNav QuickJump bookmarks; please check "
+"browserNav configuration panel for the list of bookmarks."
 
 msgid "QuickJump2"
-msgstr ""
+msgstr "QuickJump2"
 
 msgid "QuickJump3"
-msgstr ""
+msgstr "QuickJump3"
 
 msgid "QuickNav item not found: tried to search for '{text}' {direction}."
-msgstr ""
+msgstr "QuickNav item not found: tried to search for '{text}' {direction}."
 
 msgid "QuickSearch & Bookmarks"
-msgstr ""
+msgstr "QuickSearch & Bookmarks"
 
 msgid ""
 "QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr ""
+"QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check "
+"browserNav configuration panel for the list of bookmarks."
 
 msgid "Re&move rule"
-msgstr ""
+msgstr "Re&move rule"
 
 msgid "React to focus event, but prevent entering focus mode"
-msgstr ""
+msgstr "React to focus event, but prevent entering focus mode"
 
 msgid "Read an error message instead of playing a chime"
-msgstr ""
+msgstr "Read an error message instead of playing a chime"
 
 msgid "Reconstruct sentences across paragraphs:"
-msgstr ""
+msgstr "Reconstruct sentences across paragraphs:"
 
 msgid "Regex match of URL"
-msgstr ""
+msgstr "Regex match of URL"
 
 msgid "Regex paragraph match"
-msgstr ""
+msgstr "Regex paragraph match"
 
 msgid "Regex search"
-msgstr ""
+msgstr "Regex search"
 
 msgid "Regexp text not found: tried to search for '{text}' {direction}."
-msgstr ""
+msgstr "Regexp text not found: tried to search for '{text}' {direction}."
 
 msgid ""
 "Regular expression pattern matches empty string. This is not allowed. Please"
 " change the pattern."
 msgstr ""
+"Regular expression pattern matches empty string. This is not allowed. Please"
+" change the pattern."
+
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Reload a theme sound when its file changes on disk"
 
 msgid "Remove Audio Theme"
-msgstr ""
+msgstr "Remove Audio Theme"
+
+msgid "Replace installed item?"
+msgstr "Replace installed item?"
 
 msgid "Report the object under the cursor with full 3D audio coordinates."
-msgstr ""
+msgstr "Report the object under the cursor with full 3D audio coordinates."
 
 msgid "Reverb"
-msgstr ""
+msgstr "Reverb"
 
 msgid "Role"
-msgstr ""
+msgstr "Role"
 
 msgid "Role and state, then name"
-msgstr ""
+msgstr "Role and state, then name"
 
 msgid "Role and state, then name (Role State Label)"
-msgstr ""
+msgstr "Role and state, then name (Role State Label)"
 
 msgid "Roles"
-msgstr ""
+msgstr "Roles"
 
 msgid "Room Size"
-msgstr ""
+msgstr "Room Size"
 
 msgid "Room Size:"
-msgstr ""
+msgstr "Room Size:"
 
 msgid "Rotate global speech order"
-msgstr ""
+msgstr "Rotate global speech order"
 
 msgid "Rotates the global speech order format."
-msgstr ""
+msgstr "Rotates the global speech order format."
 
 msgid "Rule disabled"
-msgstr ""
+msgstr "Rule disabled"
 
 msgid "Rule enabled"
-msgstr ""
+msgstr "Rule enabled"
 
 msgid "Same indent and style"
-msgstr ""
+msgstr "Same indent and style"
 
 msgid "Save Audio Theme Package"
-msgstr ""
+msgstr "Save Audio Theme Package"
 
 msgid "Save this website under a different &name"
-msgstr ""
+msgstr "Save this website under a different &name"
 
 msgid "Script"
-msgstr ""
+msgstr "Script"
 
 msgid "Script compilation failed "
-msgstr ""
+msgstr "Script compilation failed "
 
 msgid "Script: runs a custom Python script"
-msgstr ""
+msgstr "Script: runs a custom Python script"
 
 msgid "Scroll to all possible elements backward"
-msgstr ""
+msgstr "Scroll to all possible elements backward"
 
 msgid "Scroll to all possible elements forward"
-msgstr ""
+msgstr "Scroll to all possible elements forward"
 
 msgid "Scrolling backward. This may load more elements on the page."
-msgstr ""
+msgstr "Scrolling backward. This may load more elements on the page."
 
 msgid "Scrolling forward. This may load more elements on the page."
-msgstr ""
+msgstr "Scrolling forward. This may load more elements on the page."
 
 msgid "Search for a role:"
-msgstr ""
+msgstr "Search for a role:"
 
 msgid "Select All"
-msgstr ""
+msgstr "Select All"
 
 msgid "Select An Audio Theme"
-msgstr ""
+msgstr "Select An Audio Theme"
 
 msgid "Select Roles..."
-msgstr ""
+msgstr "Select Roles..."
 
 msgid "Select Spoken Roles"
-msgstr ""
+msgstr "Select Spoken Roles"
 
 msgid "Select a theme to edit or remix:"
-msgstr ""
+msgstr "Select a theme to edit or remix:"
 
 msgid "Select an audio themes command to execute:"
-msgstr ""
+msgstr "Select an audio themes command to execute:"
 
 msgid ""
 "Select the roles you want NVDA to speak (if the global speak roles setting "
 "is enabled):"
 msgstr ""
+"Select the roles you want NVDA to speak (if the global speak roles setting "
+"is enabled):"
 
 msgid "Select theme:"
-msgstr ""
+msgstr "Select theme:"
 
 msgid "Select wav file:"
-msgstr ""
+msgstr "Select wav file:"
 
 msgid "Sentence Navigation (Alt+Arrows)"
-msgstr ""
+msgstr "Sentence Navigation (Alt+Arrows)"
 
 msgid "Sentence breakers:"
-msgstr ""
+msgstr "Sentence breakers:"
 
 msgid ""
 "Sets an audio beacon at the current navigator object. Navigate around to "
 "hear a sonar ping relative to this beacon."
 msgstr ""
+"Sets an audio beacon at the current navigator object. Navigate around to "
+"hear a sonar ping relative to this beacon."
 
 msgid "Show BrowserNav popup menu."
-msgstr ""
+msgstr "Show BrowserNav popup menu."
 
 msgid "Shows audio themes commands help."
-msgstr ""
+msgstr "Shows audio themes commands help."
 
 msgid "Site Entry Error"
-msgstr ""
+msgstr "Site Entry Error"
 
 msgid "Skip Clutter chime volume:"
-msgstr ""
+msgstr "Skip Clutter chime volume:"
 
 msgid "Skip Wikipedia references in sentence endings"
-msgstr ""
+msgstr "Skip Wikipedia references in sentence endings"
 
 msgid "Skip clutter off for line navigation"
-msgstr ""
+msgstr "Skip clutter off for line navigation"
 
 msgid "Skip clutter off for paragraph navigation"
-msgstr ""
+msgstr "Skip clutter off for paragraph navigation"
 
 msgid "Skip clutter on for line navigation"
-msgstr ""
+msgstr "Skip clutter on for line navigation"
 
 msgid "Skip clutter on for paragraph navigation"
-msgstr ""
+msgstr "Skip clutter on for paragraph navigation"
 
 msgid "SkipClutter"
-msgstr ""
+msgstr "SkipClutter"
 
 msgid ""
 "SkipClutter - will automatically skip this paragraph or line when navigating"
 " via Control+Up/Down or Up/Down keystrokes; must match the whole paragraph. "
 "or "
 msgstr ""
+"SkipClutter - will automatically skip this paragraph or line when navigating"
+" via Control+Up/Down or Up/Down keystrokes; must match the whole paragraph. "
+"or "
 
 msgid "Skippable punctuation:"
-msgstr ""
+msgstr "Skippable punctuation:"
 
 msgid "Smart Volume Normalization"
-msgstr ""
+msgstr "Smart Volume Normalization"
 
 msgid ""
 "Smart spatial positioning (maps characters to their exact physical keys)"
 msgstr ""
+"Smart spatial positioning (maps characters to their exact physical keys)"
 
 msgid "Smooth 3D Panning (Glide effect for moving objects)"
-msgstr ""
+msgstr "Smooth 3D Panning (Glide effect for moving objects)"
 
 msgid "Smooth Envelope (Fade In/Out to prevent popping)"
-msgstr ""
+msgstr "Smooth Envelope (Fade In/Out to prevent popping)"
 
 msgid "Sound For:"
-msgstr ""
+msgstr "Sound For:"
 
 msgid "Speak Object 3D Coordinates"
-msgstr ""
+msgstr "Speak Object 3D Coordinates"
 
 msgid "Speak background color"
-msgstr ""
+msgstr "Speak background color"
 
 msgid "Speak bold and italic text"
-msgstr ""
+msgstr "Speak bold and italic text"
 
 msgid "Speak changed paragraphs"
-msgstr ""
+msgstr "Speak changed paragraphs"
 
 msgid "Speak current URL."
-msgstr ""
+msgstr "Speak current URL."
 
 msgid "Speak current heading level"
-msgstr ""
+msgstr "Speak current heading level"
 
 msgid "Speak current heading level."
-msgstr ""
+msgstr "Speak current heading level."
 
 msgid "Speak font color"
-msgstr ""
+msgstr "Speak font color"
 
 msgid "Speak font family"
-msgstr ""
+msgstr "Speak font family"
 
 msgid "Speak formatted text"
-msgstr ""
+msgstr "Speak formatted text"
 
 msgid "Speak live regions"
-msgstr ""
+msgstr "Speak live regions"
 
 msgid "Speak message when no more text units found"
-msgstr ""
+msgstr "Speak message when no more text units found"
 
 msgid "Speak only changed words (diff)"
-msgstr ""
+msgstr "Speak only changed words (diff)"
 
 msgid "Speak roles during say all"
-msgstr ""
+msgstr "Speak roles during say all"
 
-msgid "Speak roles such as button, edit box , link etc. "
-msgstr ""
+msgid "Speak roles such as button, edit box, link, etc."
+msgstr "Speak roles such as button, edit box, link, etc."
 
 msgid "Speech Action"
-msgstr ""
+msgstr "Speech Action"
 
 msgid "Speech Order"
-msgstr ""
+msgstr "Speech Order"
 
 msgid "Speech order: Default (Name, Role, State)"
-msgstr ""
+msgstr "Speech order: Default (Name, Role, State)"
 
 msgid "Speech order: Role, State, Name"
-msgstr ""
+msgstr "Speech order: Role, State, Name"
 
 msgid "Speech order: State, Name"
-msgstr ""
+msgstr "Speech order: State, Name"
 
 msgid "Spoken &message when bookmark is found:"
-msgstr ""
+msgstr "Spoken &message when bookmark is found:"
 
 msgid ""
 "Start adjustment in millis - positive to cut off start, negative for extra "
 "pause in the beginning."
 msgstr ""
+"Start adjustment in millis - positive to cut off start, negative for extra "
+"pause in the beginning."
 
 msgid "Start adjustment must be a number."
-msgstr ""
+msgstr "Start adjustment must be a number."
 
 msgid "State"
-msgstr ""
+msgstr "State"
 
 msgid "State, then name"
-msgstr ""
+msgstr "State, then name"
 
 msgid "State, then name (State Label)"
-msgstr ""
+msgstr "State, then name (State Label)"
 
 msgid "States"
-msgstr ""
+msgstr "States"
 
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 msgid "Store URL:"
-msgstr ""
+msgstr "Store URL:"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Strikethrough"
 
 msgid "Substring paragraph match"
-msgstr ""
+msgstr "Substring paragraph match"
 
 msgid "Success"
-msgstr ""
+msgstr "Success"
 
 msgid "Suppress aria label announcements for landmarks and regions"
-msgstr ""
+msgstr "Suppress aria label announcements for landmarks and regions"
 
 msgid "Suppress aria name announcements for editables and combo boxes"
-msgstr ""
+msgstr "Suppress aria name announcements for editables and combo boxes"
 
 msgid "Suppress aria role text announcements"
-msgstr ""
+msgstr "Suppress aria role text announcements"
 
 msgid "Suppress descriptions"
-msgstr ""
+msgstr "Suppress descriptions"
 
 msgid "Suppress this state in non-verbose mode."
-msgstr ""
+msgstr "Suppress this state in non-verbose mode."
 
 msgid "Suppress tree level announcements"
-msgstr ""
+msgstr "Suppress tree level announcements"
 
 msgid "Switches to the next audio theme."
-msgstr ""
+msgstr "Switches to the next audio theme."
 
 msgid "Switches to the previous audio theme."
-msgstr ""
+msgstr "Switches to the previous audio theme."
 
 msgid "T&est rule"
-msgstr ""
+msgstr "T&est rule"
 
 msgid "Text Navigation (Alt+Shift+Arrows)"
-msgstr ""
+msgstr "Text Navigation (Alt+Shift+Arrows)"
 
 msgid "Text formatting"
-msgstr ""
+msgstr "Text formatting"
 
 msgid "Text regular expression pattern"
-msgstr ""
+msgstr "Text regular expression pattern"
 
 msgid "Text regular expressions"
-msgstr ""
+msgstr "Text regular expressions"
 
 msgid "TextNav error: Infinite loop"
-msgstr ""
+msgstr "TextNav error: Infinite loop"
 
 msgid "The FFmpeg archive is larger than the allowed size."
-msgstr ""
+msgstr "The FFmpeg archive is larger than the allowed size."
 
 msgid "The FFmpeg download address is not HTTPS."
-msgstr ""
+msgstr "The FFmpeg download address is not HTTPS."
 
 msgid "The downloaded FFmpeg archive failed its integrity check."
-msgstr ""
+msgstr "The downloaded FFmpeg archive failed its integrity check."
 
 msgid "The extracted ffmpeg.exe is not a valid Windows program."
-msgstr ""
+msgstr "The extracted ffmpeg.exe is not a valid Windows program."
 
-msgid "The published FFmpeg checksum could not be read, so the download was refused."
+msgid ""
+"The published FFmpeg checksum could not be read, so the download was "
+"refused."
 msgstr ""
+"The published FFmpeg checksum could not be read, so the download was "
+"refused."
+
+msgid "The selected typing sound pack"
+msgstr "The selected typing sound pack"
+
+msgid "The theme's own typing sounds"
+msgstr "The theme's own typing sounds"
 
 msgid "Theme Author"
-msgstr ""
+msgstr "Theme Author"
 
 msgid "Theme Description"
-msgstr ""
+msgstr "Theme Description"
 
 msgid "Theme Name"
-msgstr ""
+msgstr "Theme Name"
 
 msgid "Theme Sounds"
-msgstr ""
+msgstr "Theme Sounds"
 
 msgid "Theme Studio"
-msgstr ""
+msgstr "Theme Studio"
 
 msgid "Theme Studio - "
-msgstr ""
+msgstr "Theme Studio - "
+
+msgid "Theme sounds first, then the pack"
+msgstr "Theme sounds first, then the pack"
 
 msgid "Themes Store"
-msgstr ""
+msgstr "Themes Store"
 
 msgid "Themes successfully fetched. Select a theme:"
-msgstr ""
+msgstr "Themes successfully fetched. Select a theme:"
 
 msgid ""
 "There is already a website with this name. Please enter a different name."
 msgstr ""
+"There is already a website with this name. Please enter a different name."
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
+"This can not be undone.\n"
+"Are you sure you want to remove audio theme {name}?"
 
 msgid ""
 "This package contains audio themes.\n"
 "Do you want to overwrite existing themes with the same name?"
 msgstr ""
+"This package contains audio themes.\n"
+"Do you want to overwrite existing themes with the same name?"
 
-msgid "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n\nDownload it manually from the release page if you trust the source."
+msgid ""
+"This release does not publish a checksum, so the update cannot be verified and will not be installed.\n"
+"\n"
+"Download it manually from the release page if you trust the source."
 msgstr ""
+"This release does not publish a checksum, so the update cannot be verified and will not be installed.\n"
+"\n"
+"Download it manually from the release page if you trust the source."
 
 msgid "This site is a duplicate of another existing site %s"
-msgstr ""
+msgstr "This site is a duplicate of another existing site %s"
+
+msgid "This theme has no typing sounds. Using {fallback} instead."
+msgstr "This theme has no typing sounds. Using {fallback} instead."
+
+msgid "This typing sound pack is not installed."
+msgstr "This typing sound pack is not installed."
 
 msgid "This value is already used in another rule."
-msgstr ""
+msgstr "This value is already used in another rule."
 
 msgid "This website doesn't have a name. Cannot import it."
-msgstr ""
+msgstr "This website doesn't have a name. Cannot import it."
 
 msgid "This website doesn't have a version. Cannot import it."
-msgstr ""
+msgstr "This website doesn't have a version. Cannot import it."
 
 msgid "Timed out during release modifiers stage"
-msgstr ""
+msgstr "Timed out during release modifiers stage"
 
 msgid "Timed out during single-character control+C stage"
-msgstr ""
+msgstr "Timed out during single-character control+C stage"
 
 msgid "Timed out during switch to browser window stage"
-msgstr ""
+msgstr "Timed out during switch to browser window stage"
 
 msgid "Timed out during switch to window stage"
-msgstr ""
+msgstr "Timed out during switch to window stage"
 
 msgid "Timeout while trying to focus current edit box."
-msgstr ""
+msgstr "Timeout while trying to focus current edit box."
 
 msgid "Toggle"
-msgstr ""
+msgstr "Toggle"
 
 msgid "Toggle Audio Beacon"
-msgstr ""
+msgstr "Toggle Audio Beacon"
 
 msgid "Toggle Audio Themes"
-msgstr ""
+msgstr "Toggle Audio Themes"
 
 msgid "Toggle Earcons and Speech Rules"
-msgstr ""
+msgstr "Toggle Earcons and Speech Rules"
 
 msgid "Toggle Earcons and Speech Rules."
-msgstr ""
+msgstr "Toggle Earcons and Speech Rules."
 
 msgid "Toggle Typing Sounds"
-msgstr ""
+msgstr "Toggle Typing Sounds"
 
 msgid "Toggle skip clutter for line navigation"
-msgstr ""
+msgstr "Toggle skip clutter for line navigation"
 
 msgid "Toggle skip clutter for paragraph navigation"
-msgstr ""
+msgstr "Toggle skip clutter for paragraph navigation"
 
 msgid "Toggle state verbosity"
-msgstr ""
+msgstr "Toggle state verbosity"
 
 msgid "Toggle state verbosity reporting."
-msgstr ""
+msgstr "Toggle state verbosity reporting."
 
 msgid "Toggles typing sounds on and off."
-msgstr ""
+msgstr "Toggles typing sounds on and off."
 
 msgid "Total: {total} | Enabled: {enabled} | Disabled: {disabled}"
-msgstr ""
+msgstr "Total: {total} | Enabled: {enabled} | Disabled: {disabled}"
 
 msgid "Trim silence from beginning and end of sounds"
-msgstr ""
+msgstr "Trim silence from beginning and end of sounds"
 
 msgid "Type"
-msgstr ""
+msgstr "Type"
 
 msgid "Typing Sound Pack"
-msgstr ""
+msgstr "Typing Sound Pack"
 
 msgid "Typing Sound Pack (optional):"
-msgstr ""
+msgstr "Typing Sound Pack (optional):"
 
 msgid "Typing Sounds"
+msgstr "Typing Sounds"
+
+msgid ""
+"Typing sound pack {pack} is not installed. Using the theme's typing sounds "
+"instead."
 msgstr ""
+"Typing sound pack {pack} is not installed. Using the theme's typing sounds "
+"instead."
+
+msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
+msgstr "Typing sound pack {pack} is not installed. Using {fallback} instead."
 
 msgid "Typing sound pack:"
-msgstr ""
+msgstr "Typing sound pack:"
+
+msgid "Typing sound source"
+msgstr "Typing sound source"
+
+msgid "Typing sound source:"
+msgstr "Typing sound source:"
+
+msgid "Typing sound source: {source}"
+msgstr "Typing sound source: {source}"
 
 msgid "Typing sounds disabled"
-msgstr ""
+msgstr "Typing sounds disabled"
 
 msgid "Typing sounds enabled"
-msgstr ""
+msgstr "Typing sounds enabled"
 
 msgid "Typing sounds volume:"
-msgstr ""
+msgstr "Typing sounds volume:"
 
 msgid "Typing sounds: {pack}"
-msgstr ""
+msgstr "Typing sounds: {pack}"
 
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 msgid "Underline"
-msgstr ""
+msgstr "Underline"
 
 msgid "Use global setting"
-msgstr ""
+msgstr "Use global setting"
 
 msgid "Use speech synthesizer volume"
-msgstr ""
+msgstr "Use speech synthesizer volume"
 
 msgid "Verbose state reporting"
-msgstr ""
+msgstr "Verbose state reporting"
 
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 msgid "Vertical margin between paragraphs"
-msgstr ""
+msgstr "Vertical margin between paragraphs"
 
 msgid "Volume"
-msgstr ""
+msgstr "Volume"
 
 msgid "Volume of Skip Clutter (skipClutter) chime"
-msgstr ""
+msgstr "Volume of Skip Clutter (skipClutter) chime"
 
 msgid "Volume of the No Next Text chime"
-msgstr ""
+msgstr "Volume of the No Next Text chime"
 
 msgid "Volume {vol}"
-msgstr ""
+msgstr "Volume {vol}"
 
 msgid ""
 "Warning! While copying text out of edit box, focused elementon the page has "
 "changed. Please try again."
 msgstr ""
+"Warning! While copying text out of edit box, focused elementon the page has "
+"changed. Please try again."
 
 msgid ""
 "Warning: you are about to create or update a skip clutter bookmark. If your "
@@ -1991,60 +2219,75 @@ msgid ""
 " Please make sure you understand how skip clutter works and how to undo this"
 " change if you have to. Would you like to continue?"
 msgstr ""
+"Warning: you are about to create or update a skip clutter bookmark. If your "
+"pattern is too generic, it might hide significant part of your website. For "
+"example, if you specify a single whitespace as pattern and substring match, "
+"then all paragraphs containing at least a single whitespace would disappear."
+" Please make sure you understand how skip clutter works and how to undo this"
+" change if you have to. Would you like to continue?"
 
 msgid ""
 "Warning: you are about to move this bookmark to site %(new_site)s. This "
 "bookmark will disappear from the old site %(old_site)s. Would you like to "
 "proceed?"
 msgstr ""
+"Warning: you are about to move this bookmark to site %(new_site)s. This "
+"bookmark will disappear from the old site %(old_site)s. Would you like to "
+"proceed?"
 
 msgid ""
 "Warning: you are trying to  move this bookmark to site %(new_site)s. However"
 " it already contains a bookmark with the same UUID. This is not supported. "
 "Please create a new bookmark instead."
 msgstr ""
+"Warning: you are trying to  move this bookmark to site %(new_site)s. However"
+" it already contains a bookmark with the same UUID. This is not supported. "
+"Please create a new bookmark instead."
 
 msgid "Wav file"
-msgstr ""
+msgstr "Wav file"
 
 msgid "Wav file not found."
-msgstr ""
+msgstr "Wav file not found."
 
 msgid "Wave audio files"
-msgstr ""
+msgstr "Wave audio files"
 
 msgid "Web Page Loaded"
-msgstr ""
+msgstr "Web Page Loaded"
 
 msgid "Website export Error"
-msgstr ""
+msgstr "Website export Error"
 
 msgid ""
 "Welcome To The Audio Themes Studio:\n"
 "Here you can create new audio themes and package them for sharing with others.\n"
 "You can also customize anyone of your installed audio themes with your own sounds."
 msgstr ""
+"Welcome To The Audio Themes Studio:\n"
+"Here you can create new audio themes and package them for sharing with others.\n"
+"You can also customize anyone of your installed audio themes with your own sounds."
 
 msgid "Wet Level"
-msgstr ""
+msgstr "Wet Level"
 
 msgid "Wet Level:"
-msgstr ""
+msgstr "Wet Level:"
 
 msgid "Width"
-msgstr ""
+msgstr "Width"
 
 msgid "Width:"
-msgstr ""
+msgstr "Width:"
 
 msgid "Wrong domain format. An example is: en.wikipedia.com "
-msgstr ""
+msgstr "Wrong domain format. An example is: en.wikipedia.com "
 
 msgid "Wrong line number"
-msgstr ""
+msgstr "Wrong line number"
 
 msgid "Wrong regex"
-msgstr ""
+msgstr "Wrong regex"
 
 msgid ""
 "You already have website {} in your BrowserNav configuration.\n"
@@ -2052,70 +2295,88 @@ msgid ""
 "To be imported site version: {}.\n"
 "What would you like to do?"
 msgstr ""
+"You already have website {} in your BrowserNav configuration.\n"
+"Existing site version: {}.\n"
+"To be imported site version: {}.\n"
+"What would you like to do?"
 
 msgid ""
 "You do not have any audio themes installed.\n"
 "Please install or create an audio theme first."
 msgstr ""
+"You do not have any audio themes installed.\n"
+"Please install or create an audio theme first."
 
 msgid "You must specify blank domain for this match option."
-msgstr ""
+msgstr "You must specify blank domain for this match option."
 
 msgid "You must specify non-empty string as domain"
-msgstr ""
+msgstr "You must specify non-empty string as domain"
 
 msgid "You must specify prosody offset."
-msgstr ""
+msgstr "You must specify prosody offset."
 
 msgid ""
 "You will lose all of the changes you have made.\n"
 "Are you sure you want to quit this dialog?"
 msgstr ""
+"You will lose all of the changes you have made.\n"
+"Are you sure you want to quit this dialog?"
+
+msgid "and {count} more"
+msgstr "and {count} more"
 
 msgid "at level {level}"
-msgstr ""
+msgstr "at level {level}"
 
 msgid "backward"
-msgstr ""
+msgstr "backward"
 
 msgid "duration must be an integer between 0 and 60000"
-msgstr ""
+msgstr "duration must be an integer between 0 and 60000"
 
 msgid "font size"
-msgstr ""
+msgstr "font size"
 
 msgid "font size and same style"
-msgstr ""
+msgstr "font size and same style"
 
 msgid "forward"
-msgstr ""
+msgstr "forward"
 
 msgid "greater"
-msgstr ""
+msgstr "greater"
 
 msgid "horizontal offset"
-msgstr ""
+msgstr "horizontal offset"
 
 msgid "no indent"
-msgstr ""
+msgstr "no indent"
 
 msgid "out of"
-msgstr ""
+msgstr "out of"
 
 msgid "prosody offset must be an integer between -100 and 100"
-msgstr ""
+msgstr "prosody offset must be an integer between -100 and 100"
 
 msgid "smaller"
-msgstr ""
+msgstr "smaller"
 
 msgid "tone must be an integer between 0 and 50000"
-msgstr ""
+msgstr "tone must be an integer between 0 and 50000"
 
 msgid "world"
+msgstr "world"
+
+msgid ""
+"{name} is already installed. Replacing it removes the installed copy. "
+"Continue?"
 msgstr ""
+"{name} is already installed. Replacing it removes the installed copy. "
+"Continue?"
 
 msgid "{roleText} level {level}"
-msgstr ""
+msgstr "{roleText} level {level}"
 
 msgid "Contact on Telegram"
 msgstr "Contact on Telegram"
@@ -2191,266 +2452,269 @@ msgid "You are already running the latest version ({version})."
 msgstr "You are already running the latest version ({version})."
 
 msgid "First/Last Item"
-msgstr ""
+msgstr "First/Last Item"
 
 msgid "When no sound for first/last item:"
-msgstr ""
+msgstr "When no sound for first/last item:"
 
 msgid "First/Last item fallback"
-msgstr ""
+msgstr "First/Last item fallback"
 
 msgid "First item sound:"
-msgstr ""
+msgstr "First item sound:"
 
 msgid "First item fallback role"
-msgstr ""
+msgstr "First item fallback role"
 
 msgid "Last item sound:"
-msgstr ""
+msgstr "Last item sound:"
 
 msgid "Last item fallback role"
-msgstr ""
+msgstr "Last item fallback role"
 
 msgid "Enable first/last item detection"
-msgstr ""
+msgstr "Enable first/last item detection"
 
 msgid "Detect as first item"
-msgstr ""
+msgstr "Detect as first item"
 
 msgid "Detect as last item"
-msgstr ""
+msgstr "Detect as last item"
 
 msgid "Select the roles that should have first/last item detection:"
-msgstr ""
+msgstr "Select the roles that should have first/last item detection:"
 
 msgid "Solo item behavior"
-msgstr ""
+msgstr "Solo item behavior"
 
 msgid ""
 "Note: Fallback behavior when no first/last sound exists can be configured in"
 " the General tab under \"When no sound for first/last item\"."
 msgstr ""
+"Note: Fallback behavior when no first/last sound exists can be configured in"
+" the General tab under \"When no sound for first/last item\"."
 
 msgid "Detection scope"
-msgstr ""
+msgstr "Detection scope"
 
 msgid "Apply to all roles"
-msgstr ""
+msgstr "Apply to all roles"
 
 msgid "Apply to selected roles only"
-msgstr ""
+msgstr "Apply to selected roles only"
 
 msgid "Select roles..."
-msgstr ""
+msgstr "Select roles..."
 
 msgid "Solo items"
-msgstr ""
+msgstr "Solo items"
 
 msgid "Solo items are items that have no siblings of the same type."
-msgstr ""
+msgstr "Solo items are items that have no siblings of the same type."
 
 msgid "Behavior:"
-msgstr ""
+msgstr "Behavior:"
 
 msgid "Don't detect solo items"
-msgstr ""
+msgstr "Don't detect solo items"
 
 msgid "Select roles for first/last detection"
-msgstr ""
+msgstr "Select roles for first/last detection"
 
 msgid "AC Power Connected"
-msgstr ""
+msgstr "AC Power Connected"
 
 msgid "AC Power Disconnected"
-msgstr ""
+msgstr "AC Power Disconnected"
 
 msgid "AC power connected/disconnected"
-msgstr ""
+msgstr "AC power connected/disconnected"
 
 msgid "Battery check interval (seconds):"
-msgstr ""
+msgstr "Battery check interval (seconds):"
 
 msgid "Battery Critical"
-msgstr ""
+msgstr "Battery Critical"
 
 msgid "Battery Fully Charged"
-msgstr ""
+msgstr "Battery Fully Charged"
 
 msgid "Battery Low"
-msgstr ""
+msgstr "Battery Low"
 
 msgid "Battery level changes (low, critical, full)"
-msgstr ""
+msgstr "Battery level changes (low, critical, full)"
 
 msgid "Battery Thresholds"
-msgstr ""
+msgstr "Battery Thresholds"
 
 msgid "Check Intervals"
-msgstr ""
+msgstr "Check Intervals"
 
 msgid "Critical battery threshold (%):"
-msgstr ""
+msgstr "Critical battery threshold (%):"
 
 msgid "Custom Sound Files"
-msgstr ""
+msgstr "Custom Sound Files"
 
 msgid "Enable system status sounds"
-msgstr ""
+msgstr "Enable system status sounds"
 
 msgid "Events"
-msgstr ""
+msgstr "Events"
 
 msgid "Low battery threshold (%):"
-msgstr ""
+msgstr "Low battery threshold (%):"
 
 msgid "Monitor all USB devices (keyboard, mouse, storage, etc.)"
-msgstr ""
+msgstr "Monitor all USB devices (keyboard, mouse, storage, etc.)"
 
 msgid "Network check interval (seconds):"
-msgstr ""
+msgstr "Network check interval (seconds):"
 
 msgid "Network Connected"
-msgstr ""
+msgstr "Network Connected"
 
 msgid "Network connect/disconnect"
-msgstr ""
+msgstr "Network connect/disconnect"
 
 msgid "Network Disconnected"
-msgstr ""
+msgstr "Network Disconnected"
 
 msgid "Storage Volume Mounted"
-msgstr ""
+msgstr "Storage Volume Mounted"
 
 msgid "Storage volume mount/unmount"
-msgstr ""
+msgstr "Storage volume mount/unmount"
 
 msgid "Storage Volume Unmounted"
-msgstr ""
+msgstr "Storage Volume Unmounted"
 
 msgid "System Sleep"
-msgstr ""
+msgstr "System Sleep"
 
 msgid "System Status"
-msgstr ""
+msgstr "System Status"
 
 msgid "System status sounds volume:"
-msgstr ""
+msgstr "System status sounds volume:"
 
 msgid "System Wake"
-msgstr ""
+msgstr "System Wake"
 
 msgid "System wake/sleep"
-msgstr ""
+msgstr "System wake/sleep"
 
 msgid "USB Device Plugged"
-msgstr ""
+msgstr "USB Device Plugged"
 
 msgid "USB device plug/unplug"
-msgstr ""
+msgstr "USB device plug/unplug"
 
 msgid "USB Device Unplugged"
-msgstr ""
+msgstr "USB Device Unplugged"
 
 msgid "USB Monitoring"
-msgstr ""
+msgstr "USB Monitoring"
 
 msgid "Detection mode"
-msgstr ""
+msgstr "Detection mode"
 
 msgid "Controls how first/last items are identified."
-msgstr ""
+msgstr "Controls how first/last items are identified."
 
 msgid ""
 "Smart (Recommended) – ignore separators, fall back to any adjacent item"
 msgstr ""
+"Smart (Recommended) – ignore separators, fall back to any adjacent item"
 
 msgid "Strict – same role only"
-msgstr ""
+msgstr "Strict – same role only"
 
 msgid "Any adjacent item – standard"
-msgstr ""
+msgstr "Any adjacent item – standard"
 
 # Emoji settings
 msgid "Emoji"
-msgstr ""
+msgstr "Emoji"
 
 msgid "Enable emoji sounds and speech prefix"
-msgstr ""
+msgstr "Enable emoji sounds and speech prefix"
 
 msgid "Play sound when emoji is encountered"
-msgstr ""
+msgstr "Play sound when emoji is encountered"
 
 msgid "Speak prefix text before emoji descriptions"
-msgstr ""
+msgstr "Speak prefix text before emoji descriptions"
 
 msgid "Prefix text:"
-msgstr ""
+msgstr "Prefix text:"
 
 msgid "Emoji prefix text"
-msgstr ""
+msgstr "Emoji prefix text"
 
 msgid "Prefix position:"
-msgstr ""
+msgstr "Prefix position:"
 
 msgid "Before emoji"
-msgstr ""
+msgstr "Before emoji"
 
 msgid "After emoji"
-msgstr ""
+msgstr "After emoji"
 
 msgid "Before and after"
-msgstr ""
+msgstr "Before and after"
 
 msgid "No prefix"
-msgstr ""
+msgstr "No prefix"
 
 msgid "Repeat mode:"
-msgstr ""
+msgstr "Repeat mode:"
 
 msgid "Once per emoji character"
-msgstr ""
+msgstr "Once per emoji character"
 
 msgid "Once per text block"
-msgstr ""
+msgstr "Once per text block"
 
 msgid "Emoji sound volume:"
-msgstr ""
+msgstr "Emoji sound volume:"
 
 msgid "Emoji sound volume"
-msgstr ""
+msgstr "Emoji sound volume"
 
 msgid "Emoji Categories"
-msgstr ""
+msgstr "Emoji Categories"
 
 msgid "Smileys & Emotion"
-msgstr ""
+msgstr "Smileys & Emotion"
 
 msgid "People & Body"
-msgstr ""
+msgstr "People & Body"
 
 msgid "Animals & Nature"
-msgstr ""
+msgstr "Animals & Nature"
 
 msgid "Food & Drink"
-msgstr ""
+msgstr "Food & Drink"
 
 msgid "Travel & Places"
-msgstr ""
+msgstr "Travel & Places"
 
 msgid "Activities"
-msgstr ""
+msgstr "Activities"
 
 msgid "Objects"
-msgstr ""
+msgstr "Objects"
 
 msgid "Symbols"
-msgstr ""
+msgstr "Symbols"
 
 msgid "Flags"
-msgstr ""
+msgstr "Flags"
 
 msgid "Note"
-msgstr ""
+msgstr "Note"
 
 msgid ""
 "Emoji is now available as a role in the Audio Themes role system.\n"
@@ -2458,1362 +2722,1713 @@ msgid ""
 "an emoji.wav file, or configure it via the role selection dialogs\n"
 "in the First/Last and Speech Order tabs."
 msgstr ""
+"Emoji is now available as a role in the Audio Themes role system.\n"
+"You can assign a custom emoji sound in your theme by creating\n"
+"an emoji.wav file, or configure it via the role selection dialogs\n"
+"in the First/Last and Speech Order tabs."
 
 msgid "Emoji Sound"
-msgstr ""
+msgstr "Emoji Sound"
 
 msgid "Emoji repeat mode"
-msgstr ""
+msgstr "Emoji repeat mode"
 
 msgid "Toggles audio ducking on and off."
-msgstr ""
+msgstr "Toggles audio ducking on and off."
 
 msgid "Toggles emoji enhancement sounds on and off."
-msgstr ""
+msgstr "Toggles emoji enhancement sounds on and off."
 
 msgid "Toggles app-specific audio profiles on and off."
-msgstr ""
+msgstr "Toggles app-specific audio profiles on and off."
 
 msgid "Toggles 3D spatial audio mode on and off."
-msgstr ""
+msgstr "Toggles 3D spatial audio mode on and off."
 
 msgid "Toggles clipboard announcement sounds on and off."
-msgstr ""
+msgstr "Toggles clipboard announcement sounds on and off."
 
 msgid "Toggles system status monitoring sounds on and off."
-msgstr ""
+msgstr "Toggles system status monitoring sounds on and off."
 
 msgid "Opens the Audio Themes Studio to create and edit themes."
-msgstr ""
+msgstr "Opens the Audio Themes Studio to create and edit themes."
 
 msgid "Toggles speaking of object roles on and off."
-msgstr ""
+msgstr "Toggles speaking of object roles on and off."
 
 msgid "Opens the Audio Themes settings panel."
-msgstr ""
+msgstr "Opens the Audio Themes settings panel."
 
 msgid "Cycles the audio output mode between stereo and mono."
-msgstr ""
+msgstr "Cycles the audio output mode between stereo and mono."
 
 msgid "Reports current system power status (battery and AC)."
-msgstr ""
+msgstr "Reports current system power status (battery and AC)."
 
 msgid "Audio ducking enabled"
-msgstr ""
+msgstr "Audio ducking enabled"
 
 msgid "Audio ducking disabled"
-msgstr ""
+msgstr "Audio ducking disabled"
 
 msgid "Emoji sounds enabled"
-msgstr ""
+msgstr "Emoji sounds enabled"
 
 msgid "Emoji sounds disabled"
-msgstr ""
+msgstr "Emoji sounds disabled"
 
 msgid "App profiles enabled"
-msgstr ""
+msgstr "App profiles enabled"
 
 msgid "App profiles disabled"
-msgstr ""
+msgstr "App profiles disabled"
 
 msgid "3D audio enabled"
-msgstr ""
+msgstr "3D audio enabled"
 
 msgid "3D audio disabled"
-msgstr ""
+msgstr "3D audio disabled"
 
 msgid "Clipboard announcements enabled"
-msgstr ""
+msgstr "Clipboard announcements enabled"
 
 msgid "Clipboard announcements disabled"
-msgstr ""
+msgstr "Clipboard announcements disabled"
 
 msgid "System status sounds enabled"
-msgstr ""
+msgstr "System status sounds enabled"
 
 msgid "System status sounds disabled"
-msgstr ""
+msgstr "System status sounds disabled"
 
 msgid "Speak roles enabled"
-msgstr ""
+msgstr "Speak roles enabled"
 
 msgid "Speak roles disabled"
-msgstr ""
+msgstr "Speak roles disabled"
 
 msgid "Output mode: {mode}"
-msgstr ""
+msgstr "Output mode: {mode}"
 
 msgid "Plugged in"
-msgstr ""
+msgstr "Plugged in"
 
 msgid "On battery"
-msgstr ""
+msgstr "On battery"
 
 msgid "System status: {ac}, battery status unknown"
-msgstr ""
+msgstr "System status: {ac}, battery status unknown"
 
 msgid "System status: {ac}, battery {percent}%"
-msgstr ""
+msgstr "System status: {ac}, battery {percent}%"
 
 msgid "Unable to retrieve system power status"
-msgstr ""
+msgstr "Unable to retrieve system power status"
 
 msgid "Toggle Audio Ducking"
-msgstr ""
+msgstr "Toggle Audio Ducking"
 
 msgid "Toggle Emoji Sounds"
-msgstr ""
+msgstr "Toggle Emoji Sounds"
 
 msgid "Toggle App Profiles"
-msgstr ""
+msgstr "Toggle App Profiles"
 
 msgid "Toggle 3D Audio"
-msgstr ""
+msgstr "Toggle 3D Audio"
 
 msgid "Speak Current URL"
-msgstr ""
+msgstr "Speak Current URL"
 
 msgid "Toggle Clipboard Announcements"
-msgstr ""
+msgstr "Toggle Clipboard Announcements"
 
 msgid "Toggle System Status Sounds"
-msgstr ""
+msgstr "Toggle System Status Sounds"
 
 msgid "Open Audio Themes Studio"
-msgstr ""
+msgstr "Open Audio Themes Studio"
 
 msgid "Toggle Speak Roles"
-msgstr ""
+msgstr "Toggle Speak Roles"
 
 msgid "Open Audio Themes Settings"
-msgstr ""
+msgstr "Open Audio Themes Settings"
 
 msgid "Toggle Output Mode (Stereo/Mono)"
-msgstr ""
+msgstr "Toggle Output Mode (Stereo/Mono)"
 
 msgid "Report System Power Status"
-msgstr ""
+msgstr "Report System Power Status"
 
 msgid "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
-msgstr ""
+msgstr "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
 
 msgid "Spell current unit"
-msgstr ""
+msgstr "Spell current unit"
 
 msgid "Copy current unit"
-msgstr ""
+msgstr "Copy current unit"
 
 msgid "Read All"
-msgstr ""
+msgstr "Read All"
 
 msgid "Command layer. Press h for commands list, F1 for help."
-msgstr ""
+msgstr "Command layer. Press h for commands list, F1 for help."
 
 msgid "Opens the add-on help file for your language."
-msgstr ""
+msgstr "Opens the add-on help file for your language."
 
 msgid "Open Help File"
-msgstr ""
+msgstr "Open Help File"
 
 msgid "Help file not found."
-msgstr ""
+msgstr "Help file not found."
 
 msgid " (and {n} more)"
-msgstr ""
+msgstr " (and {n} more)"
 
 msgid " (and {n} more; see the NVDA log)"
-msgstr ""
+msgstr " (and {n} more; see the NVDA log)"
 
 msgid "%d dB"
-msgstr ""
+msgstr "%d dB"
 
 msgid "%d Hz"
-msgstr ""
+msgstr "%d Hz"
 
 msgid "%d%%"
-msgstr ""
+msgstr "%d%%"
 
 msgid "%d°"
-msgstr ""
+msgstr "%d°"
 
 msgid "&Cancel"
-msgstr ""
+msgstr "&Cancel"
 
 msgid "&Case sensitive pattern matching"
-msgstr ""
+msgstr "&Case sensitive pattern matching"
 
 msgid "&Convert all theme sounds now"
-msgstr ""
+msgstr "&Convert all theme sounds now"
 
 msgid "&Download and Install FFmpeg"
-msgstr ""
+msgstr "&Download and Install FFmpeg"
 
 msgid "&Export emoji settings..."
-msgstr ""
+msgstr "&Export emoji settings..."
 
 msgid "&Export rules"
-msgstr ""
+msgstr "&Export rules"
 
 msgid "&Import emoji settings..."
-msgstr ""
+msgstr "&Import emoji settings..."
 
 msgid "&Import rules"
-msgstr ""
+msgstr "&Import rules"
 
 msgid "&Test"
-msgstr ""
+msgstr "&Test"
 
-msgid "\nDo you want to import them?"
+msgid ""
+"\n"
+"Do you want to import them?"
 msgstr ""
+"\n"
+"Do you want to import them?"
 
-msgid "{summary}\n\n{detail}"
+msgid ""
+"{summary}\n"
+"\n"
+"{detail}"
 msgstr ""
+"{summary}\n"
+"\n"
+"{detail}"
 
 msgid "0 (off)"
-msgstr ""
+msgstr "0 (off)"
 
-msgid "A new version is available: {tag}\n\nCurrent version: {current}\n\nWould you like to download and install the update?"
+msgid ""
+"A new version is available: {tag}\n"
+"\n"
+"Current version: {current}\n"
+"\n"
+"Would you like to download and install the update?"
 msgstr ""
+"A new version is available: {tag}\n"
+"\n"
+"Current version: {current}\n"
+"\n"
+"Would you like to download and install the update?"
 
 msgid "AAC audio files"
-msgstr ""
+msgstr "AAC audio files"
 
 msgid "AAC/M4A audio files"
-msgstr ""
+msgstr "AAC/M4A audio files"
 
 msgid "AC3 audio files"
-msgstr ""
+msgstr "AC3 audio files"
 
 msgid "Action"
-msgstr ""
+msgstr "Action"
 
 msgid "Active Navigation Modes:"
-msgstr ""
+msgstr "Active Navigation Modes:"
 
 msgid "Add Audio Theme"
-msgstr ""
+msgstr "Add Audio Theme"
 
 msgid "Advanced Settings"
-msgstr ""
+msgstr "Advanced Settings"
 
 msgid "After"
-msgstr ""
+msgstr "After"
 
 msgid "All files"
-msgstr ""
+msgstr "All files"
 
 msgid "All roles/states have a sound."
-msgstr ""
+msgstr "All roles/states have a sound."
 
 msgid "Annotation"
-msgstr ""
+msgstr "Annotation"
 
 msgid "Announcement delay (ms):"
-msgstr ""
+msgstr "Announcement delay (ms):"
 
 msgid "Announcement format"
-msgstr ""
+msgstr "Announcement format"
 
 msgid "Announcement Mode"
-msgstr ""
+msgstr "Announcement Mode"
 
 msgid "Application Profiles"
-msgstr ""
+msgstr "Application Profiles"
 
-msgid "Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
+msgid ""
+"Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
 msgstr ""
+"Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
 
 msgid "Articles"
-msgstr ""
+msgstr "Articles"
 
 msgid "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
-msgstr ""
+msgstr "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
 
 msgid "Attack (ms):"
-msgstr ""
+msgstr "Attack (ms):"
 
 msgid "Audio Ducking Categories"
-msgstr ""
+msgstr "Audio Ducking Categories"
 
 msgid "Audio file not found."
-msgstr ""
+msgstr "Audio file not found."
 
 msgid "Audio files"
-msgstr ""
+msgstr "Audio files"
 
 msgid "Audio Formats"
-msgstr ""
+msgstr "Audio Formats"
 
 msgid "Audio Output Mode"
-msgstr ""
+msgstr "Audio Output Mode"
 
 msgid "Audio Theme Conversion"
-msgstr ""
+msgstr "Audio Theme Conversion"
 
 msgid "Auto-exit layer after 10 seconds of inactivity"
-msgstr ""
+msgstr "Auto-exit layer after 10 seconds of inactivity"
 
 msgid "Bass Boost"
-msgstr ""
+msgstr "Bass Boost"
 
 msgid "Bass boost cutoff"
-msgstr ""
+msgstr "Bass boost cutoff"
 
 msgid "Bass boost gain"
-msgstr ""
+msgstr "Bass boost gain"
 
 msgid "Battery check interval"
-msgstr ""
+msgstr "Battery check interval"
 
 msgid "Beeping sound volume"
-msgstr ""
+msgstr "Beeping sound volume"
 
 msgid "Before"
-msgstr ""
+msgstr "Before"
 
 msgid "Blacklist applications"
-msgstr ""
+msgstr "Blacklist applications"
 
 msgid "Break sentences at element boundaries (links, separators, etc.)"
-msgstr ""
+msgstr "Break sentences at element boundaries (links, separators, etc.)"
 
 msgid "Browser navigation engine"
-msgstr ""
+msgstr "Browser navigation engine"
 
 msgid "Browser navigation engine:"
-msgstr ""
+msgstr "Browser navigation engine:"
 
 msgid "BrowserNav sounds (indentation, navigation)"
-msgstr ""
+msgstr "BrowserNav sounds (indentation, navigation)"
 
 msgid "Buttons"
-msgstr ""
+msgstr "Buttons"
 
 msgid "Capital letters"
-msgstr ""
+msgstr "Capital letters"
 
 msgid "Caret move sounds"
-msgstr ""
+msgstr "Caret move sounds"
 
 msgid "Categories to Suppress in Disabled Apps"
-msgstr ""
+msgstr "Categories to Suppress in Disabled Apps"
 
 msgid "Categories to suppress in disabled apps..."
-msgstr ""
+msgstr "Categories to suppress in disabled apps..."
 
 msgid "Check boxes"
-msgstr ""
+msgstr "Check boxes"
 
 msgid "Check for updates &automatically"
-msgstr ""
+msgstr "Check for updates &automatically"
 
 msgid "Checking for updates..."
-msgstr ""
+msgstr "Checking for updates..."
 
 msgid "Choose a folder containing audio files to import"
-msgstr ""
+msgstr "Choose a folder containing audio files to import"
 
 msgid "Choose a folder containing audio theme files"
-msgstr ""
+msgstr "Choose a folder containing audio theme files"
 
 msgid "Clipboard"
-msgstr ""
+msgstr "Clipboard"
 
 msgid "Clipboard actions"
-msgstr ""
+msgstr "Clipboard actions"
 
 msgid "Clipboard Alternate Redo"
-msgstr ""
+msgstr "Clipboard Alternate Redo"
 
 msgid "Clipboard announcement delay"
-msgstr ""
+msgstr "Clipboard announcement delay"
 
 msgid "Clipboard announcement mode"
-msgstr ""
+msgstr "Clipboard announcement mode"
 
 msgid "Clipboard Copy"
-msgstr ""
+msgstr "Clipboard Copy"
 
 msgid "Clipboard Cut"
-msgstr ""
+msgstr "Clipboard Cut"
 
 msgid "Clipboard Paste"
-msgstr ""
+msgstr "Clipboard Paste"
 
 msgid "Clipboard Paste Plain Text"
-msgstr ""
+msgstr "Clipboard Paste Plain Text"
 
 msgid "Clipboard Redo"
-msgstr ""
+msgstr "Clipboard Redo"
 
 msgid "Clipboard Select All"
-msgstr ""
+msgstr "Clipboard Select All"
 
 msgid "Clipboard sound volume"
-msgstr ""
+msgstr "Clipboard sound volume"
 
 msgid "Clipboard Undo"
-msgstr ""
+msgstr "Clipboard Undo"
 
 msgid "Combo boxes"
-msgstr ""
+msgstr "Combo boxes"
 
 msgid "Configure each clipboard action individually:"
-msgstr ""
+msgstr "Configure each clipboard action individually:"
 
 msgid "Configure per-category prefix text, sound position, and volume.\n"
-msgstr ""
+msgstr "Configure per-category prefix text, sound position, and volume.\n"
 
 msgid "Conflicting add-ons"
-msgstr ""
+msgstr "Conflicting add-ons"
 
 msgid "Conversion done: {converted} converted, {skipped} skipped, "
-msgstr ""
+msgstr "Conversion done: {converted} converted, {skipped} skipped, "
 
 msgid "Conversion finished: {converted} converted, {skipped} skipped, "
-msgstr ""
+msgstr "Conversion finished: {converted} converted, {skipped} skipped, "
 
 msgid "Convert theme sounds:"
-msgstr ""
+msgstr "Convert theme sounds:"
 
 msgid "Converting theme sounds to {target}..."
-msgstr ""
+msgstr "Converting theme sounds to {target}..."
 
 msgid "Converting theme sounds..."
-msgstr ""
+msgstr "Converting theme sounds..."
 
 msgid "Copied"
-msgstr ""
+msgstr "Copied"
 
 msgid "Copy"
-msgstr ""
+msgstr "Copy"
 
 msgid "Crackling sound volume"
-msgstr ""
+msgstr "Crackling sound volume"
 
 msgid "Critical battery threshold"
-msgstr ""
+msgstr "Critical battery threshold"
 
 msgid "Custom Clipboard Speech Text"
-msgstr ""
+msgstr "Custom Clipboard Speech Text"
 
 msgid "Custom descriptions (JSON format, e.g. {\"😊\": \"face smile\"}):"
-msgstr ""
+msgstr "Custom descriptions (JSON format, e.g. {\"😊\": \"face smile\"}):"
 
 msgid "Custom emoji descriptions"
-msgstr ""
+msgstr "Custom emoji descriptions"
 
 msgid "Custom Sounds"
-msgstr ""
+msgstr "Custom Sounds"
 
 msgid "Custom text for %s"
-msgstr ""
+msgstr "Custom text for %s"
 
 msgid "Customize speech text..."
-msgstr ""
+msgstr "Customize speech text..."
 
-msgid "Customize what NVDA speaks for each clipboard action.\nLeave empty to use defaults."
+msgid ""
+"Customize what NVDA speaks for each clipboard action.\n"
+"Leave empty to use defaults."
 msgstr ""
+"Customize what NVDA speaks for each clipboard action.\n"
+"Leave empty to use defaults."
 
 msgid "Cut"
-msgstr ""
+msgstr "Cut"
 
 msgid "Cutoff (Hz):"
-msgstr ""
+msgstr "Cutoff (Hz):"
 
 msgid "Delay after emoji sound"
-msgstr ""
+msgstr "Delay after emoji sound"
 
 msgid "Delay after sound (ms):"
-msgstr ""
+msgstr "Delay after sound (ms):"
 
 msgid "Delay before emoji sound"
-msgstr ""
+msgstr "Delay before emoji sound"
 
 msgid "Delay before sound (ms):"
-msgstr ""
+msgstr "Delay before sound (ms):"
 
 msgid "Disable in applications"
-msgstr ""
+msgstr "Disable in applications"
 
 msgid "Disable PhoneticPunctuation in applications (comma-separated list)"
-msgstr ""
+msgstr "Disable PhoneticPunctuation in applications (comma-separated list)"
 
 msgid "Document Saved"
-msgstr ""
+msgstr "Document Saved"
 
 msgid "Don't play any sound"
-msgstr ""
+msgstr "Don't play any sound"
 
 msgid "Don't show this dialog again"
-msgstr ""
+msgstr "Don't show this dialog again"
 
 msgid "Downloading preview... {}%"
-msgstr ""
+msgstr "Downloading preview... {}%"
 
 msgid "Downloading the latest version..."
-msgstr ""
+msgstr "Downloading the latest version..."
 
 msgid "Downloading Update"
-msgstr ""
+msgstr "Downloading Update"
 
 msgid "Downloading..."
-msgstr ""
+msgstr "Downloading..."
 
 msgid "Downloading... {}%"
-msgstr ""
+msgstr "Downloading... {}%"
 
 msgid "Ducked Volume"
-msgstr ""
+msgstr "Ducked Volume"
 
 msgid "Ducking categories..."
-msgstr ""
+msgstr "Ducking categories..."
 
 msgid "Earcons and Speech Rules"
-msgstr ""
+msgstr "Earcons and Speech Rules"
 
 msgid "Edit fields"
-msgstr ""
+msgstr "Edit fields"
 
 msgid "Edit per-action settings..."
-msgstr ""
+msgstr "Edit per-action settings..."
 
 msgid "Emoji Activities Sound"
-msgstr ""
+msgstr "Emoji Activities Sound"
 
 msgid "Emoji After Sound"
-msgstr ""
+msgstr "Emoji After Sound"
 
 msgid "Emoji Animals Sound"
-msgstr ""
+msgstr "Emoji Animals Sound"
 
 msgid "Emoji Before Sound"
-msgstr ""
+msgstr "Emoji Before Sound"
 
 msgid "Emoji blacklist"
-msgstr ""
+msgstr "Emoji blacklist"
 
 msgid "Emoji blacklist (type or paste emoji characters to exclude):"
-msgstr ""
+msgstr "Emoji blacklist (type or paste emoji characters to exclude):"
 
 msgid "Emoji Flags Sound"
-msgstr ""
+msgstr "Emoji Flags Sound"
 
 msgid "Emoji Food Sound"
-msgstr ""
+msgstr "Emoji Food Sound"
 
 msgid "Emoji Objects Sound"
-msgstr ""
+msgstr "Emoji Objects Sound"
 
 msgid "Emoji People Sound"
-msgstr ""
+msgstr "Emoji People Sound"
 
 msgid "Emoji prefix repeat"
-msgstr ""
+msgstr "Emoji prefix repeat"
 
 msgid "Emoji settings exported successfully."
-msgstr ""
+msgstr "Emoji settings exported successfully."
 
-msgid "Emoji settings imported successfully.\nClose and reopen settings to see changes."
+msgid ""
+"Emoji settings imported successfully.\n"
+"Close and reopen settings to see changes."
 msgstr ""
+"Emoji settings imported successfully.\n"
+"Close and reopen settings to see changes."
 
 msgid "Emoji Smileys Sound"
-msgstr ""
+msgstr "Emoji Smileys Sound"
 
 msgid "Emoji sound position"
-msgstr ""
+msgstr "Emoji sound position"
 
 msgid "Emoji sound repeat"
-msgstr ""
+msgstr "Emoji sound repeat"
 
 msgid "Emoji sounds can be assigned in your theme by creating sound files\n"
-msgstr ""
+msgstr "Emoji sounds can be assigned in your theme by creating sound files\n"
 
 msgid "Emoji suffix text"
-msgstr ""
+msgstr "Emoji suffix text"
 
 msgid "Emoji Symbols Sound"
-msgstr ""
+msgstr "Emoji Symbols Sound"
 
 msgid "Emoji Travel Sound"
-msgstr ""
+msgstr "Emoji Travel Sound"
 
 msgid "Enable Bass Boost (enhance low frequencies)"
-msgstr ""
+msgstr "Enable Bass Boost (enhance low frequencies)"
 
 msgid "Enable clipboard announcements"
-msgstr ""
+msgstr "Enable clipboard announcements"
 
 msgid "Enable Noise Gate (remove quiet background noise)"
-msgstr ""
+msgstr "Enable Noise Gate (remove quiet background noise)"
 
 msgid "Enters the navigation layer to move by various text and web units."
-msgstr ""
+msgstr "Enters the navigation layer to move by various text and web units."
 
-msgid "Error exporting emoji settings:\n%s"
+msgid ""
+"Error exporting emoji settings:\n"
+"%s"
 msgstr ""
+"Error exporting emoji settings:\n"
+"%s"
 
-msgid "Error importing emoji settings:\n%s"
+msgid ""
+"Error importing emoji settings:\n"
+"%s"
 msgstr ""
+"Error importing emoji settings:\n"
+"%s"
 
-msgid "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+msgid ""
+"Error initializing some text rules of Earcons and Speech Rules add-on since "
+"they contain URL filter.\n"
 msgstr ""
+"Error initializing some text rules of Earcons and Speech Rules add-on since "
+"they contain URL filter.\n"
 
 msgid "Error retrieving contents of BrowserNav bookmark store: {}.\n"
-msgstr ""
+msgstr "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 
 msgid "Error saving rules. Check file permissions."
-msgstr ""
+msgstr "Error saving rules. Check file permissions."
 
 msgid "Error: you have entered URL filter for this rule.\n"
-msgstr ""
+msgstr "Error: you have entered URL filter for this rule.\n"
 
 msgid "Event-driven (recommended)"
-msgstr ""
+msgstr "Event-driven (recommended)"
 
 msgid "Exceptional abbreviations"
-msgstr ""
+msgstr "Exceptional abbreviations"
 
 msgid "Exited navigation layer"
-msgstr ""
+msgstr "Exited navigation layer"
 
 msgid "Export Earcons & Speech Rules"
-msgstr ""
+msgstr "Export Earcons & Speech Rules"
 
 msgid "Export Emoji Settings"
-msgstr ""
+msgstr "Export Emoji Settings"
 
 msgid "Export Error"
-msgstr ""
+msgstr "Export Error"
 
 msgid "Failed to export rules: {}"
-msgstr ""
+msgstr "Failed to export rules: {}"
 
 msgid "Failed to import rules: {}"
-msgstr ""
+msgstr "Failed to import rules: {}"
 
-msgid "Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\nCheck the NVDA log for details."
+msgid ""
+"Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\n"
+"Check the NVDA log for details."
 msgstr ""
+"Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\n"
+"Check the NVDA log for details."
 
 msgid "Failed to open the update file: {error}"
-msgstr ""
+msgstr "Failed to open the update file: {error}"
 
 msgid "Failed to test rule: {}"
-msgstr ""
+msgstr "Failed to test rule: {}"
 
 msgid "Fallback sound:"
-msgstr ""
+msgstr "Fallback sound:"
 
 msgid "FFmpeg download failed."
-msgstr ""
+msgstr "FFmpeg download failed."
 
-msgid "FFmpeg is required to play {ext} files but is not installed.\nPlease install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
+msgid ""
+"FFmpeg is required to play {ext} files but is not installed.\n"
+"Please install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
 msgstr ""
+"FFmpeg is required to play {ext} files but is not installed.\n"
+"Please install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
 
 msgid "FFmpeg status: checking..."
-msgstr ""
+msgstr "FFmpeg status: checking..."
 
 msgid "FFmpeg: available at {path}"
-msgstr ""
+msgstr "FFmpeg: available at {path}"
 
 msgid "FFmpeg: not available"
-msgstr ""
+msgstr "FFmpeg: not available"
 
 msgid "FFmpeg: not installed"
-msgstr ""
+msgstr "FFmpeg: not installed"
 
 msgid "File does not contain a valid rules list"
-msgstr ""
+msgstr "File does not contain a valid rules list"
 
 msgid "FLAC (lossless, smaller)"
-msgstr ""
+msgstr "FLAC (lossless, smaller)"
 
 msgid "FLAC audio files"
-msgstr ""
+msgstr "FLAC audio files"
 
 msgid "Form fields"
-msgstr ""
+msgstr "Form fields"
 
 msgid "Format not found."
-msgstr ""
+msgstr "Format not found."
 
-msgid "Found {count} matching file(s):\n\n"
+msgid ""
+"Found {count} matching file(s):\n"
+"\n"
 msgstr ""
+"Found {count} matching file(s):\n"
+"\n"
 
 msgid "Frames"
-msgstr ""
+msgstr "Frames"
 
 msgid "Full width phrase breakers"
-msgstr ""
+msgstr "Full width phrase breakers"
 
 msgid "Full width sentence breakers"
-msgstr ""
+msgstr "Full width sentence breakers"
 
 msgid "Gain (dB):"
-msgstr ""
+msgstr "Gain (dB):"
 
 msgid "General fallback"
-msgstr ""
+msgstr "General fallback"
 
 msgid "General fallback role"
-msgstr ""
+msgstr "General fallback role"
 
 msgid "Heading Level 1"
-msgstr ""
+msgstr "Heading Level 1"
 
 msgid "Heading Level 2"
-msgstr ""
+msgstr "Heading Level 2"
 
 msgid "Heading Level 3"
-msgstr ""
+msgstr "Heading Level 3"
 
 msgid "Heading Level 4"
-msgstr ""
+msgstr "Heading Level 4"
 
 msgid "Heading Level 5"
-msgstr ""
+msgstr "Heading Level 5"
 
 msgid "Heading Level 6"
-msgstr ""
+msgstr "Heading Level 6"
 
 msgid "Heading Level 7"
-msgstr ""
+msgstr "Heading Level 7"
 
 msgid "Heading Level 8"
-msgstr ""
+msgstr "Heading Level 8"
 
 msgid "Heading Level 9"
-msgstr ""
+msgstr "Heading Level 9"
 
 msgid "Headings"
-msgstr ""
+msgstr "Headings"
 
 msgid "Hello 😊 world 🌍!"
-msgstr ""
+msgstr "Hello 😊 world 🌍!"
 
 msgid "Images"
-msgstr ""
+msgstr "Images"
 
 msgid "Import &Folder..."
-msgstr ""
+msgstr "Import &Folder..."
 
 msgid "Import &folder..."
-msgstr ""
+msgstr "Import &folder..."
 
 msgid "Import &ZIP or .atp file..."
-msgstr ""
+msgstr "Import &ZIP or .atp file..."
 
 msgid "Import Earcons & Speech Rules"
-msgstr ""
+msgstr "Import Earcons & Speech Rules"
 
 msgid "Import Emoji Settings"
-msgstr ""
+msgstr "Import Emoji Settings"
 
 msgid "Import Error"
-msgstr ""
+msgstr "Import Error"
 
 msgid "Import Folder"
-msgstr ""
+msgstr "Import Folder"
 
 msgid "Import Rules"
-msgstr ""
+msgstr "Import Rules"
 
 msgid "Include &pre-release (beta) versions"
-msgstr ""
+msgstr "Include &pre-release (beta) versions"
 
 msgid "Installation failed."
-msgstr ""
+msgstr "Installation failed."
 
-msgid "Invalid replacement pattern: {}\nPlease use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
+msgid ""
+"Invalid replacement pattern: {}\n"
+"Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
 msgstr ""
+"Invalid replacement pattern: {}\n"
+"Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
 
 msgid "Invalid WAV file."
-msgstr ""
+msgstr "Invalid WAV file."
 
 msgid "JSON files (*.json)|*.json"
-msgstr ""
+msgstr "JSON files (*.json)|*.json"
 
 msgid "Jupyter cell update in progress!"
-msgstr ""
+msgstr "Jupyter cell update in progress!"
 
 msgid "Landmarks"
-msgstr ""
+msgstr "Landmarks"
 
 msgid "Lines"
-msgstr ""
+msgstr "Lines"
 
 msgid "Links"
-msgstr ""
+msgstr "Links"
 
 msgid "List items"
-msgstr ""
+msgstr "List items"
 
 msgid "Lists"
-msgstr ""
+msgstr "Lists"
 
 msgid "Low battery threshold"
-msgstr ""
+msgstr "Low battery threshold"
 
 msgid "Lower case letters"
-msgstr ""
+msgstr "Lower case letters"
 
 msgid "Missing sounds"
-msgstr ""
+msgstr "Missing sounds"
 
 msgid "Mouse hover delay"
-msgstr ""
+msgstr "Mouse hover delay"
 
 msgid "Mouse hover delay (ms):"
-msgstr ""
+msgstr "Mouse hover delay (ms):"
 
 msgid "MP2 audio files"
-msgstr ""
+msgstr "MP2 audio files"
 
 msgid "MPEG audio files"
-msgstr ""
+msgstr "MPEG audio files"
 
-msgid "Name: {name}\nAuthor: {author}\nNumber of sounds: {count}\n\n{summary}"
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"\n"
+"{summary}"
 msgstr ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"\n"
+"{summary}"
 
-msgid "Name: {name}\nAuthor: {author}\nNumber of sounds: {count}\nLocation: {path}"
+msgid ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"Location: {path}"
 msgstr ""
+"Name: {name}\n"
+"Author: {author}\n"
+"Number of sounds: {count}\n"
+"Location: {path}"
 
 msgid "Navigation Layer (NVDA+Windows+N)"
-msgstr ""
+msgstr "Navigation Layer (NVDA+Windows+N)"
 
 msgid "Network check interval"
-msgstr ""
+msgstr "Network check interval"
 
 msgid "No"
-msgstr ""
+msgstr "No"
 
 msgid "No focused application."
-msgstr ""
+msgstr "No focused application."
 
 msgid "No matching audio files found in the selected folder."
-msgstr ""
+msgstr "No matching audio files found in the selected folder."
 
 msgid "No more sentences chime volume"
-msgstr ""
+msgstr "No more sentences chime volume"
 
 msgid "No more text units chime volume"
-msgstr ""
+msgstr "No more text units chime volume"
 
 msgid "No sound"
-msgstr ""
+msgstr "No sound"
 
 msgid "No theme found."
-msgstr ""
+msgstr "No theme found."
 
 msgid "No theme selected"
-msgstr ""
+msgstr "No theme selected"
 
 msgid "Noise Gate"
-msgstr ""
+msgstr "Noise Gate"
 
 msgid "Noise gate attack"
-msgstr ""
+msgstr "Noise gate attack"
 
 msgid "Noise gate release"
-msgstr ""
+msgstr "Noise gate release"
 
 msgid "Noise gate threshold"
-msgstr ""
+msgstr "Noise gate threshold"
 
 msgid "Non-Heading Element"
-msgstr ""
+msgstr "Non-Heading Element"
 
 msgid "Not supported here"
-msgstr ""
+msgstr "Not supported here"
 
 msgid "Off"
-msgstr ""
+msgstr "Off"
 
 msgid "Open the Audio Theme Studio to create and edit themes"
-msgstr ""
+msgstr "Open the Audio Theme Studio to create and edit themes"
 
 msgid "Opus audio files"
-msgstr ""
+msgstr "Opus audio files"
 
 msgid "Pan Mode:"
-msgstr ""
+msgstr "Pan Mode:"
 
 msgid "Pan Range:"
-msgstr ""
+msgstr "Pan Range:"
 
 msgid "Paragraph"
-msgstr ""
+msgstr "Paragraph"
 
 msgid "Paragraph boundary chime volume"
-msgstr ""
+msgstr "Paragraph boundary chime volume"
 
 msgid "Paragraph crackle volume"
-msgstr ""
+msgstr "Paragraph crackle volume"
 
 msgid "Pass-through unknown keys (Auto-exit on typing)"
-msgstr ""
+msgstr "Pass-through unknown keys (Auto-exit on typing)"
 
 msgid "Paste"
-msgstr ""
+msgstr "Paste"
 
 msgid "Paste Plain"
-msgstr ""
+msgstr "Paste Plain"
 
 msgid "Per field"
-msgstr ""
+msgstr "Per field"
 
 msgid "Per field and line"
-msgstr ""
+msgstr "Per field and line"
 
 msgid "Per-Action Clipboard Settings"
-msgstr ""
+msgstr "Per-Action Clipboard Settings"
 
 msgid "Per-Action Settings"
-msgstr ""
+msgstr "Per-Action Settings"
 
 msgid "Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
 msgstr ""
+"Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
 
 msgid "Per-Category Emoji Settings"
-msgstr ""
+msgstr "Per-Category Emoji Settings"
 
 msgid "Per-category prefix text, sound position, and volume..."
-msgstr ""
+msgstr "Per-category prefix text, sound position, and volume..."
 
-msgid "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+msgid ""
+"Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
 msgstr ""
+"Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
 
 msgid "Phonetic punctuation earcons (Alt+P)"
-msgstr ""
+msgstr "Phonetic punctuation earcons (Alt+P)"
 
 msgid "Phrase breakers"
-msgstr ""
+msgstr "Phrase breakers"
 
 msgid "Pitch shift with progress (higher pitch = more progress)"
-msgstr ""
+msgstr "Pitch shift with progress (higher pitch = more progress)"
 
 msgid "Place .wav files in your theme folder with these names:\n"
-msgstr ""
+msgstr "Place .wav files in your theme folder with these names:\n"
 
 msgid "Play Sound"
-msgstr ""
+msgstr "Play Sound"
 
 msgid "Play sounds for layer actions"
-msgstr ""
+msgstr "Play sounds for layer actions"
 
 msgid "Play the first available sound"
-msgstr ""
+msgstr "Play the first available sound"
 
 msgid "Play the item's role sound"
-msgstr ""
+msgstr "Play the item's role sound"
 
 msgid "Play the object's role sound"
-msgstr ""
+msgstr "Play the object's role sound"
 
 msgid "Play theme sounds during arrow navigation"
-msgstr ""
+msgstr "Play theme sounds during arrow navigation"
 
 msgid "Play theme sounds when hovering with the mouse"
-msgstr ""
+msgstr "Play theme sounds when hovering with the mouse"
 
 msgid "Please enter a version in order to  export this website.\n"
-msgstr ""
+msgstr "Please enter a version in order to  export this website.\n"
 
 msgid "Polling timer (legacy)"
-msgstr ""
+msgstr "Polling timer (legacy)"
 
 msgid "Prefix position"
-msgstr ""
+msgstr "Prefix position"
 
 msgid "Prefix repeat:"
-msgstr ""
+msgstr "Prefix repeat:"
 
 msgid "Prefix Text"
-msgstr ""
+msgstr "Prefix Text"
 
 msgid "Prefix text for %s"
-msgstr ""
+msgstr "Prefix text for %s"
 
 msgid "Progress Bar Spatial Audio"
-msgstr ""
+msgstr "Progress Bar Spatial Audio"
 
 msgid "Progress Pan Mode"
-msgstr ""
+msgstr "Progress Pan Mode"
 
 msgid "Progress pan range"
-msgstr ""
+msgstr "Progress pan range"
 
 msgid "Progress-based (left to right)"
-msgstr ""
+msgstr "Progress-based (left to right)"
 
 msgid "Quotation"
-msgstr ""
+msgstr "Quotation"
 
 msgid "Quotes"
-msgstr ""
+msgstr "Quotes"
 
 msgid "Radio buttons"
-msgstr ""
+msgstr "Radio buttons"
 
 msgid "Reconstruct sentences across paragraphs"
-msgstr ""
+msgstr "Reconstruct sentences across paragraphs"
 
 msgid "Redo"
-msgstr ""
+msgstr "Redo"
 
 msgid "Redo (Alt)"
-msgstr ""
+msgstr "Redo (Alt)"
 
 msgid "Release (ms):"
-msgstr ""
+msgstr "Release (ms):"
 
 msgid "Remove selected"
-msgstr ""
+msgstr "Remove selected"
 
 msgid "Report"
-msgstr ""
+msgstr "Report"
 
 msgid "Report roles/states without a sound"
-msgstr ""
+msgstr "Report roles/states without a sound"
 
 msgid "Restart Required"
-msgstr ""
+msgstr "Restart Required"
 
 msgid "Role not found."
-msgstr ""
+msgstr "Role not found."
 
 msgid "Rule not found."
-msgstr ""
+msgstr "Rule not found."
 
 msgid "Rules exported to {}"
-msgstr ""
+msgstr "Rules exported to {}"
 
 msgid "Rules imported successfully"
-msgstr ""
+msgstr "Rules imported successfully"
 
 msgid "Same-element sound suppression"
-msgstr ""
+msgstr "Same-element sound suppression"
 
 msgid "Screen position (bar location on screen)"
-msgstr ""
+msgstr "Screen position (bar location on screen)"
 
 msgid "Search for a role"
-msgstr ""
+msgstr "Search for a role"
 
 msgid "Search:"
-msgstr ""
+msgstr "Search:"
 
 msgid "Searches"
-msgstr ""
+msgstr "Searches"
 
 msgid "Select audio file:"
-msgstr ""
+msgstr "Select audio file:"
 
 msgid "Select theme"
-msgstr ""
+msgstr "Select theme"
 
 msgid "Select which sound categories should be ducked when NVDA speaks:"
-msgstr ""
+msgstr "Select which sound categories should be ducked when NVDA speaks:"
 
-msgid "Select which sound categories to suppress when the foreground app is in the disabled list:"
+msgid ""
+"Select which sound categories to suppress when the foreground app is in the "
+"disabled list:"
 msgstr ""
+"Select which sound categories to suppress when the foreground app is in the "
+"disabled list:"
 
 msgid "Sentence"
-msgstr ""
+msgstr "Sentence"
 
 msgid "Sentence breakers"
-msgstr ""
+msgstr "Sentence breakers"
 
 msgid "SentenceNav sounds (Alt+Up/Down)"
-msgstr ""
+msgstr "SentenceNav sounds (Alt+Up/Down)"
 
 msgid "Separators"
-msgstr ""
+msgstr "Separators"
 
-msgid "Silence theme sounds for container elements (documents, panes, windows)"
+msgid ""
+"Silence theme sounds for container elements (documents, panes, windows)"
 msgstr ""
+"Silence theme sounds for container elements (documents, panes, windows)"
 
 msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
-msgstr ""
+msgstr "Silence theme sounds while selecting text (Shift + arrow keys)"
 
 msgid "Skip Clutter chime volume"
-msgstr ""
+msgstr "Skip Clutter chime volume"
 
 msgid "Skippable punctuation"
-msgstr ""
+msgstr "Skippable punctuation"
 
 msgid "Sound"
-msgstr ""
+msgstr "Sound"
 
 msgid "Sound For"
-msgstr ""
+msgstr "Sound For"
 
 msgid "Sound only"
-msgstr ""
+msgstr "Sound only"
 
 msgid "Sound Position"
-msgstr ""
+msgstr "Sound Position"
 
 msgid "Sound position for %s"
-msgstr ""
+msgstr "Sound position for %s"
 
 msgid "Sound position:"
-msgstr ""
+msgstr "Sound position:"
 
 msgid "Sound repeat:"
-msgstr ""
+msgstr "Sound repeat:"
 
 msgid "Sound Settings"
-msgstr ""
+msgstr "Sound Settings"
 
 msgid "Sound volume:"
-msgstr ""
+msgstr "Sound volume:"
 
 msgid "Sounds when the caret moves in text fields:"
-msgstr ""
+msgstr "Sounds when the caret moves in text fields:"
 
 msgid "Speak Message"
-msgstr ""
+msgstr "Speak Message"
 
 msgid "Speak states such as checked, expanded, selected etc."
-msgstr ""
+msgstr "Speak states such as checked, expanded, selected etc."
 
 msgid "Speech"
-msgstr ""
+msgstr "Speech"
 
 msgid "Speech and Sound"
-msgstr ""
+msgstr "Speech and Sound"
 
 msgid "Speech only"
-msgstr ""
+msgstr "Speech only"
 
 msgid "Speech Prefix Settings"
-msgstr ""
+msgstr "Speech Prefix Settings"
 
 msgid "State sounds suppress the role sound"
-msgstr ""
+msgstr "State sounds suppress the role sound"
 
 msgid "Suffix Text"
-msgstr ""
+msgstr "Suffix Text"
 
 msgid "Suffix text for %s"
-msgstr ""
+msgstr "Suffix text for %s"
 
 msgid "Suffix text:"
-msgstr ""
+msgstr "Suffix text:"
 
 msgid "Suppress repeated sounds for the same element (ms, 0 = off):"
-msgstr ""
+msgstr "Suppress repeated sounds for the same element (ms, 0 = off):"
 
 msgid "Suppress role sound (e.g. \"list item\") when emoji is present"
-msgstr ""
+msgstr "Suppress role sound (e.g. \"list item\") when emoji is present"
 
 msgid "System status sounds volume"
-msgstr ""
+msgstr "System status sounds volume"
 
 msgid "Tables"
-msgstr ""
+msgstr "Tables"
 
 msgid "Target format:"
-msgstr ""
+msgstr "Target format:"
 
 msgid "Test Emoji Processing"
-msgstr ""
+msgstr "Test Emoji Processing"
 
 msgid "Test emoji text"
-msgstr ""
+msgstr "Test emoji text"
 
 msgid "Test Rule"
-msgstr ""
+msgstr "Test Rule"
 
 msgid "text blocks"
-msgstr ""
+msgstr "text blocks"
 
 msgid "TextNav sounds (Alt+Shift+Up/Down)"
-msgstr ""
+msgstr "TextNav sounds (Alt+Shift+Up/Down)"
 
-msgid "The downloaded audio theme could not be installed.\nIt may be corrupted, unsafe, or not a valid theme package."
+msgid ""
+"The downloaded audio theme could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
 msgstr ""
+"The downloaded audio theme could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
 
-msgid "The downloaded typing sound pack could not be installed.\nIt may be corrupted, unsafe, or not a valid typing pack."
+msgid ""
+"The downloaded typing sound pack could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid typing pack."
 msgstr ""
+"The downloaded typing sound pack could not be installed.\n"
+"It may be corrupted, unsafe, or not a valid typing pack."
 
-msgid "The following add-ons are now included in Advanced Audio Themes. Select the ones you want to remove to prevent conflicts:"
+msgid ""
+"The following add-ons are now included in Advanced Audio Themes. Select the "
+"ones you want to remove to prevent conflicts:"
 msgstr ""
+"The following add-ons are now included in Advanced Audio Themes. Select the "
+"ones you want to remove to prevent conflicts:"
 
 msgid "The following add-ons are now included in Advanced Audio Themes.\n"
-msgstr ""
+msgstr "The following add-ons are now included in Advanced Audio Themes.\n"
 
 msgid "The following roles/states have no sound in theme '{name}':"
-msgstr ""
+msgstr "The following roles/states have no sound in theme '{name}':"
 
-msgid "The selected conflicting add-ons will be removed after you restart NVDA."
+msgid ""
+"The selected conflicting add-ons will be removed after you restart NVDA."
 msgstr ""
+"The selected conflicting add-ons will be removed after you restart NVDA."
 
-msgid "The selected file could not be installed as an audio theme.\nIt may be corrupted, unsafe, or not a valid theme package."
+msgid ""
+"The selected file could not be installed as an audio theme.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
 msgstr ""
+"The selected file could not be installed as an audio theme.\n"
+"It may be corrupted, unsafe, or not a valid theme package."
 
 msgid "Theme folder missing."
-msgstr ""
+msgstr "Theme folder missing."
 
 msgid "Theme sounds (roles, states, focus)"
-msgstr ""
+msgstr "Theme sounds (roles, states, focus)"
 
 msgid "This rule type cannot be tested in isolation."
-msgstr ""
+msgstr "This rule type cannot be tested in isolation."
 
-msgid "This will replace ALL current rules with the imported rules.\nA backup of your current rules will be saved.\n\nContinue?"
+msgid ""
+"This will replace ALL current rules with the imported rules.\n"
+"A backup of your current rules will be saved.\n"
+"\n"
+"Continue?"
 msgstr ""
+"This will replace ALL current rules with the imported rules.\n"
+"A backup of your current rules will be saved.\n"
+"\n"
+"Continue?"
 
 msgid "Threshold:"
-msgstr ""
+msgstr "Threshold:"
 
 msgid "Toggle audio themes on or off"
-msgstr ""
+msgstr "Toggle audio themes on or off"
 
 msgid "Trim silence threshold"
-msgstr ""
+msgstr "Trim silence threshold"
 
 msgid "Type text with emoji to preview:"
-msgstr ""
+msgstr "Type text with emoji to preview:"
 
 msgid "Typing pack installation successful!"
-msgstr ""
+msgstr "Typing pack installation successful!"
 
 msgid "Typing sound pack"
-msgstr ""
+msgstr "Typing sound pack"
 
 msgid "Typing sound pack successfully installed."
-msgstr ""
+msgstr "Typing sound pack successfully installed."
 
 msgid "Typing sounds"
-msgstr ""
+msgstr "Typing sounds"
 
 msgid "Typing sounds volume"
-msgstr ""
+msgstr "Typing sounds volume"
 
 msgid "UI feedback beeps (layer, error, beacon)"
-msgstr ""
+msgstr "UI feedback beeps (layer, error, beacon)"
 
 msgid "Undo"
-msgstr ""
+msgstr "Undo"
 
 msgid "Unvisited Link"
-msgstr ""
+msgstr "Unvisited Link"
 
 msgid "Unvisited links"
-msgstr ""
+msgstr "Unvisited links"
 
 msgid "Update Error"
-msgstr ""
+msgstr "Update Error"
 
 msgid "Use custom role sound"
-msgstr ""
+msgstr "Use custom role sound"
 
 msgid "Use custom role sounds"
-msgstr ""
+msgstr "Use custom role sounds"
 
-msgid "Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
+msgid ""
+"Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
 msgstr ""
+"Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
 
 msgid "Visited links"
-msgstr ""
+msgstr "Visited links"
 
 msgid "Volume (0-100)"
-msgstr ""
+msgstr "Volume (0-100)"
 
 msgid "Volume for %s"
-msgstr ""
+msgstr "Volume for %s"
 
 msgid "Volume:"
-msgstr ""
+msgstr "Volume:"
 
 msgid "Warning: you are about to move this bookmark to site %(new_site)s. "
-msgstr ""
+msgstr "Warning: you are about to move this bookmark to site %(new_site)s. "
 
 msgid "Warning: you are trying to  move this bookmark to site %(new_site)s. "
-msgstr ""
+msgstr "Warning: you are trying to  move this bookmark to site %(new_site)s. "
 
 msgid "WAV (compatible with everything)"
-msgstr ""
+msgstr "WAV (compatible with everything)"
 
 msgid "WAV files"
-msgstr ""
+msgstr "WAV files"
 
 msgid "WAV, OGG, MP3, and FLAC are supported natively.\n"
-msgstr ""
+msgstr "WAV, OGG, MP3, and FLAC are supported natively.\n"
 
 msgid "Welcome To The Audio Themes Studio:\n"
-msgstr ""
+msgstr "Welcome To The Audio Themes Studio:\n"
 
 msgid "When no sound is found for a role or state:"
-msgstr ""
+msgstr "When no sound is found for a role or state:"
 
 msgid "WMA audio files"
-msgstr ""
+msgstr "WMA audio files"
 
 msgid "Word"
-msgstr ""
+msgstr "Word"
 
 msgid "Yes"
-msgstr ""
+msgstr "Yes"
 
 msgid "You already have website {} in your BrowserNav configuration.\n"
-msgstr ""
+msgstr "You already have website {} in your BrowserNav configuration.\n"
 
-msgid "Assign sounds for clipboard actions in the Audio Themes Studio.\nPlace sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\nin your theme folder, or use the Studio to assign any audio file."
+msgid ""
+"Assign sounds for clipboard actions in the Audio Themes Studio.\n"
+"Place sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\n"
+"in your theme folder, or use the Studio to assign any audio file."
 msgstr ""
+"Assign sounds for clipboard actions in the Audio Themes Studio.\n"
+"Place sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\n"
+"in your theme folder, or use the Studio to assign any audio file."
 
-msgid "Configure per-category prefix text, sound position, and volume.\nLeave a field empty to use the global setting."
+msgid ""
+"Configure per-category prefix text, sound position, and volume.\n"
+"Leave a field empty to use the global setting."
 msgstr ""
+"Configure per-category prefix text, sound position, and volume.\n"
+"Leave a field empty to use the global setting."
 
-msgid "Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
+msgid ""
+"Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
 msgstr ""
+"Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
 
-msgid "Conversion done: {converted} converted, {skipped} skipped, {failed} failed. Details in the NVDA log."
+msgid ""
+"Conversion done: {converted} converted, {skipped} skipped, {failed} failed. "
+"Details in the NVDA log."
 msgstr ""
+"Conversion done: {converted} converted, {skipped} skipped, {failed} failed. "
+"Details in the NVDA log."
 
-msgid "Conversion finished: {converted} converted, {skipped} skipped, {failed} failed."
+msgid ""
+"Conversion finished: {converted} converted, {skipped} skipped, {failed} "
+"failed."
 msgstr ""
+"Conversion finished: {converted} converted, {skipped} skipped, {failed} "
+"failed."
 
-msgid "Emoji sounds can be assigned in your theme by creating sound files\nnamed emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\nPer-category files take priority over the general emoji.wav."
+msgid ""
+"Emoji sounds can be assigned in your theme by creating sound files\n"
+"named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
+"Per-category files take priority over the general emoji.wav."
 msgstr ""
+"Emoji sounds can be assigned in your theme by creating sound files\n"
+"named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
+"Per-category files take priority over the general emoji.wav."
 
-msgid "Place .wav files in your theme folder with these names:\nsys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\nsys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\nsys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\nsys_network_connect.wav, sys_network_disconnect.wav,\nsys_wake.wav, sys_sleep.wav"
+msgid ""
+"Place .wav files in your theme folder with these names:\n"
+"sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
+"sys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\n"
+"sys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\n"
+"sys_network_connect.wav, sys_network_disconnect.wav,\n"
+"sys_wake.wav, sys_sleep.wav"
 msgstr ""
+"Place .wav files in your theme folder with these names:\n"
+"sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
+"sys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\n"
+"sys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\n"
+"sys_network_connect.wav, sys_network_disconnect.wav,\n"
+"sys_wake.wav, sys_sleep.wav"
 
-msgid "Revolutionize your screen reading experience with Advanced Audio Themes, the ultimate auditory powerhouse for NVDA.\n\nImmerse yourself in a dynamic 3D soundscape where every UI event—from navigating menus to tracking progress bars and typing—is brought to life with rich, customizable spatial audio. With the built-in Audio Themes Studio, you can effortlessly craft, edit, and explore a cloud-based library of community-driven themes.\n\nEmpower your workflow with groundbreaking features:\n- Studio-Grade Audio DSP: Elevate your audio with real-time Bass Boost, Noise Gate, and intelligent Audio Ducking.\n- System Status Sounds: Stay seamlessly connected to your PC with instant, native audio alerts for battery, USB, power, and network events.\n- Smart App Profiles: Enjoy a tailored experience as themes and typing soundscapes adapt automatically to your active application.\n- 3D Sonar & Beacons: Visualize your screen spatially by dropping audio beacons and sweeping windows with radar-like precision.\n- Lightning-Fast Navigation: Break free from complex keystrokes using the modifier-free Navigation Layer, alongside deeply integrated BrowserNav and SentenceNav engines.\n- Phonetic Punctuation: Take total control over speech feedback with pinpoint rules for words, states, and roles.\n\nStep beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!\n"
+msgid ""
+"Revolutionize your screen reading experience with Advanced Audio Themes, the ultimate auditory powerhouse for NVDA.\n"
+"\n"
+"Immerse yourself in a dynamic 3D soundscape where every UI event—from navigating menus to tracking progress bars and typing—is brought to life with rich, customizable spatial audio. With the built-in Audio Themes Studio, you can effortlessly craft, edit, and explore a cloud-based library of community-driven themes.\n"
+"\n"
+"Empower your workflow with groundbreaking features:\n"
+"- Studio-Grade Audio DSP: Elevate your audio with real-time Bass Boost, Noise Gate, and intelligent Audio Ducking.\n"
+"- System Status Sounds: Stay seamlessly connected to your PC with instant, native audio alerts for battery, USB, power, and network events.\n"
+"- Smart App Profiles: Enjoy a tailored experience as themes and typing soundscapes adapt automatically to your active application.\n"
+"- 3D Sonar & Beacons: Visualize your screen spatially by dropping audio beacons and sweeping windows with radar-like precision.\n"
+"- Lightning-Fast Navigation: Break free from complex keystrokes using the modifier-free Navigation Layer, alongside deeply integrated BrowserNav and SentenceNav engines.\n"
+"- Phonetic Punctuation: Take total control over speech feedback with pinpoint rules for words, states, and roles.\n"
+"\n"
+"Step beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!\n"
 msgstr ""
+"Revolutionize your screen reading experience with Advanced Audio Themes, the ultimate auditory powerhouse for NVDA.\n"
+"\n"
+"Immerse yourself in a dynamic 3D soundscape where every UI event—from navigating menus to tracking progress bars and typing—is brought to life with rich, customizable spatial audio. With the built-in Audio Themes Studio, you can effortlessly craft, edit, and explore a cloud-based library of community-driven themes.\n"
+"\n"
+"Empower your workflow with groundbreaking features:\n"
+"- Studio-Grade Audio DSP: Elevate your audio with real-time Bass Boost, Noise Gate, and intelligent Audio Ducking.\n"
+"- System Status Sounds: Stay seamlessly connected to your PC with instant, native audio alerts for battery, USB, power, and network events.\n"
+"- Smart App Profiles: Enjoy a tailored experience as themes and typing soundscapes adapt automatically to your active application.\n"
+"- 3D Sonar & Beacons: Visualize your screen spatially by dropping audio beacons and sweeping windows with radar-like precision.\n"
+"- Lightning-Fast Navigation: Break free from complex keystrokes using the modifier-free Navigation Layer, alongside deeply integrated BrowserNav and SentenceNav engines.\n"
+"- Phonetic Punctuation: Take total control over speech feedback with pinpoint rules for words, states, and roles.\n"
+"\n"
+"Step beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!\n"
 
 msgid "The downloaded file failed its integrity check."
-msgstr ""
+msgstr "The downloaded file failed its integrity check."
 
-msgid "The installed version could not be determined.\nThe latest published version is {tag}."
+msgid ""
+"The installed version could not be determined.\n"
+"The latest published version is {tag}."
 msgstr ""
+"The installed version could not be determined.\n"
+"The latest published version is {tag}."
 
 msgid "The published checksum could not be read."
-msgstr ""
+msgstr "The published checksum could not be read."
 
 msgid "The store address must start with https://"
-msgstr ""
+msgstr "The store address must start with https://"
 
 msgid "This theme has an invalid download link."
-msgstr ""
+msgstr "This theme has an invalid download link."
 
-msgid "WAV, OGG, MP3, and FLAC are supported natively.\nM4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\nConversion permanently rewrites such files to WAV or FLAC inside\ntheir theme folder, so FFmpeg is no longer needed for them.\nFFmpeg is still required to decode the source during conversion.\nDownload size: ~110 MB; only ffmpeg.exe is kept."
+msgid ""
+"WAV, OGG, MP3, and FLAC are supported natively.\n"
+"M4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\n"
+"Conversion permanently rewrites such files to WAV or FLAC inside\n"
+"their theme folder, so FFmpeg is no longer needed for them.\n"
+"FFmpeg is still required to decode the source during conversion.\n"
+"Download size: ~110 MB; only ffmpeg.exe is kept."
 msgstr ""
+"WAV, OGG, MP3, and FLAC are supported natively.\n"
+"M4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\n"
+"Conversion permanently rewrites such files to WAV or FLAC inside\n"
+"their theme folder, so FFmpeg is no longer needed for them.\n"
+"FFmpeg is still required to decode the source during conversion.\n"
+"Download size: ~110 MB; only ffmpeg.exe is kept."
 
-msgid "Check your internet connection and try again, or download the theme from the store and try its sounds after installing it."
+msgid ""
+"Check your internet connection and try again, or download the theme from the"
+" store and try its sounds after installing it."
 msgstr ""
+"Check your internet connection and try again, or download the theme from the"
+" store and try its sounds after installing it."
 
-msgid "Check your internet connection and try again. If the problem continues, download the file from the store page in your browser and install it from the Add Audio Theme button."
+msgid ""
+"Check your internet connection and try again. If the problem continues, "
+"download the file from the store page in your browser and install it from "
+"the Add Audio Theme button."
 msgstr ""
+"Check your internet connection and try again. If the problem continues, "
+"download the file from the store page in your browser and install it from "
+"the Add Audio Theme button."
 
 msgid "The download failed for an unexpected reason."
-msgstr ""
+msgstr "The download failed for an unexpected reason."
 
 msgid "The theme package is larger than the allowed size."
-msgstr ""
+msgstr "The theme package is larger than the allowed size."
 
 msgid "This theme is no longer available in the store."
+msgstr "This theme is no longer available in the store."
+
+msgid ""
+"%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. "
+"Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
 msgstr ""
+"%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. "
+"Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
+
+msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
+msgstr "%(name)s is installed, %(quality)s, %(size)s on disk."
+
+msgid "%(quality)s: %(size)s on disk for every pack."
+msgstr "%(quality)s: %(size)s on disk for every pack."
+
+msgid "%s percent"
+msgstr "%s percent"
+
+msgid "%s was removed."
+msgstr "%s was removed."
+
+msgid "&Download"
+msgstr "&Download"
+
+msgid "&Quality:"
+msgstr "&Quality:"
+
+msgid "&Reinstall"
+msgstr "&Reinstall"
+
+msgid "&Replace with this quality"
+msgstr "&Replace with this quality"
+
+msgid "A second audio theme, by Hamza Abou Sleema."
+msgstr "A second audio theme, by Hamza Abou Sleema."
+
+msgid "A second set of browser navigation sounds."
+msgstr "A second set of browser navigation sounds."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Cancelled. Nothing was changed."
+
+msgid "Cancelling the download."
+msgstr "Cancelling the download."
+
+msgid "Change the quality"
+msgstr "Change the quality"
+
+msgid ""
+"Could not reach the download server. Check your internet connection and try "
+"again."
+msgstr ""
+"Could not reach the download server. Check your internet connection and try "
+"again."
+
+msgid "Download extra themes and sound packs"
+msgstr "Download extra themes and sound packs"
+
+msgid "Downloading %s."
+msgstr "Downloading %s."
+
+msgid "HAS Future theme"
+msgstr "HAS Future theme"
+
+msgid "High quality"
+msgstr "High quality"
+
+msgid "Installed."
+msgstr "Installed."
+
+msgid "Installing..."
+msgstr "Installing..."
+
+msgid "Lossless, the same as the original"
+msgstr "Lossless, the same as the original"
+
+msgid "No optional sounds are available."
+msgstr "No optional sounds are available."
+
+msgid "Optional &sounds"
+msgstr "Optional &sounds"
+
+msgid "Optional &sounds..."
+msgstr "Optional &sounds..."
+
+msgid "Optional sounds"
+msgstr "Optional sounds"
+
+msgid ""
+"Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are "
+"not downloaded yet. Selected quality: %(quality)s."
+msgstr ""
+"Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are "
+"not downloaded yet. Selected quality: %(quality)s."
+
+msgid "Pan Chimes sounds"
+msgstr "Pan Chimes sounds"
+
+msgid "Quality"
+msgstr "Quality"
+
+msgid "Ringtones"
+msgstr "Ringtones"
+
+msgid "Space saving"
+msgstr "Space saving"
+
+msgid "The download address is not valid."
+msgstr "The download address is not valid."
+
+msgid "The download is larger than the allowed size."
+msgstr "The download is larger than the allowed size."
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "The downloaded file is damaged. Nothing was changed; try again."
+
+msgid "The downloaded pack could not be unpacked. Nothing was changed."
+msgstr "The downloaded pack could not be unpacked. Nothing was changed."
+
+msgid "This pack is in use, so it cannot be removed now."
+msgstr "This pack is in use, so it cannot be removed now."
+
+msgid "This pack is not available for download yet."
+msgstr "This pack is not available for download yet."
+
+msgid "Two ringtone sounds for the built-in sound picker."
+msgstr "Two ringtone sounds for the built-in sound picker."
+
+msgid "installed, %s, %s on disk"
+msgstr "installed, %s, %s on disk"
+
+msgid "not downloaded, %s on disk when installed"
+msgstr "not downloaded, %s on disk when installed"
+
+msgid "unknown quality"
+msgstr "unknown quality"
+
+msgid "unknown size"
+msgstr "unknown size"
+
+msgid "{size} kilobytes"
+msgstr "{size} kilobytes"
+
+msgid "{size} megabytes"
+msgstr "{size} megabytes"

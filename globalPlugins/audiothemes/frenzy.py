@@ -5,7 +5,6 @@
 # Special thanks: Ahmed Sami
 # This file is covered by the GNU General Public License.
 
-from array import array
 try:
     import audioop
     _HAS_AUDIOOP = True
@@ -23,19 +22,27 @@ import speech.commands
 import textInfos
 import threading
 import time
+from typing import Any, cast
 
 from .common import *
+from . import common
 from .utils import *
 from . import utils
 from .commands import *
 
 from .commands import PpSynchronousCommand
+
+# ``from .utils import *`` / ``from .commands import *`` both bind ``array`` to
+# the module (they each do ``import array``), which used to leave ``array(...)``
+# below calling a module. The class is imported under a private name that the
+# star imports cannot overwrite.
+from array import array as _array  # noqa: E402
 from controlTypes import OutputReason
 from config.configFlags import ReportLineIndentation
 
 
 try:
-    _ctypes_mod = __import__('_ctypes')
+    _ctypes_mod: Any = __import__('_ctypes')
 except ImportError:
     _ctypes_mod = None
 
@@ -51,14 +58,31 @@ ROLE_TO_FORMAT_KEY = {
     controlTypes.Role.COMMENT: "reportComments",
 }
 
-_IGNORED_ROLES = frozenset({
-    getattr(controlTypes.Role.DOCUMENT, "value", controlTypes.Role.DOCUMENT),
-    getattr(controlTypes.Role.PARAGRAPH, "value", controlTypes.Role.PARAGRAPH),
-    getattr(controlTypes.Role.SECTION, "value", controlTypes.Role.SECTION),
-    getattr(controlTypes.Role.TEXTFRAME, "value", controlTypes.Role.TEXTFRAME),
-    getattr(controlTypes.Role.PANE, "value", controlTypes.Role.PANE),
-    getattr(controlTypes.Role.WINDOW, "value", controlTypes.Role.WINDOW),
-})
+# Roles that are structure, not content: a document, a pane, a window, and the
+# paragraph/section/text-frame wrappers NVDA puts around text.  One list, used
+# here and by the state-sound path in the global plugin (_CONTAINER_ROLES
+# there is imported from this one), so the two can never drift apart again.
+_CONTAINER_ROLE_NAMES = (
+    "DOCUMENT",
+    "PARAGRAPH",
+    "SECTION",
+    "TEXTFRAME",
+    "PANE",
+    "WINDOW",
+    "APPLICATION",
+    "UNKNOWN",
+)
+
+_CONTAINER_ROLES = frozenset(
+    role
+    for role in (getattr(controlTypes.Role, name, None) for name in _CONTAINER_ROLE_NAMES)
+    if role is not None
+)
+
+_CONTAINER_ROLE_VALUES = frozenset(getattr(role, "value", role) for role in _CONTAINER_ROLES)
+
+# Kept under the old name for callers that still import it.
+_IGNORED_ROLES = _CONTAINER_ROLE_VALUES
 
 _DEFAULT_FRENZY_CONFIG = {
     "speak_roles": True,
@@ -75,11 +99,11 @@ _frenzy_config_version = 0
 _cached_blacklisted_roles = [19]
 _cached_blacklisted_roles_version = -1
 _cached_delayed_char_descriptions = False
-_cached_doc_formatting = {}
-_cached_role_formats_json = None
-_cached_role_formats_dict = {}
+_cached_doc_formatting: dict[Any, Any] = {}
+_cached_role_formats_json: Any = None
+_cached_role_formats_dict: dict[Any, Any] = {}
 
-def refreshFrenzyCachedConfig():
+def refreshFrenzyCachedConfig() -> None:
     global _frenzy_cached_config, _frenzy_config_version, _cached_delayed_char_descriptions, _cached_doc_formatting
     global _cached_role_formats_json, _cached_role_formats_dict
     _frenzy_cached_config = dict(_DEFAULT_FRENZY_CONFIG)
@@ -95,12 +119,12 @@ def refreshFrenzyCachedConfig():
     try:
         rj = _frenzy_cached_config.get("roleAnnounceFormats", "{}")
         _cached_role_formats_json = rj
-        _cached_role_formats_dict = json.loads(rj)
+        _cached_role_formats_dict = json.loads(cast(Any, rj))
     except Exception:
         _cached_role_formats_json = None
         _cached_role_formats_dict = {}
 
-def _get_blacklisted_roles():
+def _get_blacklisted_roles() -> Any:
     global _cached_blacklisted_roles, _cached_blacklisted_roles_version
     if _cached_blacklisted_roles_version == _frenzy_config_version:
         return _cached_blacklisted_roles
@@ -125,14 +149,14 @@ def _get_blacklisted_roles():
     return _cached_blacklisted_roles
 
 
-original_getObjectPropertiesSpeech = None
+original_getObjectPropertiesSpeech: Any = None
 
 def new_getObjectPropertiesSpeech(
-        obj,
-        reason = controlTypes.OutputReason.QUERY,
-        _prefixSpeechCommand = None,
-        **allowedProperties
-):
+        obj: Any,
+        reason: Any = controlTypes.OutputReason.QUERY,
+        _prefixSpeechCommand: Any = None,
+        **allowedProperties: Any
+) -> Any:
     try:
         return _new_getObjectPropertiesSpeech_inner(obj, reason, _prefixSpeechCommand, **allowedProperties)
     except Exception:
@@ -144,11 +168,11 @@ def new_getObjectPropertiesSpeech(
         return []
 
 def _new_getObjectPropertiesSpeech_inner(
-        obj,
-        reason = controlTypes.OutputReason.QUERY,
-        _prefixSpeechCommand = None,
-        **allowedProperties
-):
+        obj: Any,
+        reason: Any = controlTypes.OutputReason.QUERY,
+        _prefixSpeechCommand: Any = None,
+        **allowedProperties: Any
+) -> Any:
     if obj is None:
         if original_getObjectPropertiesSpeech is not None:
             return original_getObjectPropertiesSpeech(
@@ -173,7 +197,7 @@ def _new_getObjectPropertiesSpeech_inner(
         fmt = global_fmt
         
     # Helper to generate properties specifically
-    def get_prop(**props):
+    def get_prop(**props: Any) -> Any:
         res = []
         patchedProps = props.copy()
         
@@ -229,7 +253,7 @@ def _new_getObjectPropertiesSpeech_inner(
     if _prefixSpeechCommand:
         seq.append(_prefixSpeechCommand)
         
-    def add_part(part_name):
+    def add_part(part_name: Any) -> None:
         if allowedProperties.get(part_name, False):
             kwargs = base_kwargs.copy()
             kwargs[part_name] = True
@@ -265,7 +289,7 @@ def _new_getObjectPropertiesSpeech_inner(
 
     # monkey patch speak was removed as it caused double speech and deduplication bugs
 
-def monkeyPatch():
+def monkeyPatch() -> None:
     global original_getObjectPropertiesSpeech
     # Only re-capture the original if it hasn't been set yet.
     # __init__.py installs new_getObjectPropertiesSpeech unconditionally at startup
@@ -277,11 +301,17 @@ def monkeyPatch():
         speech.speech.getObjectPropertiesSpeech = new_getObjectPropertiesSpeech
 
 
-    global original_getTextInfoSpeech
+    global original_getTextInfoSpeech, original_sayAll_getTextInfoSpeech
     if speech.speech.getTextInfoSpeech is not new_getTextInfoSpeech:
         original_getTextInfoSpeech = speech.speech.getTextInfoSpeech
         speech.speech.getTextInfoSpeech = new_getTextInfoSpeech
-        speech.sayAll.SayAllHandler._getTextInfoSpeech = speech.speech.getTextInfoSpeech
+        try:
+            sayAllCurrent = speech.sayAll.SayAllHandler._getTextInfoSpeech
+        except AttributeError:
+            sayAllCurrent = None
+        if sayAllCurrent is not None and sayAllCurrent is not new_getTextInfoSpeech:
+            original_sayAll_getTextInfoSpeech = sayAllCurrent
+        speech.sayAll.SayAllHandler._getTextInfoSpeech = new_getTextInfoSpeech
     
     global original_getPropertiesSpeech, original_getControlFieldSpeech
     if hasattr(speech.speech, 'getPropertiesSpeech') and speech.speech.getPropertiesSpeech is not new_getPropertiesSpeech:
@@ -315,13 +345,24 @@ def monkeyPatch():
         except Exception:
             log.warning("Audio ducking: could not hook speech")
 
-def monkeyUnpatch():
+def monkeyUnpatch() -> None:
     if original_getObjectPropertiesSpeech is not None:
         speech.speech.getObjectPropertiesSpeech = original_getObjectPropertiesSpeech
 
     if original_getTextInfoSpeech is not None:
         speech.speech.getTextInfoSpeech = original_getTextInfoSpeech
-        speech.sayAll.SayAllHandler._getTextInfoSpeech = speech.speech.getTextInfoSpeech
+        global original_sayAll_getTextInfoSpeech
+        try:
+            sayAllHandler = speech.sayAll.SayAllHandler
+        except AttributeError:
+            sayAllHandler = None
+        if sayAllHandler is not None and getattr(sayAllHandler, "_getTextInfoSpeech", None) is new_getTextInfoSpeech:
+            sayAllHandler._getTextInfoSpeech = (
+                original_sayAll_getTextInfoSpeech
+                if original_sayAll_getTextInfoSpeech is not None
+                else original_getTextInfoSpeech
+            )
+        original_sayAll_getTextInfoSpeech = None
     if original_getPropertiesSpeech is not None:
         speech.speech.getPropertiesSpeech = original_getPropertiesSpeech
     if hasattr(speech, 'getPropertiesSpeech') and original_getPropertiesSpeech is not None:
@@ -352,20 +393,20 @@ def monkeyUnpatch():
             log.debug("AudioThemes: swallowed Exception in frenzy.monkeyUnpatch")
         _original_speak = None
 
-roleRules = {}
-stateRules = {}
-negativeStateRules = {}
-formatRules = {}
-numericFormatRules = {}
-otherRules = {}
+roleRules: dict[Any, Any] = {}
+stateRules: dict[Any, Any] = {}
+negativeStateRules: dict[Any, Any] = {}
+formatRules: dict[Any, Any] = {}
+numericFormatRules: dict[Any, Any] = {}
+otherRules: dict[Any, Any] = {}
 
 
 # Audio ducking speech tracking
 last_speech_time = 0.0
-_speech_time_handler = None
-_original_speak = None
+_speech_time_handler: Any = None
+_original_speak: Any = None
 _ducking_categories_json = ""
-_ducking_categories_dict = {}
+_ducking_categories_dict: dict[Any, Any] = {}
 _ducking_categories_lock = threading.Lock()
 
 _DEFAULT_DUCKING_CATEGORIES = {
@@ -378,17 +419,17 @@ _DEFAULT_DUCKING_CATEGORIES = {
     "ui_beeps": True,
 }
 
-def _track_speech_time():
+def _track_speech_time() -> None:
     global last_speech_time
     last_speech_time = time.time()
 
-def _tracking_speak(sequence):
+def _tracking_speak(sequence: Any) -> Any:
     global last_speech_time
     last_speech_time = time.time()
     if _original_speak:
         _original_speak(sequence)
 
-def get_ducking_factor(category="theme_sounds", cached_config=None):
+def get_ducking_factor(category: Any="theme_sounds", cached_config: Any=None) -> Any:
     global _ducking_categories_json, _ducking_categories_dict
     try:
         if cached_config is None:
@@ -411,16 +452,16 @@ def get_ducking_factor(category="theme_sounds", cached_config=None):
         log.debug("AudioThemes: swallowed Exception in frenzy.get_ducking_factor")
     return 1.0
 
-def apply_ducking_to_pcm(pcm_bytes, df, sample_width=2):
+def apply_ducking_to_pcm(pcm_bytes: Any, df: Any, sample_width: Any=2) -> Any:
     if df >= 1.0:
         return pcm_bytes
     if _HAS_AUDIOOP and sample_width != 1:
         return audioop.mul(pcm_bytes, sample_width, df)
     if sample_width == 2:
-        arr = array('h', (int(x * df) for x in array('h', pcm_bytes)))
+        arr = _array('h', (int(x * df) for x in _array('h', pcm_bytes)))
         return arr.tobytes()
     elif sample_width == 1:
-        arr = array('b')
+        arr = _array('b')
         arr.frombytes(pcm_bytes)
         for i in range(len(arr)):
             val = int((arr[i] - 128) * df)
@@ -441,20 +482,20 @@ def apply_ducking_to_pcm(pcm_bytes, df, sample_width=2):
             result[offset + 2] = (sample >> 16) & 0xFF
         return bytes(result)
     elif sample_width == 4:
-        arr = array('i')
+        arr = _array('i')
         arr.frombytes(pcm_bytes)
         for i in range(len(arr)):
             arr[i] = int(arr[i] * df)
         return arr.tobytes()
     return pcm_bytes
 
-def updateRules():
+def updateRules() -> None:
     global roleRules, stateRules, negativeStateRules, formatRules, numericFormatRules, otherRules
     # Imported lazily (function scope): a module-level import would create an
     # import cycle phoneticPunctuation <-> frenzy.
     from . import phoneticPunctuation as pp
     
-    def buildList(frenzyType):
+    def buildList(frenzyType: Any) -> Any:
         d = collections.defaultdict(list)
         rulesByFrenzy = getattr(pp, 'rulesByFrenzy', None) or {}
         for rule in rulesByFrenzy.get(frenzyType, []):
@@ -478,18 +519,18 @@ def updateRules():
 
 class _LRUCache:
     """Lock-free reads, locked writes. Under CPython GIL, dict reads are atomic."""
-    def __init__(self, capacity: int):
-        self._data = {}
-        self._order = []
+    def __init__(self, capacity: int) -> None:
+        self._data: dict[Any, Any] = {}
+        self._order: list[Any] = []
         self.capacity = capacity
         self._write_lock = threading.Lock()
 
-    def get(self, key):
+    def get(self, key: Any) -> Any:
         if key in self._data:
             return True, self._data[key]
         return False, None
 
-    def put(self, key, value):
+    def put(self, key: Any, value: Any) -> None:
         with self._write_lock:
             if key in self._data:
                 self._order.remove(key)
@@ -501,7 +542,7 @@ class _LRUCache:
 
 _active_rule_cache = _LRUCache(256)
 
-def getActiveRuleContext(ruleList, appName, windowTitle, url):
+def getActiveRuleContext(ruleList: Any, appName: Any, windowTitle: Any, url: Any) -> Any:
     if not ruleList:
         return None
         
@@ -535,7 +576,7 @@ def getActiveRuleContext(ruleList, appName, windowTitle, url):
     _active_rule_cache.put(cache_key, matched_rule)
     return matched_rule
 
-def getRuleStateValue(rule, is_negative=False):
+def getRuleStateValue(rule: Any, is_negative: Any=False) -> Any:
     verbose = utils.getConfig("stateVerbose")
     speechBehavior = getattr(rule, 'speechBehavior', 0)
     customText = getattr(rule, 'customSpeechText', "")
@@ -565,7 +606,7 @@ def getRuleStateValue(rule, is_negative=False):
         return rule.speechCommand
 
 class FakeTextInfo:
-    def __init__(self, info, formatConfig, preventSpellingCharacters, addFakeEmptyText):
+    def __init__(self, info: Any, formatConfig: Any, preventSpellingCharacters: Any, addFakeEmptyText: Any) -> None:
         self.info = info
         self.formatConfig = formatConfig
         self.preventSpellingCharacters = preventSpellingCharacters
@@ -597,13 +638,13 @@ class FakeTextInfo:
                             fields.insert(index, m.group() + "\n")
         self.fields = fields
     
-    def setSkipSet(self, skipSet):
+    def setSkipSet(self, skipSet: Any) -> None:
         self.skipSet = skipSet
         
-    def setStartAndEnd(self, start, end):
+    def setStartAndEnd(self, start: Any, end: Any) -> None:
         self.start, self.end = start, end
 
-    def getTextWithFields(self, formatConfig= None):
+    def getTextWithFields(self, formatConfig: Any= None) -> Any:
         # We tweak indentation reporting, so it's ok that indentation reporting field value is different.
         # However for sanity check we would like to ensure that all the other fields are identical.
         try:
@@ -671,13 +712,13 @@ class FakeTextInfo:
     
     def getControlFieldSpeech(
             self,
-            attrs,
-            ancestorAttrs,
-            fieldType,
-            formatConfig = None,
-            extraDetail = False,
-            reason= None
-    ):
+            attrs: Any,
+            ancestorAttrs: Any,
+            fieldType: Any,
+            formatConfig: Any = None,
+            extraDetail: Any = False,
+            reason: Any= None
+    ) -> Any:
         return self.info.getControlFieldSpeech(
             attrs,
             ancestorAttrs,
@@ -689,14 +730,14 @@ class FakeTextInfo:
 
     def getFormatFieldSpeech(
             self,
-            attrs,
-            attrsCache= None,
-            formatConfig= None,
-            reason = None,
-            unit = None,
-            extraDetail = False,
-            initialFormat = False,
-    ):
+            attrs: Any,
+            attrsCache: Any= None,
+            formatConfig: Any= None,
+            reason: Any = None,
+            unit: Any = None,
+            extraDetail: Any = False,
+            initialFormat: Any = False,
+    ) -> Any:
         return self.info.getFormatFieldSpeech(
             attrs,
             attrsCache,
@@ -707,13 +748,13 @@ class FakeTextInfo:
             initialFormat ,
         )
     @property
-    def obj(self):
+    def obj(self) -> Any:
         return self.info.obj
     
-    def getMathMl(self, field):
+    def getMathMl(self, field: Any) -> Any:
         return self.info.getMathMl(field)
 
-def findControlEnd(fields, start):
+def findControlEnd(fields: Any, start: Any) -> Any:
     i = start
     stack = []
     while i < len(fields):
@@ -730,7 +771,7 @@ def findControlEnd(fields, start):
     raise RuntimeError()
 
 
-def findAllControlFields(fields, role=controlTypes.Role.HEADING):
+def findAllControlFields(fields: Any, role: Any=controlTypes.Role.HEADING) -> Any:
     for i, field in enumerate(fields):
         if isinstance(field,textInfos.FieldCommand):
             if field.command == "controlStart":
@@ -740,7 +781,7 @@ def findAllControlFields(fields, role=controlTypes.Role.HEADING):
                 except KeyError:
                     log.debug("AudioThemes: swallowed KeyError in frenzy.findAllControlFields")
 
-def findAllFormatFieldBrackets(fields):
+def findAllFormatFieldBrackets(fields: Any) -> Any:
     currentStartIndex = None
     for i, field in enumerate(fields):
         if isinstance(field,textInfos.FieldCommand):
@@ -752,14 +793,14 @@ def findAllFormatFieldBrackets(fields):
     if currentStartIndex is not None:
         yield (currentStartIndex, len(fields))
 
-def isBlankSequence(sequence):
+def isBlankSequence(sequence: Any) -> Any:
     for grouping  in sequence:
         for s in grouping:
             if isinstance(s, str)  and not speech.speech.isBlank(s):
                 return False
     return True
 
-def computeStackAtIndex(fields, index):
+def computeStackAtIndex(fields: Any, index: Any) -> Any:
     stack = []
     for field in fields[:index]:
         if isinstance(field,textInfos.FieldCommand):
@@ -769,7 +810,7 @@ def computeStackAtIndex(fields, index):
                 del stack[-1]
     return stack
 
-def computeCacheableStateAtEnd(fields):
+def computeCacheableStateAtEnd(fields: Any) -> Any:
     stringFieldIndices = [i for i, field in enumerate(fields) if isinstance(field, str)]
     if len(stringFieldIndices) == 0:
         return {}
@@ -785,17 +826,21 @@ def computeCacheableStateAtEnd(fields):
             result['highlighted'] = True
     return result
 
-original_getTextInfoSpeech = None
+original_getTextInfoSpeech: Any = None
+# Say All keeps its own reference to the function it speaks through.  Another
+# add-on (an extension plugin, a say-all enhancer) may already have replaced it,
+# so what was there is kept and put back instead of being overwritten for good.
+original_sayAll_getTextInfoSpeech: Any = None
 def new_getTextInfoSpeech(
-        info,
-        useCache = True,
-        formatConfig= None,
-        unit = None,
-        reason = OutputReason.QUERY,
-        _prefixSpeechCommand= None,
-        onlyInitialFields = False,
-        suppressBlanks = False
-):
+        info: Any,
+        useCache: Any = True,
+        formatConfig: Any= None,
+        unit: Any = None,
+        reason: Any = OutputReason.QUERY,
+        _prefixSpeechCommand: Any= None,
+        onlyInitialFields: Any = False,
+        suppressBlanks: Any = False
+) -> Any:
     try:
         yield from _new_getTextInfoSpeech_inner(
             info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks
@@ -807,15 +852,15 @@ def new_getTextInfoSpeech(
             )
 
 def _new_getTextInfoSpeech_inner(
-        info,
-        useCache = True,
-        formatConfig= None,
-        unit = None,
-        reason = OutputReason.QUERY,
-        _prefixSpeechCommand= None,
-        onlyInitialFields = False,
-        suppressBlanks = False
-):
+        info: Any,
+        useCache: Any = True,
+        formatConfig: Any= None,
+        unit: Any = None,
+        reason: Any = OutputReason.QUERY,
+        _prefixSpeechCommand: Any= None,
+        onlyInitialFields: Any = False,
+        suppressBlanks: Any = False
+) -> Any:
     if not isPhoneticPunctuationEnabled():
         if original_getTextInfoSpeech is not None:
             yield from original_getTextInfoSpeech(
@@ -1108,7 +1153,7 @@ def _new_getTextInfoSpeech_inner(
     previousIndex = 0
     fakeTextInfo.setSkipSet(skipSet)
     nFields = len(fields)
-    intervalsAndCommands = []
+    intervalsAndCommands: list[Any] = []
     nIntervals = 0
     emptyIntervals = set()
     newCommandKeys = sorted(newCommands.keys())
@@ -1128,7 +1173,7 @@ def _new_getTextInfoSpeech_inner(
         previousIndex = i
     emptyIndex = 0
     allEmpty = nIntervals == len(emptyIntervals)
-    filteredIntervalsAndCommands = []
+    filteredIntervalsAndCommands: list[Any] = []
     # Filtering out empty intervals. However, if all intervals are empty, we would like to keep the first one.
     for i, interval in enumerate(intervalsAndCommands):
         if isinstance(interval, list):
@@ -1153,7 +1198,7 @@ def _new_getTextInfoSpeech_inner(
     # Trying to find a good balance point by merging what we can merge,
     # but when upstream function returns a list of 2+ sequences,
     # then yielding them separately.
-    buffer = []
+    buffer: list[Any] = []
     # Even though we have already filtered out empty intervals (e.g. intervals containingg no string to speak),
     # Some of the intervals might still be blank, e.g., if an interval only contains a single whitespace character,
     # NVDA would speak it as blank".
@@ -1254,12 +1299,12 @@ def _new_getTextInfoSpeech_inner(
 # some random funny Unicode characters
 PROPERTY_SPEECH_SIGNATURE = "🪛🪕🚛"
 PROPERTY_SPEECH_SIGNATURE2 = "🪼‣⁋"
-original_getPropertiesSpeech = None
+original_getPropertiesSpeech: Any = None
 ignore_get_properties_hook = 0
 def new_getPropertiesSpeech(
     reason: OutputReason = OutputReason.QUERY,
-    **propertyValues,
-):
+    **propertyValues: Any,
+) -> Any:
     try:
         # Track Say All driven speech (see utils.say_all_running): a crashed
         # Say All must not mute theme sounds forever.
@@ -1278,8 +1323,8 @@ def new_getPropertiesSpeech(
 
 def _new_getPropertiesSpeech_inner(
     reason: OutputReason = OutputReason.QUERY,
-    **propertyValues,
-):
+    **propertyValues: Any,
+) -> Any:
     if not isPhoneticPunctuationEnabled() or ignore_get_properties_hook > 0:
         if original_getPropertiesSpeech is not None:
             return original_getPropertiesSpeech(reason, **propertyValues)
@@ -1337,7 +1382,7 @@ def _new_getPropertiesSpeech_inner(
                 if speechBehavior == 2:
                     customText = getattr(rule, 'customSpeechText', "")
 
-    fmt = "0"
+    fmt: Any = "0"
     if role is not None:
         role_key = str(role.value) if hasattr(role, 'value') else str(role)
         fmt = roleFormatsDict.get(role_key, None)
@@ -1484,15 +1529,15 @@ def _new_getPropertiesSpeech_inner(
 
 PROPERTY_SPEECH_PATTERN = re.compile(fr"{PROPERTY_SPEECH_SIGNATURE}(\w+){PROPERTY_SPEECH_SIGNATURE}")
 PROPERTY_SPEECH_PATTERN2 = re.compile(fr"{PROPERTY_SPEECH_SIGNATURE2}(.+){PROPERTY_SPEECH_SIGNATURE2}")
-original_getControlFieldSpeech = None
+original_getControlFieldSpeech: Any = None
 def new_getControlFieldSpeech(
-    attrs,
-    ancestorAttrs,
-    fieldType,
-    formatConfig=None,
-    extraDetail = False,
-    reason = None,
-):
+    attrs: Any,
+    ancestorAttrs: Any,
+    fieldType: Any,
+    formatConfig: Any=None,
+    extraDetail: Any = False,
+    reason: Any = None,
+) -> Any:
     try:
         # Track Say All driven speech (see utils.say_all_running).
         try:
@@ -1508,34 +1553,160 @@ def new_getControlFieldSpeech(
             log.debug("AudioThemes: swallowed Exception in frenzy.new_getControlFieldSpeech")
         return ""
 
-def _new_getControlFieldSpeech_inner(
-    attrs,
-    ancestorAttrs,
-    fieldType,
-    formatConfig=None,
-    extraDetail = False,
-    reason = None,
-):
-    if not isPhoneticPunctuationEnabled():
+# The control-field types NVDA's speech passes for a field being entered
+# (source/speech/speech.py): plain strings, not an enum.  "start_inControlFieldStack"
+# is deliberately absent - that field is an ancestor that was already
+# announced, so playing it again would double every heading in a document.
+_START_FIELD_TYPES = ("start", "start_addedToControlFieldStack", "start_relative")
+
+# The same field can be announced through more than one start type in a single
+# utterance; its role sound plays once.
+_ROLE_SOUND_THROTTLE_S = 0.15
+# (field attrs, role, level, when).  The attrs object is held, not its id: an
+# id can be reused by the next dict and would swallow a real sound.
+_last_role_sound: Any = (None, None, None, 0.0)
+# Holds the last field's attrs dict alive.  A field with no name and no
+# position is identified by its dict, and keeping the previous one alive stops
+# Python from reusing its address for the next field's dict.
+_last_role_sound_attrs: Any = None
+
+
+# The plugin that plays role sounds for control fields.  Registered by the
+# global plugin: the hook runs for every control field NVDA speaks, so it must
+# not scan the plugin list or compare module names on that path.
+_role_sound_plugin: Any = None
+
+
+def set_role_sound_plugin(plugin: Any) -> None:
+    """Register (or clear, with None) the plugin that plays role sounds."""
+    global _role_sound_plugin
+    _role_sound_plugin = plugin
+
+
+def _document_role_sounds(plugin: Any) -> bool:
+    """Whether role sounds inside documents were switched on (off by default)."""
+    try:
+        return bool(plugin.handler._cached_config.get("document_role_sounds", False))
+    except Exception:
+        return False
+
+
+def _container_role_sounds_suppressed(plugin: Any) -> bool:
+    """Whether container roles (document, pane, window ...) stay silent.
+
+    This is the "Silence theme sounds for container elements" option, read on
+    the role-sound path too: the two paths share one list of container roles
+    and one switch.
+    """
+    try:
+        return bool(plugin.handler._cached_config.get("suppress_container_role_sounds", True))
+    except Exception:
+        return True
+
+
+def _role_sound_key(attrs: Any, role_val: Any, heading_level: Any) -> tuple:
+    """What makes two role-sound requests the same field.
+
+    NVDA builds a fresh ``attrs`` dict for every control field it speaks, so
+    comparing the dict by identity (the old check) never matched two calls for
+    one field and never blocked a real repeat.  The key is the field's own
+    content instead: its role, its heading level, where it sits in its group
+    and its name.
+    """
+    name = attrs.get("name") if hasattr(attrs, "get") else None
+    if not isinstance(name, str):
+        name = ""
+    index = attrs.get("indexInGroup") if hasattr(attrs, "get") else None
+    total = attrs.get("similarItemsInGroup") if hasattr(attrs, "get") else None
+    if name or index is not None:
+        return (role_val, heading_level, index, total, name)
+    # A field with no name and no position cannot be told apart from the next
+    # one, so fall back to the dict itself (the old behaviour): two different
+    # unnamed fields must both play.
+    return (role_val, heading_level, None, None, id(attrs))
+
+
+def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
+    """One sound per field: the same field announced twice plays once."""
+    global _last_role_sound, _last_role_sound_attrs
+    now = time.monotonic()
+    key = _role_sound_key(attrs, role_val, heading_level)
+    last_key, last_role, last_level, last_time = _last_role_sound
+    if key == last_key and (now - last_time) < _ROLE_SOUND_THROTTLE_S:
+        return False
+    _last_role_sound = (key, role_val, heading_level, now)
+    _last_role_sound_attrs = attrs
+    return True
+
+
+def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any) -> Any:
+    """(role, heading level) to play for this control field, or None.
+
+    A heading always plays - a heading sound was always meant to play, and its
+    level picks heading1..heading6.  Every other role inside a document is new
+    sound, so it waits for the "document_role_sounds" option (off by default).
+    """
+    if getattr(fieldType, "value", fieldType) not in _START_FIELD_TYPES:
+        return None
+    role = attrs.get("role")
+    if role is None:
+        return None
+    role_val = getattr(role, "value", role)
+    if role_val in _IGNORED_ROLES and _container_role_sounds_suppressed(plugin):
+        return None
+    heading_value = getattr(controlTypes.Role.HEADING, "value", controlTypes.Role.HEADING)
+    is_heading = role == controlTypes.Role.HEADING or role_val == heading_value
+    heading_level = None
+    if is_heading:
         try:
-            if fieldType == "start" or getattr(fieldType, "value", fieldType) == "start":
-                for plugin in globalPluginHandler.runningPlugins:
-                    if plugin.__module__ == "globalPlugins.audiothemes":
-                        role = attrs.get('role')
-                        if role is not None:
-                            role_val = getattr(role, "value", role)
-                            if role_val not in _IGNORED_ROLES:
-                                # Play Audio Themes role sound during speech
-                                heading_level = None
-                                if role == controlTypes.Role.HEADING:
-                                    try:
-                                        heading_level = int(attrs.get('level', 0) or 0)
-                                    except (ValueError, TypeError):
-                                        log.debug("AudioThemes: swallowed ValueError|TypeError in frenzy._new_getControlFieldSpeech_inner")
-                                plugin._unspoken_play_role(role_val, attrs.get('states', set()), heading_level=heading_level)
-                        break
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in frenzy._new_getControlFieldSpeech_inner")
+            heading_level = int(attrs.get("level", 0) or 0) or None
+        except (ValueError, TypeError):
+            heading_level = None
+    if not is_heading and not _document_role_sounds(plugin):
+        return None
+    if not _role_sound_allowed(attrs, role_val, heading_level):
+        return None
+    return (role_val, heading_level)
+
+
+def _play_role_sound_for_field(attrs: Any, fieldType: Any) -> None:
+    """Play the role sound for a control field, whatever the rules engine does.
+
+    This used to sit inside the ``not isPhoneticPunctuationEnabled()`` branch
+    below, so switching the "Earcons and Speech Rules" engine on took the
+    whole block with it and the option produced no sound at all - not even a
+    heading.  It now runs first, for both branches, and the engine's own work
+    is untouched.
+    """
+    try:
+        plugin = _role_sound_plugin
+        if plugin is None:
+            # No registration yet (the plugin registers itself in its
+            # constructor): fall back to the plugin list once.
+            for candidate in globalPluginHandler.runningPlugins:
+                if candidate.__module__ == "globalPlugins.audiothemes":
+                    plugin = candidate
+                    break
+        if plugin is not None:
+            decision = _control_field_role_sound(attrs, fieldType, plugin)
+            if decision is not None:
+                plugin._unspoken_play_role(
+                    decision[0], attrs.get("states", set()), heading_level=decision[1]
+                )
+    except Exception:
+        log.debug("AudioThemes: swallowed Exception in frenzy._play_role_sound_for_field")
+
+
+def _new_getControlFieldSpeech_inner(
+    attrs: Any,
+    ancestorAttrs: Any,
+    fieldType: Any,
+    formatConfig: Any=None,
+    extraDetail: Any = False,
+    reason: Any = None,
+) -> Any:
+    _play_role_sound_for_field(attrs, fieldType)
+    if not isPhoneticPunctuationEnabled():
         return original_getControlFieldSpeech(attrs, ancestorAttrs, fieldType, formatConfig, extraDetail, reason)
         
     global ignore_get_properties_hook
@@ -1767,16 +1938,16 @@ def _new_getControlFieldSpeech_inner(
         result2.append(utterance)
     return result2
 
-original_processAndLabelStates = None
+original_processAndLabelStates: Any = None
 def new_processAndLabelStates(
-    role,
-    states,
-    reason,
-    positiveStates= None,
-    negativeStates=None,
-    positiveStateLabelDict=None,
-    negativeStateLabelDict=None,
-):
+    role: Any,
+    states: Any,
+    reason: Any,
+    positiveStates: Any= None,
+    negativeStates: Any=None,
+    positiveStateLabelDict: Any=None,
+    negativeStateLabelDict: Any=None,
+) -> Any:
     try:
         return _new_processAndLabelStates_inner(role, states, reason, positiveStates, negativeStates, positiveStateLabelDict, negativeStateLabelDict)
     except Exception:
@@ -1788,14 +1959,14 @@ def new_processAndLabelStates(
         return []
 
 def _new_processAndLabelStates_inner(
-    role,
-    states,
-    reason,
-    positiveStates= None,
-    negativeStates=None,
-    positiveStateLabelDict=None,
-    negativeStateLabelDict=None,
-):
+    role: Any,
+    states: Any,
+    reason: Any,
+    positiveStates: Any= None,
+    negativeStates: Any=None,
+    positiveStateLabelDict: Any=None,
+    negativeStateLabelDict: Any=None,
+) -> Any:
     if positiveStateLabelDict is None:
         positiveStateLabelDict = {}
     if negativeStateLabelDict is None:
@@ -1840,15 +2011,15 @@ def _new_processAndLabelStates_inner(
             flattened.append(item)
     return flattened
 
-original_getTextInfoSpeech_considerSpelling = None
+original_getTextInfoSpeech_considerSpelling: Any = None
 def new_getTextInfoSpeech_considerSpelling(
-    unit,
-    onlyInitialFields,
-    textWithFields,
-    reason,
-    speechSequence,
-    language,
-):
+    unit: Any,
+    onlyInitialFields: Any,
+    textWithFields: Any,
+    reason: Any,
+    speechSequence: Any,
+    language: Any,
+) -> Any:
     try:
         yield from _new_getTextInfoSpeech_considerSpelling_inner(
             unit, onlyInitialFields, textWithFields, reason, speechSequence, language
@@ -1860,13 +2031,13 @@ def new_getTextInfoSpeech_considerSpelling(
             )
 
 def _new_getTextInfoSpeech_considerSpelling_inner(
-    unit,
-    onlyInitialFields,
-    textWithFields,
-    reason,
-    speechSequence,
-    language,
-):
+    unit: Any,
+    onlyInitialFields: Any,
+    textWithFields: Any,
+    reason: Any,
+    speechSequence: Any,
+    language: Any,
+) -> Any:
     """
     For some reason the original function is set up to drop all the previous commands unless a string is present.
     This inadvertently drops our earcons when navigating by character.

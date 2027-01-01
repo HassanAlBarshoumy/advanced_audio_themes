@@ -1,0 +1,50 @@
+# Test-only run for the add-on.
+#
+# There is NO automatic trigger: a push and a pull request start nothing, the
+# same rule the build follows. This workflow exists so a change can be checked
+# on a clean machine without producing a package or touching a release.
+#
+#   Actions -> Tests -> Run workflow   (select the master branch)
+name: Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test suite and lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13 (the interpreter NVDA 2026.x ships)
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Syntax-check every Python source
+        run: python -m compileall -q installTasks.py build_addon.py scripts globalPlugins tests
+
+      - name: Run the repository test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Lint for real errors (undefined names, syntax, __all__)
+        run: |
+          python -m pip install --quiet ruff
+          ruff check .
+
+      # The settings live in mypy.ini so the same command gives the same
+      # answer on a laptop and here. NVDA and wx are not importable outside
+      # NVDA, so their imports are treated as Any at that boundary.
+      - name: Type-check the add-on
+        run: |
+          python -m pip install --quiet mypy
+          python -m mypy

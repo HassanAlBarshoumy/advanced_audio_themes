@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import struct
 from array import array
 
@@ -13,18 +15,18 @@ _COEFF1 = (64, 128, 0, 48, 60, 115, 98)
 _COEFF2 = (0, -64, 0, 16, 0, -52, -58)
 
 
-def _clip16(v):
+def _clip16(v: int) -> int:
 	return -32768 if v < -32768 else (32767 if v > 32767 else v)
 
 
-def _trunc_div_by_64(a):
+def _trunc_div_by_64(a: int) -> int:
 	# C integer division truncates toward zero; Python // floors.
 	if a >= 0:
 		return a // 64
 	return -((-a) // 64)
 
 
-def _expand_nibble(state, nibble):
+def _expand_nibble(state: list[int], nibble: int) -> int:
 	# Mirrors FFmpeg adpcm_ms_expand_nibble exactly.
 	predictor = _trunc_div_by_64(state[0] * state[2] + state[1] * state[3])
 	predictor += ((nibble - 0x10) if (nibble & 0x08) else nibble) * state[4]
@@ -37,7 +39,7 @@ def _expand_nibble(state, nibble):
 	return sample
 
 
-def _decode_block(block, channels, out):
+def _decode_block(block: bytes, channels: int, out: array[float]) -> bool:
 	pos = 0
 	states = []
 	if channels == 2:
@@ -95,7 +97,9 @@ def _decode_block(block, channels, out):
 	return True
 
 
-def decode_ms_adpcm_to_float(path):
+def decode_ms_adpcm_to_float(
+	path: str,
+) -> tuple[array[float], int, int] | None:
 	"""Decode a WAV file with MS ADPCM compression (format tag 2) to float32 PCM.
 
 	Returns (float_array, sample_rate, channels) or None on failure.

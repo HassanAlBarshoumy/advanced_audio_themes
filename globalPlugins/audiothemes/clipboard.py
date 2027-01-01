@@ -10,14 +10,15 @@ from .handler import SpecialProps
 
 import addonHandler
 from logHandler import log
+from typing import Any
 try:
     addonHandler.initTranslation()
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in clipboard")
 try:
-    _(u"")
+    _(u"")  # type: ignore[used-before-def]  # the real `_` is installed by initTranslation()
 except NameError:
-    def _(s):
+    def _(s: str) -> str:
         return s
 
 
@@ -35,16 +36,16 @@ ACTION_MAP = {
 
 
 class ClipboardManager:
-    def __init__(self, handler):
+    def __init__(self, handler: Any) -> None:
         self._handler = handler
-        self._cached_custom_texts = {}
-        self._cached_custom_texts_raw = None
-        self._announce_timer = None
+        self._cached_custom_texts: dict[Any, Any] = {}
+        self._cached_custom_texts_raw: Any = None
+        self._announce_timer: Any = None
 
-    def _clip_conf(self):
+    def _clip_conf(self) -> Any:
         return getattr(self._handler, '_cached_config', None) or {}
 
-    def terminate(self):
+    def terminate(self) -> None:
         """Cancel a pending delayed announcement (called on plugin unload)."""
         if self._announce_timer is not None:
             try:
@@ -53,7 +54,7 @@ class ClipboardManager:
                 log.debug("AudioThemes: swallowed Exception in clipboard.terminate")
             self._announce_timer = None
 
-    def announce(self, action_id):
+    def announce(self, action_id: Any) -> None:
         conf = self._clip_conf()
         if not conf.get("clipboard_enabled", True):
             return
@@ -72,7 +73,7 @@ class ClipboardManager:
         else:
             self._do_announce(action_id, special_prop, config_key, default_speech)
 
-    def _do_announce(self, action_id, special_prop, config_key, default_speech):
+    def _do_announce(self, action_id: Any, special_prop: Any, config_key: str, default_speech: Any) -> None:
         self._announce_timer = None
         if getattr(self._handler, "_closed", False):
             return

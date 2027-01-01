@@ -1,5 +1,7 @@
 # coding: utf-8
 
+from __future__ import annotations
+
 import wx
 import ui
 import keyboardHandler
@@ -9,7 +11,7 @@ import threading
 import winUser
 import inputCore
 from speech.sayAll import SayAllHandler
-from typing import ClassVar
+from typing import Any, ClassVar, cast
 from scriptHandler import script
 import addonHandler
 from logHandler import log
@@ -24,10 +26,10 @@ class NavLayerMixin:
     Mixin to provide a navigation layer for cycling through various modes.
     """
     
-    def _get_nl_cache(self):
+    def _get_nl_cache(self) -> Any:
         return getattr(getattr(self, 'handler', None), '_cached_config', None) or {}
 
-    def _playNavTone(self, pitch, duration):
+    def _playNavTone(self, pitch: int, duration: int) -> None:
         nlConf = self._get_nl_cache()
         if nlConf.get("navLayerPlaySounds", False):
             tones.beep(pitch, duration)
@@ -62,13 +64,13 @@ class NavLayerMixin:
         {"id": "search", "name": _("Searches") if "_" in globals() else "Searches", "type": "vk", "vk": 114}, # VK_F3
     ]
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        cast(Any, super()).__init__(*args, **kwargs)
         self._navLayerActive = False
         self._suppressAllGestures = False
         self._navLayerModeIndex = 0
-        self._navLayerTimer = None
-        self._activeModes = []
+        self._navLayerTimer: Any = None
+        self._activeModes: list[Any] = []
         
         self._navLayerGestures = {
             "kb:leftArrow": "navLayerPreviousMode",
@@ -80,7 +82,7 @@ class NavLayerMixin:
             "kb:s": "navLayerSpell",
         }
 
-    def _loadActiveModes(self):
+    def _loadActiveModes(self) -> None:
         nlConf = self._get_nl_cache()
         import json
         try:
@@ -95,29 +97,29 @@ class NavLayerMixin:
         if not self._activeModes:
             self._activeModes = [self._ALL_MODES[2]] # Fallback to Line
 
-    def getScript(self, gesture):
+    def getScript(self, gesture: Any) -> Any:
         if self._suppressAllGestures:
             return None
         if self._navLayerActive:
-            script_func = super().getScript(gesture)
+            script_func = cast(Any, super()).getScript(gesture)
             nlConf = self._get_nl_cache()
             passThrough = nlConf.get("navLayerPassThrough", False)
             
             if not script_func or not getattr(script_func, "__name__", "").startswith("script_navLayer"):
                 if passThrough:
                     wx.CallAfter(self._doNavLayerExit)
-                    return super().getScript(gesture)
+                    return cast(Any, super()).getScript(gesture)
                 else:
                     self._resetNavLayerTimer()
-                    def dummy_script(gesture):
+                    def dummy_script(gesture: Any) -> None:
                         pass
                     return dummy_script
             else:
                 self._resetNavLayerTimer()
                 
-        return super().getScript(gesture)
+        return cast(Any, super()).getScript(gesture)
 
-    def _resetNavLayerTimer(self):
+    def _resetNavLayerTimer(self) -> None:
         nlConf = self._get_nl_cache()
         timeoutEnabled = nlConf.get("navLayerTimeout", False)
         
@@ -132,7 +134,7 @@ class NavLayerMixin:
             self._navLayerTimer.daemon = True
             self._navLayerTimer.start()
 
-    def _stopNavLayerTimer(self):
+    def _stopNavLayerTimer(self) -> None:
         """Cancel the navigation-layer timeout timer (safe to call any time)."""
         if getattr(self, "_navLayerTimer", None):
             try:
@@ -141,15 +143,15 @@ class NavLayerMixin:
                 log.debug("AudioThemes: swallowed Exception in navLayer._stopNavLayerTimer")
             self._navLayerTimer = None
 
-    def _onNavLayerTimeoutThread(self):
+    def _onNavLayerTimeoutThread(self) -> None:
         wx.CallAfter(self._onNavLayerTimeout)
 
-    def _onNavLayerTimeout(self):
+    def _onNavLayerTimeout(self) -> None:
         if self._navLayerActive:
             self._doNavLayerExit()
 
     @script(description=_("Enters the navigation layer to move by various text and web units.") if "_" in globals() else "Enters the navigation layer.", gestures=["kb:NVDA+windows+n"])
-    def script_navigationLayer(self, gesture):
+    def script_navigationLayer(self, gesture: Any) -> None:
         if self._navLayerActive:
             self._doNavLayerExit()
             return
@@ -163,7 +165,7 @@ class NavLayerMixin:
                 self._navLayerModeIndex = i
                 break
                 
-        self.bindGestures(self._navLayerGestures)
+        cast(Any, self).bindGestures(self._navLayerGestures)
         
         self._playNavTone(600, 50)
         wx.CallLater(60, lambda: self._playNavTone(800, 50))
@@ -173,29 +175,29 @@ class NavLayerMixin:
         self._resetNavLayerTimer()
 
     @script(description="Next navigation mode.")
-    def script_navLayerNextMode(self, gesture):
+    def script_navLayerNextMode(self, gesture: Any) -> None:
         if not self._activeModes: return
         self._navLayerModeIndex = (self._navLayerModeIndex + 1) % len(self._activeModes)
         self._playNavTone(1200, 30)
         ui.message(self._activeModes[self._navLayerModeIndex]["name"])
 
     @script(description="Previous navigation mode.")
-    def script_navLayerPreviousMode(self, gesture):
+    def script_navLayerPreviousMode(self, gesture: Any) -> None:
         if not self._activeModes: return
         self._navLayerModeIndex = (self._navLayerModeIndex - 1) % len(self._activeModes)
         self._playNavTone(1000, 30)
         ui.message(self._activeModes[self._navLayerModeIndex]["name"])
 
     @script(description="Move to previous unit in navigation layer.")
-    def script_navLayerMovePrevious(self, gesture):
+    def script_navLayerMovePrevious(self, gesture: Any) -> None:
         self._performNavAction(direction=-1)
 
     @script(description="Move to next unit in navigation layer.")
-    def script_navLayerMoveNext(self, gesture):
+    def script_navLayerMoveNext(self, gesture: Any) -> None:
         self._performNavAction(direction=1)
 
     @script(description="Copy current unit.")
-    def script_navLayerCopy(self, gesture):
+    def script_navLayerCopy(self, gesture: Any) -> None:
         self._playNavTone(1500, 40)
         text = self._getCurrentUnitText()
         if text:
@@ -204,7 +206,7 @@ class NavLayerMixin:
                 wx.TheClipboard.Close()
             ui.message(_("Copied") if "_" in globals() else "Copied")
 
-    def _getCurrentUnitText(self):
+    def _getCurrentUnitText(self) -> Any:
         try:
             if not self._activeModes:
                 self._loadActiveModes()
@@ -222,7 +224,7 @@ class NavLayerMixin:
                 caretIndex, paragraphInfo = getCaretIndexWithinParagraph(caretInfo)
                 context = Context(paragraphInfo, caretIndex, caretInfo)
                 regex = getRegex(getCurrentLanguage())
-                sentenceStr, _, _, _, _ = self.expandSentence(context, regex, 0)
+                sentenceStr, _, _, _, _ = cast(Any, self).expandSentence(context, regex, 0)
                 return sentenceStr
             focus = obj
             if hasattr(obj, "treeInterceptor") and obj.treeInterceptor is not None and hasattr(obj.treeInterceptor, "makeTextInfo"):
@@ -241,7 +243,7 @@ class NavLayerMixin:
             return None
 
     @script(description="Spell current unit.")
-    def script_navLayerSpell(self, gesture):
+    def script_navLayerSpell(self, gesture: Any) -> None:
         self._playNavTone(1500, 40)
         text = self._getCurrentUnitText()
         if text:
@@ -250,17 +252,17 @@ class NavLayerMixin:
             speech.speakSpelling(text)
 
     @script(description="Exit navigation layer.")
-    def script_navLayerExit(self, gesture):
+    def script_navLayerExit(self, gesture: Any) -> None:
         self._doNavLayerExit()
 
-    def _doNavLayerExit(self):
+    def _doNavLayerExit(self) -> None:
         if not self._navLayerActive: return
         self._navLayerActive = False
         self._stopNavLayerTimer()
             
         for ident in self._navLayerGestures:
             try:
-                self.removeGestureBinding(ident)
+                cast(Any, self).removeGestureBinding(ident)
             except (LookupError, ValueError):
                 log.debug("AudioThemes: swallowed LookupError|ValueError in navLayer._doNavLayerExit")
         
@@ -269,24 +271,40 @@ class NavLayerMixin:
         wx.CallAfter(wx.CallLater, 60, lambda: self._playNavTone(600, 50))
         ui.message(_("Exited navigation layer") if "_" in globals() else "Exited navigation layer")
 
-    def _sendNormalKey(self, keyName):
+    def _dispatchGesture(self, gest: Any) -> None:
+        """Run a gesture through NVDA as if the user had pressed it.
+
+        ``browserNavEngine.originalExecuteGesture`` is the function NVDA had
+        before this add-on hooked it, and it is None until that hook is
+        installed (for example right after the add-on is enabled without a
+        restart).  Calling it blindly raised TypeError and the arrow keys of
+        the layer did nothing, so it is used only when it is callable.
+        """
+        from .browserNavEngine import originalExecuteGesture
+        if callable(originalExecuteGesture):
+            originalExecuteGesture(inputCore.manager, gest)
+        else:
+            inputCore.manager.executeGesture(gest)
+
+    def _sendNormalKey(self, keyName: str) -> None:
         try:
             gest = keyboardHandler.KeyboardInputGesture.fromName(keyName)
-        except LookupError:
+        except (LookupError, ValueError):
+            # NVDA 2027.1 raises ValueError from fromName for an unknown key
+            # name where earlier releases raised LookupError, so both are caught.
             self._playNavTone(300, 100)
             return
             
         self._navLayerActive = False
         try:
-            from .browserNavEngine import originalExecuteGesture
-            originalExecuteGesture(inputCore.manager, gest)
+            self._dispatchGesture(gest)
         except inputCore.NoInputGestureAction:
             self._playNavTone(300, 100)
         finally:
             SayAllHandler.stop()
             self._navLayerActive = True
 
-    def _sendVKKey(self, vk, shift=False):
+    def _sendVKKey(self, vk: int, shift: bool = False) -> None:
         modifiers = set()
         if shift:
             modifiers.add((winUser.VK_SHIFT, False))
@@ -295,15 +313,14 @@ class NavLayerMixin:
         
         self._navLayerActive = False
         try:
-            from .browserNavEngine import originalExecuteGesture
-            originalExecuteGesture(inputCore.manager, gest)
+            self._dispatchGesture(gest)
         except inputCore.NoInputGestureAction:
             self._playNavTone(300, 100)
         finally:
             SayAllHandler.stop()
             self._navLayerActive = True
 
-    def _performNavAction(self, direction):
+    def _performNavAction(self, direction: int) -> None:
         if not self._activeModes: return
         mode = self._activeModes[self._navLayerModeIndex]
         

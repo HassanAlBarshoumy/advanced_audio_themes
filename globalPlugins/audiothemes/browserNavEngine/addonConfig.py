@@ -4,9 +4,10 @@
 #See the file LICENSE  for more details.
 
 import config
+from typing import Any
 
-_bne_cached_config = {}
-def refreshBNEConfigCache():
+_bne_cached_config: dict[Any, Any] = {}
+def refreshBNEConfigCache() -> None:
     global _bne_cached_config
     try:
         src = config.conf["browsernav"]
@@ -14,7 +15,7 @@ def refreshBNEConfigCache():
     except Exception:
         _bne_cached_config = {}
 
-def getConfig(key):
+def getConfig(key: str) -> Any:
     val = _bne_cached_config.get(key)
     if val is not None:
         return val
@@ -22,7 +23,7 @@ def getConfig(key):
     _bne_cached_config[key] = val
     return val
 
-def setConfig(key, value):
+def setConfig(key: str, value: Any) -> None:
     # Write into the BASE config (nvda.ini) directly: [browsernav] is absent
     # from nvda.ini, so a plain aggregate write would be redirected into the
     # most recently activated configuration profile and lost on profile switch.

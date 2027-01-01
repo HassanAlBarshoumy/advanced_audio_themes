@@ -1,13 +1,20 @@
+from __future__ import annotations
+
+import array
 import ctypes
 import ctypes.util
 import os
-import array
+from typing import cast
+
 from logHandler import log
 
 _X64_DIR = os.path.join(os.path.dirname(__file__), "lib", "x64")
 
 # Load DLLs with full path to resolve dependencies.
 # Guard each load: a missing/corrupt DLL must not crash the whole addon.
+_ogg_lib: ctypes.CDLL | None
+_vorbis_lib: ctypes.CDLL | None
+_vorbisfile_lib: ctypes.CDLL | None
 try:
     _ogg_lib = ctypes.CDLL(os.path.join(_X64_DIR, "libogg-0.dll"))
 except Exception as e:
@@ -45,16 +52,18 @@ if _vorbisfile_lib is not None:
     _vorbisfile_lib.ov_fopen.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
     _vorbisfile_lib.ov_fopen.restype = ctypes.c_int
 
-def ov_fopen(path, vf_buffer):
-    return _vorbisfile_lib.ov_fopen(path.encode("utf-8"), vf_buffer)
+def ov_fopen(path: str, vf_buffer: ctypes.Array[ctypes.c_char]) -> int:
+    # Callers check the library loaded before they get here; cast keeps that
+    # contract visible to the type checker without a runtime assertion.
+    return cast(ctypes.CDLL, _vorbisfile_lib).ov_fopen(path.encode("utf-8"), vf_buffer)
 
 # --- ov_info ---
 if _vorbisfile_lib is not None:
     _vorbisfile_lib.ov_info.argtypes = [ctypes.c_void_p, ctypes.c_int]
     _vorbisfile_lib.ov_info.restype = ctypes.POINTER(VorbisInfo)
 
-def ov_info(vf_buffer):
-    ptr = _vorbisfile_lib.ov_info(vf_buffer, 0)
+def ov_info(vf_buffer: ctypes.Array[ctypes.c_char]) -> VorbisInfo | None:
+    ptr = cast(ctypes.CDLL, _vorbisfile_lib).ov_info(vf_buffer, 0)
     if ptr:
         return ptr.contents
     return None
@@ -72,13 +81,14 @@ if _vorbisfile_lib is not None:
     ]
     _vorbisfile_lib.ov_read.restype = ctypes.c_long
 
-def ov_read(vf_buffer):
+def ov_read(vf_buffer: ctypes.Array[ctypes.c_char]) -> bytes:
     buf_size = 4096
     buf = ctypes.create_string_buffer(buf_size)
     bitstream = ctypes.c_int(0)
     total_data = bytearray()
+    lib = cast(ctypes.CDLL, _vorbisfile_lib)
     while True:
-        ret = _vorbisfile_lib.ov_read(vf_buffer, buf, buf_size, 0, 2, 1, ctypes.byref(bitstream))
+        ret = lib.ov_read(vf_buffer, buf, buf_size, 0, 2, 1, ctypes.byref(bitstream))
         if ret == 0:
             break
         if ret < 0:
@@ -92,12 +102,12 @@ if _vorbisfile_lib is not None:
     _vorbisfile_lib.ov_clear.argtypes = [ctypes.c_void_p]
     _vorbisfile_lib.ov_clear.restype = ctypes.c_int
 
-def ov_clear(vf_buffer):
-    return _vorbisfile_lib.ov_clear(vf_buffer)
+def ov_clear(vf_buffer: ctypes.Array[ctypes.c_char]) -> int:
+    return cast(ctypes.CDLL, _vorbisfile_lib).ov_clear(vf_buffer)
 
 # --- Public API ---
 
-def decode_ogg_to_float(path):
+def decode_ogg_to_float(path: str) -> tuple[array.array[float], int, int] | None:
     """Decode an OGG file to float32 PCM samples.
     Returns (float_array, sample_rate, channels) or None on failure.
     """

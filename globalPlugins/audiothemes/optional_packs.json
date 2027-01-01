@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "comment": "Packs that are downloaded on demand instead of shipped. Mechanical data only: the spoken names and summaries live in optional_packs.py so they are translatable. Tier sizes are the size on disk after install, used for the announcement before anything is downloaded.",
+  "packs": [
+    {
+      "id": "theme-has-future",
+      "kind": "theme",
+      "folder": "HAS_Future_sound_for_audiothemes",
+      "files": 39,
+      "tiers": {
+        "lossless": 2356443,
+        "high": 508127,
+        "small": 372632
+      }
+    },
+    {
+      "id": "pack-pan-chimes",
+      "kind": "browsernav",
+      "folder": "pan-chimes",
+      "files": 48,
+      "tiers": {
+        "lossless": 2746148,
+        "high": 946576,
+        "small": 701227
+      }
+    },
+    {
+      "id": "pack-ringtones",
+      "kind": "browsernav",
+      "folder": "ringtones",
+      "files": 2,
+      "tiers": {
+        "lossless": 169583,
+        "high": 47932,
+        "small": 37738
+      }
+    }
+  ]
+}

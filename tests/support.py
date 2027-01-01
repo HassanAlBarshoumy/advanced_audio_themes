@@ -7,6 +7,7 @@ imported directly.  Everything the tests need is either pure standard-library
 code or a single function/constant extracted from a file with ``ast``.
 """
 
+import __future__
 import ast
 import importlib.util
 import os
@@ -91,7 +92,19 @@ def load_parts(relative, functions=(), constants=(), extra_globals=None):
     }
     if extra_globals:
         namespace.update(extra_globals)
-    exec(compile(module, str(path), "exec"), namespace)
+    # The extracted part does not carry the module's own imports, so evaluate
+    # annotations the way the module itself does (as strings) instead of
+    # failing on names the extraction left behind.
+    exec(
+        compile(
+            module,
+            str(path),
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+            dont_inherit=True,
+        ),
+        namespace,
+    )
     return namespace
 
 
@@ -133,9 +146,22 @@ class StubLog:
         return _noop
 
 
-def install_stub(name, **attributes):
-    """Register a fake module in ``sys.modules`` unless the real one is loaded."""
-    if name in sys.modules:
+def install_stub(name, force=False, **attributes):
+    """Register a fake module in ``sys.modules`` and return it.
+
+    By default an existing entry wins, which keeps two test files that stub the
+    same module from fighting over it. That default is also a trap: when an
+    earlier file leaves its stand-in behind (a setUpClass that raised, a file
+    that installs at import time and never restores), the requested stub is
+    silently skipped and the module under test binds *that* module instead. The
+    failure then shows up somewhere else, in whichever file reads a value from
+    it, and only when the suite runs in a particular order.
+
+    ``force=True`` replaces whatever is there. A test that loads a module whose
+    correctness depends on the stub it passes -- install tasks, which reads its
+    paths from ``globalVars.appArgs.configPath`` -- must use it.
+    """
+    if name in sys.modules and not force:
         return sys.modules[name]
     module = types.ModuleType(name)
     for key, value in attributes.items():
@@ -158,15 +184,19 @@ def install_namespace_package(name, relative_dir):
     return module
 
 
-def load_module(relative, module_name, namespace_packages=(), stubs=None):
+def load_module(relative, module_name, namespace_packages=(), stubs=None, force_stubs=False):
     """Import one module file, with optional stubs and namespace packages.
 
     ``stubs`` maps a module name to the attributes it should expose, and
     ``namespace_packages`` lists ``(package_name, relative_dir)`` pairs that let
     relative imports inside the module resolve to the real source files.
+
+    ``force_stubs`` replaces any module already in ``sys.modules`` under those
+    names instead of reusing it, so the loaded module is wired to the stubs
+    passed here whatever another test file left behind. See ``install_stub``.
     """
     for name, attributes in (stubs or {}).items():
-        install_stub(name, **attributes)
+        install_stub(name, force=force_stubs, **attributes)
     for name, directory in namespace_packages:
         if name not in sys.modules:
             install_namespace_package(name, directory)
@@ -222,25 +252,46 @@ def load_build_vars():
     """Evaluate buildVars.py without importing NVDA (it is standalone)."""
     path = ROOT / "buildVars.py"
     namespace = {"__file__": str(path), "__name__": "buildVars"}
-    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), namespace)
+    exec(
+        compile(
+            path.read_text(encoding="utf-8"),
+            str(path),
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+            dont_inherit=True,
+        ),
+        namespace,
+    )
     return namespace
 
 
 def parse_po(relative_or_path):
-    """Return ``[{"msgid": ..., "msgstr": ...}]`` in file order."""
+    """Return ``[{"msgid": ..., "msgstr": ...}]`` in file order.
+
+    ``msgctxt`` and plural forms are parsed as well, and an entry carries them
+    under ``msgctxt``, ``msgid_plural`` and ``msgstr_plural``.  A test that
+    only looked at ``msgid``/``msgstr`` would silently skip a contextual or
+    plural entry, so the extra fields are read here and every caller can check
+    ``po_forms(entry)`` instead of the bare ``msgstr``.
+    """
     path = Path(relative_or_path)
     if not path.is_absolute():
         path = ROOT / path
     entries = []
     current = None
     field = None
+    plural_index = None
+
+    def new_entry():
+        return {"msgid": "", "msgstr": ""}
 
     def flush():
-        nonlocal current, field
+        nonlocal current, field, plural_index
         if current is not None:
             entries.append(current)
             current = None
             field = None
+            plural_index = None
 
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -251,26 +302,56 @@ def parse_po(relative_or_path):
             continue
         if line.startswith("msgctxt "):
             flush()
-            current = {"msgid": "", "msgstr": ""}
-            field = None
+            current = new_entry()
+            current["msgctxt"] = ast.literal_eval(line[len("msgctxt "):])
+            field = "msgctxt"
+        elif line.startswith("msgid_plural "):
+            if current is None:
+                current = new_entry()
+            current["msgid_plural"] = ast.literal_eval(line[len("msgid_plural "):])
+            field = "msgid_plural"
         elif line.startswith("msgid "):
             if current is None:
-                current = {"msgid": "", "msgstr": ""}
+                current = new_entry()
             current["msgid"] = ast.literal_eval(line[len("msgid "):])
             field = "msgid"
+        elif line.startswith("msgstr["):
+            if current is None:
+                current = new_entry()
+            head, _, rest = line.partition("]")
+            plural_index = int(head[len("msgstr["):])
+            forms = current.setdefault("msgstr_plural", {})
+            forms[plural_index] = ast.literal_eval(rest.strip())
+            if plural_index == 0:
+                current["msgstr"] = forms[0]
+            field = "msgstr_plural"
         elif line.startswith("msgstr "):
             if current is None:
-                current = {"msgid": "", "msgstr": ""}
+                current = new_entry()
             current["msgstr"] = ast.literal_eval(line[len("msgstr "):])
             field = "msgstr"
         elif line.startswith('"'):
             if current is None:
                 continue
             fragment = ast.literal_eval(line)
-            if field in ("msgid", "msgstr"):
+            if field == "msgstr_plural":
+                current["msgstr_plural"][plural_index] += fragment
+                if plural_index == 0:
+                    current["msgstr"] = current["msgstr_plural"][0]
+            elif field in ("msgid", "msgstr", "msgctxt", "msgid_plural"):
                 current[field] = current[field] + fragment
     flush()
     return entries
+
+
+def po_forms(entry):
+    """Every translated string of one entry: the singular one and all plurals."""
+    forms = [entry.get("msgstr", "")]
+    for index in sorted(entry.get("msgstr_plural", {})):
+        text = entry["msgstr_plural"][index]
+        if text not in forms:
+            forms.append(text)
+    return forms
 
 
 def read_mo(relative_or_path):

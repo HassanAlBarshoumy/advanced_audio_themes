@@ -9,6 +9,7 @@ from exactly this pattern, so the rule is checked across every shipped file and
 the two repaired handlers are exercised directly.
 """
 
+import __future__
 import ast
 import sys
 import types
@@ -20,6 +21,10 @@ SETTINGS = "globalPlugins/audiothemes/settings.py"
 PANEL = "AudioThemesSettingsPanel"
 METHOD = "onReportMissingSounds"
 PACKAGE = "aat_settings_under_test"
+
+# buildVars.py never runs inside NVDA: it is the metadata table the packager and
+# xgettext read, and its fake ``_`` exists so the strings stay extractable.
+BUILD_TIME_ONLY = {"buildVars.py"}
 
 SCOPE_NODES = (
     ast.FunctionDef,
@@ -39,6 +44,12 @@ def bound_underscore(scope):
 
     def visit(node):
         for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) and child.name == "_":
+                # A ``def _`` binds the name in *this* scope, so every ``_()``
+                # call beside it resolves to the local fallback instead of the
+                # translated builtin. That was the update_checker.py defect.
+                lines.append(child.lineno)
+                continue
             if isinstance(child, SCOPE_NODES):
                 # A nested scope binds its own names; a comprehension is its own
                 # scope in Python 3, so neither leaks into this one.
@@ -57,6 +68,54 @@ def bound_underscore(scope):
             visit(child)
 
     visit(scope)
+    return lines
+
+
+def _guards_on_a_missing_builtin(test):
+    """``not hasattr(builtins, "_")``: the fallback only runs without a real ``_``."""
+    return (
+        isinstance(test, ast.UnaryOp)
+        and isinstance(test.op, ast.Not)
+        and isinstance(test.operand, ast.Call)
+        and isinstance(test.operand.func, ast.Name)
+        and test.operand.func.id == "hasattr"
+        and any(
+            isinstance(argument, ast.Name) and argument.id == "builtins"
+            for argument in test.operand.args
+        )
+    )
+
+
+def _is_name_error(handler):
+    test = handler.type
+    if isinstance(test, ast.Name):
+        return test.id == "NameError"
+    return isinstance(test, ast.Tuple) and any(
+        isinstance(item, ast.Name) and item.id == "NameError" for item in test.elts
+    )
+
+
+def guarded_fallback_lines(scope):
+    """``def _`` lines that only exist when the translated builtin is missing."""
+    lines = []
+    for node in getattr(scope, "body", []):
+        if isinstance(node, ast.If) and _guards_on_a_missing_builtin(node.test):
+            candidates = node.body
+        elif isinstance(node, ast.Try):
+            candidates = [
+                statement
+                for handler in node.handlers
+                if _is_name_error(handler)
+                for statement in handler.body
+            ]
+        else:
+            continue
+        for statement in candidates:
+            if (
+                isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and statement.name == "_"
+            ):
+                lines.append(statement.lineno)
     return lines
 
 
@@ -87,9 +146,12 @@ class TestTranslationShadowing(unittest.TestCase):
     def test_no_scope_binds_the_translation_function(self):
         offenders = []
         for path in support.python_files():
+            if path.relative_to(support.ROOT).as_posix() in BUILD_TIME_ONLY:
+                continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for label, node in scopes_of(tree):
-                bindings = bound_underscore(node)
+                allowed = set(guarded_fallback_lines(node))
+                bindings = [line for line in bound_underscore(node) if line not in allowed]
                 if not bindings:
                     continue
                 calls = calls_underscore(node)
@@ -108,6 +170,52 @@ class TestTranslationShadowing(unittest.TestCase):
             [],
             "a scope rebinds the translation function _:\n" + "\n".join(offenders),
         )
+
+
+class TestModuleLevelFallbackIsCaught(unittest.TestCase):
+    """The guard has to see a module-level ``def _``, not only a local rebind."""
+
+    def offenders(self, source):
+        tree = ast.parse(source)
+        allowed = set(guarded_fallback_lines(tree))
+        return [line for line in bound_underscore(tree) if line not in allowed]
+
+    def test_an_unguarded_module_level_def_is_an_offender(self):
+        source = (
+            "try:\n"
+            "    hook()\n"
+            "except Exception:\n"
+            "    pass\n"
+            'if "_" not in globals():\n'
+            "    def _(msg: str) -> str:\n"
+            "        return msg\n"
+            "def speak():\n"
+            '    return _("Downloading Update")\n'
+        )
+        self.assertEqual([6], self.offenders(source))
+
+    def test_a_guarded_fallback_is_not_an_offender(self):
+        source = (
+            "import builtins\n"
+            'if not hasattr(builtins, "_"):\n'
+            "    def _(msg: str) -> str:\n"
+            "        return msg\n"
+            "def speak():\n"
+            '    return _("Downloading Update")\n'
+        )
+        self.assertEqual([], self.offenders(source))
+
+    def test_a_fallback_after_a_name_error_probe_is_not_an_offender(self):
+        source = (
+            "try:\n"
+            '    _("")\n'
+            "except NameError:\n"
+            "    def _(msg: str) -> str:\n"
+            "        return msg\n"
+            "def speak():\n"
+            '    return _("Downloading Update")\n'
+        )
+        self.assertEqual([], self.offenders(source))
 
 
 class FakeTheme:
@@ -214,7 +322,19 @@ def extract_method(relative, class_name, method_name, namespace):
                     if item.name == method_name:
                         module = ast.Module(body=[item], type_ignores=[])
                         ast.fix_missing_locations(module)
-                        exec(compile(module, str(path), "exec"), namespace)
+                        # The module itself postpones annotation evaluation
+                        # (``from __future__ import annotations``); a lone
+                        # method node has to be compiled the same way, or its
+                        # annotations would be evaluated against the stubs.
+                        exec(
+                            compile(
+                                module,
+                                str(path),
+                                "exec",
+                                flags=__future__.annotations.compiler_flag,
+                            ),
+                            namespace,
+                        )
                         return namespace[method_name]
     raise AssertionError(
         "%s: %s.%s was not found" % (relative, class_name, method_name)

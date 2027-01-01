@@ -9,7 +9,7 @@
 # Gettext recognizes only strings given as parameters to the "_" function.
 # To avoid initializing translations in this module we simply roll our own "fake" "_" function
 # which returns whatever is given to it as an argument.
-def _(arg):
+def _(arg: str) -> str:
 	return arg
 
 # Add-on information variables
@@ -38,9 +38,9 @@ Empower your workflow with groundbreaking features:
 Step beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!
 """),
 	# version
-	"addon_version": "9.53",
+	"addon_version": "10.2",
 	# Author(s)
-	"addon_author": u"Hassan AlBarshoumy, Ahmed Sami, Musharraf Omer, Tony Malykh, Austin Hicks, Bryan Smart",
+	"addon_author": u"Hassan AlBarshoumy",
 	# URL for the add-on documentation support
 	"addon_url": "https://github.com/HassanAlBarshoumy/advanced_audio_themes",
 	# URL for the add-on repository where the source code can be found
@@ -68,7 +68,7 @@ i18nSources = pythonSources
 # Files that will be ignored when building the nvda-addon file
 # Paths are relative to the addon directory,
 # not to the root directory of your addon sources.
-excludedFiles = []
+excludedFiles: list[str] = []
 
 # If your add-on is written in a language other than english,
 # modify this variable.
@@ -81,4 +81,4 @@ baseLanguage = "en"
 # If you need to add support for markup such as tables, fill out the below list.
 # Extensions string must be of the form "markdown.extensions.extensionName"
 # e.g. "markdown.extensions.tables" to add tables.
-markdownExtensions = []
+markdownExtensions: list[str] = []

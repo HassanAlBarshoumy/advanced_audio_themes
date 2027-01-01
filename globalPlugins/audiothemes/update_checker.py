@@ -1,3 +1,8 @@
+from __future__ import annotations
+
+from typing import Any
+
+import builtins
 import wx
 import hashlib
 import json
@@ -16,8 +21,12 @@ try:
     addonHandler.initTranslation()
 except Exception:
     log.debug("AudioThemes: swallowed Exception in update_checker")
-if "_" not in globals():
-    def _(msg):
+# ``initTranslation()`` puts the real ``_`` in builtins. Defining one here
+# unconditionally would shadow it for this whole module and silently leave every
+# message below in English; the fallback exists only for the case where the
+# translation hook is missing altogether.
+if not hasattr(builtins, "_"):
+    def _(msg: str) -> str:
         return msg
 
 GITHUB_REPO = "HassanAlBarshoumy/advanced_audio_themes"
@@ -40,7 +49,7 @@ for addon in addonHandler.getAvailableAddons():
         break
 
 
-def _read_manifest_version():
+def _read_manifest_version() -> str | None:
     """Return the version from the shipped manifest.ini, or None.
 
     ``addonHandler`` is the authoritative source, but when the add-on metadata
@@ -68,7 +77,7 @@ if CURRENT_VERSION is None:
     CURRENT_VERSION = _read_manifest_version()
 
 
-def parse_version(v):
+def parse_version(v: str) -> tuple[int, ...]:
     try:
         parts = v.lstrip("v").split(".")
         result = []
@@ -90,14 +99,14 @@ def parse_version(v):
         return (0, 0, 0)
 
 
-def _fetch_json(url):
+def _fetch_json(url: str) -> Any:
     ctx = ssl.create_default_context()
     req = Request(url, headers={"User-Agent": "advanced_audio_themes"})
     resp = urlopen(req, timeout=10, context=ctx)
     return json.loads(resp.read().decode("utf-8"))
 
 
-def _find_asset(data):
+def _find_asset(data: Any) -> str | None:
     assets = data.get("assets", [])
     for asset in assets:
         name = asset.get("name", "")
@@ -106,7 +115,7 @@ def _find_asset(data):
     return None
 
 
-def _find_checksum_asset(data):
+def _find_checksum_asset(data: Any) -> str | None:
     assets = data.get("assets", [])
     for asset in assets:
         name = asset.get("name", "")
@@ -115,7 +124,7 @@ def _find_checksum_asset(data):
     return None
 
 
-def _parse_checksum(text):
+def _parse_checksum(text: str) -> str | None:
     """Return the lower-case SHA-256 digest contained in ``text`` or None.
 
     Accepts the output of ``sha256sum`` (``<digest>  <filename>``) as well as a
@@ -129,7 +138,7 @@ def _parse_checksum(text):
     return match.group(1).lower()
 
 
-def _require_checksum(checksum):
+def _require_checksum(checksum: str | None) -> str:
     """Return a usable SHA-256 digest, or raise when none was published.
 
     The add-on never installs an update it cannot verify, so a missing or
@@ -142,7 +151,7 @@ def _require_checksum(checksum):
     return str(checksum).lower()
 
 
-def _sha256_of_file(path):
+def _sha256_of_file(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -150,14 +159,16 @@ def _sha256_of_file(path):
     return digest.hexdigest()
 
 
-def _fetch_text(url):
+def _fetch_text(url: str) -> str | None:
     ctx = ssl.create_default_context()
     req = Request(url, headers={"User-Agent": "advanced_audio_themes"})
     resp = urlopen(req, timeout=15, context=ctx)
     return resp.read(4096).decode("utf-8", "replace")
 
 
-def get_latest_release(prerelease=False):
+def get_latest_release(
+    prerelease: bool = False,
+) -> tuple[str | None, str | None, str | None, str | None]:
     """Return ``(tag, download_url, html_url, checksum_url)`` for the release.
 
     ``checksum_url`` may be None for a release published without a checksum
@@ -198,10 +209,16 @@ def get_latest_release(prerelease=False):
 
 
 
-def download_addon(url, callback, parent=None, checksum_url=None, expected_sha256=None):
+def download_addon(
+    url: str,
+    callback: Any,
+    parent: Any = None,
+    checksum_url: str | None = None,
+    expected_sha256: str | None = None,
+) -> Any:
     progress_dlg = [None]
 
-    def _show_progress():
+    def _show_progress() -> None:
         dlg = wx.ProgressDialog(
             _("Downloading Update"),
             _("Downloading the latest version..."),
@@ -211,23 +228,25 @@ def download_addon(url, callback, parent=None, checksum_url=None, expected_sha25
         dlg.Show()
         progress_dlg[0] = dlg
 
-    def _pulse_progress():
+    def _pulse_progress() -> None:
         dlg = progress_dlg[0]
         if dlg:
             dlg.Pulse()
 
-    def _close_progress():
+    def _close_progress() -> None:
         dlg = progress_dlg[0]
         if dlg:
             dlg.Destroy()
             progress_dlg[0] = None
 
-    def _download():
+    def _download() -> None:
         path = None
         try:
             resolved_checksum = expected_sha256
             if resolved_checksum is None and checksum_url:
-                resolved_checksum = _parse_checksum(_fetch_text(checksum_url))
+                published = _fetch_text(checksum_url)
+                if published is not None:
+                    resolved_checksum = _parse_checksum(published)
             # Refuse before touching the network: no checksum means no install.
             resolved_checksum = _require_checksum(resolved_checksum)
             ctx = ssl.create_default_context()
@@ -265,15 +284,15 @@ def download_addon(url, callback, parent=None, checksum_url=None, expected_sha25
     threading.Thread(target=_download, daemon=True).start()
 
 
-def check_for_updates(parent=None, prerelease=False):
+def check_for_updates(parent: Any = None, prerelease: bool = False) -> None:
     if parent is None:
         parent = wx.GetActiveWindow()
 
-    def _check_thread():
+    def _check_thread() -> None:
         tag, download_url, html_url, checksum_url = get_latest_release(prerelease)
         wx.CallAfter(_on_result, tag, download_url, checksum_url)
 
-    def _on_result(tag, download_url, checksum_url):
+    def _on_result(tag: str | None, download_url: str | None, checksum_url: str | None) -> None:
         if tag is None:
             wx.MessageBox(
                 _("Could not check for updates. Please check your internet connection."),
@@ -308,7 +327,7 @@ def check_for_updates(parent=None, prerelease=False):
         )
 
         if result == wx.YES and download_url:
-            def on_download(success, path, error):
+            def on_download(success: bool, path: str | None, error: str | None) -> None:
                 if success and path:
                     wx.MessageBox(
                         _("Download complete. The add-on installation dialog will now open."),
@@ -316,7 +335,7 @@ def check_for_updates(parent=None, prerelease=False):
                         style=wx.ICON_INFORMATION
                     )
                     try:
-                        os.startfile(path)
+                        os.startfile(path)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
                     except Exception as e:
                         wx.MessageBox(
                             _("Failed to open the update file: {error}").format(error=str(e)),
@@ -336,7 +355,7 @@ def check_for_updates(parent=None, prerelease=False):
     threading.Thread(target=_check_thread, daemon=True).start()
 
 
-def check_for_updates_auto():
+def check_for_updates_auto() -> None:
     try:
         conf = config.conf["audiothemes"]
         if not conf.get("check_for_updates_auto", True):
@@ -345,7 +364,7 @@ def check_for_updates_auto():
     except Exception:
         return
 
-    def _check_thread():
+    def _check_thread() -> None:
         try:
             tag, download_url, html_url, checksum_url = get_latest_release(prerelease)
             if tag is None:
@@ -360,14 +379,14 @@ def check_for_updates_auto():
         except Exception:
             log.debug("AudioThemes: swallowed Exception in update_checker._check_thread")
 
-    def _notify(tag, download_url, html_url, checksum_url):
+    def _notify(tag: str, download_url: str | None, html_url: str | None, checksum_url: str | None) -> None:
         result = wx.MessageBox(
             _("A new version is available: {tag}\n\nCurrent version: {current}\n\nWould you like to download and install the update?").format(tag=tag, current=CURRENT_VERSION),
             _("Update Available"),
             style=wx.YES_NO | wx.ICON_QUESTION
         )
         if result == wx.YES and download_url:
-            def on_download(success, path, error):
+            def on_download(success: bool, path: str | None, error: str | None) -> None:
                 if success and path:
                     wx.MessageBox(
                         _("Download complete. The add-on installation dialog will now open."),
@@ -375,7 +394,7 @@ def check_for_updates_auto():
                         style=wx.ICON_INFORMATION
                     )
                     try:
-                        os.startfile(path)
+                        os.startfile(path)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
                     except Exception as e:
                         wx.MessageBox(
                             _("Failed to open the update file: {error}").format(error=str(e)),

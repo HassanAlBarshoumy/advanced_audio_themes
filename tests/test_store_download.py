@@ -12,6 +12,7 @@ These tests run the real method bodies against a fake dialog and a fake HTTP
 layer, so they need no NVDA and no network.
 """
 
+import __future__
 import ast
 import contextlib
 import hashlib
@@ -68,7 +69,19 @@ def extract_method(relative, class_name, method_name, namespace):
                     if item.name == method_name:
                         module = ast.Module(body=[item], type_ignores=[])
                         ast.fix_missing_locations(module)
-                        exec(compile(module, str(path), "exec"), namespace)
+                        # The extracted method does not carry the module's own
+                        # imports, so evaluate annotations the way the module
+                        # does (as strings) instead of failing on their names.
+                        exec(
+                            compile(
+                                module,
+                                str(path),
+                                "exec",
+                                flags=__future__.annotations.compiler_flag,
+                                dont_inherit=True,
+                            ),
+                            namespace,
+                        )
                         return namespace[method_name]
     raise AssertionError(
         "%s: %s.%s was not found" % (relative, class_name, method_name)
@@ -229,9 +242,14 @@ class FakeHTTP:
 class FakeHandler:
     def __init__(self):
         self.installed = []
+        self.names = []
 
-    def install_audio_themePackage(self, path):
+    # The installer takes the store entry's name as a second argument, so a
+    # package that does not name itself is not installed under the temporary
+    # download file's name.
+    def install_audio_themePackage(self, path, display_name=None):
         self.installed.append(("theme", os.path.getsize(path)))
+        self.names.append(display_name)
         return True
 
     def install_typing_soundPackage(self, path):
@@ -290,6 +308,7 @@ def build_dialog(http):
     for name in METHODS:
         setattr(FakeStoreDialog, name, namespace[name])
     dialog = FakeStoreDialog()
+    dialog.log = namespace["log"]
     return dialog, wx_stub, handler
 
 
@@ -454,6 +473,49 @@ class TestDownloadAndInstall(unittest.TestCase):
 
         self.assertEqual(wx_stub.message_boxes, [])
         self.assertIsNone(dialog.statusLabel.value)
+
+
+class TestStoreEntryHash(unittest.TestCase):
+    """Defect 4: every entry in the published index has no sha256.
+
+    The check itself works, but nothing published a hash, so no download was
+    ever verified and nothing said so.  The download now says it in the log,
+    and the store entry's own name reaches the installer so a package that does
+    not name itself is not installed under the temporary file's name.
+    """
+
+    URL = "https://example.com/theme.atp"
+
+    def test_a_missing_hash_is_said_in_the_log(self):
+        payload = b"x" * 100
+        http = FakeHTTP(FakeResponse(payload, content_length=len(payload)))
+        dialog, _wx_stub, handler = build_dialog(http)
+
+        dialog.DownloadAndInstall(self.URL, "theme")
+
+        self.assertEqual([("theme", 100)], handler.installed)
+        self.assertTrue(
+            any("sha256" in message for _level, message in dialog.log.messages),
+            dialog.log.messages,
+        )
+
+    def test_a_published_hash_is_still_checked(self):
+        payload = b"x" * 100
+        http = FakeHTTP(FakeResponse(payload, content_length=len(payload)))
+        dialog, _wx_stub, handler = build_dialog(http)
+
+        dialog.DownloadAndInstall(self.URL, "theme", "ab" * 32)
+
+        self.assertEqual([], handler.installed)
+
+    def test_the_store_name_reaches_the_installer(self):
+        payload = b"x" * 10
+        http = FakeHTTP(FakeResponse(payload, content_length=len(payload)))
+        dialog, _wx_stub, handler = build_dialog(http)
+
+        dialog.DownloadAndInstall(self.URL, "theme", None, "Store Theme")
+
+        self.assertEqual(["Store Theme"], handler.names)
 
 
 if __name__ == "__main__":

@@ -108,6 +108,7 @@ class TestPcmConversion(unittest.TestCase):
                 "floats_to_pcm_bytes",
                 "_mono_to_stereo_bytes",
                 "_limit_peak",
+                "_pcm16",
             ),
             extra_globals={"array": array.array},
         )
@@ -120,19 +121,29 @@ class TestPcmConversion(unittest.TestCase):
         values.frombytes(raw)
         return list(values)
 
-    def test_in_range_buffers_are_converted_exactly_as_before(self):
+    def test_in_range_buffers_use_the_whole_16_bit_range(self):
+        # Codes are rounded against the full 32768 scale, so a sample that came
+        # from a 16-bit file (k / 32768) comes back as exactly k.  The old
+        # conversion truncated towards zero against 32767 and returned k - 1 for
+        # every non-zero sample, which made a WAV -> FLAC null test read
+        # -90.3 dBFS instead of -inf.
         samples = array.array("f", [0.0, 0.5, -0.5, 0.25, -1.0, 1.0])
         self.assertEqual(
             self._ints(self.to_pcm(samples)),
-            [0, 16383, -16383, 8191, -32767, 32767],
+            [0, 16384, -16384, 8192, -32768, 32767],
         )
+
+    def test_a_16_bit_source_round_trips_exactly(self):
+        codes = [0, 1, -1, 32767, -32768, 12345, -12345]
+        samples = array.array("f", (code / 32768.0 for code in codes))
+        self.assertEqual(self._ints(self.to_pcm(samples)), codes)
 
     def test_oversized_peaks_are_scaled_instead_of_clipped(self):
         samples = array.array("f", [0.0, 1.6, -1.6, 0.8, -0.8])
         values = self._ints(self.to_pcm(samples))
         # Everything is scaled by 1/1.6, so the waveform keeps its shape
         # (+0.5 stays at exactly half of the full-scale peak).
-        self.assertEqual(values, [0, 32767, -32767, 16383, -16383])
+        self.assertEqual(values, [0, 32767, -32768, 16384, -16384])
 
     def test_a_clipped_sine_loses_no_samples(self):
         peak = 2.0
@@ -149,7 +160,7 @@ class TestPcmConversion(unittest.TestCase):
         samples = array.array("f", [1.5, -1.5])
         self.assertEqual(
             self._ints(self.mono_to_stereo(samples)),
-            [32767, 32767, -32767, -32767],
+            [32767, 32767, -32768, -32768],
         )
 
     def test_empty_input_produces_empty_bytes(self):

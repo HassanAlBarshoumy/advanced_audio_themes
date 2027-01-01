@@ -1,0 +1,1235 @@
+# -*- coding: UTF-8 -*-
+"""A small fake NVDA runtime, enough to *run* the add-on's entry points.
+
+``nvda_stubs`` replaces every NVDA module with a stand-in that answers any
+attribute access. That is enough to import a module, and it is why the suite
+can already catch a load-time failure. It is not enough to call anything: the
+stand-in ``scriptHandler.script`` returns another stand-in, so every
+``@script(...)`` function in the add-on becomes a stand-in instead of a
+function, and nothing that needs a real value back (a config section, the
+focused object, the settings dialog list) can work.
+
+This module keeps the permissive stand-ins for everything the tests do not
+care about, and replaces the handful of NVDA modules the entry points really
+talk to with small honest fakes:
+
+* ``scriptHandler`` -- the ``@script`` decorator keeps the function and records
+  its metadata, plus the repeat count NVDA keeps for a held key.
+* ``globalPluginHandler`` -- a ``GlobalPlugin`` base with a real gesture map,
+  so ``bindGesture``/``removeGestureBinding``/``getScript`` behave.
+* ``config`` -- a config object with sections, a ``spec`` and the default from
+  the spec, so ``conf_bool``/``conf_toggle`` see the same values NVDA would
+  give them.
+* ``controlTypes`` -- real role and state members with stable identity and a
+  ``displayString``.
+* ``wx`` -- timers, ``CallAfter``/``CallLater`` and the dialogs, all recorded
+  instead of shown, with explicit ``flush_*`` helpers so a test can run the
+  deferred work when it wants to.
+* ``api``, ``ui``, ``tones``, ``speech``, ``gui``, ``keyboardHandler``,
+  ``winInputHook`` -- the objects the scripts read and the effects they
+  produce, recorded in lists a test can assert on.
+
+Nothing here tries to emulate Windows, COM or audio. A test that needs one of
+those supplies its own fake for that call.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import re
+import sys
+import types
+from typing import ClassVar
+
+import nvda_stubs
+
+Stub = nvda_stubs.Stub
+
+
+# --------------------------------------------------------------------------
+# script layer
+# --------------------------------------------------------------------------
+
+
+class Gesture:
+    """What ``inputCore.InputGesture`` looks like to a script."""
+
+    def __init__(self, name="kb:a"):
+        self.name = name
+        self.normalizedIdentifiers = [normalize(name)]
+        self.scriptableObject = None
+        self.sent = 0
+        self.sent_count = 0
+
+    @classmethod
+    def fromName(cls, name):
+        return cls(name)
+
+    def send(self):
+        self.sent += 1
+
+    def __repr__(self):
+        return "<gesture %s>" % self.name
+
+
+def normalize(identifier):
+    """Same normalisation NVDA applies: the identifier is case-insensitive."""
+    return str(identifier).strip().lower()
+
+
+_repeat_count = 0
+
+
+def set_repeat_count(value):
+    """Set what ``scriptHandler.getLastScriptRepeatCount`` returns."""
+    global _repeat_count
+    _repeat_count = int(value)
+
+
+def get_repeat_count():
+    return _repeat_count
+
+
+def script(*args, **kwargs):
+    """NVDA's ``@script`` decorator: keep the function, record the metadata."""
+    def decorate(func):
+        func._gestures = list(kwargs.get("gestures") or [])
+        func._description = kwargs.get("description")
+        func._category = kwargs.get("category")
+        func._is_script = True
+        return func
+
+    if len(args) == 1 and callable(args[0]) and not kwargs:
+        return decorate(args[0])
+    return decorate
+
+
+class GlobalPluginBase:
+    """``globalPluginHandler.GlobalPlugin`` with a working gesture map."""
+
+    scriptCategory = None
+
+    def __init__(self, *args, **kwargs):
+        self._gesture_map = {}
+
+    def bindGesture(self, gestureIdentifier, scriptName):
+        self._gesture_map[normalize(gestureIdentifier)] = scriptName
+
+    def bindGestures(self, gestures):
+        for identifier, scriptName in dict(gestures).items():
+            self.bindGesture(identifier, scriptName)
+
+    def removeGestureBinding(self, gestureIdentifier):
+        key = normalize(gestureIdentifier)
+        if key not in self._gesture_map:
+            raise LookupError(gestureIdentifier)
+        del self._gesture_map[key]
+
+    def clearGestureBindings(self):
+        self._gesture_map.clear()
+
+    def getScript(self, gesture):
+        name = self._gesture_map.get(normalize(getattr(gesture, "name", "")))
+        if name is None:
+            return None
+        return getattr(self, "script_" + name, None)
+
+    def terminate(self):
+        self.clearGestureBindings()
+
+
+# --------------------------------------------------------------------------
+# config
+# --------------------------------------------------------------------------
+
+_SPEC_RE = re.compile(r"^(?P<type>[a-zA-Z]+)\s*\(\s*(?P<body>.*)\)\s*$", re.S)
+_DEFAULT_RE = re.compile(r"default\s*=\s*(?P<value>.*?)(?:,\s*\w+\s*=|$)", re.S)
+
+
+def spec_default(spec):
+    """Return the default from one configobj spec string, or None."""
+    match = _SPEC_RE.match(spec.strip())
+    if match is None:
+        return None
+    kind = match.group("type").lower()
+    body = match.group("body")
+    found = _DEFAULT_RE.search(body)
+    if found is None:
+        return None
+    raw = found.group("value").strip().rstrip(",")
+    if kind == "boolean":
+        return raw.strip().lower() in ("true", "1", "yes", "on")
+    if kind == "integer":
+        try:
+            return int(raw)
+        except ValueError:
+            return 0
+    if kind == "float":
+        try:
+            return float(raw)
+        except ValueError:
+            return 0.0
+    # string / string_list / anything else
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+        return raw[1:-1]
+    return raw
+
+
+# The NVDA core sections the add-on reads. Defaults mirror NVDA's own
+# confspec, so a script sees the same values it would see in NVDA.
+CORE_SPEC = {
+    "audio": {"outputDevice": 'string(default="")'},
+    "speech": {
+        "outputDevice": 'string(default="")',
+        "symbolLevel": "integer(default=100)",
+    },
+    "virtualBuffers": {
+        "autoFocusFocusableElements": "boolean(default=True)",
+        "autoPassThroughOnFocusChange": "boolean(default=False)",
+    },
+    "documentFormatting": {
+        "reportFontName": "boolean(default=False)",
+        "reportFontSize": "boolean(default=False)",
+        "reportFontAttributes": "boolean(default=False)",
+        "reportColor": "boolean(default=False)",
+        "reportRevisions": "boolean(default=False)",
+        "reportEmphasis": "boolean(default=False)",
+        "reportStyle": "boolean(default=False)",
+        "reportAlignment": "boolean(default=False)",
+    },
+}
+
+
+class Section(dict):
+    """One ``[section]`` of nvda.ini."""
+
+    def __init__(self, name, spec=None):
+        super().__init__()
+        self.name = name
+        self.spec = spec
+
+    def __missing__(self, key):
+        if self.spec and key in self.spec:
+            value = spec_default(self.spec[key])
+            self[key] = value
+            return value
+        raise KeyError(key)
+
+
+class Conf:
+    """``config.conf`` with sections created from the registered spec."""
+
+    def __init__(self):
+        self.spec = {}
+        self._sections = {}
+        self.saved = 0
+
+    def __getitem__(self, name):
+        if name not in self._sections:
+            self._sections[name] = Section(name, self.spec.get(name))
+        return self._sections[name]
+
+    def __setitem__(self, name, value):
+        self._sections[name] = value
+
+    def __contains__(self, name):
+        return name in self._sections or name in self.spec
+
+    def get(self, name, default=None):
+        try:
+            return self[name]
+        except KeyError:
+            return default
+
+    def save(self):
+        self.saved += 1
+
+    def reset(self):
+        self._sections.clear()
+
+
+# --------------------------------------------------------------------------
+# controlTypes
+# --------------------------------------------------------------------------
+
+
+class Member:
+    """One ``controlTypes.Role``/``State`` member."""
+
+    def __init__(self, group, name, value):
+        self.group = group
+        self.name = name
+        self.value = value
+        self.displayString = name.lower()
+
+    def __repr__(self):
+        return "%s.%s" % (self.group, self.name)
+
+
+class MemberSet:
+    """A ``controlTypes`` enum: stable members, created on first use."""
+
+    def __init__(self, group):
+        self.group = group
+        self._members = {}
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        member = self._members.get(name)
+        if member is None:
+            member = Member(self.group, name, len(self._members) + 1)
+            self._members[name] = member
+        return member
+
+    def __iter__(self):
+        return iter(self._members.values())
+
+    def __contains__(self, member):
+        return member in self._members.values()
+
+
+# --------------------------------------------------------------------------
+# wx
+# --------------------------------------------------------------------------
+
+
+class FakeCallLater:
+    def __init__(self, owner, milliseconds, func, *args, **kwargs):
+        self.owner = owner
+        self.milliseconds = milliseconds
+        self.func = func
+        self.args = args
+        self.kwargs = kwargs
+        self.stopped = False
+        self.fired = 0
+        owner.call_laters.append(self)
+
+    def Stop(self):
+        self.stopped = True
+
+    def Start(self, milliseconds=None, oneShot=False):
+        self.stopped = False
+
+    def IsRunning(self):
+        return not self.stopped
+
+    def fire(self):
+        if self.stopped:
+            return
+        self.fired += 1
+        self.func(*self.args, **self.kwargs)
+
+
+class FakeTimer:
+    def __init__(self, *args, **kwargs):
+        self.running = False
+        self.bound = []
+        self.interval = None
+
+    def Bind(self, event, handler):
+        self.bound.append((event, handler))
+
+    def Start(self, interval=None, oneShot=False):
+        self.running = True
+        self.interval = interval
+
+    def Stop(self):
+        self.running = False
+
+    def IsRunning(self):
+        return self.running
+
+
+class FakeWidget:
+    """Base for the widgets a test may ``isinstance`` against."""
+
+    def __init__(self, *args, **kwargs):
+        self.args = args
+        self.kwargs = kwargs
+        self.shown = False
+        self.destroyed = False
+
+    def Show(self, show=True):
+        self.shown = show
+        return True
+
+    def Hide(self):
+        self.shown = False
+
+    def Destroy(self):
+        self.destroyed = True
+        return True
+
+    def Bind(self, *args, **kwargs):
+        return None
+
+    def SetSizer(self, sizer):
+        self.sizer = sizer
+
+    def SetSizerAndFit(self, sizer):
+        self.sizer = sizer
+        return (0, 0)
+
+    def GetSizer(self):
+        return getattr(self, "sizer", None)
+
+    def Layout(self):
+        return None
+
+    def Fit(self, *args, **kwargs):
+        return None
+
+    def FitInside(self, *args, **kwargs):
+        return None
+
+    def Add(self, *args, **kwargs):
+        return None
+
+    def AddStretchSpacer(self, *args, **kwargs):
+        return None
+
+    def AddSpacer(self, *args, **kwargs):
+        return None
+
+    def Freeze(self):
+        return None
+
+    def Thaw(self):
+        return None
+
+    def SetFocus(self):
+        return None
+
+    def GetParent(self):
+        return getattr(self, "parent", None)
+
+    def SetName(self, name):
+        self.name = name
+
+    def ShowModal(self):
+        return 0
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        value = Stub("wx.widget." + name)
+        setattr(self, name, value)
+        return value
+
+    def SetValue(self, value):
+        self.value = value
+
+    def GetValue(self):
+        return self.__dict__.get("value", 0)
+
+    def GetSelection(self):
+        return self.__dict__.get("selection", 0)
+
+    def SetSelection(self, index):
+        self.selection = index
+
+    def GetStringSelection(self):
+        return self.__dict__.get("selection_text", "")
+
+    def IsChecked(self):
+        return bool(self.__dict__.get("value", False))
+
+    def GetText(self):
+        return self.__dict__.get("text", "")
+
+
+class FakeClipboard:
+    def __init__(self):
+        self.opened = False
+        self.data = None
+
+    def Open(self):
+        self.opened = True
+        return True
+
+    def SetData(self, data):
+        self.data = data
+        return True
+
+    def GetData(self):
+        return self.data
+
+    def Close(self):
+        self.opened = False
+
+    def Flush(self):
+        self.data = None
+
+
+class FakeTextDataObject:
+    def __init__(self, text=""):
+        self.text = text
+
+    def GetText(self):
+        return self.text
+
+
+class FakeSingleChoiceDialog(FakeWidget):
+    def __init__(self, parent=None, message="", caption="", choices=()):
+        super().__init__(parent, message, caption, choices)
+        self.choices = list(choices)
+        self.selection = 0
+        self.result = None
+        self.raised = 0
+        self.modal = 0
+
+    def Raise(self):
+        self.raised += 1
+        return True
+
+    def SetSelection(self, index):
+        self.selection = index
+
+    def GetSelection(self):
+        return self.selection
+
+    def ShowModal(self):
+        self.modal += 1
+        return self.result
+
+    def GetStringSelection(self):
+        if 0 <= self.selection < len(self.choices):
+            return self.choices[self.selection]
+        return ""
+
+
+# --------------------------------------------------------------------------
+# the runtime
+# --------------------------------------------------------------------------
+
+
+class Runtime:
+    """The installed fakes, and the state a test asserts on."""
+
+    def __init__(self):
+        self.messages = []
+        self.beeps = []
+        self.spoken = []
+        self.copied = []
+        self.clipboard = FakeClipboard()
+        self.call_afters = []
+        self.call_laters = []
+        self.timers = []
+        self.message_boxes = []
+        self.settings_dialog_calls = []
+        self.settings_categories = []
+        self.queue = []
+        self.hooks = []
+        self.hook_calls = []
+        self.thread_tasks = []
+        self.thread_pool_shutdown = 0
+        self.focused = None
+        self.navigator = None
+        self.foreground = None
+        self.desktop = None
+        self._url = None
+        self.message_box_result = None
+        self.language = "en"
+        self.modules = {}
+        self._installed = None
+
+    # -- state -----------------------------------------------------------
+    @property
+    def url(self):
+        return self._url
+
+    @url.setter
+    def url(self, value):
+        self._url = value
+        # BrowserNav replaces api.getCurrentURL with a read of
+        # globalVars.currentURL, which is the real source at runtime.
+        entry = self.modules.get("globalVars")
+        if entry is not None:
+            entry[0].currentURL = value
+
+    # -- effects ---------------------------------------------------------
+    def message_texts(self):
+        return [m for m in self.messages]
+
+    def last_message(self):
+        return self.messages[-1] if self.messages else None
+
+    def flush_call_afters(self):
+        pending, self.call_afters = self.call_afters, []
+        for func, args, kwargs in pending:
+            func(*args, **kwargs)
+        return len(pending)
+
+    def flush_call_laters(self, only=None):
+        pending, self.call_laters = self.call_laters, []
+        ran = 0
+        for later in pending:
+            if only is not None and later.milliseconds > only:
+                self.call_laters.append(later)
+                continue
+            later.fire()
+            ran += 1
+        return ran
+
+    def run_tasks(self):
+        """Run the tasks queued on the fake thread pool, in order."""
+        pending, self.thread_tasks = self.thread_tasks, []
+        for func, args, kwargs in pending:
+            func(*args, **kwargs)
+        return len(pending)
+
+    # -- install ---------------------------------------------------------
+    def install(self):
+        self._installed = nvda_stubs.install()
+        for module in self._build_modules():
+            self._put(module)
+        return self
+
+    def _put(self, module):
+        name = module.__name__
+        previous = sys.modules.get(name)
+        sys.modules[name] = module
+        self.modules[name] = (module, previous)
+        parent, _, child = name.rpartition(".")
+        if parent and parent in sys.modules:
+            setattr(sys.modules[parent], child, module)
+
+    def uninstall(self):
+        for name, (module, previous) in reversed(list(self.modules.items())):
+            if previous is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
+                parent, _, child = name.rpartition(".")
+                if parent and parent in sys.modules:
+                    setattr(sys.modules[parent], child, previous)
+        if self._installed is not None:
+            nvda_stubs.uninstall(self._installed)
+            self._installed = None
+
+    def _build_modules(self):
+        runtime = self
+
+        class FakeModule(types.ModuleType):
+            def __getattr__(self, name):
+                if name.startswith("__"):
+                    raise AttributeError(name)
+                value = Stub(self.__name__ + "." + name)
+                setattr(self, name, value)
+                return value
+
+        def module(name):
+            mod = FakeModule(name)
+            mod.__path__ = []
+            return mod
+
+        # -- scriptHandler ------------------------------------------------
+        script_handler = module("scriptHandler")
+        script_handler.script = script
+        script_handler.getLastScriptRepeatCount = get_repeat_count
+        script_handler.set_repeat_count = set_repeat_count
+        script_handler.ScriptableObject = GlobalPluginBase
+
+        # -- globalPluginHandler -----------------------------------------
+        plugin_handler = module("globalPluginHandler")
+        plugin_handler.GlobalPlugin = GlobalPluginBase
+
+        # -- config -------------------------------------------------------
+        config = module("config")
+        config.conf = Conf()
+        config.conf.spec.update(CORE_SPEC)
+        config.post_configSave = FakeAction()
+        config.post_configReset = FakeAction()
+        config.post_configProfileSwitch = FakeAction()
+        config.isInstalled = True
+        config._runtime = self
+
+        # -- controlTypes --------------------------------------------------
+        control_types = module("controlTypes")
+        control_types.Role = MemberSet("Role")
+        control_types.State = MemberSet("State")
+        control_types.OutputReason = MemberSet("OutputReason")
+        control_types.DescriptionFrom = MemberSet("DescriptionFrom")
+
+        # -- wx -------------------------------------------------------------
+        class WxModule(FakeModule):
+            """Unknown ALL_CAPS names are style constants (ints), not stubs.
+
+            ``wx.LC_REPORT | wx.LC_SINGLE_SEL`` has to evaluate; a stand-in
+            cannot be or-ed. Any other unknown name stays a stand-in, which is
+            what a widget or a helper needs to be.
+            """
+
+            _constants: ClassVar[dict] = {}
+
+            def __getattr__(self, name):
+                if re.fullmatch(r"[A-Z][A-Z0-9_]*", name):
+                    value = self._constants.get(name)
+                    if value is None:
+                        value = 1 << (len(self._constants) + 8)
+                        self._constants[name] = value
+                    return value
+                return super().__getattr__(name)
+
+        wx = WxModule("wx")
+        wx.__path__ = []
+        wx.CallAfter = lambda func, *a, **k: runtime.call_afters.append((func, a, k))
+        wx.CallLater = lambda ms, func, *a, **k: FakeCallLater(runtime, ms, func, *a, **k)
+        wx.Timer = lambda *a, **k: runtime._new_timer(*a, **k)
+        wx.TheClipboard = self.clipboard
+        wx.TextDataObject = FakeTextDataObject
+        wx.SingleChoiceDialog = FakeSingleChoiceDialog
+        wx.MessageBox = self._message_box
+        wx.MessageDialog = FakeWidget
+        wx.ProgressDialog = FakeWidget
+        for widget_name in (
+            "Panel",
+            "ScrolledWindow",
+            "ScrolledPanel",
+            "Notebook",
+            "Dialog",
+            "Frame",
+            "Slider",
+            "SpinCtrl",
+            "SpinCtrlDouble",
+            "CheckBox",
+            "RadioButton",
+            "RadioBox",
+            "ToggleButton",
+            "Choice",
+            "ComboBox",
+            "ListBox",
+            "CheckListBox",
+            "TextCtrl",
+            "Button",
+            "StaticText",
+            "StaticBox",
+            "StaticLine",
+            "BoxSizer",
+            "StaticBoxSizer",
+            "GridSizer",
+            "FlexGridSizer",
+            "TreeCtrl",
+            "ListCtrl",
+            "HtmlWindow",
+            "CollapsiblePane",
+            "SplitterWindow",
+            "FilePickerCtrl",
+            "DirPickerCtrl",
+            "Simplebook",
+            "ToolBar",
+        ):
+            setattr(wx, widget_name, type(widget_name, (FakeWidget,), {}))
+        wx.ID_OK = 5100
+        wx.ID_CANCEL = 5101
+        wx.ID_YES = 5103
+        wx.ID_NO = 5104
+        wx.YES = 2
+        wx.NO = 8
+        wx.OK = 4
+        wx.CANCEL = 16
+        wx.ICON_ERROR = 512
+        wx.ICON_INFORMATION = 1024
+        wx.ICON_QUESTION = 32
+        wx.YES_NO = 10
+        wx.PD_APP_MODAL = 1
+        wx.GetActiveWindow = lambda: None
+
+        # -- ui --------------------------------------------------------------
+        ui = module("ui")
+        ui.message = self._message
+        ui.browseableMessage = self._browseable_message
+        ui.messageBox = self._message_box
+
+        # -- tones ------------------------------------------------------------
+        tones = module("tones")
+        tones.beep = self._beep
+
+        # -- api --------------------------------------------------------------
+        api = module("api")
+        api.getFocusObject = lambda: runtime.focused
+        api.getNavigatorObject = lambda: runtime.navigator
+        api.getForegroundObject = lambda: runtime.foreground
+        api.getDesktopObject = lambda: runtime.desktop
+        api.getCurrentURL = lambda: runtime.url
+        api.copyToClip = lambda text, **kwargs: runtime.copied.append(text)
+        api.getClipData = lambda: ""
+        api.processPendingEvents = lambda **kwargs: None
+        api.setFocusObject = lambda obj: None
+        api.textInfos = None  # filled in below
+
+        # -- speech ------------------------------------------------------------
+        speech = module("speech")
+        speech.speak = lambda item, *a, **k: runtime.spoken.append(item)
+        speech.speakText = lambda text, *a, **k: runtime.spoken.append(text)
+        speech.speakSpelling = lambda text, *a, **k: runtime.spoken.append(text)
+        speech.speakTextInfo = lambda info, *a, **k: runtime.spoken.append(info)
+        speech.cancelSpeech = lambda *a, **k: None
+        # NVDA's base pitch: Beeper derives every beep frequency from it.
+        speech.IDT_BASE_FREQUENCY = 440.0
+        say_all = module("speech.sayAll")
+        say_all.SayAllHandler = Stub("speech.sayAll.SayAllHandler")
+        speech.sayAll = say_all
+
+        # -- keyboardHandler ----------------------------------------------------
+        keyboard = module("keyboardHandler")
+        keyboard.KeyboardInputGesture = Gesture
+        keyboard.internal_keyDownEvent = lambda vkCode, scanCode, extended, pressed: True
+        keyboard.internal_keyUpEvent = lambda vkCode, scanCode, extended, pressed: True
+        keyboard.ignoreInjection = lambda: contextlib.nullcontext()
+        keyboard.currentModifiers = set()
+
+        # -- winInputHook --------------------------------------------------------
+        hook = module("winInputHook")
+        hook.setCallbacks = self._set_callbacks
+
+        # -- gui ------------------------------------------------------------------
+        gui = module("gui")
+        main_frame = Stub("gui.mainFrame")
+        main_frame.popupSettingsDialog = lambda panel: runtime.settings_dialog_calls.append(panel)
+        gui.mainFrame = main_frame
+        gui.messageBox = self._message_box
+        settings_dialogs = module("gui.settingsDialogs")
+
+        class NVDASettingsDialog:
+            categoryClasses = self.settings_categories
+
+        class SettingsPanel(FakeWidget):
+            """NVDA's settings panel base: build the sizer, call makeSettings."""
+
+            title = ""
+
+            def __init__(self, parent=None):
+                FakeWidget.__init__(self, parent)
+                self.parent = parent
+                self.sizer = Stub("wx.BoxSizer")
+                self.makeSettings(self.sizer)
+
+            def makeSettings(self, settingsSizer):
+                return None
+
+            def scaleSize(self, size):
+                return size
+
+            def scaleSizeX(self, size):
+                return size
+
+            def scaleSizeY(self, size):
+                return size
+
+            def postInit(self):
+                return None
+
+            def onSave(self):
+                return None
+
+            def onDiscard(self):
+                return None
+
+        settings_dialogs.NVDASettingsDialog = NVDASettingsDialog
+        settings_dialogs.SettingsPanel = SettingsPanel
+        settings_dialogs.SettingsDialog = SettingsPanel
+        gui.settingsDialogs = settings_dialogs
+        gui.guiHelper = module("gui.guiHelper")
+        gui.nvdaControls = module("gui.nvdaControls")
+
+        # -- languageHandler ---------------------------------------------------------
+        language = module("languageHandler")
+        language.getLanguage = lambda: runtime.language
+        language.getAvailableLanguages = lambda: []
+
+        # -- globalCommands ------------------------------------------------------------
+        global_commands = module("globalCommands")
+        commands = Stub("globalCommands.commands")
+        commands.script_reportCurrentFocus = self._report_focus
+        global_commands.commands = commands
+
+        # -- inputCore -------------------------------------------------------------------
+        input_core = module("inputCore")
+        input_core.normalizeGestureIdentifier = normalize
+        input_core.InputGesture = Gesture
+        input_core.GlobalGestureMap = Stub("inputCore.GlobalGestureMap")
+        input_core.InputManager = Stub("inputCore.InputManager")
+
+        # -- core --------------------------------------------------------------------------
+        core = module("core")
+        core.callLater = lambda ms, func, *a, **k: runtime.call_laters.append(
+            FakeCallLater(runtime, ms, func, *a, **k)
+        )
+        core.callAsync = lambda func, *a, **k: func(*a, **k)
+
+        # -- queueHandler --------------------------------------------------------------------
+        queue_handler = module("queueHandler")
+        queue_handler.queueFunction = lambda func, *a, **k: runtime.queue.append((func, a, k))
+
+        # -- eventHandler ---------------------------------------------------------------------
+        event_handler = module("eventHandler")
+        event_handler.requestEvents = lambda *a, **k: None
+        event_handler.executeEvent = lambda *a, **k: None
+        event_handler.isPendingEvents = lambda *a, **k: False
+
+        # -- textInfos -------------------------------------------------------------------------
+        text_infos = module("textInfos")
+        text_infos.UNIT_CHARACTER = "character"
+        text_infos.UNIT_WORD = "word"
+        text_infos.UNIT_LINE = "line"
+        text_infos.UNIT_SENTENCE = "sentence"
+        text_infos.UNIT_PARAGRAPH = "paragraph"
+        text_infos.POSITION_CARET = 1
+        text_infos.POSITION_FIRST = 2
+        text_infos.POSITION_LAST = 3
+        text_infos.POSITION_SELECTION = 4
+        text_infos.UNIT_ALL = "all"
+
+        class FieldCommand:
+            def __init__(self, command="", field=None):
+                self.command = command
+                self.field = field or {}
+
+        text_infos.FieldCommand = FieldCommand
+        api.textInfos = text_infos
+
+        # -- addonHandler -----------------------------------------------------------------------
+        addon_handler = module("addonHandler")
+        addon_handler.getCodeAddon = lambda: Stub("addonHandler.Addon")
+        addon_handler.getAvailableAddons = lambda: []
+        addon_handler.initTranslation = lambda: None
+
+        # -- globalVars --------------------------------------------------------------------------
+        global_vars = module("globalVars")
+        global_vars.currentURL = None
+        global_vars.appArgs = Stub("globalVars.appArgs")
+        global_vars.isRemote = False
+
+        # -- NVDAHelper --------------------------------------------------------------------------
+        nvda_helper = module("NVDAHelper")
+        nvda_helper.localLib = Stub("NVDAHelper.localLib")
+        nvda_helper.localLib.generateBeep = lambda *a, **k: 8
+
+        # -- logHandler --------------------------------------------------------------------------
+        log_handler = module("logHandler")
+        log_handler.log = Stub("logHandler.log")
+
+        return [
+            script_handler,
+            plugin_handler,
+            config,
+            control_types,
+            wx,
+            ui,
+            tones,
+            api,
+            speech,
+            say_all,
+            keyboard,
+            hook,
+            gui,
+            settings_dialogs,
+            gui.guiHelper,
+            gui.nvdaControls,
+            language,
+            global_commands,
+            input_core,
+            core,
+            queue_handler,
+            event_handler,
+            text_infos,
+            addon_handler,
+            global_vars,
+            nvda_helper,
+            log_handler,
+        ]
+
+    # -- recorded effects ---------------------------------------------------
+    def _message(self, text, *args, **kwargs):
+        self.messages.append(text)
+
+    def _new_timer(self, *args, **kwargs):
+        timer = FakeTimer(*args, **kwargs)
+        self.timers.append(timer)
+        return timer
+
+    def _browseable_message(self, text, *args, **kwargs):
+        self.messages.append(text)
+
+    def _beep(self, *args, **kwargs):
+        self.beeps.append((args, kwargs))
+
+    def _message_box(self, message, caption="", style=0, parent=None):
+        self.message_boxes.append((message, caption, style))
+        return self.message_box_result
+
+    def _report_focus(self, gesture):
+        self.messages.append("reportCurrentFocus")
+
+    def _set_callbacks(self, **kwargs):
+        self.hook_calls.append(kwargs)
+
+
+class FakeAction:
+    """``config.post_configSave`` and friends."""
+
+    def __init__(self):
+        self.handlers = []
+
+    def register(self, handler):
+        self.handlers.append(handler)
+
+    def unregister(self, handler):
+        if handler in self.handlers:
+            self.handlers.remove(handler)
+
+    def notify(self, *args, **kwargs):
+        for handler in list(self.handlers):
+            handler(*args, **kwargs)
+
+
+class FakeThreadPool:
+    def __init__(self, runtime):
+        self.runtime = runtime
+
+    def add_task(self, func, *args, **kwargs):
+        self.runtime.thread_tasks.append((func, args, kwargs))
+        return True
+
+    def shutdown(self, wait=True):
+        self.runtime.thread_pool_shutdown += 1
+
+    def restart(self):
+        return None
+
+
+class FakeTheme:
+    def __init__(self, folder="Default", name="Default"):
+        self.folder = folder
+        self.name = name
+        self.sounds = {}
+
+    def __repr__(self):
+        return "<theme %s>" % self.folder
+
+
+class FakeAppModule:
+    def __init__(self, appName="app"):
+        self.appName = appName
+
+
+class FakeObject:
+    """The parts of an ``NVDAObject`` the entry points read."""
+
+    def __init__(
+        self,
+        name="",
+        role=None,
+        states=(),
+        app="app",
+        location=None,
+        value=None,
+        description=None,
+        windowClassName="",
+        children=(),
+        parent=None,
+        previous=None,
+        next=None,
+        positionInfo=None,
+        treeInterceptor=None,
+        UIAElement=None,
+        appModule=True,
+        textInfo=None,
+        IA2UniqueID=None,
+    ):
+        self.name = name
+        self.role = role
+        self.states = set(states)
+        self.appModule = FakeAppModule(app) if appModule else None
+        self.location = location
+        self.value = value
+        self.description = description
+        self.windowClassName = windowClassName
+        self.children = list(children)
+        self.parent = parent
+        self.previous = previous
+        self.next = next
+        self.positionInfo = positionInfo
+        self.treeInterceptor = treeInterceptor
+        self.UIAElement = UIAElement
+        self.IA2UniqueID = IA2UniqueID
+        self._textInfo = textInfo
+
+    def makeTextInfo(self, position):
+        if self._textInfo is None:
+            raise RuntimeError("no text info")
+        return self._textInfo
+
+    def __repr__(self):
+        return "<object %r>" % (self.name,)
+
+
+class FakeTextInfo:
+    """A text info that answers what the navigation scripts ask."""
+
+    def __init__(self, text="", fields=None):
+        self.text = text
+        self.fields = list(fields or [])
+        self.expanded = []
+        self.moved = []
+        self.collapsed = 0
+
+    def copy(self):
+        clone = FakeTextInfo(self.text, self.fields)
+        clone.expanded = list(self.expanded)
+        return clone
+
+    def expand(self, unit):
+        self.expanded.append(unit)
+
+    def collapse(self, start=True):
+        self.collapsed += 1
+
+    def move(self, unit, direction, *args, **kwargs):
+        self.moved.append((unit, direction))
+        return 0
+
+    def getTextWithFields(self, *args, **kwargs):
+        return list(self.fields)
+
+
+class FakeHandler:
+    """What the entry points use from ``AudioThemesHandler``."""
+
+    def __init__(self, runtime, config_defaults=None):
+        self.runtime = runtime
+        self._cached_config = dict(config_defaults or {})
+        self.active_theme = FakeTheme()
+        self.configure_calls = 0
+        self.typing_sounds = []
+        self.theme_sounds = []
+        self.closed = False
+        self._closed = False
+        self._current_app_name = None
+        self._current_url = None
+        self._current_window_title = None
+        self.disabled_apps = []
+        self.themes = [FakeTheme("Default", "Default")]
+        self.installed_packs = ["1blueSwitch"]
+
+    def configure(self):
+        self.configure_calls += 1
+
+    def close(self):
+        self.closed = True
+        self._closed = True
+
+    def get_installed_themes(self):
+        return list(self.themes)
+
+    def play_typing_sound(self, **kwargs):
+        self.typing_sounds.append(kwargs)
+        return True
+
+    def play_theme_sound(self, name, *args, **kwargs):
+        self.theme_sounds.append(name)
+        return True
+
+    def play_clipboard_sound(self, *args, **kwargs):
+        return True
+
+    def ensure_themes_dir(self):
+        return None
+
+
+class Harness:
+    """One test's runtime, config, handler and plugin.
+
+    ``with harness() as h`` gives a real ``GlobalPlugin`` built by its own
+    ``__init__`` against the fakes, plus the fakes to assert on.
+    """
+
+    def __init__(self, build_plugin=True):
+        self.runtime = Runtime()
+        self.build_plugin = build_plugin
+        self.addon = None
+        self.plugin = None
+        self.handler = None
+        self.config_defaults = {}
+        self._saved_modules = {}
+
+    def __enter__(self):
+        self.runtime.install()
+        self._purge_addon_modules()
+        self.addon = self._import_addon()
+        self._wire()
+        if self.build_plugin:
+            self.plugin = self.addon.GlobalPlugin()
+        return self
+
+    def __exit__(self, *exc_info):
+        try:
+            if self.plugin is not None:
+                self.plugin.terminate()
+        except Exception:
+            pass
+        self._purge_addon_modules()
+        self.runtime.uninstall()
+        return False
+
+    # -- setup ------------------------------------------------------------
+    def _purge_addon_modules(self):
+        for name in list(sys.modules):
+            if name == "globalPlugins" or name.startswith("globalPlugins."):
+                del sys.modules[name]
+
+    def _import_addon(self):
+        import importlib
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        return importlib.import_module("globalPlugins.audiothemes")
+
+    def _wire(self):
+        addon = self.addon
+        runtime = self.runtime
+        from globalPlugins.audiothemes import handler as handler_module
+        from globalPlugins.audiothemes import utils as utils_module
+
+        self.config_defaults = {
+            key: spec_default(spec)
+            for key, spec in handler_module.audiothemes_config_defaults.items()
+        }
+        # Register the spec the way the real handler does in __init__.
+        runtime.modules["config"][0].conf.spec["audiothemes"] = (
+            handler_module.audiothemes_config_defaults
+        )
+        self.handler = FakeHandler(runtime, self.config_defaults)
+        addon.AudioThemesHandler = lambda *a, **k: self.handler
+        # The plugin's events read the module-level handler reference.
+        utils_module._handler_ref = self.handler
+        utils_module.threadPool = FakeThreadPool(runtime)
+        # Never start real threads from the harness.
+        addon.check_for_updates_auto = lambda *a, **k: runtime.messages.append(
+            ("auto-update-check",)
+        )
+
+    # -- helpers -----------------------------------------------------------
+    @property
+    def conf(self):
+        return self.runtime.modules["config"][0].conf
+
+    def section(self, name="audiothemes"):
+        return self.conf[name]
+
+    def messages(self):
+        return self.runtime.messages
+
+    def last_message(self):
+        return self.runtime.last_message()
+
+    def gesture(self, name="kb:a"):
+        return Gesture(name)
+
+
+def harness(build_plugin=True):
+    return Harness(build_plugin=build_plugin)

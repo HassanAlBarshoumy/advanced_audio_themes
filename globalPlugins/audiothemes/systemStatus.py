@@ -2,9 +2,12 @@
 
 # This file is covered by the GNU General Public License.
 
+from __future__ import annotations
+
 import ctypes
 import ctypes.wintypes
 import threading
+from typing import Any, Callable
 
 import wx
 
@@ -64,8 +67,8 @@ class GUID(ctypes.Structure):
     ]
 
 
-user32 = ctypes.windll.user32
-kernel32 = ctypes.windll.kernel32
+user32 = ctypes.windll.user32  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
+kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
 
 WPARAM = ctypes.wintypes.WPARAM
 LPARAM = ctypes.wintypes.LPARAM
@@ -99,7 +102,7 @@ user32.GetMessageW.argtypes = [
 ]
 user32.GetMessageW.restype = ctypes.wintypes.BOOL
 
-WNDPROC = ctypes.WINFUNCTYPE(
+WNDPROC = ctypes.WINFUNCTYPE(  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
     LRESULT, ctypes.wintypes.HWND, ctypes.wintypes.UINT, WPARAM, LPARAM
 )
 
@@ -143,7 +146,7 @@ _class_counter = 0
 _class_counter_lock = threading.Lock()
 
 
-def _next_window_class_name():
+def _next_window_class_name() -> str:
     global _class_counter
     with _class_counter_lock:
         _class_counter += 1
@@ -153,21 +156,21 @@ class SystemStatusMonitor:
     _battery_timer_id = 1
     _network_timer_id = 2
 
-    def __init__(self, callback, cached_config=None):
+    def __init__(self, callback: Callable[..., Any], cached_config: dict[str, Any] | None = None) -> None:
         self._callback = lambda *args: wx.CallAfter(callback, *args)
         self._cached_config = cached_config or {}
         self._running = False
-        self._thread = None
+        self._thread: threading.Thread | None = None
         self._hwnd = None
         self._usb_notify_handle = None
-        self._last_ac_state = None
-        self._last_network_state = None
+        self._last_ac_state: Any = None
+        self._last_network_state: Any = None
         self._last_battery_percent = None
         self._battery_check_interval = 30000
         self._network_check_interval = 15000
         self._update_intervals_from_config()
 
-    def _update_intervals_from_config(self):
+    def _update_intervals_from_config(self) -> None:
         try:
             from config import conf
             self._network_check_interval = int(
@@ -179,22 +182,29 @@ class SystemStatusMonitor:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in systemStatus._update_intervals_from_config")
 
-    def start(self):
+    def start(self) -> None:
         if self._running:
             return
         self._running = True
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
 
-    def stop(self):
+    def stop(self) -> None:
         self._running = False
+        thread = self._thread
         if self._hwnd:
             user32.PostMessageW(self._hwnd, WM_QUIT, 0, 0)
-        if self._thread:
-            self._thread.join(timeout=3)
+        if thread is not None:
+            # No window yet means the thread is still starting: it checks
+            # _running right after creating its window and leaves on its own,
+            # so the stop does not have to block for the full timeout.
+            thread.join(timeout=3 if self._hwnd else 0.2)
             self._thread = None
 
-    def _run(self):
+    def _run(self) -> None:
+        if not self._running:
+            # stop() ran before the thread got going.
+            return
         hinstance = kernel32.GetModuleHandleW(None)
         wc = WNDCLASSEXW()
         wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
@@ -215,6 +225,13 @@ class SystemStatusMonitor:
         )
         if not self._hwnd:
             log.debugWarning("SystemStatusMonitor: CreateWindowExW failed")
+            return
+
+        if not self._running:
+            # stop() ran while the window was being created: nothing will post
+            # a quit message to it, so close it here instead of looping forever.
+            user32.DestroyWindow(self._hwnd)
+            self._hwnd = None
             return
 
         self._register_device_notifications()
@@ -244,7 +261,7 @@ class SystemStatusMonitor:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in systemStatus._run")
 
-    def _register_device_notifications(self):
+    def _register_device_notifications(self) -> None:
         use_all_usb = self._cached_config.get("sys_all_usb", True)
 
         # Register for USB device interface notifications (all USB devices)
@@ -276,7 +293,7 @@ class SystemStatusMonitor:
                     % kernel32.GetLastError()
                 )
 
-    def _unregister_device_notifications(self):
+    def _unregister_device_notifications(self) -> None:
         # Never let this fail the shutdown path: _run() still has to destroy the
         # hidden window and unregister its window class after this call.
         handle = self._usb_notify_handle
@@ -288,7 +305,7 @@ class SystemStatusMonitor:
         except Exception:
             log.debug("AudioThemes: swallowed Exception in systemStatus._unregister_device_notifications")
 
-    def _window_proc(self, hwnd, msg, wparam, lparam):
+    def _window_proc(self, hwnd: int, msg: int, wparam: int, lparam: int) -> int:
         try:
             if msg == WM_DEVICECHANGE:
                 self._on_device_change(wparam, lparam)
@@ -303,7 +320,7 @@ class SystemStatusMonitor:
             log.debugWarning(f"SystemStatusMonitor: window proc error: {e}")
         return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
 
-    def _on_device_change(self, wparam, lparam):
+    def _on_device_change(self, wparam: int, lparam: int) -> None:
         try:
             from .handler import SpecialProps
         except Exception:
@@ -327,7 +344,7 @@ class SystemStatusMonitor:
             elif wparam == DBT_DEVICEREMOVECOMPLETE:
                 self._callback(SpecialProps.sys_volume_unplug)
 
-    def _on_power_broadcast(self, wparam, lparam):
+    def _on_power_broadcast(self, wparam: int, lparam: int) -> None:
         try:
             from .handler import SpecialProps
         except Exception:
@@ -344,14 +361,14 @@ class SystemStatusMonitor:
             self._check_battery_level()
             self._check_network_status()
 
-    def _on_timer(self, timer_id):
+    def _on_timer(self, timer_id: int) -> None:
         if timer_id == self._battery_timer_id:
             self._check_ac_status()
             self._check_battery_level()
         elif timer_id == self._network_timer_id:
             self._check_network_status()
 
-    def _check_ac_status(self):
+    def _check_ac_status(self) -> None:
         try:
             from .handler import SpecialProps
         except Exception:
@@ -374,7 +391,7 @@ class SystemStatusMonitor:
         except Exception as e:
             log.debugWarning(f"SystemStatusMonitor: _check_ac_status error: {e}")
 
-    def _check_battery_level(self):
+    def _check_battery_level(self) -> None:
         try:
             from .handler import SpecialProps
         except Exception:
@@ -405,14 +422,14 @@ class SystemStatusMonitor:
         except Exception as e:
             log.debugWarning(f"SystemStatusMonitor: _check_battery_level error: {e}")
 
-    def _check_network_status(self):
+    def _check_network_status(self) -> None:
         try:
             from .handler import SpecialProps
         except Exception:
             return
         try:
             flags = ctypes.wintypes.DWORD(0)
-            result = ctypes.windll.wininet.InternetGetConnectedState(
+            result = ctypes.windll.wininet.InternetGetConnectedState(  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
                 ctypes.byref(flags), 0
             )
             connected = bool(result)

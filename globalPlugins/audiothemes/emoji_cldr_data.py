@@ -10,6 +10,7 @@ import urllib.request
 
 import globalVars
 import logHandler
+from typing import Any
 
 EMOJI_TEST_URL = "https://unicode.org/Public/emoji/16.0/emoji-test.txt"
 EMOJI_TEST_URL_FALLBACK = "https://unicode.org/Public/emoji/latest/emoji-test.txt"
@@ -29,10 +30,10 @@ CLDR_GROUP_TO_CATEGORY = {
     "Component": 1,
 }
 
-_emoji_to_group = {}
-_emoji_to_name = {}
-_emoji_to_category = {}
-_emoji_set = set()
+_emoji_to_group: dict[str, str] = {}
+_emoji_to_name: dict[str, str] = {}
+_emoji_to_category: dict[str, int] = {}
+_emoji_set: set[str] = set()
 _loaded = False
 # True once the on-disk cache has been looked at (found or not).  Kept so the
 # file is read at most once per process instead of on every detection call.
@@ -48,15 +49,15 @@ DOWNLOAD_RETRY_SECONDS = 6 * 60 * 60
 CACHE_MAX_AGE_SECONDS = CACHE_MAX_AGE_DAYS * 24 * 60 * 60
 
 
-def _get_cache_dir():
+def _get_cache_dir() -> str:
     return os.path.join(globalVars.appArgs.configPath, "audio-themes")
 
 
-def _get_cache_path():
+def _get_cache_path() -> str:
     return os.path.join(_get_cache_dir(), CACHE_FILENAME)
 
 
-def _hex_to_emoji(hex_str):
+def _hex_to_emoji(hex_str: str) -> str | None:
     try:
         if not hex_str or not hex_str.strip():
             return None
@@ -65,7 +66,7 @@ def _hex_to_emoji(hex_str):
         return None
 
 
-def _parse_emoji_test(data):
+def _parse_emoji_test(data: str) -> tuple[Any, Any]:
     emoji_to_group = {}
     emoji_to_name = {}
     current_group = None
@@ -101,14 +102,14 @@ def _parse_emoji_test(data):
     return emoji_to_group, emoji_to_name
 
 
-def _build_category_map(emoji_to_group):
+def _build_category_map(emoji_to_group: Any) -> dict[Any, Any]:
     emoji_to_category = {}
     for emoji_str, group in emoji_to_group.items():
         emoji_to_category[emoji_str] = CLDR_GROUP_TO_CATEGORY.get(group, 0)
     return emoji_to_category
 
 
-def _load_from_cache():
+def _load_from_cache() -> tuple[Any, Any, Any]:
     """Return ``(emoji_to_group, emoji_to_name, timestamp)`` from the cache.
 
     Any failure (missing, unreadable or malformed file) yields
@@ -136,7 +137,7 @@ def _load_from_cache():
         return None, None, None
 
 
-def _cache_is_stale(timestamp):
+def _cache_is_stale(timestamp: Any) -> bool:
     try:
         age = time.time() - float(timestamp)
     except (TypeError, ValueError):
@@ -144,7 +145,7 @@ def _cache_is_stale(timestamp):
     return age > CACHE_MAX_AGE_SECONDS
 
 
-def _save_to_cache(emoji_to_group, emoji_to_name):
+def _save_to_cache(emoji_to_group: Any, emoji_to_name: Any) -> None:
     path = _get_cache_path()
     tmp_path = None
     try:
@@ -180,7 +181,7 @@ def _save_to_cache(emoji_to_group, emoji_to_name):
                 logHandler.log.debug("Could not remove the temporary emoji cache file", exc_info=True)
 
 
-def _download_and_parse():
+def _download_and_parse() -> tuple[Any, Any]:
     urls = [EMOJI_TEST_URL, EMOJI_TEST_URL_FALLBACK]
     for url in urls:
         try:
@@ -195,7 +196,7 @@ def _download_and_parse():
     return None, None
 
 
-def _apply_data(emoji_to_group, emoji_to_name):
+def _apply_data(emoji_to_group: Any, emoji_to_name: Any) -> None:
     global _emoji_to_group, _emoji_to_name, _emoji_to_category, _emoji_set, _loaded
     _emoji_to_group = emoji_to_group
     _emoji_to_name = emoji_to_name
@@ -205,7 +206,7 @@ def _apply_data(emoji_to_group, emoji_to_name):
     _loaded = True
 
 
-def _background_download():
+def _background_download() -> None:
     global _downloading, _last_attempt_time
     try:
         emoji_to_group, emoji_to_name = _download_and_parse()
@@ -223,7 +224,7 @@ def _background_download():
             _last_attempt_time = time.monotonic()
 
 
-def _maybe_start_download(force=False):
+def _maybe_start_download(force: bool = False) -> None:
     global _downloading
     with _load_lock:
         if _downloading:
@@ -238,7 +239,7 @@ def _maybe_start_download(force=False):
     ).start()
 
 
-def _read_cache_once():
+def _read_cache_once() -> tuple[Any, Any, bool]:
     global _cache_checked
     with _load_lock:
         if _cache_checked:
@@ -250,7 +251,7 @@ def _read_cache_once():
     return emoji_to_group, emoji_to_name, _cache_is_stale(timestamp)
 
 
-def load(force_refresh=False):
+def load(force_refresh: bool = False) -> bool:
     """Load emoji data without ever blocking on the network.
 
     The on-disk cache is read synchronously (it is a small local file); a
@@ -274,7 +275,7 @@ def load(force_refresh=False):
     return _loaded
 
 
-def ensure_loaded():
+def ensure_loaded() -> bool:
     """Fast, non-blocking check used on the speech hot path."""
     if _loaded:
         return True
@@ -288,7 +289,7 @@ def ensure_loaded():
 
 
 
-def get_emoji_category(emoji_char):
+def get_emoji_category(emoji_char: str) -> int | None:
     if not ensure_loaded():
         return None
     return _emoji_to_category.get(emoji_char)
@@ -296,7 +297,7 @@ def get_emoji_category(emoji_char):
 
 
 
-def get_all_emoji():
+def get_all_emoji() -> set[Any]:
     if not ensure_loaded():
         return set()
     return _emoji_set

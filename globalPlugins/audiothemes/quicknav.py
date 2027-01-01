@@ -1,10 +1,52 @@
+from __future__ import annotations
+
+import logging
 import textInfos
 from browseMode import BrowseModeTreeInterceptor
 from typing import Optional, Callable, Any
 from inputCore import InputGesture
 import controlTypes
 from . import utils
-from .handler import role_name_to_int
+from .handler import role_name_to_int, SpecialProps
+
+# Sound key for each heading level, so a heading plays its own level sound
+# instead of the generic heading one.
+_HEADING_SOUND_KEYS = {
+    level: getattr(SpecialProps, "heading%d" % level).value for level in range(1, 10)
+}
+
+
+def _landed_heading_level(new_selection: Any) -> Any:
+    """The heading level of the element the caret landed on, or None.
+
+    Quick-nav "h" lands on a heading of any level, and "1".."6" can still land
+    on another level in a page whose markup disagrees with the key. The sound
+    should be that heading's own level.
+    """
+    if new_selection is None:
+        return None
+    try:
+        obj = new_selection.NVDAObjectAtStart
+    except Exception:
+        return None
+    if obj is None:
+        return None
+    for attr in ("headingLevel", "value", "description"):
+        try:
+            raw = getattr(obj, attr, None)
+        except Exception:
+            continue
+        if raw is None:
+            continue
+        try:
+            level = int(str(raw).strip())
+        except (TypeError, ValueError):
+            continue
+        if 1 <= level <= 9:
+            return level
+    return None
+
+log = logging.getLogger(__name__)
 
 # Container/document roles that are never a form control we want a themed
 # sound for. When the object at the caret is one of these, walk up to the
@@ -13,7 +55,7 @@ from .handler import role_name_to_int
 _QUICKNAV_SKIP_ROLES = None
 
 
-def _get_quicknav_skip_roles():
+def _get_quicknav_skip_roles() -> set:
     global _QUICKNAV_SKIP_ROLES
     if _QUICKNAV_SKIP_ROLES is None:
         skip = set()
@@ -27,7 +69,7 @@ def _get_quicknav_skip_roles():
     return _QUICKNAV_SKIP_ROLES
 
 
-def _actual_landed_role(new_selection):
+def _actual_landed_role(new_selection: Any) -> Any:
     """Best-effort real role of the element the browse-mode caret landed on.
 
     A quick-nav "edit" (E) can land on an editable combo box, a search field,
@@ -73,7 +115,7 @@ def _actual_landed_role(new_selection):
 _QUICKNAV_BUTTON_ROLES = None
 
 
-def _get_quicknav_button_roles():
+def _get_quicknav_button_roles() -> set:
     global _QUICKNAV_BUTTON_ROLES
     if _QUICKNAV_BUTTON_ROLES is None:
         roles = set()
@@ -86,7 +128,7 @@ def _get_quicknav_button_roles():
     return _QUICKNAV_BUTTON_ROLES
 
 
-def _default_quicknav_role(itemType):
+def _default_quicknav_role(itemType: str) -> Any:
     """Fallback role for quick-nav types whose sound resolves via the real
     landed element: editable types default to EDITABLETEXT, button to BUTTON."""
     if itemType in ("formField", "edit", "editMultiline"):
@@ -97,7 +139,7 @@ def _default_quicknav_role(itemType):
 
 
 class BrowseModeQuickNavInterceptor:
-    def __init__(self, handler):
+    def __init__(self, handler: Any) -> None:
         self.handler = handler
         self.orig_quick_nav_script: Optional[Callable] = None
         self._patched_script_ref: Optional[Callable] = None
@@ -181,7 +223,7 @@ class BrowseModeQuickNavInterceptor:
             if current_script == self._patched_script_ref:
                 BrowseModeTreeInterceptor._quickNavScript = self.orig_quick_nav_script
 
-    def _check_and_play_nav(self, itemType: str, new_selection=None) -> bool:
+    def _check_and_play_nav(self, itemType: str, new_selection: Any = None) -> bool:
         played = False
         
         # 1. First check Audio Themes
@@ -209,6 +251,16 @@ class BrowseModeQuickNavInterceptor:
             else:
                 if itemType.startswith("heading"):
                     role = controlTypes.Role.HEADING
+                    # The level of the heading actually landed on wins; the
+                    # key's own level ("heading3") is the fallback.
+                    level = _landed_heading_level(new_selection)
+                    if level is None and itemType != "heading":
+                        try:
+                            level = int(itemType[len("heading"):])
+                        except ValueError:
+                            level = None
+                    if level is not None:
+                        sound_key = _HEADING_SOUND_KEYS.get(level)
                 elif itemType in ("link", "visitedLink"):
                     role = controlTypes.Role.LINK
                 elif itemType in ("table", "list"):
@@ -221,7 +273,8 @@ class BrowseModeQuickNavInterceptor:
                 # Resolve the sound key: exact lowercase name first (covers the
                 # pseudo quick-nav keys like unvisitedlink/nonheading/quote/annotation
                 # and role names), then fall back to the resolved role int.
-                sound_key = role_name_to_int.get(itemType.lower())
+                if sound_key is None:
+                    sound_key = role_name_to_int.get(itemType.lower())
                 if sound_key is None and role is not None:
                     sound_key = role
 
@@ -242,7 +295,7 @@ class BrowseModeQuickNavInterceptor:
                 # fallback (plain edit for editable types, plain button for B).
                 fallback_role = _default_quicknav_role(itemType)
                 try:
-                    fallback_key = int(fallback_role)
+                    fallback_key: Any = int(fallback_role)
                 except Exception:
                     fallback_key = role_name_to_int.get(fallback_role.name.lower()) if getattr(fallback_role, "name", None) else None
                 if fallback_key is not None and fallback_key != sound_key:

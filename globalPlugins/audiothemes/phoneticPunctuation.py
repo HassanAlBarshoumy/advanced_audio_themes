@@ -5,6 +5,7 @@
 # Special thanks: Ahmed Sami
 # This file is covered by the GNU General Public License.
 
+from __future__ import annotations
 import characterProcessing
 import config
 import collections
@@ -35,6 +36,7 @@ from . import utils as _utils_mod
 from config.configFlags import ReportLineIndentation
 import languageHandler
 import shutil
+from typing import Any
 
 
 # audioRuleTypes and audioRule* constants are imported from .common via wildcard import above.
@@ -48,46 +50,46 @@ class MaskedString:
     So we temporarily mask the comma, and unmask it at the end.
     """
     
-    def __init__(self, s):
+    def __init__(self, s: Any) -> None:
         self.s = s
 
 class AudioRule:
     jsonFields = "comment pattern ruleType wavFile builtInWavFile tone duration enabled caseSensitive startAdjustment endAdjustment prosodyName prosodyOffset prosodyMultiplier volume passThrough frenzyType frenzyValue minNumericValue maxNumericValue prosodyMinOffset prosodyMaxOffset replacementPattern suppressStateClutter applicationFilterRegex windowTitleRegex urlRegex speechBehavior customSpeechText customLabel voiceChangeSynthId voiceChangeVoiceId".split()
     def __init__(
         self,
-        comment,
-        pattern,
-        ruleType,
-        wavFile=None,
-        builtInWavFile=None,
-        startAdjustment=0,
-        endAdjustment=0,
-        tone=None,
-        duration=None,
-        enabled=True,
-        caseSensitive=True,
-        prosodyName=None,
-        prosodyOffset=None,
-        prosodyMultiplier=None,
-        volume=100,
-        passThrough=False,
-        frenzyType=FrenzyType.TEXT.name,
-        frenzyValue="",
-        minNumericValue=1,
-        maxNumericValue=5,
-        prosodyMinOffset=-10,
-        prosodyMaxOffset=10,
-        replacementPattern=None,
-        suppressStateClutter=False,
-        applicationFilterRegex="",
-        windowTitleRegex="",
-        urlRegex="",
-        speechBehavior=0,
-        customSpeechText="",
-        customLabel="",
-        voiceChangeSynthId="",
-        voiceChangeVoiceId="",
-    ):
+        comment: Any,
+        pattern: Any,
+        ruleType: Any,
+        wavFile: Any=None,
+        builtInWavFile: Any=None,
+        startAdjustment: Any=0,
+        endAdjustment: Any=0,
+        tone: Any=None,
+        duration: Any=None,
+        enabled: Any=True,
+        caseSensitive: Any=True,
+        prosodyName: Any=None,
+        prosodyOffset: Any=None,
+        prosodyMultiplier: Any=None,
+        volume: Any=100,
+        passThrough: Any=False,
+        frenzyType: Any=FrenzyType.TEXT.name,
+        frenzyValue: Any="",
+        minNumericValue: Any=1,
+        maxNumericValue: Any=5,
+        prosodyMinOffset: Any=-10,
+        prosodyMaxOffset: Any=10,
+        replacementPattern: Any=None,
+        suppressStateClutter: Any=False,
+        applicationFilterRegex: Any="",
+        windowTitleRegex: Any="",
+        urlRegex: Any="",
+        speechBehavior: Any=0,
+        customSpeechText: Any="",
+        customLabel: Any="",
+        voiceChangeSynthId: Any="",
+        voiceChangeVoiceId: Any="",
+    ) -> None:
         self.comment = comment
         self.pattern = pattern
         self.ruleType = ruleType
@@ -145,7 +147,7 @@ class AudioRule:
             self._urlRegex = re.compile(".*")
         self.speechCommand, self.postSpeechCommand = self.getSpeechCommand()
 
-    def getDisplayName(self):
+    def getDisplayName(self) -> Any:
         if getattr(self, "customLabel", ""):
             return self.customLabel
         ft = self.getFrenzyType()
@@ -155,7 +157,7 @@ class AudioRule:
             return self.comment or self.pattern
         return f"{FRENZY_NAMES_SINGULAR[ft]}:{self.getFrenzyValueStr()}"
 
-    def getReplacementDescription(self):
+    def getReplacementDescription(self) -> Any:
         if self.ruleType == audioRuleWave:
             return f"Wav: {self.wavFile}"
         elif self.ruleType == audioRuleBuiltInWave:
@@ -175,15 +177,15 @@ class AudioRule:
         else:
             raise ValueError()
 
-    def asDict(self):
+    def asDict(self) -> Any:
         return {k:v for k,v in self.__dict__.items() if k in self.jsonFields}
         
-    def getFrenzyType(self):
+    def getFrenzyType(self) -> Any:
         if not self.frenzyType or len(self.frenzyType) == 0:
             return None
         return getattr(FrenzyType, self.frenzyType)
     
-    def getFrenzyValue(self):
+    def getFrenzyValue(self) -> Any:
         if self.frenzyValue is None:
             return None
         if len(self.frenzyValue) == 0:
@@ -207,7 +209,7 @@ class AudioRule:
             # A stale role/state/format name from an old rules file (e.g. EDIT).
             return None
 
-    def getFrenzyValueStr(self):
+    def getFrenzyValueStr(self) -> Any:
         if self.frenzyValue is None or len(self.frenzyValue) == 0:
             return None
         type = self.getFrenzyType()
@@ -228,7 +230,7 @@ class AudioRule:
         except Exception:
             return s
 
-    def getSpeechCommand(self):
+    def getSpeechCommand(self) -> Any:
         if self.ruleType in [audioRuleBuiltInWave, audioRuleWave]:
             if self.ruleType == audioRuleBuiltInWave:
                 wavFile = resolveSoundsRelPath(self.builtInWavFile) or os.path.join(
@@ -265,7 +267,7 @@ class AudioRule:
         else:
             raise ValueError()
 
-    def getNumericSpeechCommand(self, numericValue):
+    def getNumericSpeechCommand(self, numericValue: Any) -> Any:
         if self.ruleType == audioRuleNumericProsody:
             if (
                 self.prosodyName is None or
@@ -296,7 +298,7 @@ class AudioRule:
         else:
             raise ValueError()
 
-    def processString(self, s, *args, **kwargs):
+    def processString(self, s: Any, *args: Any, **kwargs: Any) -> Any:
         if not self.enabled:
             yield s
             return
@@ -309,7 +311,7 @@ class AudioRule:
             else:
                 yield command
 
-    def processStringInternal(self, s, symbolLevel, language):
+    def processStringInternal(self, s: Any, symbolLevel: Any, language: Any) -> Any:
         index = 0
         for match in self.regexp.finditer(s):
             index2 = match.start(0)
@@ -339,20 +341,22 @@ class AudioRule:
         yield s[index:]
 
 
-rulesByFrenzy = None
-characterRules = None
-allProsodies = None
-cached_passThrough_regex = None
+rulesByFrenzy: Any = None
+characterRules: Any = None
+allProsodies: Any = None
+cached_passThrough_regex: Any = None
 rulesFileName = os.path.join(globalVars.appArgs.configPath, "earconsAndSpeechRules.json")
 ppRulesFileName = os.path.join(globalVars.appArgs.configPath, "phoneticPunctuationRules.json")
 defaultRulesFileName = os.path.join(os.path.dirname(__file__), "defaultEarconsAndSpeechRules.json")
 _rules_lock = threading.Lock()
-def reloadRules():
+def reloadRules() -> Any:
     global rulesByFrenzy, characterRules, allProsodies, cached_passThrough_regex
     if not os.path.exists(rulesFileName):
         if os.path.exists(ppRulesFileName):
+            # Copy, never rename: the user's old rules file stays exactly where
+            # it is (the add-on does not move or rename a user's file), and the
+            # migration cannot repeat because rulesFileName now exists.
             shutil.copy(ppRulesFileName, rulesFileName)
-            os.replace(ppRulesFileName, ppRulesFileName + ".bak")
             wx.CallAfter(
                 gui.messageBox,
                 _(
@@ -371,7 +375,7 @@ def reloadRules():
             rulesConfig = f.read()
     except (OSError, IOError):
         return
-    newRulesByFrenzy = {
+    newRulesByFrenzy: dict[Any, Any] = {
         frenzy: []
         for frenzy in FrenzyType
     }
@@ -433,30 +437,70 @@ def reloadRules():
 
     frenzy.updateRules()
 
-def onPostNvdaStartup():
-    # Deferred reloadRules from module-level __init__ to avoid blocking startup.
-    try:
-        reloadRules()
-    except Exception:
-        log.error("AudioThemes: Failed to reload rules at startup", exc_info=True)
-    if rulesByFrenzy and any([len(rule.urlRegex) > 0 for rule in rulesByFrenzy.get(FrenzyType.TEXT, [])]) and not isURLResolutionAvailable():
-        log.warning("BrowserNav not available; text rules with URL filter will be disabled")
-        wx.CallAfter(
-            gui.messageBox,
-            _(
-                "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
-                "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
-                "However it is either not installed, or failed to initialize.\n"
-                "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
-                "In the mean time all text rules with URL filter will be disabled.\n"
-            ),
-            _("Earcons and speech rules add-on Error"),
-            wx.ICON_ERROR | wx.OK,
-        )
-    # Load CLDR emoji data in background (lazy, will use cache or download)
-    import threading
-    threading.Thread(target=_load_cldr_emoji_data, daemon=True).start()
-    # Patch NVDAExtensionGlobalPlugin's speech paths if present
+#: Whether the start-up work (rules + extension-plugin hooks) has run yet.
+_rules_loaded_once = False
+
+
+def onPostNvdaStartup() -> None:
+    _ensure_startup_work()
+
+
+def _ensure_startup_work(createRulesFile: bool = True) -> None:
+    """Load the rules and install the extension-plugin hooks, once.
+
+    ``core.postNvdaStartup`` fires once per NVDA run, so an add-on enabled
+    without restarting NVDA registers its handler too late and the handler
+    never runs: the speech rules would stay empty and the feature would be
+    dead until the user opened the settings.  ``injectMonkeyPatches`` schedules
+    this through ``wx.CallAfter`` for that case; on the normal start-up path the
+    event has already done the work, so the guard makes the extra call free.
+
+    ``createRulesFile`` is False for the deferred call: reloadRules() copies the
+    bundled default into place when the file is missing, and a late enable must
+    not write that file.  The normal start-up path keeps that first-run write.
+    """
+    global _rules_loaded_once
+    if not _rules_loaded_once:
+        # Deferred reloadRules from module-level __init__ to avoid blocking startup.
+        if createRulesFile or os.path.exists(rulesFileName):
+            try:
+                reloadRules()
+            except Exception:
+                log.error("AudioThemes: Failed to reload rules at startup", exc_info=True)
+        _rules_loaded_once = True
+        if rulesByFrenzy and any([len(rule.urlRegex) > 0 for rule in rulesByFrenzy.get(FrenzyType.TEXT, [])]) and not isURLResolutionAvailable():
+            log.warning("BrowserNav not available; text rules with URL filter will be disabled")
+            wx.CallAfter(
+                gui.messageBox,
+                _(
+                    "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+                    "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+                    "However it is either not installed, or failed to initialize.\n"
+                    "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+                    "In the mean time all text rules with URL filter will be disabled.\n"
+                ),
+                _("Earcons and speech rules add-on Error"),
+                wx.ICON_ERROR | wx.OK,
+            )
+        # Load CLDR emoji data in background, but only when the emoji feature is
+        # on: the data is downloaded from unicode.org and cached on disk, and the
+        # feature is off by default, so the default user pays neither.  The handler
+        # loads it lazily if the feature is switched on later.
+        if _emoji_feature_enabled():
+            import threading
+            threading.Thread(target=_load_cldr_emoji_data, daemon=True).start()
+    _patch_nvda_extension_plugin()
+
+
+def _patch_nvda_extension_plugin() -> None:
+    """Patch NVDAExtensionGlobalPlugin's speech paths if present.
+
+    Idempotent: a second call returns at once instead of capturing our own
+    wrapper as the original.
+    """
+    global _original_ext_speechEx, _original_ext_sayAll, _ext_patched_myGet
+    if _original_ext_speechEx is not None:
+        return
     import sys
     for mod_name in list(sys.modules.keys()):
         if 'NVDAExtensionGlobalPlugin' in mod_name and 'speechEx' in mod_name:
@@ -466,14 +510,14 @@ def onPostNvdaStartup():
                     log.debugWarning(f"NVDAExtensionGlobalPlugin module {mod_name} has no callable _myGetTextInfoSpeech, skipping patch")
                     break
                 from speech import sayAll
-                global _original_ext_speechEx, _original_ext_sayAll
                 _original_ext_speechEx = speechEx._myGetTextInfoSpeech
                 _original_ext_sayAll = sayAll.SayAllHandler._getTextInfoSpeech
-                def _patched_myGet(info, useCache=True, formatConfig=None, unit=None, reason=None, _prefixSpeechCommand=None, onlyInitialFields=False, suppressBlanks=False):
+                def _patched_myGet(info: Any, useCache: Any=True, formatConfig: Any=None, unit: Any=None, reason: Any=None, _prefixSpeechCommand: Any=None, onlyInitialFields: Any=False, suppressBlanks: Any=False) -> Any:
                     if reason is None:
                         reason = controlTypes.OutputReason.QUERY
                     yield from frenzy.new_getTextInfoSpeech(info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks)
-                speechEx._myGetTextInfoSpeech = _patched_myGet
+                _ext_patched_myGet = _patched_myGet
+                speechEx._myGetTextInfoSpeech = _patched_myGet  # type: ignore[attr-defined]  # private NVDA attribute, not in typeshed
                 # Also patch SayAllHandler._getTextInfoSpeech, which received a direct
                 # reference to the original _myGetTextInfoSpeech at initialize() time.
                 sayAll.SayAllHandler._getTextInfoSpeech = _patched_myGet
@@ -483,19 +527,32 @@ def onPostNvdaStartup():
             break
 
 
-def _load_cldr_emoji_data():
+def _emoji_feature_enabled() -> bool:
+    """Whether the emoji feature is on (it is off by default).
+
+    The CLDR emoji data is downloaded from unicode.org and cached on disk, so
+    it is only brought in when something will use it.
+    """
+    try:
+        from config import conf as _conf
+        return bool(_conf["audiothemes"].get("emoji_enabled", False))
+    except Exception:
+        return False
+
+
+def _load_cldr_emoji_data() -> Any:
     from . import emoji_cldr_data
     emoji_cldr_data.load()
 
 _pp_post_startup_handler = core.postNvdaStartup.register(onPostNvdaStartup)
 
-originalSpeechSpeechSpeak = None
-originalSpeechCancel = None
-originalProcessSpeechSymbols = None
+originalSpeechSpeechSpeak: Any = None
+originalSpeechCancel: Any = None
+originalProcessSpeechSymbols: Any = None
 
 _cached_speech_symbolLevel = 100
 
-def refreshCachedConfig():
+def refreshCachedConfig() -> None:
     global _cached_speech_symbolLevel
     try:
         _cached_speech_symbolLevel = config.conf["speech"]["symbolLevel"]
@@ -503,7 +560,7 @@ def refreshCachedConfig():
         _cached_speech_symbolLevel = 100
     _utils_mod._reset_pp_enabled_cache()
 
-def _absorb_positional_symbolLevel(symbolLevel, args):
+def _absorb_positional_symbolLevel(symbolLevel: Any, args: Any) -> Any:
     """Fold a positionally-passed ``symbolLevel`` out of ``*args``.
 
     NVDA's real signature is
@@ -520,7 +577,7 @@ def _absorb_positional_symbolLevel(symbolLevel, args):
     return symbolLevel, args
 
 
-def _call_original_speak(speechSequence, symbolLevel, args, kwargs):
+def _call_original_speak(speechSequence: Any, symbolLevel: Any, args: Any, kwargs: Any) -> Any:
     """Call NVDA's original ``speak`` with positional arguments.
 
     ``symbolLevel`` is passed POSITIONALLY to match NVDA's real signature and
@@ -533,7 +590,7 @@ def _call_original_speak(speechSequence, symbolLevel, args, kwargs):
     return originalSpeechSpeechSpeak(speechSequence, symbolLevel, *args, **kwargs)
 
 
-def preSpeak(speechSequence, symbolLevel=None, *args, **kwargs):
+def preSpeak(speechSequence: Any, symbolLevel: Any=None, *args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
     try:
         _utils_mod._reset_pp_enabled_cache()
@@ -597,12 +654,12 @@ class EmojiSoundCommand(speech.commands.BaseCallbackCommand):
     """Plays emoji sound at the correct position during speech.
     Tries category-specific sound first, then emoji_before/emoji_after/emoji, then general fallback.
     """
-    def __init__(self, category=None, position=None, sound_key=SpecialProps.emoji):
+    def __init__(self, category: Any=None, position: Any=None, sound_key: Any=SpecialProps.emoji) -> None:
         self.category = category
         self.position = position
         self.sound_key = sound_key
 
-    def run(self):
+    def run(self) -> Any:
         try:
             handler = _utils_mod._handler_ref
             if handler and handler.enabled and handler.active_theme:
@@ -643,11 +700,11 @@ _emoji_quick_regex = re.compile(
     '[' + ''.join(r'\U%08X-\U%08X' % (lo, hi) for lo, hi in _emoji_quick_ranges) + ']'
 )
 
-def _has_emoji_codepoints(text):
+def _has_emoji_codepoints(text: Any) -> Any:
     """Fast check if text contains any emoji-range codepoints using regex."""
     return bool(_emoji_quick_regex.search(text))
 
-def _processEmojiSequence(sequence):
+def _processEmojiSequence(sequence: Any) -> Any:
     global _suppress_role_sound_flag
     master_enabled = is_emoji_enabled()
     if not master_enabled:
@@ -677,9 +734,9 @@ def _processEmojiSequence(sequence):
     suppress_role = is_emoji_suppress_role_sound()
     found_emoji = False
 
-    def _make_emoji_commands(cat, snd_pos, delay_b, delay_a, emoji_char=None):
-        before = []
-        after = []
+    def _make_emoji_commands(cat: Any, snd_pos: Any, delay_b: Any, delay_a: Any, emoji_char: Any=None) -> Any:
+        before: list[Any] = []
+        after: list[Any] = []
         effective_snd_pos = snd_pos
         if cat is not None:
             cat_snd_pos = get_emoji_sound_position_for_category(cat)
@@ -706,7 +763,7 @@ def _processEmojiSequence(sequence):
                 after.append(suffix_text)
         return before, after
 
-    def _get_emoji_text(emoji_char):
+    def _get_emoji_text(emoji_char: Any) -> Any:
         desc = get_emoji_custom_description(emoji_char)
         if desc:
             return desc
@@ -812,7 +869,7 @@ def _processEmojiSequence(sequence):
     return newSeq
 
 
-def _merge_strings(items):
+def _merge_strings(items: Any) -> Any:
     """Merge adjacent string items in a list."""
     merged = []
     buf = ""
@@ -830,12 +887,12 @@ def _merge_strings(items):
 
 speechCancelledFlag = False
 
-def is_emoji_suppress_role_flag_set():
+def is_emoji_suppress_role_flag_set() -> Any:
     """Check if the current utterance should suppress role sounds due to emoji presence."""
     with _suppress_role_sound_lock:
         return _suppress_role_sound_flag
 
-def preCancelSpeech(*args, **kwargs):
+def preCancelSpeech(*args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
     speechCancelledFlag = True
     _utils_mod._reset_pp_enabled_cache()
@@ -846,7 +903,7 @@ def preCancelSpeech(*args, **kwargs):
         log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.preCancelSpeech")
     originalSpeechCancel(*args, **kwargs)
 
-def preProcessSpeechSymbols(locale, text, level):
+def preProcessSpeechSymbols(locale: Any, text: Any, level: Any) -> Any:
     if not cached_passThrough_regex:
         return originalProcessSpeechSymbols(locale, text, level)
     try:
@@ -879,27 +936,71 @@ def preProcessSpeechSymbols(locale, text, level):
         return originalProcessSpeechSymbols(locale, text, level)
 
 
-def injectMonkeyPatches():
+def _patch_target(owner: Any, name: str, patched: Any) -> Any:
+    """Install ``patched`` as ``owner.name`` and return the function it replaced.
+
+    A reload re-executes this module, so its globals go back to ``None`` while
+    the functions it installed stay in NVDA's modules.  Such a leftover is
+    unwrapped (``_aat_replaced``) instead of being captured as "the original",
+    which would otherwise stack one copy of the speech pipeline per reload.
+    """
+    try:
+        current = getattr(owner, name)
+    except AttributeError:
+        return None
+    if current is patched:
+        # Already ours: the original is the one recorded when it was installed.
+        return getattr(patched, "_aat_replaced", None)
+    stale = getattr(current, "_aat_replaced", None)
+    if stale is not None:
+        current = stale
+    try:
+        patched._aat_replaced = current
+        setattr(owner, name, patched)
+    except Exception:
+        log.debug(f"AudioThemes: could not patch {name}", exc_info=True)
+        return None
+    return current
+
+
+def _restore_target(owner: Any, name: str, original: Any, patched: Any) -> None:
+    """Put ``original`` back, only when ``patched`` is what is installed now.
+
+    Never writes ``None`` over a live NVDA function, and never overwrites a
+    patch another add-on installed after ours.
+    """
+    if original is None:
+        return
+    try:
+        if getattr(owner, name, None) is not patched:
+            return
+        setattr(owner, name, original)
+    except Exception:
+        log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
+
+
+def injectMonkeyPatches() -> Any:
     global originalSpeechSpeechSpeak, originalSpeechCancel, originalProcessSpeechSymbols
-    
+    global original_processSpeechSymbol, original_getIndentationSpeech, original_getSelectionMessageSpeech
+
+    replaced = _patch_target(speech.speech, "speak", preSpeak)
     if originalSpeechSpeechSpeak is None:
-        originalSpeechSpeechSpeak = speech.speech.speak
-    speech.speech.speak = preSpeak
+        originalSpeechSpeechSpeak = replaced
     speech.speak = speech.speech.speak
     try:
         speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = speech.speech.speak
     except Exception:
         log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.injectMonkeyPatches")
-    
+
+    replaced = _patch_target(speech.speech, "cancelSpeech", preCancelSpeech)
     if originalSpeechCancel is None:
-        originalSpeechCancel = speech.speech.cancelSpeech
-    speech.speech.cancelSpeech = preCancelSpeech
+        originalSpeechCancel = replaced
     speech.cancelSpeech = speech.speech.cancelSpeech
-    
+
+    replaced = _patch_target(characterProcessing, "processSpeechSymbols", preProcessSpeechSymbols)
     if originalProcessSpeechSymbols is None:
-        originalProcessSpeechSymbols = characterProcessing.processSpeechSymbols
-    characterProcessing.processSpeechSymbols = preProcessSpeechSymbols
-    
+        originalProcessSpeechSymbols = replaced
+
     # Register reloadRules to config profile switch instead of monkey patching tones.initialize
     import config
     try:
@@ -908,71 +1009,81 @@ def injectMonkeyPatches():
             config.post_configProfileSwitch._atm_reload_registered = True
     except AttributeError:
         log.debug("AudioThemes: swallowed AttributeError in phoneticPunctuation.injectMonkeyPatches") # Not available in older NVDA versions
-    
+
     try:
         frenzy.monkeyPatch()
     except Exception as e:
         log.warning(f"AudioThemes: frenzy.monkeyPatch() failed: {e}", exc_info=True)
-    
-    global original_processSpeechSymbol
-    if original_processSpeechSymbol is None:
-        original_processSpeechSymbol = characterProcessing.processSpeechSymbol
-    characterProcessing.processSpeechSymbol = new_processSpeechSymbol
-    
-    global original_getIndentationSpeech
-    if original_getIndentationSpeech is None:
-        original_getIndentationSpeech = speech.speech.getIndentationSpeech
-    speech.speech.getIndentationSpeech = new_getIndentationSpeech
-    
-    global original_getSelectionMessageSpeech
-    if original_getSelectionMessageSpeech is None:
-        original_getSelectionMessageSpeech = speech.speech._getSelectionMessageSpeech
-    speech.speech._getSelectionMessageSpeech = new_getSelectionMessageSpeech
 
-def restoreMonkeyPatches():
-    # global originalSpeechSpeechSpeak, originalSpeechCancel
+    replaced = _patch_target(characterProcessing, "processSpeechSymbol", new_processSpeechSymbol)
+    if original_processSpeechSymbol is None:
+        original_processSpeechSymbol = replaced
+
+    replaced = _patch_target(speech.speech, "getIndentationSpeech", new_getIndentationSpeech)
+    if original_getIndentationSpeech is None:
+        original_getIndentationSpeech = replaced
+
+    replaced = _patch_target(speech.speech, "_getSelectionMessageSpeech", new_getSelectionMessageSpeech)
+    if original_getSelectionMessageSpeech is None:
+        original_getSelectionMessageSpeech = replaced
+
+    # core.postNvdaStartup fires once per NVDA run: when the add-on is enabled
+    # without a restart, the handler registered for it never runs and the rules
+    # would stay empty.  The deferred call below is a no-op on the normal path.
+    try:
+        import wx
+        wx.CallAfter(_ensure_startup_work, False)
+    except Exception:
+        log.debug("AudioThemes: could not schedule the start-up work", exc_info=True)
+
+
+def restoreMonkeyPatches() -> None:
     # CRITICAL: frenzy.monkeyUnpatch() must run BEFORE we restore speak,
     # because frenzy.monkeyUnpatch() sets speech.speech.speak = _original_speak,
     # which was captured as preSpeak (our function), not the real NVDA original.
-    frenzy.monkeyUnpatch()
+    try:
+        frenzy.monkeyUnpatch()
+    except Exception:
+        # One failing restore must not skip the rest: that would leave the
+        # add-on "disabled" while its rules still rewrite every utterance.
+        log.error("AudioThemes: frenzy.monkeyUnpatch() failed", exc_info=True)
+    _restore_target(speech.speech, "speak", originalSpeechSpeechSpeak, preSpeak)
+    _restore_target(speech, "speak", originalSpeechSpeechSpeak, preSpeak)
     if originalSpeechSpeechSpeak is not None:
-        speech.speech.speak = originalSpeechSpeechSpeak
-        speech.speak = speech.speech.speak
         try:
-            speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = speech.speech.speak
+            speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = originalSpeechSpeechSpeak
         except Exception:
             log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.restoreMonkeyPatches")
-    if originalSpeechCancel is not None:
-        speech.speech.cancelSpeech = originalSpeechCancel
-        speech.cancelSpeech = speech.speech.cancelSpeech
-    if originalProcessSpeechSymbols is not None:
-        characterProcessing.processSpeechSymbols = originalProcessSpeechSymbols
-    
-    if original_processSpeechSymbol is not None:
-        characterProcessing.processSpeechSymbol = original_processSpeechSymbol
-    if original_getIndentationSpeech is not None:
-        speech.speech.getIndentationSpeech = original_getIndentationSpeech
-    if original_getSelectionMessageSpeech is not None:
-        speech.speech._getSelectionMessageSpeech = original_getSelectionMessageSpeech
+    _restore_target(speech.speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
+    _restore_target(speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
+    _restore_target(characterProcessing, "processSpeechSymbols", originalProcessSpeechSymbols, preProcessSpeechSymbols)
+    _restore_target(characterProcessing, "processSpeechSymbol", original_processSpeechSymbol, new_processSpeechSymbol)
+    _restore_target(speech.speech, "getIndentationSpeech", original_getIndentationSpeech, new_getIndentationSpeech)
+    _restore_target(speech.speech, "_getSelectionMessageSpeech", original_getSelectionMessageSpeech, new_getSelectionMessageSpeech)
     
     # Restore NVDAExtensionGlobalPlugin speech patches
+    global _original_ext_speechEx, _original_ext_sayAll, _ext_patched_myGet
     if _original_ext_speechEx is not None:
         try:
             import sys
             for mod_name in list(sys.modules.keys()):
                 if 'NVDAExtensionGlobalPlugin' in mod_name and 'speechEx' in mod_name:
                     speechEx = sys.modules[mod_name]
-                    if hasattr(speechEx, '_myGetTextInfoSpeech'):
-                        speechEx._myGetTextInfoSpeech = _original_ext_speechEx
+                    if getattr(speechEx, '_myGetTextInfoSpeech', None) is _ext_patched_myGet:
+                        speechEx._myGetTextInfoSpeech = _original_ext_speechEx  # type: ignore[attr-defined]  # private NVDA attribute, not in typeshed
                     break
         except Exception as e:
             log.debugWarning(f"Failed to restore NVDAExtensionGlobalPlugin speechEx patch: {e}")
+        _original_ext_speechEx = None
     if _original_ext_sayAll is not None:
         try:
             from speech import sayAll
-            sayAll.SayAllHandler._getTextInfoSpeech = _original_ext_sayAll
+            if getattr(sayAll.SayAllHandler, '_getTextInfoSpeech', None) is _ext_patched_myGet:
+                sayAll.SayAllHandler._getTextInfoSpeech = _original_ext_sayAll
         except Exception as e:
             log.debugWarning(f"Failed to restore SayAllHandler patch: {e}")
+        _original_ext_sayAll = None
+    _ext_patched_myGet = None
     
     try:
         import config
@@ -986,7 +1097,7 @@ def restoreMonkeyPatches():
         log.debug("AudioThemes: swallowed AttributeError|ValueError in phoneticPunctuation.restoreMonkeyPatches")
 
 
-def processRule(speechSequence, rule, symbolLevel, language):
+def processRule(speechSequence: Any, rule: Any, symbolLevel: Any, language: Any) -> Any:
     newSequence = []
     for command in speechSequence:
         if isinstance(command, str):
@@ -998,7 +1109,7 @@ def processRule(speechSequence, rule, symbolLevel, language):
             newSequence.append(command)
     return newSequence
 
-def postProcessSynchronousCommands(speechSequence, symbolLevel):
+def postProcessSynchronousCommands(speechSequence: Any, symbolLevel: Any) -> Any:
     """
     This function groups together adjacent earcons.
     For some reason if we issue multiple adjacent wave commands, then either some of them don't get triggered at all,
@@ -1009,7 +1120,7 @@ def postProcessSynchronousCommands(speechSequence, symbolLevel):
     We also connect earcons separated by some meaningless commands together into a single chain.
     Examples of meaningless commands are LangChain commands or empty strings.
     """
-    def isEmptyString(command):
+    def isEmptyString(command: Any) -> Any:
         if not isinstance(command, str):
             return False
         if not command.strip():
@@ -1048,7 +1159,7 @@ def postProcessSynchronousCommands(speechSequence, symbolLevel):
     newSequence = fixProsodyCommands(newSequence)
     return newSequence
 
-def eloquenceFix(speechSequence, hasNonEmptyString=None):
+def eloquenceFix(speechSequence: Any, hasNonEmptyString: Any=None) -> Any:
     """
     With some versions of eloquence driver, when the entire utterance has been replaced with audio icons, and therefore there is nothing else to speak,
     the driver for some reason issues the callback command after the break command, not before.
@@ -1079,10 +1190,10 @@ def eloquenceFix(speechSequence, hasNonEmptyString=None):
     return [speechSequence[i] for i in range(len(speechSequence)) if i not in indicesToRemove]
 
 
-prosodyStacks = collections.defaultdict(lambda: [])
-prosodyOffsets = collections.defaultdict(lambda: 0)
-_prosody_setting_cache = {}
-def _findProsodySetting(cls):
+prosodyStacks: dict[Any, Any] = collections.defaultdict(lambda: [])
+prosodyOffsets: dict[Any, Any] = collections.defaultdict(lambda: 0)
+_prosody_setting_cache: dict[Any, Any] = {}
+def _findProsodySetting(cls) -> Any:
     cached = _prosody_setting_cache.get(cls)
     if cached is not None or cls in _prosody_setting_cache:
         return cached
@@ -1097,7 +1208,7 @@ def _findProsodySetting(cls):
             return srs
     _prosody_setting_cache[cls] = None
     return None
-def fixProsodyCommands(sequence):
+def fixProsodyCommands(sequence: Any) -> Any:
     """
     Prosody commands in NVDA don't support nesting natively.
     E.g., if you increase pitch by 10, and then increase pitch by 10 again, these numbers don't add up.
@@ -1158,7 +1269,7 @@ def fixProsodyCommands(sequence):
         log.error(f"AudioThemes fixProsodyCommands error: {e}", exc_info=True)
         return sequence
 
-def resetProsodies(sequence):
+def resetProsodies(sequence: Any) -> Any:
     prosodyStacks.clear()
     prosodyOffsets.clear()
     if not allProsodies or len(allProsodies) == 0:
@@ -1169,15 +1280,29 @@ def resetProsodies(sequence):
         log.error(f"AudioThemes resetProsodies error: {e}", exc_info=True)
         return sequence
 
-original_processSpeechSymbol = None
-_original_ext_speechEx = None
-_original_ext_sayAll = None
+original_processSpeechSymbol: Any = None
+_original_ext_speechEx: Any = None
+_original_ext_sayAll: Any = None
+#: The wrapper this module installed on NVDAExtensionGlobalPlugin, if any.
+_ext_patched_myGet: Any = None
 
 @lru_cache(maxsize=256)
-def _cached_native_symbol(locale, symbol, level):
+def _cached_native_symbol(locale: Any, symbol: Any, level: Any) -> Any:
     return originalProcessSpeechSymbols(locale, symbol, level)
 
-def new_processSpeechSymbol(locale, symbol):
+def new_processSpeechSymbol(locale: Any, symbol: Any) -> Any:
+    try:
+        return _new_processSpeechSymbol_inner(locale, symbol)
+    except Exception:
+        # NVDA does not wrap this call, so anything raised here loses the
+        # whole text chunk being spoken.  Fall back to NVDA's own symbol.
+        log.error("AudioThemes: processSpeechSymbol failed", exc_info=True)
+        if original_processSpeechSymbol is None:
+            return symbol
+        return original_processSpeechSymbol(locale, symbol)
+
+
+def _new_processSpeechSymbol_inner(locale: Any, symbol: Any) -> Any:
     if isPhoneticPunctuationEnabled():
         with _rules_lock:
             rule = characterRules.get(symbol, None) if characterRules else None
@@ -1217,8 +1342,8 @@ def new_processSpeechSymbol(locale, symbol):
             
     return original_processSpeechSymbol(locale, symbol)
 
-original_getIndentationSpeech = None
-def new_getIndentationSpeech(indentation, formatConfig):
+original_getIndentationSpeech: Any = None
+def new_getIndentationSpeech(indentation: Any, formatConfig: Any) -> Any:
     """Retrieves the indentation speech sequence for a given string of indentation.
     @param indentation: The string of indentation.
     @param formatConfig: The configuration to use.
@@ -1302,20 +1427,32 @@ def new_getIndentationSpeech(indentation, formatConfig):
         indentSequence.extend(res)
     return indentSequence
 
-original_getSelectionMessageSpeech = None
+original_getSelectionMessageSpeech: Any = None
 def new_getSelectionMessageSpeech(
-	message,
-	text,
-):
+	message: Any,
+	text: Any,
+) -> Any:
     """
     When we replace say space character with an earcon, then "space selected" message doesn't work well.
     Fixing that behavior.
     """
-    if isPhoneticPunctuationEnabled() and not isinstance(text, str):
-        # Assuming that str is an earcon rather than string
-        return [
-            message.replace('%s', ''),
-            text,
-        ]
-        
+    try:
+        # Only a single non-string stands in for the text (an earcon).  NVDA now
+        # takes a speech sequence here and splits the message around its own
+        # placeholder (speech.py _getSelectionMessageSpeech), so wrapping a
+        # sequence in another list would build a malformed, nested sequence.
+        if (
+            isPhoneticPunctuationEnabled()
+            and not isinstance(text, str)
+            and not isinstance(text, (list, tuple))
+        ):
+            return [
+                message.replace('%s', ''),
+                text,
+            ]
+    except Exception:
+        log.debug("AudioThemes: selection message override skipped", exc_info=True)
+
+    if original_getSelectionMessageSpeech is None:
+        return [message]
     return original_getSelectionMessageSpeech(message, text)

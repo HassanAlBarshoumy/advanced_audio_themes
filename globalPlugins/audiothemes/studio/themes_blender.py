@@ -3,8 +3,8 @@
 
 # This file is covered by the GNU General Public License.
 
-from typing import Sequence
-from dataclasses import dataclass
+from __future__ import annotations
+from dataclasses import dataclass, field
 from contextlib import suppress
 import os
 import shutil
@@ -21,11 +21,11 @@ except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in studio.themes_blender")
 
 class AudioDropTarget(wx.FileDropTarget):
-    def __init__(self, dialog):
+    def __init__(self, dialog: "AudioSelectorDialog") -> None:
         super().__init__()
         self.dialog = dialog
 
-    def OnDropFiles(self, x, y, filenames):
+    def OnDropFiles(self, x: int, y: int, filenames: list[str]) -> bool:
         if filenames:
             self.dialog.set_audio_file(filenames[0])
             return True
@@ -33,7 +33,7 @@ class AudioDropTarget(wx.FileDropTarget):
 
 
 
-def _show_audio_file_dialog(parent):
+def _show_audio_file_dialog(parent: wx.Window) -> str | None:
     active_types = get_active_file_types()
     all_exts = ";".join(f"*.{ext}" for ext in active_types)
     wildcards = [_("All Supported Audio Formats") + f" ({', '.join(active_types)})|{all_exts}"]
@@ -54,19 +54,20 @@ def _show_audio_file_dialog(parent):
                 return filename
     finally:
         openFileDlg.Destroy()
+    return None
 
 
 @dataclass(order=True, eq=True)
 class SoundFileInfo:
     role: int
-    src: os.PathLike
-    dst: os.PathLike
+    src: str
+    dst: str
 
     @property
-    def role_label(self):
+    def role_label(self) -> str:
         return theme_roles.get(self.role, str(self.role))
 
-    def reconcile(self):
+    def reconcile(self) -> bool:
         src_ext = os.path.splitext(self.src)[-1]
         role_name = role_int_to_name.get(self.role, self.role)
         dst_file = os.path.join(os.path.dirname(self.dst), f"{role_name}{src_ext}")
@@ -79,11 +80,11 @@ class SoundFileInfo:
 @dataclass
 class ThemeState:
     theme: AudioTheme
-    initial_state: Sequence[SoundFileInfo] = None
-    state: Sequence[SoundFileInfo] = None
+    initial_state: tuple[SoundFileInfo, ...] = ()
+    state: list[SoundFileInfo] = field(default_factory=list)
 
-    def __post_init__(self):
-        _init_state = []
+    def __post_init__(self) -> None:
+        _init_state: list[SoundFileInfo] = []
         basedir = self.theme.directory
         try:
             files = os.listdir(basedir)
@@ -101,7 +102,7 @@ class ThemeState:
         self.initial_state = tuple(sorted(_init_state))
         self.state = list(self.initial_state)
 
-    def apply_diff(self):
+    def apply_diff(self) -> None:
         # Handle additions and modifications
         for fileinfo in self.state:
             if fileinfo.src != fileinfo.dst:
@@ -130,7 +131,7 @@ class ThemeState:
 class BaseDialog(wx.Dialog):
     """Base dialog for all other dialogs."""
 
-    def __init__(self, title, parent=gui.mainFrame):
+    def __init__(self, title: str, parent: wx.Window = gui.mainFrame) -> None:
         super().__init__(parent=parent, title=title)
         
         panel = wx.Panel(self, -1)
@@ -150,10 +151,10 @@ class BaseDialog(wx.Dialog):
         self.Fit()
         self.CenterOnScreen()
 
-    def addControls(self, sizer, parent):
+    def addControls(self, sizer: wx.Sizer, parent: wx.Window) -> None:
         """Add dialog controls here."""
 
-    def getButtons(self, parent):
+    def getButtons(self, parent: wx.Window) -> wx.Sizer | None:
         btnsizer = wx.StdDialogButtonSizer()
         # Translators: the label of the close button in a dialog
         okBtn = wx.Button(parent, wx.ID_OK, _("OK"))
@@ -166,11 +167,11 @@ class BaseDialog(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.onOkClicked, okBtn)
         return btnsizer
 
-    def onOkClicked(self, event):
+    def onOkClicked(self, event: wx.CommandEvent) -> None:
         if self.should_return_id_ok():
             self.EndModal(wx.ID_OK)
 
-    def should_return_id_ok(self):
+    def should_return_id_ok(self) -> bool:
         """Override to indicate if this dialog was not cancelled."""
         return True
 
@@ -178,11 +179,14 @@ class BaseDialog(wx.Dialog):
 class ThemeBlenderDialog(BaseDialog):
     """Dialog for editing and creating audio themes."""
 
-    def __init__(self, title, theme, editing=True):
+    def __init__(self, title: str, theme: AudioTheme, editing: bool = True) -> None:
         self.theme_state = ThemeState(theme)
         self.editing = editing
+        self.player: UnspokenPlayer | None = None
         try:
-            from .. import __init__ as main_init
+            # ``from .. import __init__`` يعيد خاصية الحزمة وليس الموديول.
+            import sys as _sys
+            main_init = _sys.modules[__package__.rpartition('.')[0]]
             self.player = main_init.GlobalPlugin._instance_handler.player
         except Exception:
             self.player = None
@@ -193,7 +197,7 @@ class ThemeBlenderDialog(BaseDialog):
                 log.debug("AudioThemes: swallowed Exception in studio.themes_blender.__init__")
         super().__init__(title)
 
-    def addControls(self, sizer, parent):
+    def addControls(self, sizer: wx.Sizer, parent: wx.Window) -> None:
         # Translators: label for a list containing theme's audio files
         themeEntriesLabel = wx.StaticText(parent, -1, _("Theme Sounds"))
         self.themeEntriesList = wx.ListBox(parent, -1, name=_("Theme Sounds"))
@@ -229,7 +233,7 @@ class ThemeBlenderDialog(BaseDialog):
         self._bind_events()
         self._maintain_state()
 
-    def getButtons(self, parent):
+    def getButtons(self, parent: wx.Window) -> wx.Sizer:
         mainBtnSizer = wx.BoxSizer(wx.HORIZONTAL)
         exportBtn = wx.Button(parent, wx.ID_SAVEAS, _("E&xport as .atp..."))
         mainBtnSizer.Add(exportBtn)
@@ -245,7 +249,7 @@ class ThemeBlenderDialog(BaseDialog):
         mainBtnSizer.Add(stdBtnSizer)
         return mainBtnSizer
 
-    def _bind_events(self):
+    def _bind_events(self) -> None:
         self.Bind(wx.EVT_BUTTON, self.onClose, id=wx.ID_CANCEL)
         self.Bind(wx.EVT_BUTTON, self.onSave, id=wx.ID_SAVE)
         self.Bind(wx.EVT_BUTTON, self.onExportAsATP, id=wx.ID_SAVEAS)
@@ -257,7 +261,7 @@ class ThemeBlenderDialog(BaseDialog):
             wx.EVT_LISTBOX, self.onEntriesListSelectionChanged, self.themeEntriesList
         )
 
-    def _maintain_state(self):
+    def _maintain_state(self) -> None:
         self.themeEntriesList.Clear()
         for entry in self.theme_state.state:
             self.themeEntriesList.Append(entry.role_label, entry)
@@ -268,15 +272,16 @@ class ThemeBlenderDialog(BaseDialog):
         self.removeButton.Enable(has_items)
 
     @property
-    def selected_sound(self):
+    def selected_sound(self) -> SoundFileInfo | None:
         selection = self.themeEntriesList.GetSelection()
         if selection != wx.NOT_FOUND:
             return self.themeEntriesList.GetClientData(selection)
+        return None
 
-    def is_dirty(self):
+    def is_dirty(self) -> bool:
         return tuple(self.theme_state.state) != self.theme_state.initial_state
 
-    def onSave(self, event):
+    def onSave(self, event: wx.CommandEvent) -> None:
         self.theme_state.apply_diff()
         if not self.editing:
             saveFileDlg = wx.FileDialog(
@@ -294,9 +299,10 @@ class ThemeBlenderDialog(BaseDialog):
                     self.save_theme_package(filename)
             saveFileDlg.Destroy()
         self.theme_state.initial_state = tuple(self.theme_state.state)
+        self._release_preview_hold()
         self.EndModal(wx.ID_OK)
 
-    def onExportAsATP(self, event):
+    def onExportAsATP(self, event: wx.CommandEvent) -> None:
         saveFileDlg = wx.FileDialog(
             self,
             # Translators: title for a dialog to save an audio theme package
@@ -312,7 +318,7 @@ class ThemeBlenderDialog(BaseDialog):
                 self.save_theme_package(filename)
         saveFileDlg.Destroy()
 
-    def onClose(self, event):
+    def onClose(self, event: wx.CommandEvent) -> None:
         if self.is_dirty():
             result = wx.MessageBox(
                 # Translators: message asking the user if he/she really want to discard changes
@@ -325,16 +331,17 @@ class ThemeBlenderDialog(BaseDialog):
             )
             if result == wx.NO:
                 return
+        self._release_preview_hold()
         self.EndModal(wx.ID_CANCEL)
 
-    def onEdit(self, event):
+    def onEdit(self, event: wx.CommandEvent) -> None:
         selected_sound = self.selected_sound
         if selected_sound:
             filepath = _show_audio_file_dialog(self)
             if filepath is not None:
                 selected_sound.src = filepath
 
-    def onAdd(self, event):
+    def onAdd(self, event: wx.CommandEvent) -> None:
         # Translators: title for a dialog to add a new sound to the audio theme
         dlg = AudioSelectorDialog(parent=self, title=_("Add Sound"))
         with dlg:
@@ -342,7 +349,7 @@ class ThemeBlenderDialog(BaseDialog):
                 self.theme_state.state.append(dlg.get_sound())
                 self._maintain_state()
 
-    def onImportFolder(self, event):
+    def onImportFolder(self, event: wx.CommandEvent) -> None:
         dirDlg = wx.DirDialog(
             self,
             # Translators: title for a dialog to choose a folder to import
@@ -408,30 +415,38 @@ class ThemeBlenderDialog(BaseDialog):
             self.theme_state.state.extend(matched)
             self._maintain_state()
 
-    def onRemove(self, event):
+    def onRemove(self, event: wx.CommandEvent) -> None:
         if self.selected_sound is not None:
             self.theme_state.state.pop(self.themeEntriesList.GetSelection())
             self._maintain_state()
 
-    def onEntriesListSelectionChanged(self, event):
+    def onEntriesListSelectionChanged(self, event: wx.CommandEvent) -> None:
         selected_sound = self.selected_sound
         if selected_sound is not None and self.player is not None:
-            self.player.play_file(selected_sound.src)
+            # ``preview=True`` keeps the list item's own navigation sound from
+            # stopping this preview: both play through the same wave player.
+            self.player.play_file(selected_sound.src, preview=True)
         self.editButton.Enable(selected_sound is not None)
         self.removeButton.Enable(selected_sound is not None)
 
-    def save_theme_package(self, dst_dir):
+    def _release_preview_hold(self) -> None:
+        """Navigation sounds come back as soon as the preview is left."""
+        release = getattr(self.player, "release_preview_hold", None)
+        if release is not None:
+            release()
+
+    def save_theme_package(self, dst_dir: str) -> None:
         theme = self.theme_state.theme
         AudioThemesHandler.write_info_file(theme.info_file_path, theme.todict())
         AudioThemesHandler.make_zip_file(dst_dir, theme.directory)
 
 
 class AudioSelectorDialog(BaseDialog):
-    def __init__(self, *args, **kwargs):
-        self.selected_audio = None
-        super().__init__(*args, **kwargs)
+    def __init__(self, title: str, parent: wx.Window = gui.mainFrame) -> None:
+        self.selected_audio: str | None = None
+        super().__init__(title, parent)
 
-    def addControls(self, sizer, parent):
+    def addControls(self, sizer: wx.Sizer, parent: wx.Window) -> None:
         # Translators: label for a choice containing theme roles
         roleChoiceLabel = wx.StaticText(parent, -1, _("Sound For:"))
         self.roleChoice = wx.Choice(parent, -1, name=_("Sound For"))
@@ -468,28 +483,31 @@ class AudioSelectorDialog(BaseDialog):
         self.previewButton.Enable(False)
 
     @property
-    def selected_role(self):
+    def selected_role(self) -> int | None:
         selection = self.roleChoice.GetSelection()
         if selection != wx.NOT_FOUND:
             return self.roleChoice.GetClientData(selection)
+        return None
 
-    def set_audio_file(self, filepath):
+    def set_audio_file(self, filepath: str) -> None:
         self.selected_audio = filepath
         self.previewButton.Enable(self.selected_audio is not None)
 
-    def onBrowseClicked(self, event):
+    def onBrowseClicked(self, event: wx.CommandEvent) -> None:
         filepath = _show_audio_file_dialog(self)
         if filepath is not None:
             self.set_audio_file(filepath)
 
-    def onPreviewClicked(self, event):
+    def onPreviewClicked(self, event: wx.CommandEvent) -> None:
         if self.selected_audio is not None and self.Parent.player is not None:
             self.Parent.player.play_file(self.selected_audio)
 
-    def should_return_id_ok(self):
+    def should_return_id_ok(self) -> bool:
         return self.selected_audio is not None
 
-    def get_sound(self):
+    def get_sound(self) -> SoundFileInfo:
+        assert self.selected_audio is not None
+        assert self.selected_role is not None
         ext = os.path.splitext(self.selected_audio)[-1]
         role_name = role_int_to_name.get(self.selected_role, self.selected_role)
         return SoundFileInfo(

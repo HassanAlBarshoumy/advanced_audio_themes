@@ -3,6 +3,7 @@
 #This file is covered by the GNU General Public License.
 #See the file LICENSE  for more details.
 
+from __future__ import annotations
 import api
 import browseMode
 from collections import namedtuple
@@ -10,6 +11,7 @@ import controlTypes
 from controlTypes import OutputReason
 import config
 import copy
+import ctypes
 import core
 from dataclasses import dataclass
 import difflib as dl
@@ -30,7 +32,7 @@ import textInfos
 import threading
 import time
 import tones
-from typing import List, Tuple
+from typing import Any, Iterator, List, Tuple, cast
 import ui
 import weakref
 import wx
@@ -39,10 +41,10 @@ from .addonConfig import getConfig
 
 _qj_output_device = None
 
-_biw_wave_cache = {}
+_biw_wave_cache: dict[Any, Any] = {}
 _biw_cache_lock = threading.Lock()
 
-def _qj_get_output_device():
+def _qj_get_output_device() -> Any:
     global _qj_output_device
     if _qj_output_device is None:
         try:
@@ -51,7 +53,7 @@ def _qj_get_output_device():
             _qj_output_device = config.conf["audio"]["outputDevice"]
     return _qj_output_device
 
-def refreshQjOutputDevice():
+def refreshQjOutputDevice() -> None:
     """Re-read the configured output device (was cached forever before)."""
     global _qj_output_device
     new_od = None
@@ -77,12 +79,12 @@ try:
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in browserNavEngine.quickJump")
 
-sonifyTextInfo = None # Due to import error we set this value from __init__
+sonifyTextInfo: Any = None # Due to import error we set this value from __init__
 
 from .constants import *
 from . beeper import *
 from . import utils
-from ..utils import ensure_mono
+from ..utils import decodeSoundToFloat, ensure_mono, resolveSoundsRelPath
 from .editor import EditTextDialog
 from .paragraph import Paragraph, NotFoundError, ScriptError, textInfoRange, pump, retry, getFocusTextInfo, getFocusParagraph
 import operator
@@ -98,12 +100,12 @@ except AttributeError:
 
 debug = False
 if debug:
-    def mylog(s):
+    def mylog(s: str) -> None:
         if debug:
             from logHandler import log as _log
             _log.debug(str(s))
 else:
-    def mylog(s):
+    def mylog(s: str) -> None:
         pass
 
 
@@ -263,18 +265,18 @@ autoSpeakModeNames = {
 }
 
 class QJImmutable:
-    def __init__(self):
+    def __init__(self) -> None:
         object.__setattr__(self, 'frozen', False)
 
-    def freeze(self):
+    def freeze(self) -> None:
         self.frozen = True
 
-    def __setattr__(self, *args):
+    def __setattr__(self, *args: Any) -> None:
         if self.frozen:
             raise TypeError
         return super(QJImmutable, self).__setattr__( *args)
 
-    def __delattr__(self, *args):
+    def __delattr__(self, *args: Any) -> None:
         if self.frozen:
             raise TypeError
         return super(QJImmutable, self).__delattr__( *args)
@@ -283,15 +285,15 @@ class QJImmutable:
 @functools.total_ordering
 class QJAttribute(QJImmutable):
     attribute: ParagraphAttribute
-    value: any
+    value: Any
 
     def __init__(
         self,
-        d=None,
-        role=None,
-        heading=None,
-        userString=None,
-    ):
+        d: Any = None,
+        role: Any = None,
+        heading: Any = None,
+        userString: Any = None,
+    ) -> None:
         if d is not None:
             object.__setattr__(self, 'attribute', ParagraphAttribute(d['attribute']))
             value = d['value']
@@ -335,7 +337,7 @@ class QJAttribute(QJImmutable):
             raise Exception("Impossible!")
 
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'attribute': self.attribute.value,
             'value': self.value.name if self.attribute == ParagraphAttribute.ROLE else self.value,
@@ -343,26 +345,26 @@ class QJAttribute(QJImmutable):
         }
 
 
-    def asString(self):
+    def asString(self) -> str:
         if self.attribute == ParagraphAttribute.ROLE:
             value = self.value.name
         else:
             value = self.value
         return f"{self.attribute.value}:{value}"
 
-    def __members(self):
+    def __members(self) -> tuple[Any, ...]:
         return (self.attribute.value, self.value)
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         if type(other) is type(self):
             return self.__members() == other.__members()
         else:
             return False
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return hash(self.__members())
 
-    def __lt__(self, other):
+    def __lt__(self, other: Any) -> bool:
         if type(other) is type(self):
             return self.__members() < other.__members()
         else:
@@ -375,9 +377,9 @@ class QJAttributeMatch(QJImmutable):
 
     def __init__(
         self,
-        d=None,
-        userString=None
-    ):
+        d: Any = None,
+        userString: Any = None,
+    ) -> None:
         if d is not None:
             object.__setattr__(self, 'invert', d['invert'])
             object.__setattr__(self, 'attribute', QJAttribute(d['attribute']))
@@ -393,27 +395,27 @@ class QJAttributeMatch(QJImmutable):
             raise Exception("Impossible!")
 
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'invert': self.invert,
             'attribute': self.attribute.asDict(),
         }
 
 
-    def asString(self):
+    def asString(self) -> str:
         invertString = "!" if self.invert else ""
         return f"{invertString}{self.attribute.asString()}"
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
-    def matches(self, attributes):
+    def matches(self, attributes: Any) -> bool:
         if not self.invert:
             return self.attribute in attributes
         else:
             return self.attribute not in attributes
 
-def indentPythonCode(code, level):
+def indentPythonCode(code: str, level: int) -> str:
     result = []
     for rawLine in code.splitlines():
         line = rawLine.rstrip("\r\n")
@@ -431,12 +433,12 @@ PYTHOS_SCRIPT_TEMPLATE = indentPythonCode("""
 
 """.lstrip(), -4)
 
-def wrapPythonCode(code):
+def wrapPythonCode(code: str) -> str:
     return PYTHOS_SCRIPT_TEMPLATE.format(
         indentedCode=indentPythonCode(code, 4)
     )
 
-def _get_builtin(s):
+def _get_builtin(s: str) -> Any:
     if isinstance(__builtins__, dict):
         return __builtins__.get(s)
     return getattr(__builtins__, s, None)
@@ -482,7 +484,7 @@ _DUNDER_SCRIPT_ERROR = "dunder attribute access is not allowed in quick jump scr
 _IMPORT_SCRIPT_ERROR = "import statements are not allowed in quick jump scripts"
 
 
-def _validate_script_ast(tree):
+def _validate_script_ast(tree: Any) -> None:
     """Reject snippet ASTs that could escape the restricted sandbox."""
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -505,7 +507,7 @@ class QJBookmark(QJImmutable):
     name: str
     pattern: str
     patternMatch: PatternMatch
-    attributes: Tuple[QJAttributeMatch]
+    attributes: Tuple[QJAttributeMatch, ...]
     message: str
     offset: int
     snippet: str
@@ -517,7 +519,7 @@ class QJBookmark(QJImmutable):
     wavFileVolume: int
     uuid: str
 
-    def __init__(self, d):
+    def __init__(self, d: dict[str, Any]) -> None:
         object.__setattr__(self, 'enabled', d['enabled'])
         object.__setattr__(self, 'category', BookmarkCategory(d['category']))
         object.__setattr__(self, 'name', d['name'])
@@ -534,12 +536,14 @@ class QJBookmark(QJImmutable):
         bytecode = None
         scriptFunc = None
         if not self.isSnippetEmpty():
-            execLocals = {}
+            execLocals: dict[str, Any] = {}
             try:
                 compiled = compile(wrapPythonCode(self.snippet), "<bookmarkScript>", 'exec', ast.PyCF_ONLY_AST)
                 _validate_script_ast(compiled)
                 ast.increment_lineno(compiled, -1)
-                bytecode = compile(compiled, "<bookmarkScript>", 'exec', dont_inherit=True)
+                bytecode = compile(  # type: ignore[call-overload]  # an AST is a valid source; typeshed's overloads only name str/bytes
+                    compiled, "<bookmarkScript>", 'exec', flags=0, dont_inherit=True
+                )
                 exec(bytecode, execGlobals, execLocals)
                 scriptFunc = execLocals['quickJumpScript']
                 #bytecode = compile(wrapPythonCode(self.snippet), "<bookmarkScript>", "exec")
@@ -559,7 +563,7 @@ class QJBookmark(QJImmutable):
         object.__setattr__(self, 'wavFileVolume', volume)
         object.__setattr__(self, 'uuid', d.get('uuid', None) or str(uuid.uuid4()))
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'enabled': self.enabled,
             'category': self.category.value,
@@ -582,19 +586,19 @@ class QJBookmark(QJImmutable):
             'uuid': self.uuid,
         }
 
-    def getDisplayName(self):
+    def getDisplayName(self) -> str:
         if self.name is not None and len(self.name) > 0:
             return self.name
         return self.pattern
 
-    def isSnippetEmpty(self):
+    def isSnippetEmpty(self) -> bool:
         for line in self.snippet.splitlines():
             if not EMPTY_PYTHON_LINE_REGEXP.search(line.rstrip("\r\n")):
                 return False
         return True
 
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
 
@@ -605,7 +609,7 @@ class QJSite(QJImmutable):
     focusMode: FocusMode
     liveRegionMode: LiveRegionMode
     debugBeepMode: DebugBeepMode
-    bookmarks: Tuple[QJBookmark]
+    bookmarks: Tuple[QJBookmark, ...]
     autoClickOnFocus: bool
     autoClickCategory: BookmarkCategory
     autoClickOnFocusDelay: int
@@ -621,7 +625,7 @@ class QJSite(QJImmutable):
     description: str
     version: str
 
-    def __init__(self, d):
+    def __init__(self, d: dict[str, Any]) -> None:
         super().__init__()
         self.domain= d['domain']
         self.urlMatch = URLMatch(d['urlMatch'])
@@ -649,7 +653,7 @@ class QJSite(QJImmutable):
         self.version= d.get('version', "")
         self.freeze()
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'domain': self.domain,
             'urlMatch': self.urlMatch.value,
@@ -675,19 +679,19 @@ class QJSite(QJImmutable):
         }
 
 
-    def postLoad(self):
+    def postLoad(self) -> Any:
         self.urlMatch = URLMatch(self.urlMatch)
         return self
 
-    def getDisplayName(self):
+    def getDisplayName(self) -> str:
         if self.name is not None and len(self.name) > 0:
             return self.name
         return self.domain
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
-    def updateBookmarks(self, bookmarks):
+    def updateBookmarks(self, bookmarks: Any) -> Any:
         d = self.asDict()
         d['bookmarks'] = [
             bookmark.asDict()
@@ -696,9 +700,9 @@ class QJSite(QJImmutable):
         return QJSite(d)
 
 class QJConfig(QJImmutable):
-    sites: Tuple[QJSite]
+    sites: Tuple[QJSite, ...]
 
-    def __init__(self, d):
+    def __init__(self, d: dict[str, Any]) -> None:
         super().__init__()
         self.sites= tuple([
             QJSite(item)
@@ -706,7 +710,7 @@ class QJConfig(QJImmutable):
         ])
         self.freeze()
 
-    def asDict(self):
+    def asDict(self) -> dict[str, Any]:
         return {
             'sites': [
                 site.asDict()
@@ -714,10 +718,10 @@ class QJConfig(QJImmutable):
             ],
         }
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return id(self)
 
-    def updateSites(self, sites):
+    def updateSites(self, sites: Any) -> Any:
         d = self.asDict()
         d['sites'] = [
             site.asDict()
@@ -731,7 +735,7 @@ defaultRulesFileName = os.path.join(
     "browserNavRules.json"
 )
 
-def loadConfig():
+def loadConfig() -> Any:
     rulesConfig = None
     try:
         with open(rulesFileName, "r", encoding="utf-8") as f:
@@ -762,7 +766,7 @@ def loadConfig():
     return result
 
 
-def saveConfig(config=None):
+def saveConfig(config: Any = None) -> None:
     # global globalConfig
     config = config or globalConfig
     configDict = config.asDict()
@@ -777,10 +781,10 @@ globalConfig  = loadConfig()
 
 
 @functools.lru_cache(maxsize=256)
-def re_compile(s):
+def re_compile(s: str) -> Any:
     return re.compile(s)
 
-def getDomain(url):
+def getDomain(url: str) -> str:
     m = re_compile(
         # http://
             r'(\w+://)?'
@@ -800,7 +804,7 @@ def getDomain(url):
 
 
 @functools.lru_cache(maxsize=256)
-def isUrlMatch(url, site):
+def isUrlMatch(url: str, site: Any) -> bool:
     if site.urlMatch == URLMatch.IGNORE:
         return True
     elif site.urlMatch in {URLMatch.DOMAIN, URLMatch.SUBDOMAIN}:
@@ -830,7 +834,7 @@ def isUrlMatch(url, site):
         raise Exception("Impossible!")
 
 @functools.lru_cache(maxsize=256)
-def findSites(url, config):
+def findSites(url: str, config: Any) -> list[Any]:
     return [
         site
         for site in config.sites
@@ -838,7 +842,7 @@ def findSites(url, config):
     ]
 
 @functools.lru_cache(maxsize=256)
-def getFocusMode(url, config):
+def getFocusMode(url: str, config: Any) -> Any:
     sites = findSites(url, config)
     if len(sites) == 0:
         return FocusMode.UNCHANGED
@@ -848,7 +852,7 @@ def getFocusMode(url, config):
     ])
     return FocusMode(mode)
 
-def getLiveRegionMode(url, config):
+def getLiveRegionMode(url: str, config: Any) -> Any:
     sites = findSites(url, config)
     if len(sites) == 0:
         return LiveRegionMode.UNCHANGED
@@ -859,7 +863,7 @@ def getLiveRegionMode(url, config):
     return LiveRegionMode(mode)
 
 
-def getDebugBeepModes(url, config):
+def getDebugBeepModes(url: str, config: Any) -> set[Any]:
     sites = findSites(url, config)
     if len(sites) == 0:
         return set()
@@ -868,7 +872,7 @@ def getDebugBeepModes(url, config):
         for site in sites
     }
 
-def getSuppressOptions(url, config):
+def getSuppressOptions(url: str, config: Any) -> dict[Any, Any]:
     sites = findSites(url, config)
     if len(sites) == 0:
         return {}
@@ -882,11 +886,13 @@ def getSuppressOptions(url, config):
     return options
 
 
-def getUrl(self=None, onlyFromCache=False):
+def getUrl(self: Any = None, onlyFromCache: bool = False) -> str:
     return api.getCurrentURL() or ""
 
 @functools.lru_cache(maxsize=256)
-def getBookmarksWithKeystrokesForUrl(url, config, keystroke, category=None):
+def getBookmarksWithKeystrokesForUrl(
+    url: str, config: Any, keystroke: Any, category: Any = None
+) -> Any:
     sites = findSites(url, config)
     result = []
     for site in sites:
@@ -896,7 +902,7 @@ def getBookmarksWithKeystrokesForUrl(url, config, keystroke, category=None):
     return result
 
 @functools.lru_cache(maxsize=256)
-def getBookmarksWithKeystrokesForSite(site):
+def getBookmarksWithKeystrokesForSite(site: Any) -> dict[Any, list[Any]]:
     extractKeystrokeFunc = lambda b: b.keystroke or "default"
     return {
         keystroke: list(grouper)
@@ -914,7 +920,7 @@ def getBookmarksWithKeystrokesForSite(site):
     }
 
 @functools.lru_cache(maxsize=256)
-def getAutoSpeakBookmarksForUrl(url, config):
+def getAutoSpeakBookmarksForUrl(url: str, config: Any) -> tuple[Any, ...]:
     sites = findSites(url, config)
     results = [
         bookmark
@@ -929,16 +935,16 @@ def getAutoSpeakBookmarksForUrl(url, config):
     ]
     return tuple(results)
 
-originalShouldPassThrough = None
-def newShouldPassThrough(self, obj, reason= None):
+originalShouldPassThrough: Any = None
+def newShouldPassThrough(self: Any, obj: Any, reason: Any = None) -> Any:
     focusMode = getFocusMode(getUrl(self), globalConfig)
     if reason == OutputReason.FOCUS and focusMode == FocusMode.DONT_ENTER_FORM_MODE:
         return self.passThrough
     else:
         return originalShouldPassThrough(self, obj, reason)
 
-original_event_gainFocus = None
-def new_event_gainFocus(self, obj, nextHandler):
+original_event_gainFocus: Any = None
+def new_event_gainFocus(self: Any, obj: Any, nextHandler: Any) -> Any:
     url = getUrl(self)
     if DebugBeepMode.ON_FOCUS in getDebugBeepModes(url, globalConfig):
         tones.beep(500, 50)
@@ -947,9 +953,9 @@ def new_event_gainFocus(self, obj, nextHandler):
         return nextHandler()
     return original_event_gainFocus(self, obj, nextHandler)
 
-originalReportLiveRegion = None
-@ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_wchar_p, ctypes.c_wchar_p)
-def newReportLiveRegion(text: str, politeness: str):
+originalReportLiveRegion: Any = None
+@ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_wchar_p, ctypes.c_wchar_p)  # type: ignore[attr-defined]  # Windows-only: absent from typeshed off Windows
+def newReportLiveRegion(text: str, politeness: str) -> Any:
     # We need to figure out current URL, however this can only be done from the main thread.
     # And this callback is not running in the main thread.
     # I haven't found a way to schedule a call to main thread, since core.callLater runs in a different thread.
@@ -971,7 +977,7 @@ def newReportLiveRegion(text: str, politeness: str):
     return originalReportLiveRegion(text, politeness)
 
 asyncAutoclickCounter = 0
-def asyncAutoclick(self, asyncAutoclickCounterLocal, site):
+def asyncAutoclick(self: Any, asyncAutoclickCounterLocal: Any, site: Any) -> Iterator[Any]:
     # global asyncAutoclickCounter
     yield site.autoClickOnFocusDelay
     category = site.autoClickCategory
@@ -1001,12 +1007,12 @@ class AutoSpeakCacheEntry:
     enabled: bool
     lines = None
 
-    def __init__(self, lines):
+    def __init__(self, lines: Any) -> None:
         self.lines = lines
         self.enabled = True
 
-AutoSpeakCache = weakref.WeakKeyDictionary()
-def onVirtualBufferUpdate(browse):
+AutoSpeakCache: Any = weakref.WeakKeyDictionary()
+def onVirtualBufferUpdate(browse: Any) -> None:
     url = getUrl(browse, onlyFromCache=True)
     if url is None:
         return
@@ -1037,7 +1043,7 @@ def onVirtualBufferUpdate(browse):
     if launchAutoSpeak:
         utils.executeAsynchronously(_autoSpeak(browse, gesture=None, category=BookmarkCategory.QUICK_SPEAK, bookmarks=bookmarks,  automated=True, cacheEntry=cacheEntry))
 
-def processAutoSpeakbookmark(browse, bookmark, textToSpeak, cachedLines):
+def processAutoSpeakbookmark(browse: Any, bookmark: Any, textToSpeak: Any, cachedLines: Any) -> None:
     if not cachedLines.enabled:
         return
 
@@ -1046,7 +1052,7 @@ def processAutoSpeakbookmark(browse, bookmark, textToSpeak, cachedLines):
         for line in diffAndExtractInterestingLines(cachedLines.lines, textToSpeak):
             if line[0] in "!+":
                 _capturedLine = line[1:]
-                def speak(firstUtterance, _line=_capturedLine):
+                def speak(firstUtterance: Any, _line: Any = _capturedLine) -> None:
                     if firstUtterance:
                         speech.cancelSpeech()
                     speech.speakText(_line)
@@ -1066,7 +1072,7 @@ def processAutoSpeakbookmark(browse, bookmark, textToSpeak, cachedLines):
 
     cachedLines.lines = textToSpeak
 
-def diffAndExtractInterestingLines(s1, s2):
+def diffAndExtractInterestingLines(s1: Any, s2: Any) -> Iterator[Any]:
     if isinstance(s1, str):
         s1 = s1.splitlines()
     if isinstance(s2, str):
@@ -1082,11 +1088,11 @@ def diffAndExtractInterestingLines(s1, s2):
         elif mode == 'old' and len(line) > 0 and line[0] in {'-'}:
             yield line
 
-def playBiw(bookmark=None, earcon=None, volume=None):
+def playBiw(bookmark: Any = None, earcon: Any = None, volume: Any = None) -> None:
     thread = threading.Thread(target=lambda: playBiwInThread(bookmark, earcon, volume), daemon=True)
     thread.start()
 
-def playBiwInThread(bookmark=None, earcon=None, volume=None):
+def playBiwInThread(bookmark: Any = None, earcon: Any = None, volume: Any = None) -> None:
     try:
         from ..utils import is_sound_suppressed
         if is_sound_suppressed("browsernav"):
@@ -1094,9 +1100,10 @@ def playBiwInThread(bookmark=None, earcon=None, volume=None):
         if volume is None:
             volume = bookmark.wavFileVolume if bookmark is not None else 100
         volume = 1.0 * volume
-        absPath = os.path.join(
+        storedPath = earcon or bookmark.builtInWavFile
+        absPath = resolveSoundsRelPath(storedPath) or os.path.join(
             utils.getSoundsPath(),
-            earcon or bookmark.builtInWavFile,
+            storedPath,
         )
         
         cache_key = (absPath, volume)
@@ -1108,14 +1115,9 @@ def playBiwInThread(bookmark=None, earcon=None, volume=None):
         if cached_data:
             buf, nchannels, framerate, sampwidth = cached_data
         else:
-            try:
-                from ..unspoken import wav_decode
-                decoded = wav_decode.decode_wav_to_float(absPath)
-            except Exception as e:
-                log.warning(f"BrowserNav: WAV decode failed for '{absPath}': {e}")
-                decoded = None
+            decoded = decodeSoundToFloat(absPath)
             if decoded is None:
-                log.warning(f"BrowserNav: unsupported WAV format: '{absPath}'")
+                log.warning(f"BrowserNav: could not decode the sound '{absPath}'")
                 return
             float_samples, framerate, nchannels = decoded
             import array as _array
@@ -1161,7 +1163,7 @@ def playBiwInThread(bookmark=None, earcon=None, volume=None):
         log.debug("AudioThemes: swallowed Exception in browserNavEngine.quickJump.playBiwInThread")
 
 
-wpdCache = weakref.WeakKeyDictionary()
+wpdCache: Any = weakref.WeakKeyDictionary()
 WPDCacheEntry = namedtuple('WPDCacheEntry', ['text'])
 
 earconDelete = "3d/center.wav"
@@ -1170,7 +1172,15 @@ earconAdd = "3d/search-miss.wav"
 
 
 class AdjustedTextInfo:
-    def __init__(self, textInfo, suppressAriaLabel=False, suppressAriaLabelEditable=False, suppressTreeLevel=False, suppressDescription=False, suppressRoleText=False):
+    def __init__(
+        self,
+        textInfo: Any,
+        suppressAriaLabel: bool = False,
+        suppressAriaLabelEditable: bool = False,
+        suppressTreeLevel: bool = False,
+        suppressDescription: bool = False,
+        suppressRoleText: bool = False,
+    ) -> None:
         self.textInfo = textInfo
         self.suppressAriaLabel = suppressAriaLabel
         self.suppressAriaLabelEditable = suppressAriaLabelEditable
@@ -1178,7 +1188,7 @@ class AdjustedTextInfo:
         self.suppressDescription = suppressDescription
         self.suppressRoleText = suppressRoleText
 
-    def getTextWithFields(self, formatConfig=None):
+    def getTextWithFields(self, formatConfig: Any = None) -> Any:
         ff = self.textInfo.getTextWithFields(formatConfig)
         for field in ff:
             if isinstance(field, textInfos.FieldCommand) and field.command == "controlStart":
@@ -1208,15 +1218,15 @@ class AdjustedTextInfo:
                     del field.field['roleText']
         return ff
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         return getattr(self.textInfo, name)
 
-    def __dir__(self):
+    def __dir__(self) -> list[str]:
         return dir(self.textInfo)
 
 
-original_event_treeInterceptor_gainFocus = None
-def pre_event_treeInterceptor_gainFocus(self):
+original_event_treeInterceptor_gainFocus: Any = None
+def pre_event_treeInterceptor_gainFocus(self: Any) -> Any:
     onVirtualBufferUpdate(self)
     if not self._hadFirstGainFocus:
         url = getUrl(self)
@@ -1232,14 +1242,14 @@ def pre_event_treeInterceptor_gainFocus(self):
                 utils.executeAsynchronously(asyncAutoclick(self, asyncAutoclickCounter, site))
     return original_event_treeInterceptor_gainFocus(self)
 
-def getKeystrokeFromGesture(gesture):
+def getKeystrokeFromGesture(gesture: Any) -> Any:
     #keystroke = gesture.normalizedIdentifiers[-1].split(':')[1]
     keystroke = gesture.identifiers[-1].split(':')[1]
     return keystroke
 
 
-originalGetAlternativeScript = None
-def postGetAlternativeScript(self,gesture,script):
+originalGetAlternativeScript: Any = None
+def postGetAlternativeScript(self: Any, gesture: Any, script: Any) -> Any:
     result = originalGetAlternativeScript(self,gesture,script)
     keystroke = getKeystrokeFromGesture(gesture)
     url = getUrl(self, onlyFromCache=True)
@@ -1260,7 +1270,7 @@ def postGetAlternativeScript(self,gesture,script):
     quickSpeakBookmarks = tuple(b for b in bookmarks if b.category.name.startswith("QUICK_SPEAK"))
     scriptBookmarks = tuple(b for b in bookmarks if b.category.name.startswith("SCRIPT"))
 
-    def keystroke_script(gesture):
+    def keystroke_script(gesture: Any) -> Any:
         if len(quickJumpBookmarks) > 0:
             _quickJump(self, gesture, quickJumpBookmarks, direction=quickJumpDirection, errorMsg=_("No next QuickJump result. To configure QuickJump rules, please go to BrowserNav settings in NVDA configuration window."))
         if len(quickClikBookmarks) > 0:
@@ -1276,7 +1286,7 @@ def postGetAlternativeScript(self,gesture,script):
         return result
 
 @functools.lru_cache(maxsize=256)
-def getRegexForBookmark(rule):
+def getRegexForBookmark(rule: Any) -> str:
     if rule.patternMatch == PatternMatch.EXACT:
         return f"^{re.escape(rule.pattern)}$"
     elif rule.patternMatch == PatternMatch.SUBSTRING:
@@ -1289,7 +1299,7 @@ def getRegexForBookmark(rule):
 NAMED_REGEX_PREFIX = "QJ_"
 BookmarkMatch = namedtuple('BookmarkMatch', ['bookmark', 'text', 'start', 'end'])
 @functools.lru_cache(maxsize=256)
-def makeCompositeRegex(bookmarks):
+def makeCompositeRegex(bookmarks: Any) -> Any:
     # Using named groups in regular expression to identify which bookmark has matched
     re_string = "|".join([
         f"(?P<{NAMED_REGEX_PREFIX}{i}>{getRegexForBookmark(bookmark)})"
@@ -1298,7 +1308,7 @@ def makeCompositeRegex(bookmarks):
     mylog(f"re_string={re_string}")
     return re_compile(re_string)
 
-def matchWidthCompositeRegex(bookmarks, text):
+def matchWidthCompositeRegex(bookmarks: Any, text: str) -> Any:
     m = makeCompositeRegex(bookmarks).search(text)
     if m is None:
         return None
@@ -1322,8 +1332,8 @@ def matchWidthCompositeRegex(bookmarks, text):
         start=m.start(groupName),
         end=m.end(groupName),
     )
-def matchAllWidthCompositeRegex(bookmarks, text):
-    result = []
+def matchAllWidthCompositeRegex(bookmarks: Any, text: str) -> list[Any]:
+    result: list[Any] = []
     while True:
         m = matchWidthCompositeRegex(bookmarks, text)
         if not m:
@@ -1335,7 +1345,7 @@ def matchAllWidthCompositeRegex(bookmarks, text):
             if b != m.bookmark
         ])
 
-def matchTextAndAttributes(bookmarks, textInfo, distance=None):
+def matchTextAndAttributes(bookmarks: Any, textInfo: Any, distance: Any = None) -> Iterator[Any]:
     # makeCompositeRegex is lru_cached, so the collection it receives must be
     # hashable: normalise here so that no caller can hand the cache a list.
     bookmarks = tuple(bookmarks)
@@ -1369,13 +1379,13 @@ def matchTextAndAttributes(bookmarks, textInfo, distance=None):
 
 @functools.lru_cache(maxsize=256)
 def findApplicableBookmarks(
-        config=None,
-        url=None,
-        category=None,
-        site=None,
-        withoutOffsetOnly=False,
-        withDefaultKeystrokeOnly=True
-):
+        config: Any = None,
+        url: str | None = None,
+        category: Any = None,
+        site: Any = None,
+        withoutOffsetOnly: bool = False,
+        withDefaultKeystrokeOnly: bool = True,
+) -> Any:
     if (url is not None) == (site is not None):
         raise Exception("Must specify either URL or site, but not both.")
     if url is not None:
@@ -1399,15 +1409,15 @@ def findApplicableBookmarks(
     return tuple(bookmarks)
 
 @functools.lru_cache(maxsize=256)
-def findApplicableBookmarksOrderedByOffset(*args, **kwargs):
+def findApplicableBookmarksOrderedByOffset(*args: Any, **kwargs: Any) -> dict[Any, tuple[Any, ...]]:
     bookmarks = findApplicableBookmarks(*args, **kwargs)
-    result = {}
+    result: dict[Any, Any] = {}
     for bookmark in bookmarks:
         l = result.get(bookmark.offset, [])
         l.append(bookmark)
         result[bookmark.offset] = l
     return {k:tuple(v) for k,v in result.items()}
-def extractAttributesSet(textInfo):
+def extractAttributesSet(textInfo: Any) -> set[Any]:
     result = set()
     fields = textInfo.getTextWithFields()
     for field in fields:
@@ -1447,11 +1457,11 @@ def extractAttributesSet(textInfo):
             pass
     return result
 
-def extractAttributes(textInfo):
+def extractAttributes(textInfo: Any) -> Any:
     result = extractAttributesSet(textInfo)
     return sorted(list(result))
 
-def extractDefaultAttributeMatches(textInfo):
+def extractDefaultAttributeMatches(textInfo: Any) -> Any:
     attrs = extractAttributes(textInfo)
     result = [
         QJAttributeMatch(userString=attr.asString()).asDict()
@@ -1472,12 +1482,12 @@ def extractDefaultAttributeMatches(textInfo):
     ]
     return result
 
-def moveParagraph(textInfo, offset):
+def moveParagraph(textInfo: Any, offset: Any) -> Any:
     result = textInfo.move(textInfos.UNIT_PARAGRAPH, offset)
     textInfo.expand(textInfos.UNIT_PARAGRAPH)
     return result
 
-def shouldSkipClutter(textInfo, allBookmarks):
+def shouldSkipClutter(textInfo: Any, allBookmarks: Any) -> Any:
     # matchTextAndAttributes hands its argument to makeCompositeRegex, which is
     # wrapped in functools.lru_cache and therefore requires a hashable argument.
     # findApplicableBookmarksOrderedByOffset returns {offset: tuple(bookmarks)} and
@@ -1508,7 +1518,7 @@ def shouldSkipClutter(textInfo, allBookmarks):
                 return True
     return False
 
-def moveParagraphWithSkipClutter(self, textInfo, offset, skipClutterBookmarks=None):
+def moveParagraphWithSkipClutter(self: Any, textInfo: Any, offset: Any, skipClutterBookmarks: Any = None) -> Any:
     """
         This function has been disabled.
         Passing skip clutter bookmarks and properly accounting for them
@@ -1529,7 +1539,7 @@ def moveParagraphWithSkipClutter(self, textInfo, offset, skipClutterBookmarks=No
         offset -= direction
     return direction * distance
 
-def runScriptAndApplyOffset(textInfo, match, skipClutterBookmarks=None, level=None, modifiers=None):
+def runScriptAndApplyOffset(textInfo: Any, match: Any, skipClutterBookmarks: Any = None, level: Any = None, modifiers: Any = None) -> Any:
     """
         This function is called to either apply offset, or evaluate script after we matched a paragraph using primary regex and style.
         Returns tuple
@@ -1570,7 +1580,7 @@ def runScriptAndApplyOffset(textInfo, match, skipClutterBookmarks=None, level=No
         _offset = None
         _message = None
         _xLocation = None
-        def match(offset=None, message=None, xLocation=None):
+        def match(offset: Any = None, message: Any = None, xLocation: Any = None) -> Any:
             nonlocal _offset, _message, _xLocation
             if offset is None:
                 offset = 0
@@ -1663,7 +1673,7 @@ def runScriptAndApplyOffset(textInfo, match, skipClutterBookmarks=None, level=No
         #    raise e
     return (None, None, None)
 
-def matchAndScript(bookmarks, skipClutterBookmarks, textInfo):
+def matchAndScript(bookmarks: Any, skipClutterBookmarks: Any, textInfo: Any) -> Any:
     #mylog("matchAndScript start")
     for match in matchTextAndAttributes(bookmarks, textInfo):
         #mylog("q1")
@@ -1675,7 +1685,7 @@ def matchAndScript(bookmarks, skipClutterBookmarks, textInfo):
     #mylog("matchAndScript Result is  None :(")
     return None, None, None, None
 
-def isMatchInRightDirection(oldSelection, direction, textInfo):
+def isMatchInRightDirection(oldSelection: Any, direction: Any, textInfo: Any) -> Any:
     origin = oldSelection.copy()
     origin.collapse(end=direction>0)
     origin.expand(textInfos.UNIT_PARAGRAPH)
@@ -1685,16 +1695,16 @@ def isMatchInRightDirection(oldSelection, direction, textInfo):
     cmp = origin.compareEndPoints(textInfo, "startToStart")
     return direction * cmp < 0
 
-def getBookmarksForCategory(self, category):
+def getBookmarksForCategory(self: Any, category: Any) -> Any:
     url = getUrl(self)
     bookmarks = findApplicableBookmarks(globalConfig, url, category)
     return bookmarks
 
-def quickJump(self, gesture, category, direction, errorMsg):
+def quickJump(self: Any, gesture: Any, category: Any, direction: Any, errorMsg: Any) -> Any:
     bookmarks = getBookmarksForCategory(self, category)
     return _quickJump(self, gesture, bookmarks, direction, errorMsg)
 
-def _quickJump(self, gesture, bookmarks, direction, errorMsg):
+def _quickJump(self: Any, gesture: Any, bookmarks: Any, direction: Any, errorMsg: Any) -> None:
     oldSelection = self.selection
     if len(bookmarks) == 0:
         return endOfDocument(_('No quickJump bookmarks configured for current website. Please add QuickJump bookmarks in BrowserNav settings in NVDA settings window.'))
@@ -1726,7 +1736,7 @@ def _quickJump(self, gesture, bookmarks, direction, errorMsg):
             sonifyTextInfo(self.selection, oldTextInfo=oldSelection, includeCrackle=True)
             return
 
-def isSkipClutterEnabledForThisUnit(unit):
+def isSkipClutterEnabledForThisUnit(unit: Any) -> Any:
     return (
         (
             getConfig("skipEmptyParagraphs")
@@ -1737,7 +1747,7 @@ def isSkipClutterEnabledForThisUnit(unit):
         )
     )
 
-def caretMovementWithAutoSkip(self, gesture,unit, direction=None,posConstant=textInfos.POSITION_SELECTION, *args, **kwargs):
+def caretMovementWithAutoSkip(self: Any, gesture: Any, unit: Any, direction: Any = None, posConstant: Any = textInfos.POSITION_SELECTION, *args: Any, **kwargs: Any) -> Any:
     url = getUrl(self)
     bookmarks = findApplicableBookmarksOrderedByOffset(globalConfig, url, BookmarkCategory.SKIP_CLUTTER)
     skipped = False
@@ -1773,7 +1783,7 @@ def caretMovementWithAutoSkip(self, gesture,unit, direction=None,posConstant=tex
     if skipped:
         skippedParagraphChime()
 
-def adjustTextInfoForSpeech(info):
+def adjustTextInfoForSpeech(info: Any) -> Any:
     url = getUrl()
     if url is None:
         return info
@@ -1784,15 +1794,15 @@ def adjustTextInfoForSpeech(info):
         return AdjustedTextInfo(info, **suppressOptions)
 
 
-def autoClick(self, gesture, category, site=None, automated=False):
+def autoClick(self: Any, gesture: Any, category: Any, site: Any = None, automated: Any = False) -> Any:
     if site is None:
         bookmarks = findApplicableBookmarks(globalConfig, getUrl(self), category)
     else:
         bookmarks = findApplicableBookmarks(category=category, site=site)
     return _autoClick(self, gesture, bookmarks, site, automated, category=category)
 
-AutoSpeakTextCache = weakref.WeakKeyDictionary()
-def _autoClick(self, gesture, bookmarks, site=None, automated=False, category=None):
+AutoSpeakTextCache: Any = weakref.WeakKeyDictionary()
+def _autoClick(self: Any, gesture: Any, bookmarks: Any, site: Any = None, automated: Any = False, category: Any = None) -> Any:
     """
         Sorry for confusing name.
         This function handles both quick_click and quick_speak bookmarks.
@@ -1819,8 +1829,8 @@ def _autoClick(self, gesture, bookmarks, site=None, automated=False, category=No
     message = None
     focusableErrorMsg = None
     focusables = []
-    textToSpeak = []
-    textToSpeakByBookmark = {}
+    textToSpeak: Any = []
+    textToSpeakByBookmark: dict[Any, Any] = {}
     while True:
         matchInfo, thisMessage, __, match = matchAndScript(bookmarks, skipClutterBookmarks=[], textInfo=textInfo)
         if matchInfo is not None:
@@ -1889,7 +1899,7 @@ def _autoClick(self, gesture, bookmarks, site=None, automated=False, category=No
             textToSpeak = "\n".join(textToSpeak)
             mylog(f"  calling speak {textToSpeak}")
             #tones.beep(500, 50)
-            def speak():
+            def speak() -> Any:
                 speech.cancelSpeech()
                 speech.speakText(textToSpeak)
             #core.callLater(0, speak)
@@ -1902,11 +1912,11 @@ class AutoSpeakState:
     isVirtualBufferUpdated: bool
     isAutoSpeakHandlerRunning: bool
 
-AutoSpeakStates = weakref.WeakKeyDictionary()
+AutoSpeakStates: Any = weakref.WeakKeyDictionary()
 AutoSpeakStatesLock = threading.Lock()
 
 AUTO_SPEAK_TIME_QUANT_MS = 100 # millis
-def _autoSpeak(self, gesture, bookmarks, site=None, automated=True, category=None, cacheEntry=None):
+def _autoSpeak(self: Any, gesture: Any, bookmarks: Any, site: Any = None, automated: Any = True, category: Any = None, cacheEntry: Any = None) -> Iterator[Any]:
     """
         Async generator for handling autoSpeak.
     """
@@ -1932,8 +1942,8 @@ def _autoSpeak(self, gesture, bookmarks, site=None, automated=True, category=Non
             message = None
             focusableErrorMsg = None
             focusables = []
-            textToSpeak = []
-            textToSpeakByBookmark = {}
+            textToSpeak: Any = []
+            textToSpeakByBookmark: dict[Any, Any] = {}
             while True:
                 if (
                     scriptHandler.isScriptWaiting() 
@@ -1998,11 +2008,11 @@ class HierarchicalLevelsInfo:
     offsets: List[int]
     bracketLows: list[int]
     bracketHighs: list[int]
-    def __init__(self, offsets):
+    def __init__(self: Any, offsets: Any) -> None:
         self.offsets = offsets
         self.computeBrackets()
     
-    def computeBrackets(self):
+    def computeBrackets(self: Any) -> None:
         offsets = sorted(list(set(self.offsets)))
         margin = getConfig('verticalAlignmentMargin')
         self.    bracketLows = []
@@ -2028,29 +2038,29 @@ class HierarchicalLevelsInfo:
         ):
             raise RuntimeError
     
-    def index(self, offset):
+    def index(self: Any, offset: Any) -> Any:
         n = len(self.bracketLows)
         for i in range(n):
             if self.bracketLows[i] <= offset <= self.bracketHighs[i]:
                 return i
         return None
 
-hierarchicalCache = weakref.WeakKeyDictionary()
-def getIndentFunc(textInfo, documentHolder, future):
+hierarchicalCache: Any = weakref.WeakKeyDictionary()
+def getIndentFunc(textInfo: Any, documentHolder: Any, future: Any) -> Any:
     try:
         x = utils.getGeckoParagraphIndent(textInfo, documentHolder)
         future.set(x)
     except Exception as e:
         future.setException(e)
 
-def _safe_get(future, timeout):
+def _safe_get(future: Any, timeout: Any) -> Any:
     try:
         return future.get(timeout=timeout)
     except Exception:
         log.warning("BrowserNav: thread pool task failed", exc_info=True)
         return None
 
-def scanLevelsSync(self, config, bookmarks):
+def scanLevelsSync(self: Any, config: Any, bookmarks: Any) -> Any:
     futures = []
     direction = 1
     try:
@@ -2095,12 +2105,12 @@ def scanLevelsSync(self, config, bookmarks):
     except Exception as e:
         raise e
 
-def scanLevels(self, bookmarks):
+def scanLevels(self: Any, bookmarks: Any) -> Any:
     # global globalConfig, hierarchicalCache
     result = scanLevelsSync(self, globalConfig, bookmarks)
     return result
 
-def hierarchicalQuickJump(self, gesture, category, direction, level, unbounded, errorMsg):
+def hierarchicalQuickJump(self: Any, gesture: Any, category: Any, direction: Any, level: Any, unbounded: Any, errorMsg: Any) -> Any:
     url = getUrl(self)
     hierarchicalBookmarks = findApplicableBookmarks(globalConfig, url, BookmarkCategory.HIERARCHICAL)
     numericScriptBookmarks = findApplicableBookmarks(globalConfig, url, BookmarkCategory.NUMERIC_SCRIPT)
@@ -2115,7 +2125,7 @@ def hierarchicalQuickJump(self, gesture, category, direction, level, unbounded, 
         else:
             return endOfDocument(_('No hierarchical quickJump bookmarks or numeric script bookmarks configured for current website. Please add QuickJump bookmarks in BrowserNav settings in NVDA settings window.'))
 
-def _hierarchicalQuickJump(self, gesture, category, direction, level, unbounded, errorMsg):
+def _hierarchicalQuickJump(self: Any, gesture: Any, category: Any, direction: Any, level: Any, unbounded: Any, errorMsg: Any) -> None:
     # global hierarchicalCache
     oldSelection = self.selection
     url = getUrl(self)
@@ -2219,10 +2229,10 @@ def _hierarchicalQuickJump(self, gesture, category, direction, level, unbounded,
 
 
 numericScriptNumberEntryInProgress = False
-numericScriptEntries = []
+numericScriptEntries: list[Any] = []
 numericScriptNegativeMultiplier = 1
 numericScriptModifiers = None
-def awaitNumberForNumericScript(self, bookmarks):
+def awaitNumberForNumericScript(self: Any, bookmarks: Any) -> Iterator[Any]:
     global numericScriptNumberEntryInProgress
     if numericScriptNumberEntryInProgress:
         raise RuntimeError("numericScriptNumberEntryInProgress is True")
@@ -2233,7 +2243,7 @@ def awaitNumberForNumericScript(self, bookmarks):
         numericScriptNumberEntryInProgress = False
     _runScriptBookmarks(self, None, bookmarks, isNumeric=True)
 
-def _numericScriptKeystroke(self, gesture, direction, level, bookmarks):
+def _numericScriptKeystroke(self: Any, gesture: Any, direction: Any, level: Any, bookmarks: Any) -> None:
     global numericScriptEntries, numericScriptModifiers, numericScriptNegativeMultiplier
 
     if numericScriptNumberEntryInProgress:
@@ -2246,7 +2256,7 @@ def _numericScriptKeystroke(self, gesture, direction, level, bookmarks):
         utils.executeAsynchronously(awaitNumberForNumericScript(self, bookmarks))
 
 
-def _runScriptBookmarks(self, gesture, bookmarks, isNumeric=False):
+def _runScriptBookmarks(self: Any, gesture: Any, bookmarks: Any, isNumeric: Any = False) -> None:
     level = None
     modifiers = None
     if isNumeric:
@@ -2277,7 +2287,7 @@ def _runScriptBookmarks(self, gesture, bookmarks, isNumeric=False):
         )
         runScriptAndApplyOffset(textInfo, match, level=level, modifiers=modifiers)
 
-def editOrCreateSite(self, site=None, url=None, domain=None):
+def editOrCreateSite(self: Any, site: Any = None, url: Any = None, domain: Any = None) -> None:
     global globalConfig
     config = globalConfig
     try:
@@ -2302,7 +2312,7 @@ def editOrCreateSite(self, site=None, url=None, domain=None):
             mylog("Config saved!")
     finally:
         entryDialog.Destroy()
-def makeWebsiteSubmenu(self, frame):
+def makeWebsiteSubmenu(self: Any, frame: Any) -> Any:
     url = getUrl(self)
     sites = findSites(url, globalConfig)
     menu = wx.Menu()
@@ -2336,7 +2346,7 @@ def makeWebsiteSubmenu(self, frame):
     )
     return menu
 
-def editOrCreateBookmark(self, site, bookmark=None, paragraphInfo=None, text=None):
+def editOrCreateBookmark(self: Any, site: Any, bookmark: Any = None, paragraphInfo: Any = None, text: Any = None) -> None:
     global globalConfig
     config = globalConfig
     siteIndex = config.sites.index(site)
@@ -2387,7 +2397,7 @@ def editOrCreateBookmark(self, site, bookmark=None, paragraphInfo=None, text=Non
     finally:
         entryDialog.Destroy()
 
-def makeBookmarkSubmenu(self, frame):
+def makeBookmarkSubmenu(self: Any, frame: Any) -> Any:
     menu = wx.Menu()
     textInfo = self.selection.copy()
     paragraphInfo = textInfo.copy()
@@ -2474,7 +2484,7 @@ def makeBookmarkSubmenu(self, frame):
         )
     return menu
 
-def getBrowseModeDefaultKeystrokeByFunc(funcName):
+def getBrowseModeDefaultKeystrokeByFunc(funcName: Any) -> Any:
     bmGestures = browseMode.BrowseModeTreeInterceptor._BrowseModeTreeInterceptor__gestures
     results = [
         k
@@ -2490,7 +2500,7 @@ def getBrowseModeDefaultKeystrokeByFunc(funcName):
     else:
         return "N/A"
 
-def getDefaultKeystroke(category):
+def getDefaultKeystroke(category: Any) -> Any:
     categoriesToFuncNames = {
         BookmarkCategory.QUICK_JUMP: "quickJumpForward",
         BookmarkCategory.QUICK_JUMP_2: "quickJump2Forward",
@@ -2513,7 +2523,7 @@ def getDefaultKeystroke(category):
 
 
 class EditBookmarkDialog(wx.Dialog):
-    def __init__(self, parent, bookmark=None, config=None, site=None, allowSiteSelection=False, paragraphInfo=None, text=None):
+    def __init__(self: Any, parent: Any, bookmark: Any = None, config: Any = None, site: Any = None, allowSiteSelection: Any = False, paragraphInfo: Any = None, text: Any = None) -> None:
         title=_("Edit browserNav bookmark")
         super(EditBookmarkDialog,self).__init__(parent,title=title)
         self.config=config
@@ -2689,7 +2699,7 @@ class EditBookmarkDialog(wx.Dialog):
         self.onCategory(None)
         self.onAutoSpeakMode(None)
 
-    def make(self, snippet=None, quiet=False):
+    def make(self: Any, snippet: Any = None, quiet: Any = False) -> Any:
         patternMatch = list(PatternMatch)[self.matchModeCategory.control.GetSelection()]
         pattern = self.patternTextCtrl.Value
         pattern = pattern.rstrip("\r\n")
@@ -2757,7 +2767,7 @@ class EditBookmarkDialog(wx.Dialog):
         })
         return bookmark
 
-    def makeNewSite(self):
+    def makeNewSite(self: Any) -> None:
         if not self.allowSiteSelection:
             return self.oldSite
         newSite = self.config.sites[self.siteComboBox.control.GetSelection()]
@@ -2786,7 +2796,7 @@ class EditBookmarkDialog(wx.Dialog):
                 return None
         return self.oldSite
 
-    def onChar(self, event):
+    def onChar(self: Any, event: Any) -> None:
         keyCode = event.GetKeyCode ()
         if keyCode == 32: #space
             try:
@@ -2810,10 +2820,10 @@ class EditBookmarkDialog(wx.Dialog):
         else:
             event.Skip()
 
-    def getCategory(self):
+    def getCategory(self: Any) -> Any:
         return NonDeprecatedBookmarkCategories[self.categoryComboBox.control.GetSelection()]
 
-    def onCategory(self, event):
+    def onCategory(self: Any, event: Any) -> None:
         category = self.getCategory()
         self.updateCustomKeystrokeButtonLabel()
         self.messageTextCtrl.Disable() if category in {
@@ -2847,11 +2857,11 @@ class EditBookmarkDialog(wx.Dialog):
             BookmarkCategory.QUICK_SPEAK_2,
         } else self.autoSpeakModeComboBox.control.Disable()
 
-    def getAutoSpeakMode(self):
+    def getAutoSpeakMode(self: Any) -> Any:
         result = list(AutoSpeakMode)[self.autoSpeakModeComboBox.control.GetSelection()]
         return result
 
-    def onAutoSpeakMode(self, event):
+    def onAutoSpeakMode(self: Any, event: Any) -> None:
         asm = self.getAutoSpeakMode()
         biwControls = [
             self.biwCategory.control,
@@ -2862,12 +2872,12 @@ class EditBookmarkDialog(wx.Dialog):
             asm.value.startswith("chime")
         ) else [biw.Disable() for biw in biwControls]
 
-    def OnEditScriptClick(self,evt):
+    def OnEditScriptClick(self: Any, evt: Any) -> None:
         _snippet = self.snippet
         _cursorLine, _cursorColumn = self.cursorLine, self.cursorColumn
         _good = False
         _cancel = False
-        def onTextComplete(result, text, hasChanged, cursorLine, cursorColumn, keystroke):
+        def onTextComplete(result: Any, text: Any, hasChanged: Any, cursorLine: Any, cursorColumn: Any, keystroke: Any) -> None:
             nonlocal _good, _cancel, _snippet, _cursorLine, _cursorColumn
             if result == wx.ID_OK:
                 _cursorLine, _cursorColumn = cursorLine, cursorColumn
@@ -2899,7 +2909,7 @@ class EditBookmarkDialog(wx.Dialog):
             self.snippet = _snippet
             self.cursorLine, self.cursorColumn = _cursorLine, _cursorColumn
 
-    def updateCustomKeystrokeButtonLabel(self):
+    def updateCustomKeystrokeButtonLabel(self: Any) -> Any:
         keystroke = self.keystroke
         if keystroke:
             self.customeKeystrokeButton.SetLabel(_("Custom &Keystroke: %s") % (keystroke))
@@ -2907,11 +2917,11 @@ class EditBookmarkDialog(wx.Dialog):
             self.customeKeystrokeButton.SetLabel(_("Default &Keystroke: %s") % (getDefaultKeystroke(self.getCategory())))
             #            if keystroke else _("Default (%s)"))) % 
 
-    def OnCustomKeystrokeClick(self,evt):
+    def OnCustomKeystrokeClick(self: Any, evt: Any) -> None:
         if inputCore.manager._captureFunc:
             # don't add while already in process of adding.
             return
-        def addGestureCaptor(gesture: inputCore.InputGesture):
+        def addGestureCaptor(gesture: inputCore.InputGesture) -> Any:
             if gesture.isModifier:
                 return False
             inputCore.manager._captureFunc = None
@@ -2922,7 +2932,7 @@ class EditBookmarkDialog(wx.Dialog):
 
     blackListedKeystrokes = "escape enter numpadenter space nvda+space nvda+n nvda+q nvda+j j tab uparrow downarrow leftarrow rightarrow home end control+home control+end delete".split()
 
-    def _addCaptured(self, gesture):
+    def _addCaptured(self: Any, gesture: Any) -> None:
         g = getKeystrokeFromGesture(gesture)
         if g in ["escape", "delete"]:
             self.keystroke = None
@@ -2938,7 +2948,7 @@ class EditBookmarkDialog(wx.Dialog):
             core.callLater(50, ui.message, msg)
         self.updateCustomKeystrokeButtonLabel()
 
-    def getBiwCategories(self):
+    def getBiwCategories(self: Any) -> Any:
         soundsPath = utils.getSoundsPath()
         try:
             return [o for o in os.listdir(soundsPath)
@@ -2947,7 +2957,7 @@ class EditBookmarkDialog(wx.Dialog):
         except OSError:
             return []
 
-    def getBuiltInWaveFilesInCategory(self):
+    def getBuiltInWaveFilesInCategory(self: Any) -> Any:
         soundsPath = utils.getSoundsPath()
         category = self.getBiwCategory()
         ext = ".wav"
@@ -2959,7 +2969,7 @@ class EditBookmarkDialog(wx.Dialog):
         except OSError:
             return []
 
-    def getBuiltInWaveFiles(self):
+    def getBuiltInWaveFiles(self: Any) -> Any:
         soundsPath = utils.getSoundsPath()
         result = []
         try:
@@ -2974,7 +2984,7 @@ class EditBookmarkDialog(wx.Dialog):
             log.debug("AudioThemes: swallowed OSError in browserNavEngine.quickJump.getBuiltInWaveFiles")
         return result
 
-    def getBiw(self):
+    def getBiw(self: Any) -> Any:
         files = self.getBuiltInWaveFilesInCategory()
         sel = self.biwList.control.GetSelection()
         if sel < 0 or sel >= len(files):
@@ -2984,7 +2994,7 @@ class EditBookmarkDialog(wx.Dialog):
             files[sel]
         )
 
-    def setBiw(self, biw):
+    def setBiw(self: Any, biw: Any) -> None:
         if biw is None:
             return
         category, biwFile = os.path.split(biw)
@@ -3000,26 +3010,26 @@ class EditBookmarkDialog(wx.Dialog):
             return
         self.biwList.control.SetSelection(biwIndex)
 
-    def onBiw(self, evt):
+    def onBiw(self: Any, evt: Any) -> None:
         utils.getSoundsPath()
         biw = self.getBiw()
         #fullPath = os.path.join(soundsPath, biw)
         #nvwave.playWaveFile(fullPath)
         playBiw(None, biw, self.volumeSlider.GetValue())
 
-    def getBiwCategory(self):
+    def getBiwCategory(self: Any) -> Any:
         cats = self.getBiwCategories()
         sel = self.biwCategory.control.GetSelection()
         if sel < 0 or sel >= len(cats):
             return ""
         return cats[sel]
 
-    def onBiwCategory(self, evt):
+    def onBiwCategory(self: Any, evt: Any) -> None:
         utils.getSoundsPath()
         self.getBiwCategory()
         self.biwList.control.SetItems(self.getBuiltInWaveFilesInCategory())
 
-    def onOk(self,evt):
+    def onOk(self: Any, evt: Any) -> None:
         bookmark = self.make()
         if bookmark is not None:
             newSite = self.makeNewSite()
@@ -3032,7 +3042,7 @@ class BookmarksListDialog(
     gui.dpiScalingHelper.DpiScalingHelperMixinWithoutInit,
     wx.Dialog,
 ):
-    def __init__(self, parent, site, config):
+    def __init__(self: Any, parent: Any, site: Any, config: Any) -> None:
         title=_("Edit bookmarks for %s") % site.getDisplayName()
         super(BookmarksListDialog,self).__init__(parent,title=title)
         self.site = site
@@ -3076,7 +3086,7 @@ class BookmarksListDialog(
         sHelper.addDialogDismissButtons(self.CreateButtonSizer(wx.OK|wx.CANCEL))
         self.rulesList.SetFocus()
 
-    def getItemTextForList(self, item, column):
+    def getItemTextForList(self: Any, item: Any, column: Any) -> Any:
         bookmark = self.bookmarks[item]
         if column == 0:
             return bookmark.getDisplayName()
@@ -3091,12 +3101,12 @@ class BookmarksListDialog(
         else:
             raise ValueError("Unknown column: %d" % column)
 
-    def onListItemFocused(self, evt):
+    def onListItemFocused(self: Any, evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         self.rulesList.GetFirstSelected()
 
-    def OnAddClick(self,evt):
+    def OnAddClick(self: Any, evt: Any) -> None:
         entryDialog=EditBookmarkDialog(
             self,
             config=self.config,
@@ -3113,7 +3123,7 @@ class BookmarksListDialog(
             self.rulesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnEditClick(self,evt):
+    def OnEditClick(self: Any, evt: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         editIndex=self.rulesList.GetFirstSelected()
@@ -3145,7 +3155,7 @@ class BookmarksListDialog(
             self.rulesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnRemoveClick(self,evt):
+    def OnRemoveClick(self: Any, evt: Any) -> None:
         index=self.rulesList.GetFirstSelected()
         while index>=0:
             self.rulesList.DeleteItem(index)
@@ -3153,7 +3163,7 @@ class BookmarksListDialog(
             index=self.rulesList.GetNextSelected(index)
         self.rulesList.SetFocus()
 
-    def OnMoveClick(self,evt, increment):
+    def OnMoveClick(self: Any, evt: Any, increment: Any) -> None:
         if self.rulesList.GetSelectedItemCount()!=1:
             return
         index=self.rulesList.GetFirstSelected()
@@ -3170,14 +3180,14 @@ class BookmarksListDialog(
         else:
             return
 
-    def OnSortClick(self,evt):
+    def OnSortClick(self: Any, evt: Any) -> None:
         self.bookmarks.sort(key=QJBookmark.getDisplayName)
 
-    def onOk(self,evt):
+    def onOk(self: Any, evt: Any) -> None:
         evt.Skip()
 
 class EditSiteDialog(wx.Dialog):
-    def __init__(self, parent, site=None, config=None, knownSites=None, url=None, domain=None):
+    def __init__(self: Any, parent: Any, site: Any = None, config: Any = None, knownSites: Any = None, url: Any = None, domain: Any = None) -> None:
         title=_("Edit site configuration")
         super(EditSiteDialog,self).__init__(parent,title=title)
         mainSizer=wx.BoxSizer(wx.VERTICAL)
@@ -3280,7 +3290,7 @@ class EditSiteDialog(wx.Dialog):
             self,
             text,
             wx.Choice,
-            choices=[BookmarkCategoryShortNames.get(option, _("Disabled"))  for option in self.autoClickOptions],
+            choices=[BookmarkCategoryShortNames.get(cast(Any, option), _("Disabled"))  for option in self.autoClickOptions],
         )
         self.autoClickComboBox.control.Bind(wx.EVT_CHOICE,self.onAutoClickCombo)
         self.autoClickComboBox.control.SetSelection(self.autoClickOptions.index(
@@ -3341,7 +3351,7 @@ class EditSiteDialog(wx.Dialog):
 
         self.onAutoClickCombo(None)
 
-    def make(self):
+    def make(self: Any) -> Any:
         urlMatch = list(URLMatch)[self.typeComboBox.control.GetSelection()]
         domain = self.patternTextCtrl.Value
         errorMsg = None
@@ -3413,7 +3423,7 @@ class EditSiteDialog(wx.Dialog):
         })
         return site
 
-    def OnEditRulesClick(self,evt):
+    def OnEditRulesClick(self: Any, evt: Any) -> None:
         mylog(f"EditSiteDialog.editBookmarks nb={len(self.site.bookmarks)}")
         entryDialog=BookmarksListDialog(
             self,
@@ -3426,7 +3436,7 @@ class EditSiteDialog(wx.Dialog):
             mylog(f"EditSiteDialog.editBookmarks2 nb={len(self.site.bookmarks)}")
         entryDialog.Destroy()
 
-    def OnEditDescriptionClick(self,evt):
+    def OnEditDescriptionClick(self: Any, evt: Any) -> None:
         title = _("Edit site description")
         dlg = wx.TextEntryDialog(gui.mainFrame, title, title, style = wx.OK | wx.CANCEL | wx.TE_MULTILINE)
         dlg.SetValue(self.description)
@@ -3434,7 +3444,7 @@ class EditSiteDialog(wx.Dialog):
             self.description = dlg.GetValue()
         dlg.Destroy()
 
-    def OnExportButtonClick(self,evt):
+    def OnExportButtonClick(self: Any, evt: Any) -> None:
         site = self.make()
         if site is None:
             return
@@ -3493,10 +3503,10 @@ class EditSiteDialog(wx.Dialog):
         file_dialog.Destroy()
 
 
-    def getAutoClickCombo(self):
+    def getAutoClickCombo(self: Any) -> Any:
         return self.autoClickOptions[self.autoClickComboBox.control.GetSelection()]
 
-    def onAutoClickCombo(self, event):
+    def onAutoClickCombo(self: Any, event: Any) -> None:
         category = self.getAutoClickCombo()
         for control in [
             self.delayEdit,
@@ -3509,25 +3519,25 @@ class EditSiteDialog(wx.Dialog):
                 control.Enable()
         self.onRecurrent(event)
 
-    def onRecurrent(self, event):
+    def onRecurrent(self: Any, event: Any) -> None:
         enabled = self.recurrentCheckBox.Value
         if enabled:
             self.recurrentDelayEdit.Enable()
         else:
             self.recurrentDelayEdit.Disable()
 
-    def onOk(self,evt):
+    def onOk(self: Any, evt: Any) -> None:
         site = self.make()
         if site is not None:
             self.site = site
             evt.Skip()
 
 class OverwriteSiteDialog(wx.Dialog):
-    def __init__(self, parent, id=-1, title="", pos=wx.DefaultPosition,
-                 size=wx.DefaultSize, style=wx.DEFAULT_DIALOG_STYLE,
-                 name="CustomDialog", message="",
-                 callback=None,
-    ):
+    def __init__(self, parent: Any, id: int = -1, title: str = "", pos: Any = wx.DefaultPosition,
+                 size: Any = wx.DefaultSize, style: int = wx.DEFAULT_DIALOG_STYLE,
+                 name: str = "CustomDialog", message: str = "",
+                 callback: Any = None,
+    ) -> None:
         super().__init__(parent, id, title, pos, size, style, name)
         
         self.panel = wx.Panel(self)
@@ -3564,31 +3574,31 @@ class OverwriteSiteDialog(wx.Dialog):
         self.SetEscapeId(self.button4.GetId())
         self.callback = callback
         
-    def onOverwriteSite(self, event):
+    def onOverwriteSite(self: Any, event: Any) -> None:
         #wx.CallAfter(self.Destroy)
         #self.callback(option=1)
         self.EndModal(wx.ID_YES)
 
-    def onOverwriteBookmarks(self, event):
+    def onOverwriteBookmarks(self: Any, event: Any) -> None:
         #wx.CallAfter(self.Destroy)
         #self.callback(option=2)
         self.EndModal(wx.ID_YES + 1)
 
-    def onRename(self, event):
+    def onRename(self: Any, event: Any) -> None:
         #wx.CallAfter(self.Destroy)
         #self.callback(option=3)
         self.EndModal(wx.ID_YES + 2)
 
-    def onCancel(self, event):
+    def onCancel(self: Any, event: Any) -> None:
         self.EndModal(wx.ID_CANCEL)
         #self.Close()
         #wx.CallAfter(self.Destroy)
         
-    def ShowModal(self):
+    def ShowModal(self: Any) -> Any:
         result = super().ShowModal()
         return result
 
-def importImpl(self, sites, site):
+def importImpl(self: Any, sites: Any, site: Any) -> Any:
     if len(site.name) == 0 or len(site.version) == 0:
         if len(site.name) == 0:
             errorMsg = _("This website doesn't have a name. Cannot import it.")
@@ -3675,7 +3685,7 @@ def importImpl(self, sites, site):
                     dialog.Destroy()
 
 
-def downloadAllWebsitesFromStore():
+def downloadAllWebsitesFromStore() -> Any:
     import requests
     url = "https://raw.githubusercontent.com/mltony/nvda-browser-nav-bookmark-store/refs/heads/main/output/websites.json"
     response = requests.get(url, timeout=10)
@@ -3687,7 +3697,7 @@ class WebsiteStoreDialog(
     gui.dpiScalingHelper.DpiScalingHelperMixinWithoutInit,
     wx.Dialog,
 ):
-    def __init__(self, parent, j):
+    def __init__(self: Any, parent: Any, j: Any) -> None:
         title=_("Available BrowserNav websites")
         super().__init__(parent,title=title)
         self.j = j
@@ -3721,7 +3731,7 @@ class WebsiteStoreDialog(
         self.Bind(wx.EVT_BUTTON,self.onOk,id=wx.ID_OK)
         self.sitesList.SetFocus()
 
-    def getItemTextForList(self, item, column):
+    def getItemTextForList(self: Any, item: Any, column: Any) -> Any:
         site = self.sites[item]['website']
         if column == 0:
             return site['name']
@@ -3732,14 +3742,14 @@ class WebsiteStoreDialog(
         else:
             raise ValueError("Unknown column: %d" % column)
 
-    def onListItemFocused(self, evt):
+    def onListItemFocused(self: Any, evt: Any) -> None:
         if self.sitesList.GetSelectedItemCount()!=1:
             return
         index=self.sitesList.GetFirstSelected()
         site = self.sites[index]['website']
         self.textCtrl.SetValue(site['description'])
 
-    def onOk(self,evt):
+    def onOk(self: Any, evt: Any) -> None:
         if self.sitesList.GetSelectedItemCount()!=1:
             return
         index=self.sitesList.GetFirstSelected()
@@ -3750,10 +3760,10 @@ class WebsiteStoreDialog(
 class SettingsDialog(SettingsPanel):
     title = _("BrowserNav QuickSearch websites and bookmarks")
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self: Any, *args: Any, **kwargs: Any) -> None:
         super(SettingsDialog, self).__init__(*args, **kwargs)
 
-    def makeSettings(self, settingsSizer):
+    def makeSettings(self: Any, settingsSizer: Any) -> None:
         # global globalConfig
         self.config = copy.deepcopy(globalConfig)
 
@@ -3795,10 +3805,10 @@ class SettingsDialog(SettingsPanel):
         self.importFromStoreButton = bHelper.addButton(self, label=_("Import website from bookmar&k store"))
         self.importFromStoreButton.Bind(wx.EVT_BUTTON, self.OnImportFromStoreClick)
 
-    def postInit(self):
+    def postInit(self: Any) -> None:
         self.sitesList.SetFocus()
 
-    def getItemTextForList(self, item, column):
+    def getItemTextForList(self: Any, item: Any, column: Any) -> Any:
         site = self.config.sites[item]
         if column == 0:
             return site.getDisplayName()
@@ -3809,12 +3819,12 @@ class SettingsDialog(SettingsPanel):
         else:
             raise ValueError("Unknown column: %d" % column)
 
-    def onListItemFocused(self, evt):
+    def onListItemFocused(self: Any, evt: Any) -> None:
         if self.sitesList.GetSelectedItemCount()!=1:
             return
         self.sitesList.GetFirstSelected()
 
-    def OnAddClick(self,evt):
+    def OnAddClick(self: Any, evt: Any) -> None:
         entryDialog=EditSiteDialog(self, knownSites=self.config.sites, config=self.config)
         if entryDialog.ShowModal()==wx.ID_OK:
             sites = list(self.config.sites) + [entryDialog.site]
@@ -3829,7 +3839,7 @@ class SettingsDialog(SettingsPanel):
             self.sitesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnEditClick(self,evt):
+    def OnEditClick(self: Any, evt: Any) -> None:
         if self.sitesList.GetSelectedItemCount()!=1:
             return
         editIndex=self.sitesList.GetFirstSelected()
@@ -3849,7 +3859,7 @@ class SettingsDialog(SettingsPanel):
             self.sitesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnEditRulesClick(self,evt):
+    def OnEditRulesClick(self: Any, evt: Any) -> None:
         if self.sitesList.GetSelectedItemCount()!=1:
             return
         editIndex=self.sitesList.GetFirstSelected()
@@ -3868,7 +3878,7 @@ class SettingsDialog(SettingsPanel):
             self.sitesList.SetFocus()
         entryDialog.Destroy()
 
-    def OnRemoveClick(self,evt):
+    def OnRemoveClick(self: Any, evt: Any) -> None:
         sites = list(self.config.sites)
         index=self.sitesList.GetFirstSelected()
         while index>=0:
@@ -3878,7 +3888,7 @@ class SettingsDialog(SettingsPanel):
         self.config = self.config.updateSites(sites)
         self.sitesList.SetFocus()
 
-    def OnMoveClick(self,evt, increment):
+    def OnMoveClick(self: Any, evt: Any, increment: Any) -> None:
         if self.sitesList.GetSelectedItemCount()!=1:
             return
         index=self.sitesList.GetFirstSelected()
@@ -3897,12 +3907,12 @@ class SettingsDialog(SettingsPanel):
         else:
             return
 
-    def OnSortClick(self,evt):
+    def OnSortClick(self: Any, evt: Any) -> None:
         sites = list(self.config.sites)
         sites.sort(key=QJSite.getDisplayName)
         self.config = self.config.updateSites(sites)
 
-    def OnImportClick(self,evt):
+    def OnImportClick(self: Any, evt: Any) -> None:
         sites = list(self.config.sites)
         file_dialog = wx.FileDialog(
             self,
@@ -3935,7 +3945,7 @@ class SettingsDialog(SettingsPanel):
             self.config = self.config.updateSites(sites)
             self.sitesList.ItemCount = len(self.config.sites)
 
-    def OnImportFromStoreClick(self,evt):
+    def OnImportFromStoreClick(self: Any, evt: Any) -> None:
         try:
             self.j = downloadAllWebsitesFromStore()
         except Exception as e:
@@ -3959,7 +3969,7 @@ class SettingsDialog(SettingsPanel):
             dialog.Destroy()
 
 
-    def onSave(self):
+    def onSave(self: Any) -> None:
         global globalConfig
         globalConfig = self.config
         saveConfig()

@@ -3,38 +3,38 @@
 # MS ADPCM (via ms_adpcm), A-law, and mu-law. Channel counts are normalized to
 # mono (1) or stereo (2). Unsupported formats return None so FFmpeg can try.
 
+from __future__ import annotations
+
 import struct
 from array import array
+
 from logHandler import log
 
 
-def _normalize_channels(float_samples, channels):
+def _normalize_channels(
+    float_samples: array[float], channels: int
+) -> tuple[array[float], int]:
     """Return (samples, channels) with channels normalized to 1 or 2."""
     if channels <= 1:
         return float_samples, 1
     if channels == 2:
         return float_samples, 2
-    n = len(float_samples) // channels
-    mono = array('f', [0.0]) * n
-    for c in range(channels):
-        for i in range(n):
-            mono[i] += float_samples[i * channels + c]
-    inv = 1.0 / channels
-    return array('f', (s * inv for s in mono)), 1
+    from . import audio_filters
+    return audio_filters.fold_down_to_mono(float_samples, channels)
 
 
-def _decode_pcm_8(frames):
+def _decode_pcm_8(frames: bytes) -> array[float]:
     return array('f', ((s - 128) / 128.0 for s in frames))
 
 
-def _decode_pcm_16(frames):
+def _decode_pcm_16(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~1]
     arr = array('h')
     arr.frombytes(frames)
     return array('f', (s / 32768.0 for s in arr))
 
 
-def _decode_pcm_24(frames):
+def _decode_pcm_24(frames: bytes) -> array[float]:
     count = len(frames) // 3
     out = array('f', [0.0]) * count
     for i in range(count):
@@ -49,28 +49,28 @@ def _decode_pcm_24(frames):
     return out
 
 
-def _decode_pcm_32(frames):
+def _decode_pcm_32(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~3]
     arr = array('i')
     arr.frombytes(frames)
     return array('f', (s / 2147483648.0 for s in arr))
 
 
-def _decode_float32(frames):
+def _decode_float32(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~3]
     arr = array('f')
     arr.frombytes(frames)
     return arr
 
 
-def _decode_float64(frames):
+def _decode_float64(frames: bytes) -> array[float]:
     frames = frames[:len(frames) & ~7]
     arr = array('d')
     arr.frombytes(frames)
     return arr
 
 
-def _decode_alaw(frames):
+def _decode_alaw(frames: bytes) -> array[float]:
     out = array('f', [0.0]) * len(frames)
     for i, b in enumerate(frames):
         a = b ^ 0x55
@@ -86,7 +86,7 @@ def _decode_alaw(frames):
     return out
 
 
-def _decode_ulaw(frames):
+def _decode_ulaw(frames: bytes) -> array[float]:
     out = array('f', [0.0]) * len(frames)
     for i, b in enumerate(frames):
         c = (~b) & 0xFF
@@ -99,7 +99,9 @@ def _decode_ulaw(frames):
     return out
 
 
-def decode_wav_to_float(path):
+def decode_wav_to_float(
+    path: str,
+) -> tuple[array[float], int, int] | None:
     """Decode a WAV file to float32 PCM.
 
     Returns (float_array, sample_rate, channels) or None on failure.
@@ -110,6 +112,16 @@ def decode_wav_to_float(path):
     except Exception as e:
         log.error(f"Failed to read {path}: {e}")
         return None
+    return decode_wav_bytes_to_float(raw, path)
+
+
+def decode_wav_bytes_to_float(
+    raw: bytes, path: str | None = None
+) -> tuple[array[float], int, int] | None:
+    """Decode WAV bytes already in memory (used for the FFmpeg pipe).
+
+    Returns (float_array, sample_rate, channels) or None on failure.
+    """
     if len(raw) < 44 or raw[:4] != b'RIFF' or raw[8:12] != b'WAVE':
         return None
 
@@ -161,6 +173,9 @@ def decode_wav_to_float(path):
         else:
             return None
     elif fmt_tag == 2:  # MS ADPCM
+        if path is None:
+            # The in-memory entry point only ever sees FFmpeg's PCM output.
+            return None
         try:
             from . import ms_adpcm
             return ms_adpcm.decode_ms_adpcm_to_float(path)
