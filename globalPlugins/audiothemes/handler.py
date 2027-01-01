@@ -819,6 +819,59 @@ def validate_archive(
     return infolist
 
 
+#: Entries an archive carries without meaning: a zip made on a Mac ships
+#: __MACOSX and .DS_Store, Windows adds Thumbs.db and desktop.ini, a clone adds
+#: .git.  They are not theme files, they inflate every count the user is told,
+#: and one of them can fail a decode and make a whole pack look broken.
+ARCHIVE_JUNK_NAMES = frozenset(
+    {"__macosx", ".ds_store", "thumbs.db", "desktop.ini", ".git", ".gitignore"}
+)
+
+
+#: The extensions a theme sound file can have, with the leading dot.
+AUDIO_FILE_EXTENSIONS = frozenset("." + extension for extension in SUPPORTED_FILE_TYPES)
+
+
+def is_archive_junk(name: Any) -> bool:
+    """Whether an archive entry is an operating-system leftover."""
+    try:
+        parts = [part for part in str(name).replace("\\", "/").split("/") if part]
+    except Exception:
+        return False
+    return any(part.strip().lower() in ARCHIVE_JUNK_NAMES for part in parts)
+
+
+def drop_unreadable_audio(directory: str, decoder: Any = None) -> list:
+    """Delete the audio files in *directory* that cannot be decoded.
+
+    A single corrupt file used to leave the whole pack installed but silent,
+    with nothing said to the user.  Each file is tried on its own here, the
+    failures are removed, and their names are returned so the caller can say
+    how many were skipped.
+    """
+    from .utils import decodeSoundToFloat
+
+    decode = decoder or decodeSoundToFloat
+    dropped = []
+    for root, _dirs, files in os.walk(directory):
+        for name in files:
+            if os.path.splitext(name)[1].lower() not in AUDIO_FILE_EXTENSIONS:
+                continue
+            path = os.path.join(root, name)
+            try:
+                if decode(path) is None:
+                    raise ValueError("the decoder returned nothing")
+            except Exception:
+                log.warning("AudioThemes: dropping an unreadable sound file: %s", path)
+                try:
+                    os.remove(path)
+                except OSError:
+                    log.debug("AudioThemes: could not remove %s", path, exc_info=True)
+                    continue
+                dropped.append(name)
+    return dropped
+
+
 def safe_extract_archive(
     pack: Any,
     dest_dir: str,
@@ -839,6 +892,8 @@ def safe_extract_archive(
     written = 0
     for info in pack.infolist():
         name = info.filename
+        if is_archive_junk(name):
+            continue
         if not is_safe_archive_name(name):
             continue
         normalized = name.replace("\\", "/")
@@ -4398,6 +4453,9 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception cleaning a theme install")
 
+    #: Files dropped as unreadable by the last install, for the caller to report.
+    last_dropped_files: ClassVar[tuple] = ()
+
     @classmethod
     def install_audio_themePackage(cls, theme_pack: Any, display_name: str | None = None) -> bool:
         """Install a theme package.
@@ -4424,6 +4482,11 @@ class AudioThemesHandler:
             log.warning(f"AudioThemes: theme package rejected ({e})")
             cls._discard_extraction(identified_path)
             return False
+        # One corrupt file must not leave a silently incomplete theme: the
+        # files that cannot be decoded are dropped here and counted, so the
+        # caller can tell the user instead of saying nothing.
+        dropped = drop_unreadable_audio(identified_path)
+        cls.last_dropped_files = tuple(dropped)
         info_file = os.path.join(identified_path, INFO_FILE_NAME)
         theme_info = cls.load_info_file(info_file) if os.path.isfile(info_file) else {}
         if not isinstance(theme_info, dict):

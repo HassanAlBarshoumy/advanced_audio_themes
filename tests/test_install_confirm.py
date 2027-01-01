@@ -37,6 +37,9 @@ class InstallCase(unittest.TestCase):
         os.makedirs(self.themes)
         self.saved_themes_dir = self.handler_module.THEMES_DIR
         self.handler_module.THEMES_DIR = self.themes
+        # These fixtures are text standing in for a wav; the drop step has its
+        # own test, so it is neutralised here.
+        self.handler_module.drop_unreadable_audio = lambda *a, **k: []
         self.h.runtime.message_boxes = []
         self.h.runtime.message_box_result = self.wx.NO
 

@@ -74,6 +74,9 @@ class ScopeCase(unittest.TestCase):
         self.handler.THEMES_DIR = self.themes
         self.h.runtime.message_boxes = []
         self.h.runtime.message_box_result = self.wx.YES
+        # The fixtures here are text standing in for audio; the drop step has
+        # its own test, so it is neutralised for this one.
+        self.handler.drop_unreadable_audio = lambda *a, **k: []
 
     def tearDown(self):
         self.handler.THEMES_DIR = self.saved_themes

@@ -818,8 +818,42 @@ class UnspokenPlayer:
 			width=self._width / 100.0,
 		)
 
+	def _configured_output_device(self) -> Any:
+		"""The output device NVDA is set to right now, or None for the default."""
+		try:
+			return config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
+		except Exception:
+			log.debug("AudioThemes: could not read the output device", exc_info=True)
+			return None
+
+	def check_output_device(self) -> bool:
+		"""Rebuild the players when the user changed NVDA's output device.
+
+		The device used to be read once, when the player was created, so a user
+		who switched device mid-session kept hearing the old one until NVDA was
+		restarted.  Returns True when the players were rebuilt.
+		"""
+		current = self._configured_output_device()
+		if current == getattr(self, "_output_device", current):
+			return False
+		now = time.monotonic()
+		if now - getattr(self, "_last_device_check", 0.0) < 1.0:
+			return False
+		self._last_device_check = now
+		log.info(
+			"AudioThemes: the output device changed (%r -> %r); rebuilding the players"
+			% (getattr(self, "_output_device", None), current)
+		)
+		try:
+			self.create_wave_player()
+		except Exception:
+			log.warning("AudioThemes: could not rebuild the players after a device change", exc_info=True)
+			return False
+		return True
+
 	def create_wave_player(self) -> None:
 		outputDevice = config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
+		self._output_device = outputDevice
 		self.wave_player = nvwave.WavePlayer(
 			channels=2,
 			samplesPerSec=44100,
@@ -1278,6 +1312,11 @@ class UnspokenPlayer:
 		"""
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
+		# A device change mid-session: rebuild once, then carry on.
+		try:
+			self.check_output_device()
+		except Exception:
+			log.debug("AudioThemes: output device check failed", exc_info=True)
 		if not cfg.get("enable_audio_themes", True):
 			self._last_gate = "themes-disabled"
 			return
