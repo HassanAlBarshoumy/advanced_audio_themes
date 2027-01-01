@@ -1580,6 +1580,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 player.check_playback_health()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in check_playback_health dispatch")
+        try:
+            # Another add-on can wrap one of our speech hooks at any point in the
+            # session.  Checked here, while the add-on is still running, instead
+            # of only at unload, when telling the user is too late to help.
+            frenzy.notice_if_wrapped_on_top()
+        except Exception:
+            log.warning("AudioThemes: could not check the speech hooks", exc_info=True)
         self._schedule_health_check()
 
     # The navigation timer is the browse-mode fallback.  It is kept at 250 ms

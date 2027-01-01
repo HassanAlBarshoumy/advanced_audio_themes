@@ -488,6 +488,10 @@ msgstr ""
 msgid "Add-on sounds"
 msgstr ""
 
+#: globalPlugins/audiothemes/handler.py
+msgid "Add-ons sharing the speech functions"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Added '{item} to matched attributes edit box.'"
 msgstr ""
@@ -548,6 +552,13 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"An add-on wrapped a speech function of Advanced Audio Themes after it "
+"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
+"each function."
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Animals & Nature"
 msgstr ""
@@ -566,6 +577,12 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Announcement format"
+msgstr ""
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together. The NVDA log names each function."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -4931,6 +4948,12 @@ msgid ""
 "There is already a website with this name. Please enter a different name."
 msgstr ""
 
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"These add-ons share the same speech functions and are kept: {addons}.\n"
+"Both can still work; the NVDA log says if they do not."
+msgstr ""
+
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
 "These are the eight controls of the Basic tab in NVDA's settings, and you "
@@ -5635,6 +5658,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
 msgid "and {count} more"
+msgstr ""
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid "another add-on"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py

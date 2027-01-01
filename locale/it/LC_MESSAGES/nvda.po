@@ -1,9 +1,6 @@
 #
 msgid ""
 msgstr ""
-
-msgid ""
-msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -14,6 +11,9 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+msgid ""
+msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -6729,3 +6729,38 @@ msgid ""
 msgstr ""
 "Questa regola filtra in base all'indirizzo della pagina e non è stato possibile leggerlo.\n"
 "Svuotare il filtro URL per applicare la regola su tutti i siti web, oppure riavviare NVDA e riprovare.\n"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Add-ons sharing the speech functions"
+msgstr "Componenti aggiuntivi con le stesse funzioni vocali"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"An add-on wrapped a speech function of Advanced Audio Themes after it "
+"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
+"each function."
+msgstr ""
+"Un componente aggiuntivo ha avvolto una funzione vocale di Advanced Audio "
+"Themes dopo il suo avvio: {addon}. Resta sopra fino al riavvio di NVDA. Il "
+"registro di NVDA indica ogni funzione."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together. The NVDA log names each function."
+msgstr ""
+"Un altro componente aggiuntivo usa le stesse funzioni vocali di Advanced "
+"Audio Themes: {addon}. I due potrebbero non funzionare insieme. Il registro "
+"di NVDA indica ogni funzione."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"These add-ons share the same speech functions and are kept: {addons}.\n"
+"Both can still work; the NVDA log says if they do not."
+msgstr ""
+"Questi componenti aggiuntivi condividono le stesse funzioni vocali e vengono mantenuti: {addons}.\n"
+"Possono funzionare entrambi; il registro di NVDA dice se non lo fanno."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid "another add-on"
+msgstr "un altro componente aggiuntivo"

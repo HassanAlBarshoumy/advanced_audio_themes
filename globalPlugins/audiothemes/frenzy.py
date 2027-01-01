@@ -161,6 +161,110 @@ def _get_blacklisted_roles() -> Any:
     return _cached_blacklisted_roles
 
 
+#: Speech functions this module installed a wrapper on: name -> (owner, attribute,
+#: the wrapper installed, what it replaced).  Kept so a wrapper another add-on
+#: puts on top later in the session can be recognised while it matters, not only
+#: when the add-on is being unloaded.
+_installed: dict = {}
+
+#: One announcement per session per kind of finding.  A user needs to hear this
+#: once, not on every utterance.
+_announced: set = set()
+
+#: How this module's speech hooks could stop composing with another add-on's, and
+#: the way out.  NVDA's own ``speech.extensions`` (pre_speech,
+#: filter_speechSequence, post_speech) is the only route that composes cleanly,
+#: because it never replaces a function: it adds a filter NVDA calls itself.
+#: autoTTS uses it and coexists with everything.
+#:
+#: The functions below cannot all move there today.  getTextInfoSpeech,
+#: getPropertiesSpeech and getControlFieldSpeech are re-implemented here, not
+#: wrapped, because the rules rewrite the order of the role and state blocks and
+#: put earcons inside the sequence - a filter that sees the finished sequence can
+#: neither reorder it nor know which block came from which element.  The public
+#: extension points also do not expose the property speech at all.
+#:
+#: The direction, when this is next opened: move what fits onto
+#: filter_speechSequence (the word and symbol rewrites, the emoji substitution),
+#: keep the reordering on the fork, and shrink the fork to the property speech it
+#: is actually needed for.  Until then a foreign wrapper is announced, never
+#: silently overridden and never a reason to switch the feature off.
+
+
+def _foreign_add_on(function: Any) -> str:
+    """The add-on a wrapper belongs to, or "" when it is not another add-on.
+
+    Only a module under ``globalPlugins`` or ``synthDrivers`` counts: a C
+    function, a builtin or an NVDA module is left alone, so this can never name
+    an add-on that is not there.
+    """
+    module = getattr(function, "__module__", "") or ""
+    for prefix in ("globalPlugins.", "synthDrivers."):
+        if module.startswith(prefix):
+            return module[len(prefix):].split(".")[0]
+    return ""
+
+
+def _announce_once(key: str, message: str) -> None:
+    """Say something once per session, and always leave it in the log."""
+    log.warning(f"AudioThemes: {message}")
+    if key in _announced:
+        return
+    _announced.add(key)
+    try:
+        import ui
+
+        ui.message(message)
+    except Exception:
+        log.warning("AudioThemes: could not speak the speech-patch notice", exc_info=True)
+
+
+def note_foreign_origin(functionName: str, original: Any) -> None:
+    """Record that ``functionName`` was already wrapped when this add-on loaded."""
+    addon = _foreign_add_on(original)
+    if not addon:
+        return
+    log.warning(
+        f"AudioThemes: {functionName} was already wrapped by {addon} when this add-on "
+        "loaded; both are now in the same chain"
+    )
+    _announce_once(
+        "foreign-at-install",
+        _(
+            "Another add-on works on the same speech functions as Advanced Audio Themes: {addon}. "
+            "The two may not work together. The NVDA log names each function."
+        ).format(addon=addon),
+    )
+
+
+def notice_if_wrapped_on_top() -> None:
+    """Announce a wrapper another add-on put over one of ours after we loaded.
+
+    Called from the plugin's health check, so the user hears about it while the
+    add-on is still running rather than at unload, when it is too late to matter.
+    """
+    for functionName, (owner, name, patched, original) in list(_installed.items()):
+        try:
+            current = getattr(owner, name, None)
+        except Exception:
+            continue
+        if _same_function(current, patched) or _same_function(current, original):
+            continue
+        addon = _foreign_add_on(current) or _("another add-on")
+        log.warning(
+            f"AudioThemes: {functionName} was wrapped by {addon} after this add-on loaded; "
+            "its wrapper sits on top of ours"
+        )
+        _announce_once(
+            "foreign-on-top",
+            _(
+                "An add-on wrapped a speech function of Advanced Audio Themes after it started: {addon}. "
+                "It stays on top until NVDA restarts. The NVDA log names each function."
+            ).format(addon=addon),
+        )
+        return
+
+
 original_getObjectPropertiesSpeech: Any = None
 
 def new_getObjectPropertiesSpeech(
@@ -346,6 +450,28 @@ def monkeyPatch() -> None:
         speech.speech._getTextInfoSpeech_considerSpelling = new_getTextInfoSpeech_considerSpelling
 
     # Track speech time for audio ducking
+    for _functionName, _original in (
+        ("getObjectPropertiesSpeech", original_getObjectPropertiesSpeech),
+        ("getTextInfoSpeech", original_getTextInfoSpeech),
+        ("getPropertiesSpeech", original_getPropertiesSpeech),
+        ("getControlFieldSpeech", original_getControlFieldSpeech),
+        ("processAndLabelStates", original_processAndLabelStates),
+    ):
+        note_foreign_origin(_functionName, _original)
+    _installed.update(
+        {
+            "getTextInfoSpeech": (
+                speech.speech, "getTextInfoSpeech", new_getTextInfoSpeech, original_getTextInfoSpeech
+            ),
+            "getPropertiesSpeech": (
+                speech.speech, "getPropertiesSpeech", new_getPropertiesSpeech, original_getPropertiesSpeech
+            ),
+            "getControlFieldSpeech": (
+                speech.speech, "getControlFieldSpeech", new_getControlFieldSpeech, original_getControlFieldSpeech
+            ),
+        }
+    )
+
     global _speech_time_handler, _original_speak
     if _speech_time_handler is None:
         # Registered once.  A reload re-executes this module, and a second
@@ -392,6 +518,7 @@ def _same_function(left: Any, right: Any) -> bool:
 
 
 def monkeyUnpatch() -> None:
+    _installed.clear()
     _restore_if_ours(speech.speech, "getObjectPropertiesSpeech", original_getObjectPropertiesSpeech, new_getObjectPropertiesSpeech)
 
     if original_getTextInfoSpeech is not None:

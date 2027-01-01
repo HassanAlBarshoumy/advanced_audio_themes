@@ -1068,6 +1068,9 @@ def injectMonkeyPatches() -> Any:
     replaced = _patch_target(speech.speech, "speak", preSpeak)
     if originalSpeechSpeechSpeak is None:
         originalSpeechSpeechSpeak = replaced
+        # Somebody else's wrapper already on ``speak`` is chained, not dropped:
+        # the user is told once, by name, and the log has the function.
+        frenzy.note_foreign_origin("speak", replaced)
     installed_speak = speech.speech.speak
     speech.speak = installed_speak
     # Recorded so the restore can tell this patch from one another add-on puts

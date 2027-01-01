@@ -1,9 +1,6 @@
 #
 msgid ""
 msgstr ""
-
-msgid ""
-msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -15,6 +12,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
+
+msgid ""
+msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -6908,3 +6908,38 @@ msgid ""
 msgstr ""
 "Esta regla filtra por la dirección de la página y no se pudo leer.\n"
 "Borre el filtro de URL para aplicar la regla en todos los sitios web, o reinicie NVDA e inténtelo de nuevo.\n"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Add-ons sharing the speech functions"
+msgstr "Complementos que comparten las funciones de voz"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"An add-on wrapped a speech function of Advanced Audio Themes after it "
+"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
+"each function."
+msgstr ""
+"Un complemento envolvió una función de voz de Advanced Audio Themes después "
+"de que este se iniciara: {addon}. Permanece encima hasta que se reinicie "
+"NVDA. El registro de NVDA indica cada función."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together. The NVDA log names each function."
+msgstr ""
+"Otro complemento trabaja con las mismas funciones de voz que Advanced Audio "
+"Themes: {addon}. Puede que los dos no funcionen juntos. El registro de NVDA "
+"indica cada función."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"These add-ons share the same speech functions and are kept: {addons}.\n"
+"Both can still work; the NVDA log says if they do not."
+msgstr ""
+"Estos complementos comparten las mismas funciones de voz y se conservan: {addons}.\n"
+"Ambos pueden funcionar; el registro de NVDA indica si no lo hacen."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid "another add-on"
+msgstr "otro complemento"

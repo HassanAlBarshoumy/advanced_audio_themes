@@ -2005,6 +2005,7 @@ def migrate_theme_to_named_files(theme_directory: str) -> None:
 # it is a value held in memory, so the add-on never writes a file to say what it
 # found in RAM.
 _pending_conflicts: list[Any] = []
+_pending_shared: list[Any] = []
 
 
 def _isPendingRemove(addon: Any) -> bool:
@@ -2034,20 +2035,33 @@ def showPendingConflicts() -> None:
         "phoneticPunctuation": "Earcons and Speech Rules",
         "audiothemes": "Audio Themes (legacy)",
         "audio_themes_NG": "Audio Themes NG (legacy)",
+        "NVDAExtensionGlobalPlugin": "NVDAExtensionGlobalPlugin",
+        "translate": "Translate",
     }
+    # Shares the speech functions but works alongside this add-on in practice:
+    # named to the user, never offered for removal.
+    shared_ids = {"WorldVoice": "WorldVoice"}
     try:
+        addons = addonHandler.getAvailableAddons()
         found = [
-            addon.name for addon in addonHandler.getAvailableAddons()
+            addon.name for addon in addons
             if addon.name in conflicting_ids and not _isPendingRemove(addon)
         ]
         _pending_conflicts[:] = found
+        _pending_shared[:] = [
+            addon.name for addon in addons
+            if addon.name in shared_ids and not _isPendingRemove(addon)
+        ]
     except Exception:
         log.exception("Failed to check for conflicting add-ons")
     found_ids = list(_pending_conflicts)
     _pending_conflicts.clear()
-    if not found_ids:
+    shared_ids_found = list(_pending_shared)
+    _pending_shared.clear()
+    if not found_ids and not shared_ids_found:
         return
     display_names = [conflicting_ids.get(n, n) for n in found_ids]
+    shared_names = [shared_ids.get(n, n) for n in shared_ids_found]
     import gui
     import wx
     try:
@@ -2072,6 +2086,13 @@ def showPendingConflicts() -> None:
             idx = conflict_list.GetItemCount()
             conflict_list.InsertItem(idx, display)
         sizer.Add(conflict_list, proportion=1, flag=wx.ALL | wx.EXPAND, border=10)
+        if shared_names:
+            shared_label = wx.StaticText(dlg, label=_(
+                "These add-ons share the same speech functions and are kept: {addons}.\n"
+                "Both can still work; the NVDA log says if they do not."
+            ).format(addons=", ".join(shared_names)))
+            shared_label.Name = _("Add-ons sharing the speech functions")
+            sizer.Add(shared_label, flag=wx.ALL | wx.EXPAND, border=10)
         dont_show = wx.CheckBox(dlg, label=_("Don't show this dialog again"))
         dont_show.Name = _("Don't show this dialog again")
         sizer.Add(dont_show, flag=wx.ALL | wx.EXPAND, border=10)

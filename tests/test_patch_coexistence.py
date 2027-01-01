@@ -520,5 +520,60 @@ class URLResolutionCase(CoexistenceCase):
             )
 
 
+class SpeechPatchNoticeCase(CoexistenceCase):
+    """A foreign wrapper is chained and announced, never silently dropped."""
+
+    def setUp(self):
+        super().setUp()
+        self.spoken = []
+        self.ui = sys.modules["ui"]
+        self.ui.message = lambda text, *a, **k: self.spoken.append(text)
+
+    def foreignGetTextInfoSpeech(self):
+        def wrapper(info, *args, **kwargs):
+            yield "other-add-on"
+
+        wrapper.__module__ = "globalPlugins.OtherAddon.speechEx"
+        return wrapper
+
+    def warnings(self):
+        return [t for level, t in sys.modules["logHandler"].log.messages if level in ("warning", "error")]
+
+    def test_a_foreign_wrapper_at_load_is_announced_once(self):
+        self.speech.speech.getTextInfoSpeech = self.foreignGetTextInfoSpeech()
+        self.frenzy.monkeyPatch()
+        self.frenzy.monkeyPatch()
+        named = [text for text in self.warnings() if "OtherAddon" in text]
+        self.assertTrue(named, "the add-on that had already wrapped getTextInfoSpeech was not named")
+        self.assertEqual(
+            1, len(self.spoken), "the user was told more than once: %r" % (self.spoken,)
+        )
+        self.assertIn("OtherAddon", self.spoken[0])
+
+    def test_the_foreign_wrapper_is_still_chained_not_dropped(self):
+        foreign = self.foreignGetTextInfoSpeech()
+        self.speech.speech.getTextInfoSpeech = foreign
+        self.frenzy.monkeyPatch()
+        self.assertIs(self.speech.speech.getTextInfoSpeech, self.frenzy.new_getTextInfoSpeech)
+        self.assertIs(self.frenzy.original_getTextInfoSpeech, foreign)
+
+    def test_a_wrapper_put_on_top_later_is_announced(self):
+        self.frenzy.monkeyPatch()
+        self.speech.speech.getTextInfoSpeech = self.foreignGetTextInfoSpeech()
+        self.frenzy.notice_if_wrapped_on_top()
+        self.assertTrue(
+            [text for text in self.warnings() if "OtherAddon" in text],
+            "a wrapper put over ours later in the session was not reported",
+        )
+        self.assertEqual(1, len(self.spoken))
+        self.frenzy.notice_if_wrapped_on_top()
+        self.assertEqual(1, len(self.spoken), "the same finding was spoken twice")
+
+    def test_nothing_is_said_when_the_function_is_nvdas_own(self):
+        self.frenzy.monkeyPatch()
+        self.assertEqual([], self.spoken)
+        self.assertFalse([t for t in self.warnings() if "wrapped by" in t])
+
+
 if __name__ == "__main__":
     unittest.main()
