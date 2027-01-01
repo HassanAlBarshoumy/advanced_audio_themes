@@ -3441,6 +3441,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
         show = event.IsChecked()
         self.themePanel.Show(show)
         self.innerPanel.GetSizer().Layout()
+        # Every other control stays operable while the master switch is off
+        # (only the theme panel is hidden), so a user could spend a while on
+        # switches that do nothing and never be told why.
+        if not show and not getattr(self, "_suppress_state_speech", False):
+            ui.message(_(
+                "Audio themes are off. The other settings have no effect until you "
+                "turn them on."
+            ))
 
     def _on_ducking_changed(self, event: Any) -> None:
         self._set_ducking_controls_visibility(event.IsChecked())
@@ -3537,7 +3545,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
         for theme in self.audio_themes:
             if theme.folder == conf_str(config.conf["audiothemes"], "active_theme", "Default"):
                 self.installedThemesChoice.SetStringSelection(theme.name)
-        self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
+        self._suppress_state_speech = True
+        try:
+            self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
+        finally:
+            self._suppress_state_speech = False
         self._suppressPreview = True
         self.onThemeSelectionChanged(None)
         self._suppressPreview = False
@@ -4023,6 +4035,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
             return
         self._settings_signature = current
         audiotheme_changed.notify()
+        # Only when this panel really changed something: postSave runs for
+        # every panel of NVDA's settings dialog, so a sentence about audio
+        # themes after a keyboard-layout change would be a lie.
+        ui.message(_("Advanced Audio Themes settings saved."))
 
     @staticmethod
     def _settings_signature_now() -> Any:

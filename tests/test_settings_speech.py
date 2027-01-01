@@ -299,3 +299,35 @@ class TestThemesAddedAndRemoved(PanelCase):
         finally:
             wx.Dialog = real
         self.assertIn("Audio theme New was added", self.said())
+
+
+class TestTheSaveAndTheMasterSwitch(PanelCase):
+    def test_a_save_that_changed_something_says_it_was_saved(self):
+        panel = self.panel()
+        self.clear()
+        self.conf["volume"] = 55
+        panel.onSave()
+        panel.postSave()
+        self.assertIn("settings saved", self.said())
+
+    def test_a_save_that_changed_nothing_says_nothing(self):
+        panel = self.panel()
+        # the first save writes the defaults the panel shows into the section
+        panel.onSave()
+        panel.postSave()
+        self.clear()
+        panel.onSave()
+        panel.postSave()
+        self.assertNotIn("settings saved", self.said())
+
+    def test_turning_the_master_switch_off_says_the_rest_does_nothing(self):
+        panel = self.panel()
+        self.clear()
+        panel._on_enable_themes_changed(self.module.DummyEvent(False))
+        self.assertIn("have no effect until you turn them on", self.said())
+
+    def test_opening_the_panel_with_the_sounds_off_says_nothing(self):
+        self.conf["enable_audio_themes"] = False
+        self.clear()
+        self.panel()
+        self.assertNotIn("have no effect", self.said())
