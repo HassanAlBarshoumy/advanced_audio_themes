@@ -169,7 +169,7 @@ msgid "&Wave file"
 msgstr "&Wave-Datei"
 
 msgid "&Wave:"
-msgstr "&Wave:"
+msgstr "&Welle:"
 
 msgid "&Website"
 msgstr "&Website"
@@ -257,7 +257,7 @@ msgid "Audio Output Mode:"
 msgstr "Audioausgabemodus:"
 
 msgid "Audio Sonar"
-msgstr "Audio Sonar"
+msgstr "Audio-Sonar"
 
 msgid ""
 "Audio Sonar: Sweeps the active window to create an audio map of its "
@@ -326,11 +326,15 @@ msgstr ""
 
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr ""
+"Audioprofilsammlung {name}: {count} Rollen haben keinen Klang ({roles})."
 
 msgid ""
 "Audio theme {name}: {count} sound files use a format this build cannot play "
 "({files}). Enable FFmpeg in the Audio Themes settings or convert them."
 msgstr ""
+"Audioprofilsammlung {name}: {count} Klangdateien verwenden ein Format, das "
+"diese Version nicht abspielen kann ({files}). Aktivieren Sie FFmpeg in den "
+"Einstellungen von Audio Themes oder konvertieren Sie sie."
 
 msgid "Audio theme: {theme}"
 msgstr "Audio-Theme: {theme}"
@@ -732,7 +736,7 @@ msgid "Do not speak anything"
 msgstr "Nichts sprechen"
 
 msgid "Domain"
-msgstr "Domain"
+msgstr "Domäne"
 
 msgid "Done."
 msgstr "Fertig."
@@ -747,13 +751,13 @@ msgid "Downloading... Please wait"
 msgstr "Wird heruntergeladen... Bitte warten"
 
 msgid "Dry Level"
-msgstr "Dry Level"
+msgstr "Trockenpegel"
 
 msgid "Dry Level:"
-msgstr "Dry Level:"
+msgstr "Trockenpegel:"
 
 msgid "Ducked Volume (%):"
-msgstr "Ducked Volume (%):"
+msgstr "Abgesenkte Lautstärke (%):"
 
 msgid "Duration in milliseconds:"
 msgstr "Dauer in Millisekunden:"
@@ -2037,10 +2041,10 @@ msgstr ""
 "wurde der Download abgelehnt."
 
 msgid "The selected typing sound pack"
-msgstr ""
+msgstr "Das ausgewählte Tippklang-Paket"
 
 msgid "The theme's own typing sounds"
-msgstr ""
+msgstr "Die eigenen Tippklänge des Profils"
 
 msgid "Theme Author"
 msgstr "Theme-Autor"
@@ -2061,7 +2065,7 @@ msgid "Theme Studio - "
 msgstr "Theme Studio - "
 
 msgid "Theme sounds first, then the pack"
-msgstr ""
+msgstr "Zuerst die Profilklänge, dann das Paket"
 
 msgid "Themes Store"
 msgstr "Themes Store"
@@ -2103,9 +2107,10 @@ msgstr "Diese Site ist ein Duplikat einer anderen vorhandenen Site %s"
 
 msgid "This theme has no typing sounds. Using {fallback} instead."
 msgstr ""
+"Dieses Profil hat keine Tippklänge. Stattdessen wird {fallback} verwendet."
 
 msgid "This typing sound pack is not installed."
-msgstr ""
+msgstr "Dieses Tippklang-Paket ist nicht installiert."
 
 msgid "This value is already used in another rule."
 msgstr "Dieser Wert wird bereits in einer anderen Regel verwendet."
@@ -2187,21 +2192,25 @@ msgid ""
 "Typing sound pack {pack} is not installed. Using the theme's typing sounds "
 "instead."
 msgstr ""
+"Das Tippklang-Paket {pack} ist nicht installiert. Stattdessen werden die "
+"Tippklänge des Profils verwendet."
 
 msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
 msgstr ""
+"Das Tippklang-Paket {pack} ist nicht installiert. Stattdessen wird "
+"{fallback} verwendet."
 
 msgid "Typing sound pack:"
 msgstr "Tipp-Sound-Paket:"
 
 msgid "Typing sound source"
-msgstr ""
+msgstr "Quelle der Tippklänge"
 
 msgid "Typing sound source:"
-msgstr ""
+msgstr "Quelle der Tippklänge:"
 
 msgid "Typing sound source: {source}"
-msgstr ""
+msgstr "Quelle der Tippklänge: {source}"
 
 msgid "Typing sounds disabled"
 msgstr "Tipp-Sounds deaktiviert"
@@ -2316,10 +2325,10 @@ msgstr ""
 "Sie können auch jedes Ihrer installierten Audio-Themes mit Ihren eigenen Klängen anpassen."
 
 msgid "Wet Level"
-msgstr "Wet Level"
+msgstr "Nasspegel"
 
 msgid "Wet Level:"
-msgstr "Wet Level:"
+msgstr "Nasspegel:"
 
 msgid "Width"
 msgstr "Breite"
@@ -2372,7 +2381,7 @@ msgstr ""
 "Sind Sie sicher, dass Sie diesen Dialog beenden möchten?"
 
 msgid "and {count} more"
-msgstr ""
+msgstr "und {count} weitere"
 
 msgid "at level {level}"
 msgstr "auf Ebene {level}"
@@ -2436,8 +2445,8 @@ msgid ""
 "The following add-ons are now included in Advanced Audio Themes.\n"
 "Select the ones you want to remove to prevent conflicts:"
 msgstr ""
-"The following add-ons are now included in Advanced Audio Themes.\n"
-"Select the ones you want to remove to prevent conflicts:"
+"Die folgenden Erweiterungen sind jetzt in Advanced Audio Themes enthalten.\n"
+"Wählen Sie die aus, die Sie entfernen möchten, um Konflikte zu vermeiden:"
 
 msgid "Remove checked"
 msgstr "Ausgewählte entfernen"
@@ -2620,7 +2629,7 @@ msgid "Articles"
 msgstr "Artikel"
 
 msgid "Attack (ms):"
-msgstr "Attack (ms):"
+msgstr "Anstiegszeit (ms):"
 
 msgid "Audio Ducking Categories"
 msgstr "Audio-Ducking-Kategorien"
@@ -2832,7 +2841,7 @@ msgid "Lines"
 msgstr "Zeilen"
 
 msgid "Links"
-msgstr "Links"
+msgstr "Verweise"
 
 msgid "List items"
 msgstr "Listeneinträge"
@@ -2862,7 +2871,7 @@ msgid "No more text units chime volume"
 msgstr "Lautstärke des Signals für \"Keine weiteren Texteinheiten\""
 
 msgid "Noise Gate"
-msgstr "Noise Gate"
+msgstr "Rauschunterdrückung"
 
 msgid "Noise gate attack"
 msgstr "Noise-Gate-Attack"
@@ -2948,7 +2957,7 @@ msgid "Reconstruct sentences across paragraphs"
 msgstr "Sätze über Absätze hinweg rekonstruieren"
 
 msgid "Release (ms):"
-msgstr "Release (ms):"
+msgstr "Ausklangzeit (ms):"
 
 msgid "Remove selected"
 msgstr "Ausgewählte entfernen"
@@ -4288,26 +4297,37 @@ msgid ""
 "Configure per-category prefix text, sound position, and volume.\n"
 "Leave a field empty to use the global setting."
 msgstr ""
+"Legen Sie Präfixtext, Klangposition und Lautstärke je Kategorie fest.\n"
+"Lassen Sie ein Feld leer, um die globale Einstellung zu verwenden."
 
 msgid ""
 "Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
 msgstr ""
+"Konvertierung abgeschlossen: {converted} konvertiert, {skipped} "
+"übersprungen, {failed} fehlgeschlagen."
 
 msgid ""
 "Conversion done: {converted} converted, {skipped} skipped, {failed} failed. "
 "Details in the NVDA log."
 msgstr ""
+"Konvertierung abgeschlossen: {converted} konvertiert, {skipped} "
+"übersprungen, {failed} fehlgeschlagen. Einzelheiten im NVDA-Protokoll."
 
 msgid ""
 "Conversion finished: {converted} converted, {skipped} skipped, {failed} "
 "failed."
 msgstr ""
+"Konvertierung beendet: {converted} konvertiert, {skipped} übersprungen, "
+"{failed} fehlgeschlagen."
 
 msgid ""
 "Emoji sounds can be assigned in your theme by creating sound files\n"
 "named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
 "Per-category files take priority over the general emoji.wav."
 msgstr ""
+"Emoji-Klänge lassen sich in Ihrem Profil zuweisen, indem Sie Klangdateien\n"
+"mit den Namen emoji.wav, emoji_smileys.wav, emoji_people.wav usw. anlegen.\n"
+"Dateien je Kategorie haben Vorrang vor der allgemeinen emoji.wav."
 
 msgid ""
 "Place .wav files in your theme folder with these names:\n"
@@ -4317,6 +4337,12 @@ msgid ""
 "sys_network_connect.wav, sys_network_disconnect.wav,\n"
 "sys_wake.wav, sys_sleep.wav"
 msgstr ""
+"Legen Sie .wav-Dateien mit diesen Namen im Profilordner ab:\n"
+"sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
+"sys_battery_critical.wav, sys_battery_full.wav, sys_usb_plug.wav,\n"
+"sys_usb_unplug.wav, sys_volume_plug.wav, sys_volume_unplug.wav,\n"
+"sys_network_connect.wav, sys_network_disconnect.wav,\n"
+"sys_wake.wav, sys_sleep.wav"
 
 msgid ""
 "Revolutionize your screen reading experience with Advanced Audio Themes, the ultimate auditory powerhouse for NVDA.\n"
@@ -4333,23 +4359,39 @@ msgid ""
 "\n"
 "Step beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!\n"
 msgstr ""
+"Revolutionieren Sie Ihre Bildschirmlese-Erfahrung mit Advanced Audio Themes, der ultimativen Klangzentrale für NVDA.\n"
+"\n"
+"Tauchen Sie in eine dynamische 3D-Klanglandschaft ein, in der jedes Ereignis der Oberfläche – von der Menünavigation über Fortschrittsbalken bis zum Tippen – mit reichem, anpassbarem Raumklang lebendig wird. Mit dem integrierten Audio Themes Studio erstellen, bearbeiten und erkunden Sie mühelos eine cloudbasierte Bibliothek von Profilen aus der Community.\n"
+"\n"
+"Stärken Sie Ihren Arbeitsablauf mit wegweisenden Funktionen:\n"
+"- Professionelle Audio-DSP: Verbessern Sie Ihren Klang mit Bassverstärkung, Rauschunterdrückung und intelligenter Absenkung in Echtzeit.\n"
+"- Systemstatus-Klänge: Bleiben Sie mit sofortigen, nativen Klangmeldungen zu Akku, USB, Stromversorgung und Netzwerk mit Ihrem PC verbunden.\n"
+"- Intelligente App-Profile: Genießen Sie ein passendes Erlebnis, da sich Profile und Tippklänge automatisch an die aktive Anwendung anpassen.\n"
+"- 3D-Sonar und Markierungen: Machen Sie Ihren Bildschirm räumlich hörbar, indem Sie Klangmarkierungen setzen und Fenster mit Radarpräzision abtasten.\n"
+"- Blitzschnelle Navigation: Lösen Sie sich mit der modifikatorfreien Navigationsebene von komplexen Tastenkombinationen, zusammen mit den tief integrierten Engines BrowserNav und SentenceNav.\n"
+"- Phonetische Interpunktion: Übernehmen Sie die volle Kontrolle über die Sprachausgabe mit präzisen Regeln für Wörter, Zustände und Rollen.\n"
+"\n"
+"Gehen Sie über das traditionelle Bildschirmlesen hinaus und eröffnen Sie Ihren täglichen Aufgaben eine beeindruckende Klangdimension!\n"
 
 msgid "The downloaded file failed its integrity check."
 msgstr ""
+"Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden."
 
 msgid ""
 "The installed version could not be determined.\n"
 "The latest published version is {tag}."
 msgstr ""
+"Die installierte Version konnte nicht ermittelt werden.\n"
+"Die neueste veröffentlichte Version ist {tag}."
 
 msgid "The published checksum could not be read."
-msgstr ""
+msgstr "Die veröffentlichte Prüfsumme konnte nicht gelesen werden."
 
 msgid "The store address must start with https://"
-msgstr ""
+msgstr "Die Store-Adresse muss mit https:// beginnen"
 
 msgid "This theme has an invalid download link."
-msgstr ""
+msgstr "Dieses Profil hat einen ungültigen Download-Link."
 
 msgid ""
 "WAV, OGG, MP3, and FLAC are supported natively.\n"
@@ -4359,161 +4401,184 @@ msgid ""
 "FFmpeg is still required to decode the source during conversion.\n"
 "Download size: ~110 MB; only ffmpeg.exe is kept."
 msgstr ""
+"WAV, OGG, MP3 und FLAC werden nativ unterstützt.\n"
+"M4A, AAC, OPUS, WMA, MP2 und AC3 benötigen FFmpeg zum Abspielen.\n"
+"Die Konvertierung schreibt solche Dateien dauerhaft als WAV oder FLAC in\n"
+"ihren Profilordner um, sodass FFmpeg dafür nicht mehr nötig ist.\n"
+"Zum Dekodieren der Quelle während der Konvertierung wird FFmpeg weiterhin benötigt.\n"
+"Downloadgröße: ~110 MB; nur ffmpeg.exe wird behalten."
 
 msgid ""
 "Check your internet connection and try again, or download the theme from the"
 " store and try its sounds after installing it."
 msgstr ""
+"Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut, oder laden "
+"Sie das Profil aus dem Store herunter und probieren Sie seine Klänge nach "
+"der Installation aus."
 
 msgid ""
 "Check your internet connection and try again. If the problem continues, "
 "download the file from the store page in your browser and install it from "
 "the Add Audio Theme button."
 msgstr ""
+"Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Wenn das "
+"Problem bleibt, laden Sie die Datei im Browser von der Store-Seite herunter "
+"und installieren Sie sie über die Schaltfläche Audioprofil hinzufügen."
 
 msgid "The download failed for an unexpected reason."
-msgstr ""
+msgstr "Der Download ist aus einem unerwarteten Grund fehlgeschlagen."
 
 msgid "The theme package is larger than the allowed size."
-msgstr ""
+msgstr "Das Profilpaket ist größer als die zulässige Größe."
 
 msgid "This theme is no longer available in the store."
-msgstr ""
+msgstr "Dieses Profil ist im Store nicht mehr verfügbar."
 
 msgid ""
 "%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. "
 "Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
 msgstr ""
+"%(name)s ist in der Qualität %(old)s installiert und belegt %(oldsize)s auf "
+"dem Datenträger. Das Herunterladen von %(new)s ersetzt es und belegt "
+"%(newsize)s. Fortfahren?"
 
 msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
-msgstr ""
+msgstr "%(name)s ist installiert, %(quality)s, %(size)s auf dem Datenträger."
 
 msgid "%(quality)s: %(size)s on disk for every pack."
-msgstr ""
+msgstr "%(quality)s: %(size)s auf dem Datenträger pro Paket."
 
 msgid "%s percent"
-msgstr ""
+msgstr "%s Prozent"
 
 msgid "%s was removed."
-msgstr ""
+msgstr "%s wurde entfernt."
 
 msgid "&Download"
-msgstr ""
+msgstr "&Herunterladen"
 
 msgid "&Quality:"
-msgstr ""
+msgstr "&Qualität:"
 
 msgid "&Reinstall"
-msgstr ""
+msgstr "&Neu installieren"
 
 msgid "&Replace with this quality"
-msgstr ""
+msgstr "&Durch diese Qualität ersetzen"
 
 msgid "A second audio theme, by Hamza Abou Sleema."
-msgstr ""
+msgstr "Ein zweites Audioprofil von Hamza Abou Sleema."
 
 msgid "A second set of browser navigation sounds."
-msgstr ""
+msgstr "Ein zweiter Satz Browser-Navigationsklänge."
 
 msgid "Cancelled. Nothing was changed."
-msgstr ""
+msgstr "Abgebrochen. Es wurde nichts geändert."
 
 msgid "Cancelling the download."
-msgstr ""
+msgstr "Der Download wird abgebrochen."
 
 msgid "Change the quality"
-msgstr ""
+msgstr "Qualität ändern"
 
 msgid ""
 "Could not reach the download server. Check your internet connection and try "
 "again."
 msgstr ""
+"Der Download-Server war nicht erreichbar. Prüfen Sie Ihre Internetverbindung"
+" und versuchen Sie es erneut."
 
 msgid "Download extra themes and sound packs"
-msgstr ""
+msgstr "Zusätzliche Profile und Klangpakete herunterladen"
 
 msgid "Downloading %s."
-msgstr ""
+msgstr "%s wird heruntergeladen."
 
 msgid "HAS Future theme"
-msgstr ""
+msgstr "Profil HAS Future"
 
 msgid "High quality"
-msgstr ""
+msgstr "Hohe Qualität"
 
 msgid "Installed."
-msgstr ""
+msgstr "Installiert."
 
 msgid "Installing..."
-msgstr ""
+msgstr "Wird installiert..."
 
 msgid "Lossless, the same as the original"
-msgstr ""
+msgstr "Verlustfrei, wie das Original"
 
 msgid "No optional sounds are available."
-msgstr ""
+msgstr "Es sind keine optionalen Klänge verfügbar."
 
 msgid "Optional &sounds"
-msgstr ""
+msgstr "Optionale &Klänge"
 
 msgid "Optional &sounds..."
-msgstr ""
+msgstr "Optionale &Klänge..."
 
 msgid "Optional sounds"
-msgstr ""
+msgstr "Optionale Klänge"
 
 msgid ""
 "Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are "
 "not downloaded yet. Selected quality: %(quality)s."
 msgstr ""
+"Optionale Klänge. %(count)s Pakete können heruntergeladen werden, "
+"%(missing)s davon fehlen noch. Ausgewählte Qualität: %(quality)s."
 
 msgid "Pan Chimes sounds"
-msgstr ""
+msgstr "Pan-Chimes-Klänge"
 
 msgid "Quality"
-msgstr ""
+msgstr "Qualität"
 
 msgid "Ringtones"
-msgstr ""
+msgstr "Klingeltöne"
 
 msgid "Space saving"
-msgstr ""
+msgstr "Platzsparend"
 
 msgid "The download address is not valid."
-msgstr ""
+msgstr "Die Download-Adresse ist ungültig."
 
 msgid "The download is larger than the allowed size."
-msgstr ""
+msgstr "Der Download ist größer als die zulässige Größe."
 
 msgid "The downloaded file is damaged. Nothing was changed; try again."
 msgstr ""
+"Die heruntergeladene Datei ist beschädigt. Es wurde nichts geändert; "
+"versuchen Sie es erneut."
 
 msgid "The downloaded pack could not be unpacked. Nothing was changed."
 msgstr ""
+"Das heruntergeladene Paket konnte nicht entpackt werden. Es wurde nichts "
+"geändert."
 
 msgid "This pack is in use, so it cannot be removed now."
-msgstr ""
+msgstr "Dieses Paket wird verwendet und kann jetzt nicht entfernt werden."
 
 msgid "This pack is not available for download yet."
-msgstr ""
+msgstr "Dieses Paket ist noch nicht zum Download verfügbar."
 
 msgid "Two ringtone sounds for the built-in sound picker."
-msgstr ""
+msgstr "Zwei Klingeltöne für die integrierte Klangauswahl."
 
 msgid "installed, %s, %s on disk"
-msgstr ""
+msgstr "installiert, %s, %s auf dem Datenträger"
 
 msgid "not downloaded, %s on disk when installed"
-msgstr ""
+msgstr "nicht heruntergeladen, %s auf dem Datenträger nach der Installation"
 
 msgid "unknown quality"
-msgstr ""
+msgstr "unbekannte Qualität"
 
 msgid "unknown size"
-msgstr ""
+msgstr "unbekannte Größe"
 
 msgid "{size} kilobytes"
-msgstr ""
+msgstr "{size} Kilobyte"
 
 msgid "{size} megabytes"
-msgstr ""
+msgstr "{size} Megabyte"
