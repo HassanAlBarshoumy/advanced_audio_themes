@@ -52,9 +52,15 @@ log = logging.getLogger(__name__)
 # translated.  Installing it here, immediately before the strings are read,
 # makes the answer ours again.
 try:
-	addonHandler.initTranslation()
+	_ = addonHandler.initTranslation()
 except AttributeError:
 	log.debug("AudioThemes: swallowed AttributeError in basicPage")
+
+	def _identity(message: str) -> str:
+		"""Say the string as it is written when there is no catalogue to ask."""
+		return message
+
+	_ = _identity
 
 #: A checkbox: on or off.
 CHECK = "check"

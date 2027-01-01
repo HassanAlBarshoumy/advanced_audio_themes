@@ -35,6 +35,7 @@ those supplies its own fake for that call.
 
 from __future__ import annotations
 
+import builtins
 import contextlib
 import os
 import re
@@ -1355,7 +1356,10 @@ class Runtime:
         addon_handler = module("addonHandler")
         addon_handler.getCodeAddon = lambda: Stub("addonHandler.Addon")
         addon_handler.getAvailableAddons = lambda: []
-        addon_handler.initTranslation = lambda: None
+        # NVDA's initTranslation returns the function it also puts in
+        # ``builtins``, and a module that binds it (``_ = initTranslation()``)
+        # keeps it against another add-on replacing the builtin.
+        addon_handler.initTranslation = lambda: builtins._
 
         # -- globalVars --------------------------------------------------------------------------
         global_vars = module("globalVars")

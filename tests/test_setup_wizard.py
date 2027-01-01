@@ -238,7 +238,22 @@ class TestTheAnswerIsAppliedAndHeard(GuideCase):
         dialog = self.dialog()
         self.walk_to(dialog, "document_role_sounds")
         self.answer(dialog, 0)
+        self.h.runtime.flush_call_laters()
         self.assertEqual(["button", "link", "heading"], self.theme_sounds()[-3:])
+
+    def test_the_three_sounds_are_spaced_so_the_player_does_not_drop_them(self):
+        # The player drops a sound that arrives within 40 ms of the one before
+        # it, so a loop played one of the three the guide promises. Each sound
+        # after the first is scheduled a gap later instead.
+        dialog = self.dialog()
+        self.walk_to(dialog, "document_role_sounds")
+        before = len(self.h.runtime.call_laters)
+        self.answer(dialog, 0)
+        scheduled = self.h.runtime.call_laters[before:]
+        self.assertEqual(
+            [self.module.PREVIEW_GAP_MS, 2 * self.module.PREVIEW_GAP_MS],
+            [later.milliseconds for later in scheduled],
+        )
 
     def test_every_yes_answer_plays_a_sound(self):
         for key, sounds in self.module.PREVIEW_SOUNDS.items():
@@ -275,7 +290,7 @@ class TestTheAnswerIsAppliedAndHeard(GuideCase):
         self.assertTrue(self.previews[0].endswith(".ogg"), self.previews)
 
     def test_the_typing_preview_is_silent_when_no_typing_sound_exists(self):
-        self.module._typing_sound_file = lambda: None
+        self.module._typing_folders = lambda: []
         dialog = self.dialog()
         self.walk_to(dialog, "typing_sounds")
         self.answer(dialog, 0)
@@ -354,6 +369,7 @@ class TestTheSummary(GuideCase):
     def test_the_summary_is_spoken_when_it_appears(self):
         dialog = self.dialog()
         self.walk_to(dialog, self.module.SUMMARY)
+        self.h.runtime.flush_call_afters()
         self.assertIn("Summary", self.h.runtime.messages[-1])
 
     def test_the_settings_button_saves_and_asks_for_the_panel(self):
@@ -531,11 +547,25 @@ class TestTheKeyboard(GuideCase):
 
     def test_a_step_is_spoken_once_when_it_appears(self):
         dialog = self.dialog()
+        self.h.runtime.flush_call_afters()
         before = len(self.h.runtime.messages)
         dialog.press_enter()
+        self.h.runtime.flush_call_afters()
         spoken = self.h.runtime.messages[before:]
         self.assertEqual(1, len(spoken))
         self.assertIn(self.module.QUESTIONS["enable_audio_themes"], spoken[0])
+
+    def test_the_step_is_spoken_after_the_focus_moved(self):
+        # ui.message cancels what it interrupts, and so does the focus
+        # announcement: speaking first cut the step text off after its first
+        # line. The speech is deferred, so it is the last thing said.
+        dialog = self.dialog()
+        self.h.runtime.flush_call_afters()
+        before = len(self.h.runtime.messages)
+        dialog.press_enter()
+        self.assertEqual([], self.h.runtime.messages[before:])
+        self.h.runtime.flush_call_afters()
+        self.assertEqual(1, len(self.h.runtime.messages[before:]))
 
 
 class TestTheWidgetsAreReal(GuideCase):
@@ -816,6 +846,36 @@ class TestEveryWordIsTranslated(GuideCase):
                 wanted = set(re.findall(r"\{[^}]+\}", text))
                 got = set(re.findall(r"\{[^}]+\}", translations.get(text, "")))
                 self.assertEqual(wanted, got, "%s: %s" % (locale.name, text))
+
+class TestTheGuideKeepsItsOwnCatalogue(GuideCase):
+    """Another add-on must not take the guide's words away.
+
+    ``initTranslation`` puts ``_`` in ``builtins`` for the whole process, and
+    the next add-on that calls it replaces it: NVDAExtensionGlobalPlugin does
+    that while it loads. The questions are built at import time and survived
+    it; the welcome, the summary and the "Question 1 of 7" heading are built
+    while the guide runs, and they followed whichever add-on came last, so an
+    Arabic user heard the summary in English. The module binds the function
+    itself, so nothing in it goes through the builtin.
+    """
+
+    def test_a_runtime_string_does_not_follow_another_add_on(self):
+        import builtins
+
+        real = builtins._
+        builtins._ = lambda message: "OTHER:" + message
+        try:
+            guide = self.module.SetupGuide()
+            welcome = guide.step_body(self.module.WELCOME)
+            summary = guide.step_body(self.module.SUMMARY)
+            title = guide.step_title("volume")
+        finally:
+            builtins._ = real
+        self.assertNotIn("OTHER:", welcome)
+        self.assertNotIn("OTHER:", summary)
+        self.assertNotIn("OTHER:", title)
+        self.assertIn("Question 2 of", title)
+
 
 class TestTheSettingsButton(GuideCase):
     """The summary's last button: save, close, and bring the settings up."""

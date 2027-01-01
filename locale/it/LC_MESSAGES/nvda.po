@@ -6601,3 +6601,16 @@ msgstr "{topic}: {value} ({setting})"
 #: globalPlugins/audiothemes/wizard.py
 msgid "{value} of 100"
 msgstr "{value} su 100"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks {number} short questions about the sounds you will hear. "
+"Every answer is applied at once and you hear the result straight away. You "
+"can go back to any question with the Back button, and you can press Escape "
+"at any time to cancel the guide and put every setting back as it was."
+msgstr ""
+"Questa guida ti fa {number} domande brevi sui suoni che sentirai. Ogni "
+"risposta viene applicata subito e senti il risultato all'istante. Puoi "
+"tornare a qualsiasi domanda con il pulsante Indietro e puoi premere Esc in "
+"qualsiasi momento per annullare la guida e ripristinare ogni impostazione "
+"com'era."

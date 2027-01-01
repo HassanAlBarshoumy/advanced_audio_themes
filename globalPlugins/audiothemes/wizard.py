@@ -47,10 +47,24 @@ import wx
 import addonHandler
 from logHandler import log
 
+# The translation function is bound here, in this module, and not left in
+# ``builtins``: ``initTranslation`` puts ``_`` there for the whole process, and
+# the next add-on that calls it - NVDAExtensionGlobalPlugin does, while it loads
+# - replaces it. Strings built at import time would still be ours; the ones this
+# guide builds while it runs (the welcome, the summary, "Question 1 of 7", the
+# cancel and the failed-save messages) would come out in English beside a
+# translated dialog. Binding the function here keeps every ``_()`` in this file
+# on this add-on's catalogue.
 try:
-    addonHandler.initTranslation()
+    _ = addonHandler.initTranslation()
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in the setup guide")
+
+    def _identity(message: str) -> str:
+        """Say the string as it is written when there is no catalogue to ask."""
+        return message
+
+    _ = _identity
 
 from .basicPage import basic_options
 from .handler import (
@@ -230,6 +244,13 @@ BOOLEAN_KEYS = frozenset(YES_NO)
 #: Extensions a typing sound may carry.
 TYPING_EXTENSIONS = (".wav", ".ogg", ".flac", ".mp3", ".opus", ".m4a")
 
+#: How far apart the preview sounds of one answer are played. The add-on's
+#: player drops a sound that arrives within 40 ms of the one before it (its
+#: typing gate) and stops the previous sound when the next one starts, so a
+#: sequence fired in one loop is heard as one sound. A third of a second lets
+#: each short sound finish and be heard on its own.
+PREVIEW_GAP_MS = 350
+
 
 def spec_kind(key: str) -> str:
     """The declared type of one configuration key ("boolean", "integer", ...)."""
@@ -259,9 +280,15 @@ def _handler() -> Any:
         return None
 
 
-def installed_theme_folders() -> tuple:
-    """The folder name of every installed theme, in the add-on's own order."""
-    folders = []
+def installed_themes() -> tuple:
+    """(folder, the name the user sees) of every installed theme, in its order.
+
+    The folder is what ``active_theme`` stores; the name is what the settings
+    dialog shows in its theme list. The guide asks the question with the name,
+    because a folder is an internal string (``calm_blue``) and the user picked
+    the theme by the name he was shown.
+    """
+    themes = []
     handler = _handler()
     lister = getattr(handler, "get_installed_themes", None)
     if lister is None:
@@ -274,11 +301,19 @@ def installed_theme_folders() -> tuple:
             lister = None
     if lister is not None:
         try:
-            folders = [theme.folder for theme in lister()]
+            themes = [
+                (theme.folder, str(getattr(theme, "name", "") or theme.folder))
+                for theme in lister()
+            ]
         except Exception:
             log.debug("AudioThemes: the setup guide could not list the themes", exc_info=True)
-            folders = []
-    return tuple(folders) or (DEFAULT_THEME,)
+            themes = []
+    return tuple(themes) or ((DEFAULT_THEME, DEFAULT_THEME),)
+
+
+def installed_theme_folders() -> tuple:
+    """The folder name of every installed theme, in the add-on's own order."""
+    return tuple(folder for folder, _name in installed_themes())
 
 
 def _play_preview_file(path: str) -> None:
@@ -335,6 +370,63 @@ def _typing_sound_file() -> Any:
     return None
 
 
+def _sound_in(folder: str, stem: str) -> Any:
+    """A file in ``folder`` named ``stem`` with a sound extension, or None."""
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return None
+    for name in names:
+        base, extension = os.path.splitext(name)
+        if base.lower() == stem and extension.lower() in TYPING_EXTENSIONS:
+            return os.path.join(folder, name)
+    return None
+
+
+def _typing_preview_files() -> list:
+    """The sounds the typing answer promises: a letter, Space, then Enter.
+
+    The question says "a soft click with every letter, and a different tone for
+    Space and Enter", and the answer says the user will hear all three. One
+    random file from the pack is not that: the bundled pack also carries
+    ``alt``, ``shift``, ``backspace`` and ``win``, so a single pick could play
+    a sound that is not a typing sound at all.
+    """
+    wanted = ("letter", "space", "enter")
+    found = {}
+    for folder in _typing_folders():
+        for stem in wanted:
+            if stem in found:
+                continue
+            path = _sound_in(folder, stem)
+            if path:
+                found[stem] = path
+        if len(found) == len(wanted):
+            break
+    if not found:
+        path = _typing_sound_file()
+        return [path] if path else []
+    return [found[stem] for stem in wanted if stem in found]
+
+
+def _play_soon(delay_ms: int, play: Any) -> None:
+    """Play one preview sound now, or after ``delay_ms`` without blocking."""
+
+    def run() -> None:
+        try:
+            play()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not play a preview", exc_info=True)
+
+    if delay_ms <= 0:
+        run()
+        return
+    try:
+        wx.CallLater(delay_ms, run)
+    except Exception:
+        log.debug("AudioThemes: the setup guide could not schedule a preview", exc_info=True)
+
+
 class SetupGuide:
     """The guide's state: the steps, the answers, and the only code that writes.
 
@@ -373,7 +465,8 @@ class SetupGuide:
         return conf_str(section, key, str(default) if default is not None else "")
 
     def themes(self) -> tuple:
-        return installed_theme_folders()
+        """(folder, name) of every installed theme, in the add-on's own order."""
+        return installed_themes()
 
     # -- the steps ---------------------------------------------------------
     def steps(self) -> tuple:
@@ -418,6 +511,17 @@ class SetupGuide:
         self._index = self.index - 1
         return True
 
+    def show_summary(self) -> None:
+        """Put the user on the summary, whatever the answers are now.
+
+        ``restore()`` puts the answers back, and the step list grows or shrinks
+        with them: a guide that had shrunk to three steps (the sounds were off)
+        is seven again once they are on. Keeping the old index across that left
+        a user whose save failed on question 2 of 7 instead of on the summary he
+        pressed Done on.
+        """
+        self._index = len(self.steps()) - 1
+
     # -- the question of a step --------------------------------------------
     def question(self, step: str) -> str:
         return QUESTIONS.get(step, "")
@@ -428,7 +532,7 @@ class SetupGuide:
     def answers_for(self, step: str) -> tuple:
         """((label, value), ...) for the step, in the order they are offered."""
         if step == THEME_KEY:
-            return tuple((folder, folder) for folder in self.themes())
+            return tuple((name, folder) for folder, name in self.themes())
         if step == VOLUME_KEY:
             return tuple(VOLUME_DEGREES)
         if step in YES_NO:
@@ -477,24 +581,30 @@ class SetupGuide:
         return OFF_NOTES.get(step, "")
 
     def preview(self, step: str, value: Any) -> None:
-        """Play the sound the answer produces, right now."""
+        """Play the sound the answer produces, one sound after another.
+
+        The sounds of a step are spaced by PREVIEW_GAP_MS rather than fired in
+        one loop: the player drops a sound that arrives within 40 ms of the one
+        before it and stops the sound it is playing when the next one starts,
+        so three calls in a row were heard as one sound while the guide
+        promised three.
+        """
         if step != ENABLE_KEY and not self.answers.get(ENABLE_KEY, True):
             return
         if step in BOOLEAN_KEYS and not value:
             return
+        players = []
         if step == "typing_sounds":
-            path = _typing_sound_file()
-            if path:
-                _play_preview_file(path)
-            return
-        handler = _handler()
-        if handler is None:
-            return
-        for name in PREVIEW_SOUNDS.get(step, ()):
-            try:
-                handler.play_theme_sound(name)
-            except Exception:
-                log.debug("AudioThemes: the setup guide could not play %s", name, exc_info=True)
+            for path in _typing_preview_files():
+                players.append(lambda path=path: _play_preview_file(path))
+        else:
+            handler = _handler()
+            if handler is None:
+                return
+            for name in PREVIEW_SOUNDS.get(step, ()):
+                players.append(lambda name=name: handler.play_theme_sound(name))
+        for position, play in enumerate(players):
+            _play_soon(position * PREVIEW_GAP_MS, play)
 
     def restore(self) -> tuple:
         """Put every value back to what it was when the guide opened."""
@@ -532,6 +642,12 @@ class SetupGuide:
     def value_word(self, key: str) -> str:
         """How the current value of one key is said in the summary."""
         value = self.current(key)
+        if key == THEME_KEY:
+            folder = str(value)
+            for known, name in self.themes():
+                if known == folder:
+                    return name
+            return folder
         if key == VOLUME_KEY:
             for label, degree in VOLUME_DEGREES:
                 if degree == value:
@@ -567,12 +683,12 @@ class SetupGuide:
         step = self.current_step() if step is None else step
         if step == WELCOME:
             return _(
-                "This guide asks eight short questions about the sounds you will hear. "
-                "Every answer is applied at once and you hear the result straight away. "
-                "You can go back to any question with the Back button, and you can press "
-                "Escape at any time to cancel the guide and put every setting back as it "
-                "was."
-            )
+                "This guide asks {number} short questions about the sounds you will "
+                "hear. Every answer is applied at once and you hear the result "
+                "straight away. You can go back to any question with the Back "
+                "button, and you can press Escape at any time to cancel the guide "
+                "and put every setting back as it was."
+            ).format(number=len(self.question_steps()))
         if step == SUMMARY:
             return "\n".join(
                 self.summary_lines()
@@ -689,8 +805,15 @@ class SetupGuideDialog(wx.Dialog):
         self.choices.Bind(wx.EVT_RADIOBOX, self.onChoice)
         self.choiceSizer.Add(self.choices, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
-    def render(self) -> None:
-        """Show the current step, say it once, then put the focus on the answer."""
+    def render(self, note: str = "") -> None:
+        """Show the current step, put the focus on the answer, then say it.
+
+        The order matters: ``ui.message`` cancels the speech it interrupts
+        (NVDA's "interrupt for messages" is on by default) and so does the
+        focus announcement of the control that receives the focus. Speaking
+        before the focus moved meant the focus announcement cut the step text
+        off after its first line, and the user never heard the rest of it.
+        """
         step = self.guide.current_step()
         self._drop_choices()
         self._build_choices(step)
@@ -702,7 +825,6 @@ class SetupGuideDialog(wx.Dialog):
         self.doneButton.Show(step == SUMMARY)
         self.settingsButton.Show(step == SUMMARY)
         self.cancelButton.Show(step != SUMMARY)
-        ui.message(self.guide.step_text(step))
         try:
             self.Layout()
             self.Fit()
@@ -717,6 +839,27 @@ class SetupGuideDialog(wx.Dialog):
                 self.choices.SetFocus()
             else:
                 self.nextButton.SetFocus()
+        spoken = self.guide.step_text(step)
+        if note:
+            spoken = note + "\n" + spoken
+        self._announce(spoken)
+
+    def _announce(self, text: str) -> None:
+        """Say the step after the focus has moved and the window is shown."""
+        try:
+            wx.CallAfter(self._say, text)
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not schedule its speech", exc_info=True)
+            self._say(text)
+
+    def _say(self, text: str) -> None:
+        """Speak one step, unless the guide was closed before it was spoken."""
+        if self.outcome is not None:
+            return
+        try:
+            ui.message(text)
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not speak its step", exc_info=True)
 
     # -- the user's keys ---------------------------------------------------
     def onChoice(self, event: Any) -> None:
@@ -749,8 +892,10 @@ class SetupGuideDialog(wx.Dialog):
         if self.outcome is not None:
             return
         if not self.guide.commit():
-            ui.message(_("The settings could not be saved, and nothing was changed."))
-            self.render()
+            # commit() put every value back, so the step list is the full one
+            # again: stay on the summary the user pressed Done on.
+            self.guide.show_summary()
+            self.render(note=_("The settings could not be saved, and nothing was changed."))
             return
         self.saved = True
         self.outcome = "done"
@@ -761,8 +906,8 @@ class SetupGuideDialog(wx.Dialog):
         if self.outcome is not None:
             return
         if not self.guide.commit():
-            ui.message(_("The settings could not be saved, and nothing was changed."))
-            self.render()
+            self.guide.show_summary()
+            self.render(note=_("The settings could not be saved, and nothing was changed."))
             return
         self.saved = True
         self.outcome = "settings"

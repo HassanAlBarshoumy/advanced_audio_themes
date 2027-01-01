@@ -4870,10 +4870,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
-"This guide asks eight short questions about the sounds you will hear. Every "
-"answer is applied at once and you hear the result straight away. You can go "
-"back to any question with the Back button, and you can press Escape at any "
-"time to cancel the guide and put every setting back as it was."
+"This guide asks {number} short questions about the sounds you will hear. "
+"Every answer is applied at once and you hear the result straight away. You "
+"can go back to any question with the Back button, and you can press Escape "
+"at any time to cancel the guide and put every setting back as it was."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
