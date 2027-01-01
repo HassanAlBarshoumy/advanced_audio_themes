@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6640,3 +6639,8 @@ msgstr "&Остановить запись нажатий"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Остановить запись нажатий клавиш"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
+msgstr ""
+"Пропущено нечитаемых звуковых файлов: {count}; они находятся в {folder}."

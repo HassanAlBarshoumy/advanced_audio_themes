@@ -58,15 +58,28 @@ class DropCase(JunkCase):
             raise OSError("corrupt")
         return ([0.0], 44100, 1)
 
-    def test_an_unreadable_file_is_dropped_and_counted(self):
+    def test_an_unreadable_file_is_moved_aside_not_deleted(self):
         with tempfile.TemporaryDirectory() as folder:
             for name in ("good.ogg", "bad.wav", "notes.txt"):
                 with open(os.path.join(folder, name), "wb") as handle:
                     handle.write(b"x")
             dropped = self.handler.drop_unreadable_audio(folder, decoder=self.decode)
             remaining = sorted(os.listdir(folder))
+            moved = os.path.join(folder, self.handler.DROPPED_FOLDER_NAME, "bad.wav")
+            kept = os.path.isfile(moved)
         self.assertEqual(["bad.wav"], dropped)
-        self.assertEqual(["good.ogg", "notes.txt"], remaining)
+        self.assertEqual(["dropped", "good.ogg", "notes.txt"], remaining)
+        self.assertTrue(kept, "the user's file was deleted instead of moved aside")
+
+    def test_a_file_in_a_sub_folder_keeps_its_place(self):
+        with tempfile.TemporaryDirectory() as folder:
+            sub = os.path.join(folder, "typingSounds")
+            os.makedirs(sub)
+            with open(os.path.join(sub, "bad.wav"), "wb") as handle:
+                handle.write(b"x")
+            self.handler.drop_unreadable_audio(folder, decoder=self.decode)
+            moved = os.path.join(folder, "dropped", "typingSounds", "bad.wav")
+            self.assertTrue(os.path.isfile(moved), moved)
 
     def test_a_pack_with_nothing_wrong_drops_nothing(self):
         with tempfile.TemporaryDirectory() as folder:

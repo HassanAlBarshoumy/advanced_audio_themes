@@ -853,19 +853,29 @@ def is_archive_junk(name: Any) -> bool:
     return any(part.strip().lower() in ARCHIVE_JUNK_NAMES for part in parts)
 
 
+#: Where the sounds a package brought that cannot be decoded are put: inside
+#: the theme, never deleted.  The files are the user's, even when they are
+#: broken - a corrupt file is evidence, and a file that fails to decode in this
+#: build may decode in the next one.
+DROPPED_FOLDER_NAME = "dropped"
+
+
 def drop_unreadable_audio(directory: str, decoder: Any = None) -> list:
-    """Delete the audio files in *directory* that cannot be decoded.
+    """Move the audio files in *directory* that cannot be decoded aside.
 
     A single corrupt file used to leave the whole pack installed but silent,
-    with nothing said to the user.  Each file is tried on its own here, the
-    failures are removed, and their names are returned so the caller can say
-    how many were skipped.
+    with nothing said to the user.  Each file is tried on its own here; the
+    failures are moved into a ``dropped`` folder inside the theme (keeping the
+    sub-folder they came from) and their names are returned, so the caller can
+    say how many were skipped and where they went.
     """
     from .utils import decodeSoundToFloat
 
     decode = decoder or decodeSoundToFloat
     dropped = []
     for root, _dirs, files in os.walk(directory):
+        if os.path.basename(root) == DROPPED_FOLDER_NAME:
+            continue
         for name in files:
             if os.path.splitext(name)[1].lower() not in AUDIO_FILE_EXTENSIONS:
                 continue
@@ -874,11 +884,16 @@ def drop_unreadable_audio(directory: str, decoder: Any = None) -> list:
                 if decode(path) is None:
                     raise ValueError("the decoder returned nothing")
             except Exception:
-                log.warning("AudioThemes: dropping an unreadable sound file: %s", path)
+                log.warning("AudioThemes: unreadable sound file moved aside: %s", path)
+                target_dir = os.path.join(directory, DROPPED_FOLDER_NAME)
+                relative = os.path.relpath(root, directory)
+                if relative not in (".", ""):
+                    target_dir = os.path.join(target_dir, relative)
                 try:
-                    os.remove(path)
+                    os.makedirs(target_dir, exist_ok=True)
+                    shutil.move(path, os.path.join(target_dir, name))
                 except OSError:
-                    log.debug("AudioThemes: could not remove %s", path, exc_info=True)
+                    log.debug("AudioThemes: could not move %s aside", path, exc_info=True)
                     continue
                 dropped.append(name)
     return dropped
@@ -4471,8 +4486,10 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception cleaning a theme install")
 
-    #: Files dropped as unreadable by the last install, for the caller to report.
+    #: Files moved aside as unreadable by the last install, and where they went,
+    #: for the caller to report.  Nothing is ever deleted: they are the user's.
     last_dropped_files: ClassVar[tuple] = ()
+    last_dropped_folder: ClassVar[str] = ""
 
     @classmethod
     def install_audio_themePackage(cls, theme_pack: Any, display_name: str | None = None) -> bool:
@@ -4505,6 +4522,9 @@ class AudioThemesHandler:
         # caller can tell the user instead of saying nothing.
         dropped = drop_unreadable_audio(identified_path)
         cls.last_dropped_files = tuple(dropped)
+        cls.last_dropped_folder = (
+            os.path.join(identified_path, DROPPED_FOLDER_NAME) if dropped else ""
+        )
         info_file = os.path.join(identified_path, INFO_FILE_NAME)
         theme_info = cls.load_info_file(info_file) if os.path.isfile(info_file) else {}
         if not isinstance(theme_info, dict):

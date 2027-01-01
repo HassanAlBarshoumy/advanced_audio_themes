@@ -4129,6 +4129,17 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     _("The selected file could not be installed as an audio theme.\nIt may be corrupted, unsafe, or not a valid theme package."),
                     _("Error"), style=wx.ICON_ERROR
                 )
+            else:
+                skipped = getattr(AudioThemesHandler, "last_dropped_files", ())
+                if skipped:
+                    ui.message(
+                        _(
+                            "Skipped {count} unreadable sound file(s); they are in {folder}."
+                        ).format(
+                            count=len(skipped),
+                            folder=getattr(AudioThemesHandler, "last_dropped_folder", ""),
+                        )
+                    )
             self._maintain_state()
         dlg.Destroy()
 
