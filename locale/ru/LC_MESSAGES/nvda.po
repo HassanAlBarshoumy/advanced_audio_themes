@@ -689,6 +689,7 @@ msgid "C&hime:"
 msgstr "З&вук (Chime):"
 
 #: globalPlugins/audiothemes/studio/themes_blender.py
+#: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -1346,7 +1347,7 @@ msgstr "Размер шрифта"
 msgid "Format"
 msgstr "Формат"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Full"
 msgstr "Полное"
 
@@ -2891,6 +2892,7 @@ msgstr "Вертикальный отступ между абзацами"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/wizard.py
 msgid "Volume"
 msgstr "Громкость"
 
@@ -3335,7 +3337,7 @@ msgid "%d°"
 msgstr "%d°"
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "&Cancel"
 msgstr "О&тмена"
 
@@ -3942,7 +3944,7 @@ msgstr "Пакет звуков ввода"
 msgid "Typing sound pack successfully installed."
 msgstr "Пакет звуков ввода успешно установлен."
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Typing sounds"
 msgstr "Звуки ввода"
 
@@ -5134,7 +5136,7 @@ msgstr "Элемент, не являющийся заголовком"
 msgid "Note"
 msgstr "Примечание"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Off"
 msgstr "Выкл."
 
@@ -5894,3 +5896,350 @@ msgstr "Что вы слышите при переходе"
 #: globalPlugins/audiothemes/basicPage.py
 msgid "What you hear while you read and write"
 msgstr "Что вы слышите при чтении и вводе текста"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Back"
+msgstr "&Назад"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Done"
+msgstr "&Готово"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Next"
+msgstr "&Далее"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D audio"
+msgstr "Объёмный звук"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D effects"
+msgstr "Эффекты 3D"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D sound"
+msgstr "Звук 3D"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D with spatial typing"
+msgstr "3D с пространственным набором"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Arrow navigation sounds"
+msgstr "Звуки навигации стрелками"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Audible alerts"
+msgstr "Звуковые оповещения"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Audio ducking"
+msgstr "Приглушение звука"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Back"
+msgstr "Назад"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Balanced"
+msgstr "Сбалансированный"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Beacon and sonar"
+msgstr "Маяк и сонар"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Beacon shortcut"
+msgstr "Сочетание клавиш маяка"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Calm"
+msgstr "Тихий"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Caret sounds in text fields"
+msgstr "Звуки курсора в текстовых полях"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choices"
+msgstr "Варианты"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Choose a level. Use the arrow keys to hear each level, then press Enter to "
+"accept it."
+msgstr ""
+"Выберите уровень. Стрелками прослушайте каждый уровень, затем нажмите Enter,"
+" чтобы принять его."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose the six main groups yourself, one group at a time."
+msgstr "Выберите шесть основных групп сами, по одной за раз."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Clipboard and save only"
+msgstr "Только буфер обмена и сохранение"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Clipboard announcements"
+msgstr "Озвучивание буфера обмена"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Confirm the change"
+msgstr "Подтверждение изменений"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Current: {choice}"
+msgstr "Сейчас: {choice}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Custom"
+msgstr "Настроить вручную"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Done"
+msgstr "Готово"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Everything"
+msgstr "Всё"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Everything on: role sounds inside documents, typing sounds everywhere, "
+"system alerts, and 3D audio."
+msgstr ""
+"Всё включено: звуки ролей в документах, звуки набора везде, системные "
+"оповещения и объёмный звук."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Everywhere"
+msgstr "Везде"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "First and last item sounds"
+msgstr "Звуки первого и последнего элемента"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "First-time setup guide"
+msgstr "Мастер первоначальной настройки"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Group {number} of {total}: {name}."
+msgstr "Группа {number} из {total}: {name}."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "How much sound do you want"
+msgstr "Сколько звуков вам нужно"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "In edit boxes only"
+msgstr "Только в полях ввода"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Inside documents too"
+msgstr "И внутри документов"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Mouse hover sounds"
+msgstr "Звуки при наведении мыши"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Navigation sounds"
+msgstr "Звуки навигации"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Next"
+msgstr "Далее"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No choice on this step"
+msgstr "На этом шаге нет выбора"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No shortcut"
+msgstr "Без сочетания клавиш"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing chosen yet"
+msgstr "Пока ничего не выбрано"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing is saved until you press Done."
+msgstr "Ничего не сохраняется, пока вы не нажмёте «Готово»."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing will change: the add-on is already set this way."
+msgstr "Ничего не изменится: дополнение уже настроено так."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Outside documents only"
+msgstr "Только вне документов"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Press Done to save, Back to change something, or Escape to close without "
+"changing any setting."
+msgstr ""
+"Нажмите «Готово», чтобы сохранить, «Назад», чтобы что-то изменить, или "
+"Escape, чтобы закрыть мастер без изменения настроек."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Press Escape at any time to close the guide without changing any setting."
+msgstr ""
+"Нажмите Escape в любой момент, чтобы закрыть мастер без изменения настроек."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds"
+msgstr "Звуки ролей"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds during say all"
+msgstr "Звуки ролей при непрерывном чтении"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds inside documents"
+msgstr "Звуки ролей в документах"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Save sound"
+msgstr "Звук сохранения"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Setup is complete, and the add-on now uses the level you chose. You can "
+"change any option later in NVDA's settings, Advanced Audio Themes."
+msgstr ""
+"Настройка завершена, и дополнение использует выбранный уровень. Любой "
+"параметр можно изменить позже в настройках NVDA, раздел Advanced Audio "
+"Themes."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Smart spatial typing"
+msgstr "Умный пространственный набор"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Spatial typing sounds"
+msgstr "Звуки пространственного набора"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Speak role names"
+msgstr "Озвучивать названия ролей"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Speak states"
+msgstr "Озвучивать состояния"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Standard"
+msgstr "Обычные"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step text"
+msgstr "Текст шага"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step title"
+msgstr "Заголовок шага"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step {number} of {total}: {title}"
+msgstr "Шаг {number} из {total}: {title}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "System status sounds"
+msgstr "Звуки состояния системы"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The add-on's own defaults: role sounds, arrow and mouse sounds, clipboard "
+"and save sounds, and no 3D."
+msgstr ""
+"Собственные настройки дополнения: звуки ролей, звуки стрелок и мыши, звуки "
+"буфера обмена и сохранения, без 3D."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The quietest level: half the volume, no arrow or mouse sounds, no typing or "
+"alert sounds, and no 3D."
+msgstr ""
+"Самый тихий уровень: половина громкости, без звуков стрелок и мыши, без "
+"звуков набора и оповещений, без 3D."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The settings could not be saved, and nothing was changed."
+msgstr "Не удалось сохранить настройки, и ничего не изменилось."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide asks how much sound you want, then sets these eight controls"
+" for you."
+msgstr ""
+"Голосовой помощник спросит, сколько звука вам нужно, и настроит эти восемь "
+"параметров."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "These settings will change:"
+msgstr "Эти настройки изменятся:"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide sets up Advanced Audio Themes in a few steps. Every step is "
+"spoken, and the keyboard is enough: Tab moves between the choices, the arrow"
+" keys pick one, and Enter goes on."
+msgstr ""
+"Этот мастер настраивает Advanced Audio Themes за несколько шагов. Каждый шаг"
+" озвучивается, и клавиатуры достаточно: Tab переключает варианты, стрелки "
+"выбирают, Enter продолжает."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide will not open on its own again. To open it again, press the "
+"button Run the voice guide on the Basic tab of those settings."
+msgstr ""
+"Эта инструкция больше не откроется сама. Чтобы открыть её снова, нажмите "
+"кнопку «Запустить голосового помощника» на вкладке «Основные» в этих "
+"настройках."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Typing sounds in edit boxes only"
+msgstr "Звуки набора только в полях ввода"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Use the arrow keys to hear the choices, then press Enter to go on."
+msgstr ""
+"Стрелками прослушайте варианты, затем нажмите Enter, чтобы продолжить."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Welcome"
+msgstr "Добро пожаловать"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Without the spoken role names"
+msgstr "Без озвучивания названий ролей"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "no shortcut"
+msgstr "без сочетания клавиш"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "off"
+msgstr "выкл."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "on"
+msgstr "вкл."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "per field"
+msgstr "для каждого поля"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "per field and line"
+msgstr "для каждого поля и строки"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{setting}: from {old} to {new}"
+msgstr "{setting}: с {old} на {new}"

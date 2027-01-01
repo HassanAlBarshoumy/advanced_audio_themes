@@ -152,6 +152,32 @@ def write_config_to_base(section: str, key: str, value: Any) -> bool:
     return False
 
 
+def read_config_from_base(section: str, key: str, default: Any = None) -> Any:
+    """Read *key* from *section* of the base nvda.ini config.
+
+    The counterpart of write_config_to_base(): a setting the add-on keeps in the
+    base profile (because NVDA would drop a section that is missing from
+    nvda.ini into the active profile) has to be read from there too, or the
+    value the settings panel shows and the value in effect disagree as soon as a
+    profile is active.  Falls back to the aggregate read, then to *default*.
+    """
+    try:
+        base = config.conf.profiles[0]
+        sect = base.get(section)
+        if sect is not None and key in sect:
+            return sect[key]
+    except Exception:
+        log.debug(
+            "AudioThemes: could not read %s/%s from the base config",
+            section,
+            key,
+        )
+    try:
+        return config.conf[section][key]
+    except Exception:
+        return default
+
+
 # --- Say All detection ----------------------------------------------------
 # SayAllHandler.isRunning() is only "a Say All reader object exists".  A Say
 # All that dies inside NVDA (speech.sayAll._onLineReached OSError in the log)

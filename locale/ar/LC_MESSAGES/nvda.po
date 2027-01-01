@@ -678,6 +678,7 @@ msgid "C&hime:"
 msgstr "ال&نغمة:"
 
 #: globalPlugins/audiothemes/studio/themes_blender.py
+#: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -1331,7 +1332,7 @@ msgstr "حجم الخط"
 msgid "Format"
 msgstr "شكل"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Full"
 msgstr "كامل"
 
@@ -2868,6 +2869,7 @@ msgstr "الهامش العمودي بين الفقرات"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/wizard.py
 msgid "Volume"
 msgstr "مستوى الصوت"
 
@@ -3342,7 +3344,7 @@ msgid "%d°"
 msgstr "%d°"
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "&Cancel"
 msgstr "إل&غاء"
 
@@ -3945,7 +3947,7 @@ msgstr "حزمة صوت الكتابة"
 msgid "Typing sound pack successfully installed."
 msgstr "تم تثبيت حزمة صوت الكتابة بنجاح."
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Typing sounds"
 msgstr "أصوات الكتابة"
 
@@ -5259,7 +5261,7 @@ msgstr "لم يتم اختيار أي ثيم"
 msgid "Non-Heading Element"
 msgstr "عنصر غير عنوان"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Off"
 msgstr "إيقاف"
 
@@ -5857,3 +5859,345 @@ msgstr "ما تسمعه أثناء التنقل"
 #: globalPlugins/audiothemes/basicPage.py
 msgid "What you hear while you read and write"
 msgstr "ما تسمعه أثناء القراءة والكتابة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Back"
+msgstr "&رجوع"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Done"
+msgstr "&تم"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Next"
+msgstr "&التالي"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D audio"
+msgstr "صوت ثلاثي الأبعاد"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D effects"
+msgstr "مؤثرات ثلاثية الأبعاد"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D sound"
+msgstr "صوت ثلاثي الأبعاد"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D with spatial typing"
+msgstr "ثلاثي الأبعاد مع كتابة مكانية"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Arrow navigation sounds"
+msgstr "أصوات التنقل بالأسهم"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Audible alerts"
+msgstr "التنبيهات المسموعة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Audio ducking"
+msgstr "خفض صوت الإضافة أثناء الكلام"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Back"
+msgstr "رجوع"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Balanced"
+msgstr "متوازن"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Beacon and sonar"
+msgstr "المنارة والسونار"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Beacon shortcut"
+msgstr "اختصار المنارة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Calm"
+msgstr "هادئ"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Caret sounds in text fields"
+msgstr "أصوات المؤشر في حقول النص"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choices"
+msgstr "الاختيارات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Choose a level. Use the arrow keys to hear each level, then press Enter to "
+"accept it."
+msgstr ""
+"اختر مستوى. استخدم مفاتيح الأسهم لسماع كل مستوى، ثم اضغط Enter لقبوله."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose the six main groups yourself, one group at a time."
+msgstr "اختر المجموعات الست الرئيسية بنفسك، مجموعة واحدة في كل خطوة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Clipboard and save only"
+msgstr "الحافظة والحفظ فقط"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Clipboard announcements"
+msgstr "الإعلانات الصوتية للحافظة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Confirm the change"
+msgstr "تأكيد التغيير"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Current: {choice}"
+msgstr "الحالي: {choice}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Custom"
+msgstr "مخصص"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Done"
+msgstr "تم"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Everything"
+msgstr "الكل"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Everything on: role sounds inside documents, typing sounds everywhere, "
+"system alerts, and 3D audio."
+msgstr ""
+"كل شيء مفعّل: أصوات الأدوار داخل المستندات، وأصوات الكتابة في كل مكان، "
+"وتنبيهات النظام، والصوت ثلاثي الأبعاد."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Everywhere"
+msgstr "في كل مكان"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "First and last item sounds"
+msgstr "أصوات العنصر الأول والأخير"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "First-time setup guide"
+msgstr "مرشد الإعداد الأولي"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Group {number} of {total}: {name}."
+msgstr "المجموعة {number} من {total}: {name}."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "How much sound do you want"
+msgstr "كم من الأصوات تريد"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "In edit boxes only"
+msgstr "في مربعات التحرير فقط"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Inside documents too"
+msgstr "داخل المستندات أيضًا"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Mouse hover sounds"
+msgstr "أصوات مرور الفأرة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Navigation sounds"
+msgstr "أصوات التنقل"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Next"
+msgstr "التالي"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No choice on this step"
+msgstr "لا يوجد اختيار في هذه الخطوة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No shortcut"
+msgstr "بلا اختصار"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing chosen yet"
+msgstr "لم يُختر شيء بعد"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing is saved until you press Done."
+msgstr "لا يُحفظ شيء حتى تضغط زر تم."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing will change: the add-on is already set this way."
+msgstr "لن يتغير شيء: الإضافة مضبوطة بهذه الطريقة بالفعل."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Outside documents only"
+msgstr "خارج المستندات فقط"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Press Done to save, Back to change something, or Escape to close without "
+"changing any setting."
+msgstr ""
+"اضغط زر تم للحفظ، أو زر رجوع لتغيير شيء، أو Escape للإغلاق دون تغيير أي "
+"إعداد."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Press Escape at any time to close the guide without changing any setting."
+msgstr "اضغط Escape في أي وقت لإغلاق المرشد دون تغيير أي إعداد."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds"
+msgstr "أصوات الأدوار"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds during say all"
+msgstr "أصوات الأدوار أثناء القراءة المتصلة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds inside documents"
+msgstr "أصوات الأدوار داخل المستندات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Save sound"
+msgstr "صوت الحفظ"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Setup is complete, and the add-on now uses the level you chose. You can "
+"change any option later in NVDA's settings, Advanced Audio Themes."
+msgstr ""
+"اكتمل الإعداد، وأصبحت الإضافة تستخدم المستوى الذي اخترته. يمكنك تغيير أي "
+"خيار لاحقًا من إعدادات NVDA، فئة Advanced Audio Themes."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Smart spatial typing"
+msgstr "كتابة مكانية ذكية"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Spatial typing sounds"
+msgstr "أصوات كتابة مكانية"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Speak role names"
+msgstr "نُطق أسماء الأدوار"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Speak states"
+msgstr "نُطق الحالات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Standard"
+msgstr "قياسي"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step text"
+msgstr "نص الخطوة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step title"
+msgstr "عنوان الخطوة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step {number} of {total}: {title}"
+msgstr "الخطوة {number} من {total}: {title}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "System status sounds"
+msgstr "أصوات حالة النظام"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The add-on's own defaults: role sounds, arrow and mouse sounds, clipboard "
+"and save sounds, and no 3D."
+msgstr ""
+"إعدادات الإضافة الافتراضية: أصوات الأدوار، وأصوات الأسهم والفأرة، وأصوات "
+"الحافظة والحفظ، دون صوت ثلاثي الأبعاد."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The quietest level: half the volume, no arrow or mouse sounds, no typing or "
+"alert sounds, and no 3D."
+msgstr ""
+"أهدأ مستوى: نصف مستوى الصوت، دون أصوات أسهم أو فأرة، ودون أصوات كتابة أو "
+"تنبيهات، ودون صوت ثلاثي الأبعاد."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The settings could not be saved, and nothing was changed."
+msgstr "تعذر حفظ الإعدادات، ولم يتغير شيء."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide asks how much sound you want, then sets these eight controls"
+" for you."
+msgstr ""
+"يسألك المرشد الصوتي عن مقدار الصوت الذي تريده، ثم يضبط لك هذه المفاتيح "
+"الثمانية."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "These settings will change:"
+msgstr "ستتغير هذه الإعدادات:"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide sets up Advanced Audio Themes in a few steps. Every step is "
+"spoken, and the keyboard is enough: Tab moves between the choices, the arrow"
+" keys pick one, and Enter goes on."
+msgstr ""
+"يضبط هذا المرشد إضافة Advanced Audio Themes في خطوات قليلة. تُنطق كل خطوة، "
+"ولوحة المفاتيح كافية: مفتاح Tab ينقل بين الاختيارات، ومفاتيح الأسهم تختار "
+"واحدًا، ومفتاح Enter يكمل."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide will not open on its own again. To open it again, press the "
+"button Run the voice guide on the Basic tab of those settings."
+msgstr ""
+"لن يُفتح هذا المرشد تلقائيًا مرة أخرى. لإعادة فتحه، اضغط زر «شغّل المرشد "
+"الصوتي» في تبويب «أساسي» من تلك الإعدادات."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Typing sounds in edit boxes only"
+msgstr "أصوات الكتابة في مربعات التحرير فقط"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Use the arrow keys to hear the choices, then press Enter to go on."
+msgstr "استخدم مفاتيح الأسهم لسماع الاختيارات، ثم اضغط Enter للمتابعة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Welcome"
+msgstr "مرحبًا"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Without the spoken role names"
+msgstr "دون نُطق أسماء الأدوار"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "no shortcut"
+msgstr "بلا اختصار"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "off"
+msgstr "متوقف"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "on"
+msgstr "مفعّل"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "per field"
+msgstr "لكل حقل"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "per field and line"
+msgstr "لكل حقل ولكل سطر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{setting}: from {old} to {new}"
+msgstr "{setting}: من {old} إلى {new}"

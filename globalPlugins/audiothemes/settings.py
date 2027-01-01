@@ -360,11 +360,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 self._build_basic_option(page, groupSizer, option)
             sizer.Add(groupSizer, 0, wx.EXPAND | wx.ALL, 10)
 
-        # The voice guide is a later round.  Its button, its wording and its
-        # place at the end of the page exist already, so shipping the guide
-        # never reshapes this page; until then the button is visible and
-        # unavailable, which a screen reader announces, instead of a control
-        # appearing out of nowhere in a later release.
+        # The guide is a modal dialog of its own (wizard.py).  Its button ends
+        # the page, and voice_guide_available() decides whether it can be
+        # pressed, so a build without the guide keeps the button visible and
+        # unavailable, which a screen reader announces.
         guideSizer = wx.BoxSizer(wx.HORIZONTAL)
         # Translators: label of the button that starts the voice guide.
         self.voiceGuideButton = wx.Button(
@@ -377,8 +376,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer.Add(
             # Translators: what the voice guide will do, under its button.
             wx.StaticText(page, -1, _(
-                "The voice guide will ask three questions and set these eight "
-                "controls for you. It is not available in this version yet."
+                "The voice guide asks how much sound you want, then sets these "
+                "eight controls for you."
             )),
             0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10,
         )
@@ -504,13 +503,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
             basic.Enable(enabled)
 
     def onVoiceGuide(self, event: Any) -> None:
-        """Start the voice guide.
+        """Open the first-time setup guide.
 
-        The guide is not part of this build, and the button is disabled until
-        basicPage.voice_guide_available() says otherwise; this hook is where it
-        will be opened from.
+        The guide writes the same configuration keys this panel edits, so the
+        page's own controls are re-read afterwards and show what it changed.
         """
-        return
+        from .wizard import open_wizard
+
+        open_wizard(self)
+        try:
+            self._sync_basic_from_general()
+        except Exception:
+            log.debug("AudioThemes: could not refresh the basic page after the guide", exc_info=True)
 
     def setupGeneralPage(self, page: Any) -> None:
         # Translators: label for the checkbox to enable or disable audio themes

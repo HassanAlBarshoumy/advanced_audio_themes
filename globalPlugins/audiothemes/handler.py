@@ -238,6 +238,8 @@ audiotheme_changed = extensionPoints.Action()
 # Configuration spec
 audiothemes_config_defaults = {
     "enable_audio_themes": "boolean(default=True)",
+    #: Set once the first-time setup guide has opened, so it never opens on its own again.
+    "wizard_shown": "boolean(default=False)",
     "active_theme": 'string(default="Default")',
     "audio3d": "boolean(default=False)",
     # The audio beacon must not sit on NVDA+Shift+B: that is NVDA's own
@@ -2069,6 +2071,21 @@ _TYPING_PACK_FALLBACK_REASONS = frozenset(
     }
 )
 _is_sound_suppressed_cache = None
+
+
+def spec_default_value(spec_str: Any, fallback: Any = None) -> Any:
+    """The default declared in one configobj spec string, or *fallback*.
+
+    The first-time setup guide compares the stored configuration against the
+    level the user picks, and a key that nvda.ini never stored must read as the
+    value the spec declares, not as False: the "Balanced" level is the shipped
+    configuration, so a missing key is not a change to it.
+    """
+    if not isinstance(spec_str, str):
+        return fallback
+    kind = spec_str.split("(", 1)[0].strip()
+    value = _spec_default(spec_str, kind)
+    return fallback if value is None else value
 
 
 def conf_bool(section: Any, key: str, default: bool = False) -> bool:

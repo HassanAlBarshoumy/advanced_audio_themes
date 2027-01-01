@@ -29,10 +29,9 @@ reads as this add-on rather than as a copy of another:
    The advanced tab shows the value the basic page set, because it is the same
    value.
 
-The voice guide (a short first-run interview that sets these eight controls) is
-a later round. Its button, its place at the end of the page and its wording are
-already built, and ``voice_guide_available()`` is the single switch that turns
-it on when the guide lands.
+The voice guide (a short first-run interview that sets these eight controls)
+ships with the page. Its button sits at the end of the page, and
+``voice_guide_available()`` is the single switch that turns it on.
 """
 
 from __future__ import annotations
@@ -63,9 +62,8 @@ THEME = "theme"
 #: A 0-100 slider.
 VOLUME = "volume"
 
-#: Whether the voice guide ships in this build. It does not: the page reserves
-#: its place, and turning this on is what makes the button work.
-VOICE_GUIDE_AVAILABLE = False
+#: Whether the voice guide ships in this build. It does, so the button opens it.
+VOICE_GUIDE_AVAILABLE = True
 
 
 @dataclass(frozen=True)
@@ -227,9 +225,9 @@ def basic_options() -> tuple[BasicOption, ...]:
 def voice_guide_available() -> bool:
     """Whether the voice guide is part of this build.
 
-    The guide is a later round. The page is built so that shipping it is a
-    change to this function plus the guide itself: the button, its wording and
-    its place in the focus order already exist, and stay unavailable until
-    then.
+    It is: the button at the end of the page opens ``wizard.open_wizard()``.
+    The switch stays because the panel reads it rather than the button label,
+    so a build without the guide leaves the button visible and unavailable
+    instead of dead.
     """
     return VOICE_GUIDE_AVAILABLE

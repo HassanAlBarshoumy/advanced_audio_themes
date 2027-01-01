@@ -656,6 +656,7 @@ msgid "C&hime:"
 msgstr "提示音(&H)："
 
 #: globalPlugins/audiothemes/studio/themes_blender.py
+#: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
 msgstr "取消"
 
@@ -1286,7 +1287,7 @@ msgstr "字体大小"
 msgid "Format"
 msgstr "格式"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Full"
 msgstr "完整"
 
@@ -2779,6 +2780,7 @@ msgstr "段落之间的垂直边距"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/wizard.py
 msgid "Volume"
 msgstr "音量"
 
@@ -3203,7 +3205,7 @@ msgid "%d°"
 msgstr "%d°"
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "&Cancel"
 msgstr "取消(&C)"
 
@@ -3800,7 +3802,7 @@ msgstr "打字声音包"
 msgid "Typing sound pack successfully installed."
 msgstr "打字声音包成功安装。"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Typing sounds"
 msgstr "打字声音"
 
@@ -4978,7 +4980,7 @@ msgstr "非标题元素"
 msgid "Note"
 msgstr "注意"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Off"
 msgstr "关闭"
 
@@ -5704,3 +5706,328 @@ msgstr "移动时听到的声音"
 #: globalPlugins/audiothemes/basicPage.py
 msgid "What you hear while you read and write"
 msgstr "阅读和输入时听到的声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Back"
+msgstr "&上一步"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Done"
+msgstr "&完成"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Next"
+msgstr "&下一步"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D audio"
+msgstr "3D 音频"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D effects"
+msgstr "3D 效果"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D sound"
+msgstr "3D 声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "3D with spatial typing"
+msgstr "3D 与空间打字"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Arrow navigation sounds"
+msgstr "方向键导航声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Audible alerts"
+msgstr "声音提示"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Audio ducking"
+msgstr "音频闪避"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Back"
+msgstr "上一步"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Balanced"
+msgstr "均衡"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Beacon and sonar"
+msgstr "信标与声呐"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Beacon shortcut"
+msgstr "信标快捷键"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Calm"
+msgstr "安静"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Caret sounds in text fields"
+msgstr "文本框中的光标声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choices"
+msgstr "选项"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Choose a level. Use the arrow keys to hear each level, then press Enter to "
+"accept it."
+msgstr "选择一个级别。用方向键听取每个级别，然后按回车键接受。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose the six main groups yourself, one group at a time."
+msgstr "自行选择六个主要组，每次一组。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Clipboard and save only"
+msgstr "仅剪贴板和保存"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Clipboard announcements"
+msgstr "剪贴板提示"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Confirm the change"
+msgstr "确认更改"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Current: {choice}"
+msgstr "当前：{choice}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Custom"
+msgstr "自定义"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Done"
+msgstr "完成"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Everything"
+msgstr "全部"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Everything on: role sounds inside documents, typing sounds everywhere, "
+"system alerts, and 3D audio."
+msgstr "全部开启：文档中的角色声音、各处的打字声音、系统提示和 3D 音频。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Everywhere"
+msgstr "所有位置"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "First and last item sounds"
+msgstr "首项和末项声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "First-time setup guide"
+msgstr "首次设置向导"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Group {number} of {total}: {name}."
+msgstr "第 {number} 组，共 {total} 组：{name}。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "How much sound do you want"
+msgstr "您想要多少声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "In edit boxes only"
+msgstr "仅在编辑框中"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Inside documents too"
+msgstr "文档内也启用"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Mouse hover sounds"
+msgstr "鼠标悬停声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Navigation sounds"
+msgstr "导航声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Next"
+msgstr "下一步"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No choice on this step"
+msgstr "此步骤没有选项"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No shortcut"
+msgstr "无快捷键"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing chosen yet"
+msgstr "尚未选择"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing is saved until you press Done."
+msgstr "在按下“完成”之前不会保存任何内容。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Nothing will change: the add-on is already set this way."
+msgstr "不会发生任何更改：此附加组件已经是这样设置的。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Outside documents only"
+msgstr "仅在文档外"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Press Done to save, Back to change something, or Escape to close without "
+"changing any setting."
+msgstr "按“完成”保存，按“上一步”更改，或按 Esc 关闭而不更改任何设置。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Press Escape at any time to close the guide without changing any setting."
+msgstr "随时按 Esc 可关闭向导而不更改任何设置。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds"
+msgstr "角色声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds during say all"
+msgstr "连续朗读时的角色声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Role sounds inside documents"
+msgstr "文档内的角色声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Save sound"
+msgstr "保存声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Setup is complete, and the add-on now uses the level you chose. You can "
+"change any option later in NVDA's settings, Advanced Audio Themes."
+msgstr "设置已完成，附加组件现在使用您选择的级别。您稍后可以在 NVDA 设置的 Advanced Audio Themes 中更改任何选项。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Smart spatial typing"
+msgstr "智能空间打字"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Spatial typing sounds"
+msgstr "空间打字声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Speak role names"
+msgstr "朗读角色名称"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Speak states"
+msgstr "朗读状态"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Standard"
+msgstr "标准"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step text"
+msgstr "步骤文本"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step title"
+msgstr "步骤标题"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Step {number} of {total}: {title}"
+msgstr "第 {number} 步，共 {total} 步：{title}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "System status sounds"
+msgstr "系统状态声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The add-on's own defaults: role sounds, arrow and mouse sounds, clipboard "
+"and save sounds, and no 3D."
+msgstr "附加组件自身的默认设置：角色声音、方向键和鼠标声音、剪贴板和保存声音，不含 3D。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The quietest level: half the volume, no arrow or mouse sounds, no typing or "
+"alert sounds, and no 3D."
+msgstr "最安静的级别：一半音量，不含方向键和鼠标声音，不含打字或提示声音，也不含 3D。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The settings could not be saved, and nothing was changed."
+msgstr "无法保存设置，且未做任何更改。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide asks how much sound you want, then sets these eight controls"
+" for you."
+msgstr "语音向导会询问你想要多少声音，然后为你设置这八项。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "These settings will change:"
+msgstr "这些设置将会更改："
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide sets up Advanced Audio Themes in a few steps. Every step is "
+"spoken, and the keyboard is enough: Tab moves between the choices, the arrow"
+" keys pick one, and Enter goes on."
+msgstr ""
+"本向导用几个步骤设置 Advanced Audio Themes。每个步骤都会朗读，键盘足够使用：Tab 在选项之间移动，方向键选择一个，回车键继续。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide will not open on its own again. To open it again, press the "
+"button Run the voice guide on the Basic tab of those settings."
+msgstr "本向导不会再自动打开。如需再次打开，请在这些设置的“基本”选项卡中按下“启动语音向导”按钮。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Typing sounds in edit boxes only"
+msgstr "仅在编辑框中的打字声音"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Use the arrow keys to hear the choices, then press Enter to go on."
+msgstr "用方向键听取选项，然后按回车键继续。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Welcome"
+msgstr "欢迎"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Without the spoken role names"
+msgstr "不朗读角色名称"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "no shortcut"
+msgstr "无快捷键"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "off"
+msgstr "关闭"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "on"
+msgstr "开启"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "per field"
+msgstr "每个字段"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "per field and line"
+msgstr "每个字段和每一行"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{setting}: from {old} to {new}"
+msgstr "{setting}：从 {old} 改为 {new}"

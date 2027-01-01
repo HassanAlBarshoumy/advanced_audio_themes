@@ -600,6 +600,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             wx.CallAfter(showPendingConflicts)
         except Exception:
             log.debug("AudioThemes: could not schedule the conflict notice", exc_info=True)
+        # The first-time setup guide opens after the plugin finished building,
+        # never during it: it is a modal dialog, and a dialog opened inside
+        # __init__ would hold up the plugin NVDA is still initialising.
+        try:
+            wx.CallAfter(self._show_first_run_guide)
+        except Exception:
+            log.debug("AudioThemes: could not schedule the setup guide", exc_info=True)
         # Last statement of __init__, deliberately: NVDA only tracks a global
         # plugin that finished constructing (globalPluginHandler.initialize adds
         # it to runningPlugins after the call returns), so anything raising after
@@ -609,6 +616,22 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self.injectMonkeyPatches()
         except Exception:
             log.error("AudioThemes: Failed to install speech patches", exc_info=True)
+
+    def _show_first_run_guide(self) -> Any:
+        """Open the setup guide once, on the first start after the add-on was installed.
+
+        The guide stores its own "already opened" flag before it builds, so a
+        user who closes it with Escape is not asked again; the settings panel's
+        button opens it whenever the user wants.
+        """
+        if getattr(self, "_terminated", False):
+            return None
+        try:
+            from .wizard import show_first_run_wizard
+        except Exception:
+            log.debug("AudioThemes: the setup guide is not part of this build", exc_info=True)
+            return None
+        return show_first_run_wizard()
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
