@@ -454,6 +454,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # NVDA speaks and must not scan the plugin list there.
         with suppress(Exception):
             frenzy.set_role_sound_plugin(self)
+        # Field evidence for the navigation timer: how many sounds it dispatched
+        # that no event had dispatched first.  Reported once when the add-on
+        # unloads, so the timer can be retired on evidence rather than a guess.
+        self._timer_dispatch_count = 0
+        self._last_ep_check = 0.0
+        self._health_check_timer: Any = None
+        self._schedule_health_check()
         self._audio_beacon_desktop: Any = None
         self._sonar_sweep_active = False
         self._last_focus_is_editable = False
@@ -910,6 +917,23 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         with suppress(Exception):
             frenzy.set_role_sound_plugin(None)
         with suppress(Exception):
+            _health_timer: Any = getattr(self, "_health_check_timer", None)
+            if _health_timer is not None:
+                _health_timer.Stop()
+            self._health_check_timer = None
+        with suppress(Exception):
+            if self._timer_dispatch_count:
+                log.info(
+                    "AudioThemes: the navigation timer dispatched %d browse-mode "
+                    "sound(s) that no event dispatched first; this setup still "
+                    "needs the timer." % self._timer_dispatch_count
+                )
+            else:
+                log.info(
+                    "AudioThemes: the navigation timer dispatched nothing this "
+                    "session; no browse-mode move was missed without an event."
+                )
+        with suppress(Exception):
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
                 AudioThemesSettingsPanel
             )
@@ -1031,6 +1055,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.warning(f"deferred focus dispatch (theme sound dropped): {e}")
 
+    # The extension-point identity test costs more than the rest of a timer
+    # tick together (an import and two attribute lookups), and NVDA rebuilds the
+    # vision handler only when a provider terminates.  Checking once a second
+    # instead of four times a second is invisible to the user and takes 80% out
+    # of the tick.
+    NAV_EP_RECHECK_S = 1.0
+
     def _ensure_nav_event_registration(self) -> Any:
         """(Re)register the vision navigation extension points.
 
@@ -1039,6 +1070,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         (visionHandler.terminateProvider), which silently drops any direct
         registration. This re-checks (a cheap identity test) and re-registers
         when the object has changed. Safe to call repeatedly."""
+        now = time.monotonic()
+        if now - getattr(self, "_last_ep_check", 0.0) < self.NAV_EP_RECHECK_S:
+            return
+        self._last_ep_check = now
         try:
             import vision
         except Exception:
@@ -1229,8 +1264,32 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception as e:
             log.debug(f"AudioThemes swallowed Exception in _play_caret_line_cue: {e}", exc_info=True)
 
-    # The navigation timer is the browse-mode fallback and the playback health
-    # check.  It is kept at 250 ms on purpose: slowing it down while idle would
+    # Playback health check: one call every five seconds on its own chain, not
+    # twenty timer ticks to reach the same place.  The check throttles its own
+    # warning to 30 s.
+    HEALTH_CHECK_INTERVAL_MS = 5000
+
+    def _schedule_health_check(self) -> None:
+        if getattr(self, "_terminated", False):
+            return
+        try:
+            self._health_check_timer = wx.CallLater(
+                self.HEALTH_CHECK_INTERVAL_MS, self._run_health_check
+            )
+        except Exception:
+            log.debug("AudioThemes: could not schedule the playback health check")
+
+    def _run_health_check(self) -> None:
+        try:
+            player = self.handler.player
+            if player is not None:
+                player.check_playback_health()
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception in check_playback_health dispatch")
+        self._schedule_health_check()
+
+    # The navigation timer is the browse-mode fallback.  It is kept at 250 ms
+    # on purpose: slowing it down while idle would
     # add up to a second of latency to the first browse-mode sound, and the
     # product is the sound.  What it must not do is run for nothing.
     NAV_TIMER_MS = 250
@@ -1274,18 +1333,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return
         if self._is_freeze_suppressed():
             return
-        # Playback health check (runs every 5s; the check throttles its own
-        # warning to 30s).  Every "a sound was wanted but dropped" path in this
-        # addon used to log below NVDA's default INFO level, so intermittent
-        # total theme-sound silence left no trace at all.
-        try:
-            if now - getattr(self, "_last_health_check", 0.0) >= 5.0:
-                self._last_health_check = now
-                _player = self.handler.player
-                if _player is not None:
-                    _player.check_playback_health()
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in check_playback_health dispatch")
         try:
             try:
                 if not self.handler._cached_config.get("enable_audio_themes", True):
@@ -1321,6 +1368,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     ti = current_nav.treeInterceptor
                 except Exception:
                     ti = None
+                # Field evidence for whether the timer is still needed: count
+                # the sounds it dispatches that no event dispatched first.
+                self._timer_dispatch_count = getattr(self, "_timer_dispatch_count", 0) + 1
                 self._dispatch_browse_nav(current_nav, ti, dedupe_mode="browse", require_browse=True)
         except Exception as e:
             log.debug(f"AudioThemes Swallowed Exception: {e}", exc_info=True)
