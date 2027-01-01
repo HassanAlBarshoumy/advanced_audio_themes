@@ -10,6 +10,7 @@ for sighted and braille users, but nothing depends on seeing it.
 
 from __future__ import annotations
 
+import os
 import threading
 import traceback
 from typing import Any
@@ -275,7 +276,15 @@ class OptionalPacksDialog(wx.Dialog):
         quality = self._selected_quality()
         state = packs.installed(pack_id)
         name = packs.pack_name(pack_id)
-        if state is not None and state.get("quality") != quality:
+        # A folder that this dialog did not install (a theme the user made or
+        # edited, a pack without its marker) is replaced only after a question:
+        # the install used to delete it silently.  The quality question only
+        # makes sense for a pack this dialog installed, because only then is
+        # the old quality known.
+        old_quality = state.get("quality") if state is not None else None
+        managed = old_quality is not None
+        allow_replace = managed
+        if managed and old_quality != quality:
             # Translators: confirmation before replacing a pack with another quality
             answer = wx.MessageBox(
                 _(
@@ -284,8 +293,8 @@ class OptionalPacksDialog(wx.Dialog):
                 )
                 % {
                     "name": name,
-                    "old": packs.quality_label(state.get("quality") or ""),
-                    "oldsize": packs.format_size(state.get("bytes")),
+                    "old": packs.quality_label(old_quality or ""),
+                    "oldsize": packs.format_size((state or {}).get("bytes")),
                     "new": packs.quality_label(quality),
                     "newsize": packs.format_size(packs.catalog_bytes(
                         packs.pack_entry(pack_id) or {}, quality
@@ -297,6 +306,20 @@ class OptionalPacksDialog(wx.Dialog):
             )
             if answer != wx.YES:
                 return
+        elif not managed:
+            target = packs.install_path(pack_id)
+            if target and os.path.isdir(target):
+                answer = wx.MessageBox(
+                    _("{name} is already installed. Replacing it removes the installed copy. Continue?").format(
+                        name=name
+                    ),
+                    _("Replace installed item?"),
+                    style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+                    parent=self,
+                )
+                if answer != wx.YES:
+                    return
+                allow_replace = True
         self._cancelled = False
         self._set_busy(True)
         self.progressBar.SetValue(0)
@@ -305,12 +328,12 @@ class OptionalPacksDialog(wx.Dialog):
         ui.message(_("Downloading %s.") % name)
         threading.Thread(
             target=self._download_worker,
-            args=(pack_id, quality),
+            args=(pack_id, quality, allow_replace),
             name="AudioThemesPackDownload",
             daemon=True,
         ).start()
 
-    def _download_worker(self, pack_id: str, quality: str) -> None:
+    def _download_worker(self, pack_id: str, quality: str, allow_replace: bool = False) -> None:
         announced = set()
 
         def on_progress(downloaded: int, expected: int) -> None:
@@ -333,6 +356,7 @@ class OptionalPacksDialog(wx.Dialog):
                 should_stop=lambda: self._cancelled or self._closed,
                 on_progress=on_progress,
                 on_stage=on_stage,
+                allow_replace=allow_replace,
             )
         except packs.PackError as error:
             wx.CallAfter(self._failed, pack_id, error.code, error.detail)

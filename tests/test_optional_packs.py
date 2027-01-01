@@ -167,10 +167,14 @@ class TestInstall(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(final, "button.ogg")))
 
     def test_a_replaced_pack_keeps_only_the_new_copy(self):
+        # A replace now needs allow_replace=True: the caller asks the user
+        # first, because the folder may be their own theme rather than a pack
+        # this dialog installed.  The replace path itself is what is checked
+        # here, so the test authorises it the way the dialog does.
         first = self._zip({"browsernav/pan-chimes/button.ogg": b"old"})
         final = packs.install_from_zip(first, "pack-pan-chimes", "small")
         second = self._zip({"browsernav/pan-chimes/button.ogg": b"new"})
-        packs.install_from_zip(second, "pack-pan-chimes", "high")
+        packs.install_from_zip(second, "pack-pan-chimes", "high", allow_replace=True)
         with open(os.path.join(final, "button.ogg"), "rb") as handle:
             self.assertEqual(handle.read(), b"new")
         self.assertEqual(packs.installed("pack-pan-chimes")["quality"], "high")

@@ -321,6 +321,9 @@ msgstr "تم تثبيت الثيم الصوتي بنجاح. يمكنك اختي�
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "ثيم الصوت {name}: {count} دور بلا صوت ({roles})."
 
+msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
+msgstr "الثيم {name}: تعذر حذف المجلد. قد تكون ملفاته قيد الاستخدام أو لا تملك صلاحية حذفها."
+
 msgid ""
 "Audio theme {name}: {count} sound files use a format this build cannot play "
 "({files}). Enable FFmpeg in the Audio Themes settings or convert them."

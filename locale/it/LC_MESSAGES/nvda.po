@@ -324,6 +324,9 @@ msgstr ""
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "Tema audio {name}: {count} ruoli non hanno un suono ({roles})."
 
+msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
+msgstr "Tema audio {name}: impossibile eliminare la cartella. I file potrebbero essere in uso o potresti non avere l'autorizzazione per eliminarli."
+
 msgid ""
 "Audio theme {name}: {count} sound files use a format this build cannot play "
 "({files}). Enable FFmpeg in the Audio Themes settings or convert them."

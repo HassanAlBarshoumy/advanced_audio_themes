@@ -17,6 +17,7 @@ from typing import ClassVar, Any
 import controlTypes
 import config
 import nvwave
+import ui
 
 from .handler import AudioThemesHandler, audiotheme_changed, THEMES_DIR, _get_blacklisted_roles, theme_roles, role_int_to_name, SpecialProps, SUPPORTED_FILE_TYPES, conf_str, validate_archive, safe_extract_archive, ARCHIVE_CONFIG_MAX_ENTRIES, ARCHIVE_CONFIG_MAX_TOTAL_BYTES, ARCHIVE_MAX_FILE_BYTES
 from .handler import (
@@ -3680,7 +3681,19 @@ class AudioThemesSettingsPanel(SettingsPanel):
         )
         if confirm == wx.YES:
             removed_folder = theme.folder
-            AudioThemesHandler.remove_audio_theme(theme)
+            removed = AudioThemesHandler.remove_audio_theme(theme)
+            if not removed:
+                # A read-only or locked file stopped the delete.  Said once, not
+                # once per file, and the list is refreshed so it shows what is
+                # really still there instead of claiming a removal that did not
+                # happen.
+                log.warning("AudioThemes: the theme folder could not be deleted: %s", theme.directory)
+                ui.message(
+                    _(
+                        "Audio theme {name}: the folder could not be deleted. "
+                        "Its files may be in use, or you may not have permission to delete them."
+                    ).format(name=theme.name)
+                )
             remaining = [t.folder for t in AudioThemesHandler.get_installed_themes()]
             active = conf_str(config.conf["audiothemes"], "active_theme", "Default")
             new_active = active_theme_after_removal(active, removed_folder, remaining)

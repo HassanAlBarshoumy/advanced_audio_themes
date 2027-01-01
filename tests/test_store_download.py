@@ -242,9 +242,14 @@ class FakeHTTP:
 class FakeHandler:
     def __init__(self):
         self.installed = []
+        self.names = []
 
-    def install_audio_themePackage(self, path):
+    # The installer takes the store entry's name as a second argument, so a
+    # package that does not name itself is not installed under the temporary
+    # download file's name.
+    def install_audio_themePackage(self, path, display_name=None):
         self.installed.append(("theme", os.path.getsize(path)))
+        self.names.append(display_name)
         return True
 
     def install_typing_soundPackage(self, path):
@@ -303,6 +308,7 @@ def build_dialog(http):
     for name in METHODS:
         setattr(FakeStoreDialog, name, namespace[name])
     dialog = FakeStoreDialog()
+    dialog.log = namespace["log"]
     return dialog, wx_stub, handler
 
 
@@ -467,6 +473,49 @@ class TestDownloadAndInstall(unittest.TestCase):
 
         self.assertEqual(wx_stub.message_boxes, [])
         self.assertIsNone(dialog.statusLabel.value)
+
+
+class TestStoreEntryHash(unittest.TestCase):
+    """Defect 4: every entry in the published index has no sha256.
+
+    The check itself works, but nothing published a hash, so no download was
+    ever verified and nothing said so.  The download now says it in the log,
+    and the store entry's own name reaches the installer so a package that does
+    not name itself is not installed under the temporary file's name.
+    """
+
+    URL = "https://example.com/theme.atp"
+
+    def test_a_missing_hash_is_said_in_the_log(self):
+        payload = b"x" * 100
+        http = FakeHTTP(FakeResponse(payload, content_length=len(payload)))
+        dialog, _wx_stub, handler = build_dialog(http)
+
+        dialog.DownloadAndInstall(self.URL, "theme")
+
+        self.assertEqual([("theme", 100)], handler.installed)
+        self.assertTrue(
+            any("sha256" in message for _level, message in dialog.log.messages),
+            dialog.log.messages,
+        )
+
+    def test_a_published_hash_is_still_checked(self):
+        payload = b"x" * 100
+        http = FakeHTTP(FakeResponse(payload, content_length=len(payload)))
+        dialog, _wx_stub, handler = build_dialog(http)
+
+        dialog.DownloadAndInstall(self.URL, "theme", "ab" * 32)
+
+        self.assertEqual([], handler.installed)
+
+    def test_the_store_name_reaches_the_installer(self):
+        payload = b"x" * 10
+        http = FakeHTTP(FakeResponse(payload, content_length=len(payload)))
+        dialog, _wx_stub, handler = build_dialog(http)
+
+        dialog.DownloadAndInstall(self.URL, "theme", None, "Store Theme")
+
+        self.assertEqual(["Store Theme"], handler.names)
 
 
 if __name__ == "__main__":

@@ -696,6 +696,34 @@ ARCHIVE_MAX_FILE_BYTES = 32 * 1024 * 1024       # 32 MB per file
 ARCHIVE_CONFIG_MAX_ENTRIES = 20000
 ARCHIVE_CONFIG_MAX_TOTAL_BYTES = 512 * 1024 * 1024
 
+# Folder names this add-on creates for a theme or a typing pack.  Windows
+# refuses these names whatever the extension, so a theme called "CON" could
+# never be installed and the user only saw "could not be installed".
+_WINDOWS_RESERVED_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {"COM%d" % index for index in range(1, 10)}
+    | {"LPT%d" % index for index in range(1, 10)}
+)
+# Long enough for a real theme name, short enough that the folder still fits a
+# path on Windows once the configuration folder and a file name are added.
+_FOLDER_NAME_MAX_LENGTH = 64
+
+
+def _info_text(value: Any, fallback: str) -> str:
+    """A text field from info.json, or *fallback* when it is not usable.
+
+    A hand-edited or damaged info.json can carry a number, a list or a nested
+    object where a string belongs.  A non-string name used to reach the theme
+    list, where sorted() raised on str against int and the whole Audio Themes
+    settings panel failed to open; the About dialog raised on .strip().
+    """
+    if isinstance(value, str):
+        text = value.strip()
+        return text or fallback
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(value)
+    return fallback
+
 
 def is_safe_archive_name(name: str) -> bool:
     """True when an archive entry name cannot escape the extraction root."""
@@ -3779,27 +3807,28 @@ class AudioThemesHandler:
 
     @classmethod
     def get_theme_from_folder(cls, folderpath: str) -> Any:
+        """Read one theme folder.  Never writes: listing is a read.
+
+        A folder without info.json used to get one created just by being
+        listed, so opening the settings dialog (or starting NVDA, which lists
+        the themes for the migration) wrote into the user's themes folder.  The
+        folder name is a fine display name for such a theme.
+        """
         expected = os.path.join(THEMES_DIR, folderpath)
         if not os.path.isdir(expected):
             return None
+        folder_name = os.path.basename(os.path.normpath(expected))
         info_file = os.path.join(expected, INFO_FILE_NAME)
-        if os.path.isfile(info_file):
-            info = cls.load_info_file(info_file)
-            if not isinstance(info, dict):
-                info = {}
-            _known = {"name", "directory", "author", "summary"}
-            filtered = {k: v for k, v in info.items() if k in _known}
-            if "name" not in filtered:
-                filtered["name"] = os.path.basename(expected)
-            if "author" not in filtered:
-                filtered["author"] = "Unknown"
-            if "summary" not in filtered:
-                filtered["summary"] = filtered["name"]
-            return AudioTheme(directory=expected, **filtered)
-        name = os.path.basename(expected)
-        info = {"name": name, "author": "Unknown", "summary": name}
-        cls.write_info_file(info_file, info)
-        return AudioTheme(directory=expected, **info)
+        info = cls.load_info_file(info_file) if os.path.isfile(info_file) else {}
+        if not isinstance(info, dict):
+            info = {}
+        name = _info_text(info.get("name"), folder_name)
+        return AudioTheme(
+            directory=expected,
+            name=name,
+            author=_info_text(info.get("author"), "Unknown"),
+            summary=_info_text(info.get("summary"), name),
+        )
 
     @classmethod
     def get_installed_themes(cls) -> list[Any]:
@@ -3828,15 +3857,24 @@ class AudioThemesHandler:
 
     @staticmethod
     def _sanitize_folder_name(name: str) -> str:
-        name = str(name).strip().replace(" ", "_")
-        keep = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.")
-        cleaned = "".join(c if c in keep else "_" for c in name)
+        """A safe folder name for a theme or pack, keeping its own script.
+
+        Letters and digits of every script are kept: an Arabic, Hebrew or CJK
+        theme name used to collapse to "Theme", so the second theme with a
+        name in that script landed in the same folder and replaced the first.
+        """
+        text = str(name).strip()
+        cleaned = "".join(c if (c.isalnum() or c in "_-.") else "_" for c in text)
         # A folder name must never resolve outside its parent. Collapse any run
         # of dots and drop leading/trailing dots and underscores so that ".",
         # ".." and hidden/traversal names can no longer be produced.
         while ".." in cleaned:
             cleaned = cleaned.replace("..", ".")
         cleaned = cleaned.strip("._")
+        if len(cleaned) > _FOLDER_NAME_MAX_LENGTH:
+            cleaned = cleaned[:_FOLDER_NAME_MAX_LENGTH].rstrip("._")
+        if cleaned.split(".")[0].upper() in _WINDOWS_RESERVED_NAMES:
+            cleaned = "_" + cleaned
         return cleaned or "Theme"
 
     @classmethod
@@ -3872,81 +3910,138 @@ class AudioThemesHandler:
         return answer == wx.YES
 
     @classmethod
-    def install_audio_themePackage(cls, theme_pack: Any) -> bool:
+    def _discard_extraction(cls, path: str) -> None:
+        """Remove our own staging folder after a refused or failed install."""
+        try:
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception cleaning a theme install")
+
+    @classmethod
+    def install_audio_themePackage(cls, theme_pack: Any, display_name: str | None = None) -> bool:
+        """Install a theme package.
+
+        ``display_name`` is the name the caller already knows (the store entry),
+        used when the package itself does not name the theme.  A package with
+        no usable name used to land in a 32-character hex folder and be listed
+        under that hex string, or under the temporary download file's name.
+        """
         cls._invalidate_themes_cache()
         identified_path = os.path.join(THEMES_DIR, uuid4().hex).lower()
+        archive_name = ""
         try:
             with ZipFile(theme_pack, "r") as pack:
                 infolist = validate_archive(pack)
                 if not infolist:
                     return False
                 if infolist[0].is_dir():
+                    archive_name = infolist[0].orig_filename.strip("/").split("/")[0]
                     cls._install_legacy(pack, identified_path)
                 else:
                     safe_extract_archive(pack, identified_path)
         except Exception as e:
             log.warning(f"AudioThemes: theme package rejected ({e})")
-            try:
-                if os.path.isdir(identified_path):
-                    shutil.rmtree(identified_path)
-            except Exception:
-                log.debug("AudioThemes: swallowed Exception cleaning rejected theme package")
+            cls._discard_extraction(identified_path)
             return False
         info_file = os.path.join(identified_path, INFO_FILE_NAME)
-        if not os.path.exists(info_file):
-            folder_name = os.path.basename(os.path.normpath(theme_pack))
-            if folder_name.lower().endswith(".zip"):
-                folder_name = folder_name[:-4]
-            safe_name = cls._sanitize_folder_name(folder_name)
-            target_path = os.path.join(THEMES_DIR, safe_name)
-            if not is_within(THEMES_DIR, target_path):
-                return False
-            if not cls._confirm_replace(target_path):
-                # The user kept what they had: drop our own extraction and stop.
-                try:
-                    if os.path.isdir(identified_path):
-                        shutil.rmtree(identified_path)
-                except Exception:
-                    log.debug("AudioThemes: swallowed Exception cleaning a cancelled install")
-                return False
-            if os.path.isdir(target_path):
-                shutil.rmtree(target_path)
-            if safe_name != os.path.basename(identified_path):
-                try:
-                    os.rename(identified_path, target_path)
-                except OSError:
-                    return False
-            info = {"name": folder_name, "author": "Unknown", "summary": folder_name}
-            cls.write_info_file(os.path.join(target_path, INFO_FILE_NAME), info)
-            return True
-        try:
-            theme_info = cls.load_info_file(info_file)
-        except Exception:
-            return False
+        theme_info = cls.load_info_file(info_file) if os.path.isfile(info_file) else {}
         if not isinstance(theme_info, dict):
             theme_info = {}
-        theme_name = str(theme_info.get("name", "")).strip()
-        if theme_name:
-            safe_name = cls._sanitize_folder_name(theme_name)
-            if theme_name.lower() == "default":
-                safe_name = "Default"
-            target_path = os.path.join(THEMES_DIR, safe_name)
-            if not is_within(THEMES_DIR, target_path):
-                return False
-            if not cls._confirm_replace(target_path):
-                try:
-                    if os.path.isdir(identified_path):
-                        shutil.rmtree(identified_path)
-                except Exception:
-                    log.debug("AudioThemes: swallowed Exception cleaning a cancelled install")
-                return False
-            if os.path.isdir(target_path):
+        theme_name = str(theme_info.get("name") or "").strip()
+        if not theme_name:
+            # In order: the name the caller knows, the package's own top-level
+            # folder, then the file name the user chose.
+            theme_name = (
+                str(display_name or "").strip()
+                or archive_name
+                or os.path.splitext(os.path.basename(str(theme_pack)))[0]
+            )
+        safe_name = cls._sanitize_folder_name(theme_name)
+        if theme_name.lower() == "default":
+            safe_name = "Default"
+        target_path = os.path.join(THEMES_DIR, safe_name)
+        if not is_within(THEMES_DIR, target_path):
+            cls._discard_extraction(identified_path)
+            return False
+        if not cls._confirm_replace(target_path):
+            # The user kept what they had: drop our own extraction and stop.
+            cls._discard_extraction(identified_path)
+            return False
+        if os.path.isdir(target_path):
+            try:
                 shutil.rmtree(target_path)
-            if safe_name != os.path.basename(identified_path):
-                try:
-                    os.rename(identified_path, target_path)
-                except OSError:
-                    log.debug("AudioThemes: swallowed OSError in handler.install_audio_themePackage")
+            except OSError:
+                log.warning("AudioThemes: could not replace the theme folder %s", target_path)
+                cls._discard_extraction(identified_path)
+                return False
+        if safe_name != os.path.basename(identified_path):
+            try:
+                os.rename(identified_path, target_path)
+            except OSError:
+                log.warning("AudioThemes: could not move the theme into %s", target_path)
+                cls._discard_extraction(identified_path)
+                return False
+        info_path = os.path.join(target_path, INFO_FILE_NAME)
+        if not str(theme_info.get("name") or "").strip():
+            # Keep the name the theme was installed under, so the list does not
+            # fall back to a folder name the sanitizer produced.
+            theme_info = dict(theme_info)
+            theme_info["name"] = theme_name
+            theme_info.setdefault("author", "Unknown")
+            theme_info.setdefault("summary", theme_name)
+            cls.write_info_file(info_path, theme_info)
+        return True
+
+    @classmethod
+    def _copy_theme_folder(cls, source_path: str, target_path: str) -> bool:
+        """Copy a theme folder without following symlinks, within the caps.
+
+        shutil.copytree followed a symlink and copied whatever it pointed at
+        (another drive, a network share) with no limit at all, on the main
+        thread.  The caps are the ones an archive import already has, so the
+        same theme is accepted or refused whichever way it is imported.
+        """
+        copied = 0
+        total = 0
+        try:
+            # copytree created the target even for an empty source; keep that
+            # so a theme folder with no sounds yet still installs.
+            os.makedirs(target_path, exist_ok=True)
+            for base, dirnames, filenames in os.walk(source_path, followlinks=False):
+                dirnames[:] = [
+                    name for name in dirnames
+                    if not os.path.islink(os.path.join(base, name))
+                ]
+                for name in filenames:
+                    source_file = os.path.join(base, name)
+                    if os.path.islink(source_file):
+                        continue
+                    copied += 1
+                    if copied > ARCHIVE_MAX_ENTRIES:
+                        log.warning(
+                            "AudioThemes: theme folder has more than %d files",
+                            ARCHIVE_MAX_ENTRIES,
+                        )
+                        return False
+                    try:
+                        total += os.path.getsize(source_file)
+                    except OSError:
+                        continue
+                    if total > ARCHIVE_MAX_TOTAL_BYTES:
+                        log.warning(
+                            "AudioThemes: theme folder is larger than %d bytes",
+                            ARCHIVE_MAX_TOTAL_BYTES,
+                        )
+                        return False
+                    target_file = os.path.join(
+                        target_path, os.path.relpath(source_file, source_path)
+                    )
+                    os.makedirs(os.path.dirname(target_file), exist_ok=True)
+                    shutil.copy2(source_file, target_file)
+        except OSError:
+            log.warning("AudioThemes: could not copy the theme folder", exc_info=True)
+            return False
         return True
 
     @classmethod
@@ -3962,7 +4057,9 @@ class AudioThemesHandler:
                 return False
             if os.path.isdir(target_path):
                 shutil.rmtree(target_path)
-            shutil.copytree(source_path, target_path)
+            if not cls._copy_theme_folder(source_path, target_path):
+                cls._discard_extraction(target_path)
+                return False
             info_file = os.path.join(target_path, INFO_FILE_NAME)
             if not os.path.isfile(info_file):
                 info = {"name": folder_name, "author": "Unknown", "summary": folder_name}
@@ -4034,35 +4131,66 @@ class AudioThemesHandler:
 
     @classmethod
     def _install_legacy(cls, pack: Any, final_dst: str) -> None:
+        """Extract a package whose entries sit under one top-level folder.
+
+        The top-level folder is stripped and everything under it keeps its own
+        relative path.  Flattening every entry to its bare file name put a
+        typingSounds/ sound in the theme root, where it matched no role, and let
+        two files with the same name overwrite each other without a word.
+        """
         pack_infolist = pack.infolist()
         if not pack_infolist:
             return
-        theme_name = pack_infolist[0].orig_filename.strip("/")
+        prefix = pack_infolist[0].orig_filename.strip("/").split("/")[0]
         try:
             os.mkdir(final_dst)
         except OSError:
             return
         for zinfo in pack_infolist[1:]:
-            filename = os.path.split(zinfo.filename)[1]
+            rel = zinfo.filename.replace("\\", "/")
+            if not rel or rel.endswith("/"):
+                continue
+            if prefix and rel.startswith(prefix + "/"):
+                rel = rel[len(prefix) + 1:]
+            target = safe_archive_target(final_dst, rel)
+            if target is None or not is_within(final_dst, target):
+                continue
             try:
-                with open(os.path.join(final_dst, filename), "wb") as soundfile:
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "wb") as soundfile:
                     soundfile.write(pack.read(zinfo))
             except OSError:
                 continue
         info_file = os.path.join(final_dst, INFO_FILE_NAME)
         theme_info = cls.load_info_file(info_file)
         if "name" not in theme_info:
-            theme_info["name"] = theme_name
+            theme_info["name"] = prefix
             cls.write_info_file(info_file, theme_info)
 
     @staticmethod
-    def remove_audio_theme(theme: AudioTheme) -> None:
+    def remove_audio_theme(theme: AudioTheme) -> bool:
+        """Delete a theme folder.  False when its files could not be removed.
+
+        shutil.rmtree raised on a read-only or locked file, so the exception
+        left the settings dialog through the event handler, the user saw
+        nothing, and the theme stayed behind half deleted.
+        """
         AudioThemesHandler._invalidate_themes_cache()
         if theme.name == "Default":
             config.conf["audiothemes"]["default_theme_deleted"] = True
         theme.deactivate()
-        if theme.directory:
+        if not theme.directory:
+            return True
+        try:
             shutil.rmtree(theme.directory)
+        except OSError:
+            log.warning(
+                "AudioThemes: could not delete the theme folder %s",
+                theme.directory,
+                exc_info=True,
+            )
+            return False
+        return True
 
     @staticmethod
     def load_info_file(info_file: str) -> dict[str, Any]:

@@ -369,12 +369,13 @@ class ThemesStoreDialog(wx.Dialog):
         self.statusLabel.SetLabel(_("Downloading... Please wait"))
         pkg_type = t.get("type", "theme")
         expected_sha256 = t.get("sha256")
+        display_name = t.get("name")
         try:
             threading.Thread(
                 target=self.DownloadAndInstall,
                 # The store index is hand-edited, so the link is escaped before
                 # the worker sees it: a space in a file name is not fatal.
-                args=(_quote_url(url), pkg_type, expected_sha256),
+                args=(_quote_url(url), pkg_type, expected_sha256, display_name),
                 daemon=True,
             ).start()
         except Exception as exc:
@@ -384,7 +385,11 @@ class ThemesStoreDialog(wx.Dialog):
             self._report_download_failure(exc, "theme", self.downloadBtn)
 
     def DownloadAndInstall(
-        self, url: str, pkg_type: str, expected_sha256: str | None = None
+        self,
+        url: str,
+        pkg_type: str,
+        expected_sha256: str | None = None,
+        display_name: str | None = None,
     ) -> None:
         tmp_path = None
         file_obj = None
@@ -430,11 +435,21 @@ class ThemesStoreDialog(wx.Dialog):
                     os.remove(tmp_path)
                 tmp_path = None
                 return
-            if expected_sha256 and _sha256_of_file(tmp_path) != str(expected_sha256).lower():
-                raise ValueError("theme package failed its integrity check")
+            if expected_sha256:
+                if _sha256_of_file(tmp_path) != str(expected_sha256).lower():
+                    raise ValueError("theme package failed its integrity check")
+            else:
+                # Every entry in the published store index is missing its
+                # sha256, so the check above never runs.  Say so once in the
+                # log instead of letting the download look verified.
+                log.warning(
+                    "AudioThemes: the store entry has no sha256, so this download "
+                    "is not verified: %s",
+                    url,
+                )
             if not self._closed:
                 wx.CallAfter(self.progressBar.SetValue, 0)
-            wx.CallAfter(self.InstallFinished, tmp_path, pkg_type)
+            wx.CallAfter(self.InstallFinished, tmp_path, pkg_type, display_name)
             tmp_path = None  # ownership handed to InstallFinished
         except Exception as exc:
             if file_obj is not None:
@@ -496,7 +511,9 @@ class ThemesStoreDialog(wx.Dialog):
         except Exception:
             log.debug("AudioThemes: could not schedule the download failure message", exc_info=True)
             
-    def InstallFinished(self, tmp_path: str, pkg_type: str) -> None:
+    def InstallFinished(
+        self, tmp_path: str, pkg_type: str, display_name: str | None = None
+    ) -> None:
         if self._closed or self._cancelled:
             with suppress(Exception):
                 os.remove(tmp_path)
@@ -510,7 +527,7 @@ class ThemesStoreDialog(wx.Dialog):
                     self.statusLabel.SetLabel(_("Installation failed."))
                     wx.MessageBox(_("The downloaded typing sound pack could not be installed.\nIt may be corrupted, unsafe, or not a valid typing pack."), _("Error"), wx.ICON_ERROR)
             else:
-                if AudioThemesHandler.install_audio_themePackage(tmp_path):
+                if AudioThemesHandler.install_audio_themePackage(tmp_path, display_name):
                     self.statusLabel.SetLabel(_("Installation successful!"))
                     wx.MessageBox(_("Audio theme successfully installed. You can now select it from the themes menu."), _("Success"), wx.ICON_INFORMATION)
                 else:

@@ -456,6 +456,7 @@ def download(
     on_progress: Callable[[int, int], None] | None = None,
     on_stage: Callable[[str], None] | None = None,
     manifest: dict[str, Any] | None = None,
+    allow_replace: bool = False,
 ) -> dict[str, Any]:
     """Download and install one pack, returning the installed state.
 
@@ -497,7 +498,13 @@ def download(
                 raise PackError("checksum", "expected %s, got %s" % (target["sha256"], actual))
         if on_stage is not None:
             on_stage("install")
-        install_from_zip(archive_path, pack_id, quality, target["sha256"])
+        install_from_zip(
+            archive_path,
+            pack_id,
+            quality,
+            target["sha256"],
+            allow_replace=allow_replace,
+        )
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
     state = installed(pack_id)
@@ -510,8 +517,14 @@ def install_from_zip(
     pack_id: str,
     quality: str,
     sha256: str = "",
+    allow_replace: bool = False,
 ) -> str:
-    """Extract a verified pack archive into place, replacing any previous copy."""
+    """Extract a verified pack archive into place, replacing any previous copy.
+
+    ``allow_replace`` must be True to overwrite a folder that is already there.
+    A theme pack lands on a theme folder, so without this a download deleted a
+    theme the user had made or edited there, with no question and no way back.
+    """
     pack = pack_entry(pack_id)
     if pack is None:
         raise PackError("unknown", "no such pack: %r" % (pack_id,))
@@ -552,6 +565,8 @@ def install_from_zip(
         parent = os.path.dirname(final)
         os.makedirs(parent, exist_ok=True)
         if os.path.isdir(final):
+            if not allow_replace:
+                raise PackError("exists", final)
             shutil.rmtree(final, ignore_errors=True)
         shutil.move(staged, final)
         return final
@@ -567,7 +582,7 @@ def remove(pack_id: str) -> None:
     pack = pack_entry(pack_id) or {}
     if pack.get("kind") == "theme":
         try:
-            active = config.conf["audiothemes"].get("activeTheme") or ""
+            active = config.conf["audiothemes"].get("active_theme") or ""
         except Exception:
             active = ""
         if active and os.path.basename(state["path"]) == active:

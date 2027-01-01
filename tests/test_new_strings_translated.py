@@ -37,6 +37,9 @@ NEW_STRINGS = (
     # phase 7 - replacing an installed item
     "{name} is already installed. Replacing it removes the installed copy. Continue?",
     "Replace installed item?",
+    # themes/files audit - a theme folder that could not be deleted
+    "Audio theme {name}: the folder could not be deleted. "
+    "Its files may be in use, or you may not have permission to delete them.",
 )
 
 PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}|%[sd]")

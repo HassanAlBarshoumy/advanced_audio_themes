@@ -2423,23 +2423,25 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         if not themes:
             ui.message(_("No audio themes available"))
             return
-            
+
+        # The active theme is stored as its folder name, and get_active_theme()
+        # builds the path from that same value.  Writing the display name here
+        # made the shortcut announce a theme it never activated: a name with a
+        # space, or in another script, is not the folder it lives in, and every
+        # theme in the store is named that way.
         current = conf_str(config.conf["audiothemes"], "active_theme", "Default")
-        theme_names = [t.name for t in themes]
-        if not theme_names:
-            return
-            
+        folders = [t.folder for t in themes]
         try:
-            current_idx = theme_names.index(current)
+            current_idx = folders.index(current)
         except ValueError:
             current_idx = -1
-            
-        next_idx = (current_idx + 1) % len(theme_names)
-        next_theme = theme_names[next_idx]
-        
-        config.conf["audiothemes"]["active_theme"] = next_theme
+
+        next_idx = (current_idx + 1) % len(themes)
+        next_theme = themes[next_idx]
+
+        config.conf["audiothemes"]["active_theme"] = next_theme.folder
         self.handler.configure()
-        ui.message(_("Audio theme: {theme}").format(theme=next_theme))
+        ui.message(_("Audio theme: {theme}").format(theme=next_theme.name))
 
     @script(description=_("Cycles through available typing sound packs."), gestures=['kb:NVDA+alt+y'])
     def script_cycleTypingSounds(self, gesture: Any) -> Any:
