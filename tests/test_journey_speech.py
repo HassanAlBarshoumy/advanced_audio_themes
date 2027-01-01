@@ -118,3 +118,30 @@ class TestAFailedAnswerIsNotSilent(JourneyCase):
         self.assertIn("could not be applied", said)
         self.assertEqual([], self.theme_sounds())
         self.assertFalse(self.conf.get("document_role_sounds"))
+
+
+class TestTheStepCanBeRepeated(JourneyCase):
+    def test_the_repeat_button_says_the_whole_step_again(self):
+        dialog = self.dialog()
+        self.walk_to(dialog, "document_role_sounds")
+        self.clear()
+        dialog.repeatButton.click()
+        said = self.drain()
+        self.assertIn("Question 3 of", said)
+        self.assertIn(self.module.QUESTIONS["document_role_sounds"], said)
+
+    def test_the_repeat_button_is_in_the_tab_order_and_named(self):
+        dialog = self.dialog()
+        dialog.press_enter()
+        reached = []
+        for _step in range(4):
+            dialog.press_tab()
+            reached.append(self.h.runtime.focused_widget)
+        self.assertIn(dialog.repeatButton, reached)
+        self.assertTrue(dialog.repeatButton.name.strip())
+
+    def test_the_welcome_says_the_arrows_answer_and_enter_moves_on(self):
+        dialog = self.dialog()
+        said = dialog.guide.step_text(self.module.WELCOME)
+        self.assertIn("arrow keys", said)
+        self.assertIn("Enter", said)

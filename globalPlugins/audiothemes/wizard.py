@@ -760,10 +760,11 @@ class SetupGuide:
                 )
             return opening + " " + _(
                 "This guide asks {number} short questions about the sounds you will "
-                "hear. Every answer is applied at once and you hear the result "
-                "straight away. You can go back to any question with the Back "
-                "button, and you can press Escape at any time to cancel the guide "
-                "and put every setting back as it was."
+                "hear. Use the arrow keys to choose an answer: the answer is "
+                "applied at once and you hear the result straight away. Press "
+                "Enter to move on to the next question. You can go back to any "
+                "question with the Back button, and you can press Escape at any "
+                "time to cancel the guide and put every setting back as it was."
             ).format(number=len(self.question_steps()))
         if step == SUMMARY:
             return "\n".join(
@@ -838,6 +839,12 @@ class SetupGuideDialog(wx.Dialog):
 
         self.backButton = wx.Button(self, -1, _("&Back"), name=_("Back"))
         self.nextButton = wx.Button(self, -1, _("&Next"), name=_("Next"))
+        # The words of a step live in a pane that is kept out of the tab order
+        # (see the scroller above), so a user who missed a word had no way to
+        # hear it again: this button says the whole step once more.
+        self.repeatButton = wx.Button(
+            self, -1, _("&Repeat question"), name=_("Repeat question")
+        )
         self.doneButton = wx.Button(self, -1, _("&Done"), name=_("Done"))
         self.settingsButton = wx.Button(self, -1, _("&Open settings"), name=_("Open settings"))
         self.cancelButton = wx.Button(self, -1, _("&Cancel"), name=_("Cancel"))
@@ -849,6 +856,7 @@ class SetupGuideDialog(wx.Dialog):
         for button in (
             self.backButton,
             self.nextButton,
+            self.repeatButton,
             self.doneButton,
             self.settingsButton,
             self.cancelButton,
@@ -859,6 +867,7 @@ class SetupGuideDialog(wx.Dialog):
 
         self.Bind(wx.EVT_BUTTON, self.onBack, self.backButton)
         self.Bind(wx.EVT_BUTTON, self.onNext, self.nextButton)
+        self.Bind(wx.EVT_BUTTON, self.onRepeat, self.repeatButton)
         self.Bind(wx.EVT_BUTTON, self.onDone, self.doneButton)
         self.Bind(wx.EVT_BUTTON, self.onOpenSettings, self.settingsButton)
         self.Bind(wx.EVT_BUTTON, self.onCancel, self.cancelButton)
@@ -1021,6 +1030,10 @@ class SetupGuideDialog(wx.Dialog):
     def onNext(self, event: Any = None) -> None:
         if self.guide.advance():
             self.render()
+
+    def onRepeat(self, event: Any = None) -> None:
+        """Say the current step again, in full."""
+        self._announce(self.guide.step_text())
 
     def onBack(self, event: Any = None) -> None:
         if self.guide.go_back():
