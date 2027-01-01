@@ -819,7 +819,7 @@ else:
     _original_api_postFocusOrURLChange = None
     _post_focus_action = extensionPoints.Action()
     try:
-        _post_focus_action._aat_patch = True  # type: ignore[attr-defined]
+        _post_focus_action._aat_patch = True
     except Exception:
         log.debug("AudioThemes: could not mark postFocusOrURLChange", exc_info=True)
     api.postFocusOrURLChange = _post_focus_action
