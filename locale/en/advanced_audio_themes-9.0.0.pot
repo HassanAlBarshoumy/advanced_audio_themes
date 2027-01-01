@@ -797,6 +797,13 @@ msgstr ""
 msgid "Audio theme {name} is still active; its stored name was corrected."
 msgstr ""
 
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Audio theme {name}: the decoder for {formats} is not available, so those "
+"files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
+"Themes settings."
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid ""
 "Audio theme {name}: the folder could not be deleted. Its files may be in "
@@ -5725,6 +5732,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "world"
+msgstr ""
+
+#: globalPlugins/audiothemes/handler.py
+msgid "{count} {format} files"
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py

@@ -99,6 +99,11 @@ def _decode_ulaw(frames: bytes) -> array[float]:
     return out
 
 
+def available() -> bool:
+    """The WAV decoder is pure Python: it is always there."""
+    return True
+
+
 def decode_wav_to_float(
     path: str,
 ) -> tuple[array[float], int, int] | None:

@@ -62,6 +62,38 @@ SOUNDS_CACHE_MAX_ENTRIES = 256
 PLAY_CACHE_MAX_BYTES = 32 * 1024 * 1024
 
 
+# The native decoders, by extension.  A module whose library did not load can
+# decode nothing at all, and that is a fact about the format, not about each
+# file (see native_decoder_available).
+_NATIVE_DECODERS: dict[str, Any] = {
+	"ogg": ogg_vorbis,
+	"mp3": mp3_decode,
+	"flac": flac_decode,
+	"wav": wav_decode,
+}
+NATIVE_DECODER_FORMATS = frozenset(_NATIVE_DECODERS)
+_reported_missing_decoders: set[str] = set()
+
+
+def native_decoder_available(ext: str) -> bool:
+	"""Whether this build can decode this extension natively right now.
+
+	False means the decoder module is missing or its library failed to load (an
+	antivirus quarantine, a damaged DLL, a half-extracted package), which is why
+	every file of that format fails the same way.  An extension with no native
+	decoder at all is not "available" either.
+	"""
+	module = _NATIVE_DECODERS.get(str(ext).lower().lstrip("."))
+	if module is None:
+		return False
+	try:
+		return bool(module.available())
+	except Exception:
+		# A decoder that cannot answer is treated as present: the decode attempt
+		# will fail on its own and be reported per file.
+		return True
+
+
 def _entry_bytes(entry: Any) -> int:
 	"""Rough RAM footprint of one decoded sound or one processed buffer."""
 	try:
@@ -1158,8 +1190,25 @@ class UnspokenPlayer:
 			except Exception as e:
 				log.error(f"Failed to load {path}: {e}")
 
-		# Fall back to FFmpeg if native decode failed (only if enabled)
-		if loaded is None and self._cached_config.get("enable_ffmpeg", False):
+		# A decoder whose library failed to load cannot decode one file better
+		# than another, so every file of that format used to come back as "could
+		# not be decoded" and the theme went silent with one sentence listing
+		# them all.  For that case FFmpeg is tried even when the user has not
+		# enabled it: a working binary is the difference between a theme and
+		# silence, and a missing one costs nothing.
+		native_missing = ext in NATIVE_DECODER_FORMATS and not native_decoder_available(ext)
+		if native_missing and ext not in _reported_missing_decoders:
+			_reported_missing_decoders.add(ext)
+			log.error(
+				"AudioThemes: the %s decoder is not available (its library did not "
+				"load); files of that format are tried through FFmpeg",
+				ext,
+			)
+		# Fall back to FFmpeg if native decode failed (when enabled, or when the
+		# native decoder for this format is not there at all)
+		if loaded is None and (
+			self._cached_config.get("enable_ffmpeg", False) or native_missing
+		):
 			try:
 				_ffmpeg_utils = ffmpeg_utils
 				loaded = ffmpeg_utils.decode_with_ffmpeg(path)

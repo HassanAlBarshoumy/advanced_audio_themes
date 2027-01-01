@@ -22,7 +22,12 @@ import config
 import controlTypes
 import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
-from .unspoken import UnspokenPlayer, unspoken_config_defaults
+from .unspoken import (
+    NATIVE_DECODER_FORMATS,
+    UnspokenPlayer,
+    native_decoder_available,
+    unspoken_config_defaults,
+)
 from . import diagnostics
 from . import typing_pack_storage
 import globalVars
@@ -1352,6 +1357,7 @@ def scan_theme_sounds(
         "missing_core": [],
         "unsupported": [],
         "unreadable": [],
+        "missing_decoders": [],
         "unmatched": [],
         "shadowed": [],
     }
@@ -1487,7 +1493,57 @@ def scan_theme_sounds(
             result["unreadable"].append(used_name)
     result["missing"] = missing_staple_roles(sounds)
     result["missing_core"] = missing_core_roles(sounds)
+    result["missing_decoders"] = missing_decoders_in(result["unreadable"])
     return result
+
+
+#: Human names for the native decoders, used in the one sentence a missing
+#: decoder produces.
+DECODER_DISPLAY_NAMES = {
+    "ogg": "Ogg Vorbis",
+    "mp3": "MP3",
+    "flac": "FLAC",
+    "wav": "WAV",
+}
+
+
+def _file_extension(entry: Any) -> str:
+    name = entry[0] if isinstance(entry, (tuple, list)) else entry
+    return os.path.splitext(str(name))[1].lstrip(".").lower()
+
+
+def missing_decoders_in(unreadable: Any) -> list:
+    """[(extension, file count)] for files whose native decoder is not available.
+
+    A library that failed to load fails every file of its format, so the theme
+    has one problem - "the Ogg decoder is not there" - and not eighty-three
+    problems.  The count is kept so the sentence can say how much is missing.
+    """
+    counts: dict[str, int] = {}
+    for entry in unreadable or ():
+        name = entry[0] if isinstance(entry, (tuple, list)) else entry
+        ext = os.path.splitext(str(name))[1].lstrip(".").lower()
+        if ext not in NATIVE_DECODER_FORMATS:
+            continue
+        if native_decoder_available(ext):
+            continue
+        counts[ext] = counts.get(ext, 0) + 1
+    return sorted(counts.items())
+
+
+def missing_decoders_message(theme_name: str, missing_decoders: Any, limit: int = 5) -> str:
+    """User-facing sentence about sound formats this build cannot decode, or ''."""
+    if not missing_decoders:
+        return ""
+    names = [
+        _("{count} {format} files").format(
+            count=count, format=DECODER_DISPLAY_NAMES.get(ext, ext.upper())
+        )
+        for ext, count in missing_decoders[:limit]
+    ]
+    return _(
+        "Audio theme {name}: the decoder for {formats} is not available, so those files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio Themes settings."
+    ).format(name=theme_name, formats=", ".join(names))
 
 
 def _join_names(names: Any, limit: int) -> str:
@@ -1908,10 +1964,18 @@ class AudioTheme:
         # Spoken: the roles that shape navigation, plus any file this build
         # cannot play and any file it could not decode.  Every gap, including
         # the optional system sounds, is in the log.
+        missing_decoders = result.get("missing_decoders") or []
+        # Files whose decoder is missing are one sentence, not one name each.
+        unreadable = [
+            entry
+            for entry in (result.get("unreadable") or ())
+            if _file_extension(entry) not in {ext for ext, _count in missing_decoders}
+        ]
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
+            missing_decoders_message(self.name, missing_decoders),
             unsupported_formats_message(self.name, result["unsupported"]),
-            unreadable_files_message(self.name, result["unreadable"]),
+            unreadable_files_message(self.name, unreadable),
         ]
         if result["missing"]:
             # A short summary, not a wall of role names: this line is read by a
@@ -1947,10 +2011,17 @@ class AudioTheme:
         it cannot read is discovered late.  This rebuilds the sentence the
         user hears without repeating any of the logging.
         """
+        missing_decoders = result.get("missing_decoders") or []
+        unreadable = [
+            entry
+            for entry in (result.get("unreadable") or ())
+            if _file_extension(entry) not in {ext for ext, _count in missing_decoders}
+        ]
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
+            missing_decoders_message(self.name, missing_decoders),
             unsupported_formats_message(self.name, result["unsupported"]),
-            unreadable_files_message(self.name, result["unreadable"]),
+            unreadable_files_message(self.name, unreadable),
         ]
         self.gap_message = " ".join(message for message in messages if message)
 
