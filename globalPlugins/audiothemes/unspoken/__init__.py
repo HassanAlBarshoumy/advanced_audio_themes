@@ -1525,7 +1525,24 @@ class UnspokenPlayer:
 		angle_y: float = 0,
 		extended: Any = None,
 		preview: bool = False,
+		theme_sound: bool = False,
 	) -> None:
+		"""Play one audio file by path.
+
+		``volume`` marks a typing sound: absolute level, the typing velocity
+		modulation, dropped while the user types faster than one key per 40 ms,
+		and played on one of the typing players.
+
+		``theme_sound`` marks a theme sound requested by name (the audio beacon,
+		end of document, paragraph chime).  It keeps the caller's angle so the
+		spatial position reaches Steam Audio, takes its level from the theme
+		volume like every other theme sound, and takes a role-sound lane so it
+		neither stops the element's own sound nor is stopped by it.  It used to
+		be passed a volume, which silently turned it into a typing sound: the
+		angle was zeroed (so a beacon had no direction), the velocity multiplier
+		moved its level, a keystroke 40 ms earlier dropped it, and it played on a
+		typing player.
+		"""
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
 		self._last_gate = ""
@@ -1533,7 +1550,7 @@ class UnspokenPlayer:
 			self._last_gate = "preview"
 			return
 		_frenzy = _frenzy_module
-		if volume is not None:
+		if volume is not None and not theme_sound:
 			# Typing sounds use absolute volume
 			base_vol = clamp(volume / 100.0, 0.0, 1.0)
 			
@@ -1621,8 +1638,7 @@ class UnspokenPlayer:
 				player.stop()
 				self._play_typing_audio(player, final_audio)
 			else:
-				self.wave_player.stop()
-				self._play_audio_data(final_audio)
+				self._play_theme_or_preview_audio(final_audio, theme_sound)
 				if preview:
 					self.hold_for_preview(_preview_seconds(final_audio))
 			return
@@ -1716,13 +1732,25 @@ class UnspokenPlayer:
 			if getattr(self, "wave_player", None) is None:
 				self._last_gate = "no-player"
 				return
+			self._play_theme_or_preview_audio(final_audio, theme_sound)
+			if preview:
+				self.hold_for_preview(_preview_seconds(final_audio))
+
+	def _play_theme_or_preview_audio(self, audio_bytes: bytes, theme_sound: bool) -> None:
+		"""Play a non-typing file: a theme sound on a lane, a preview on the main player.
+
+		A theme sound requested by name (the audio beacon) is one of the element's
+		sounds, so it takes a lane like every other theme sound.  A preview keeps
+		the old behaviour and takes the main player, because PreviewHold already
+		keeps navigation sounds out of its way (see PreviewHold).
+		"""
+		lane = self._choose_lane(audio_bytes) if theme_sound else None
+		if lane is None:
 			try:
 				self.wave_player.stop()
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play_file")
-			self._play_audio_data(final_audio)
-			if preview:
-				self.hold_for_preview(_preview_seconds(final_audio))
+		self._play_audio_data(audio_bytes, player=lane)
 
 	def _play_typing_audio(self, player: Any, audio_bytes: bytes) -> None:
 		"""Queue typing audio data for the persistent worker thread"""

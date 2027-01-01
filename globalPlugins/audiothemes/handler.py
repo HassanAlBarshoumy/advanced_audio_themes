@@ -3990,10 +3990,10 @@ class AudioThemesHandler:
         try:
             self.player.play_file(
                 sound_path,
-                volume=self._cached_config.get("volume", 20),
                 audio3d=bool(angle_x or angle_y),
                 angle_x=angle_x,
-                angle_y=angle_y
+                angle_y=angle_y,
+                theme_sound=True,
             )
         except Exception:
             return False
