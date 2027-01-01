@@ -3594,6 +3594,22 @@ class AudioThemesSettingsPanel(SettingsPanel):
         elif page is self.speechOrderPage and not self._speechOrderLoaded:
             self._announce_lazy_tab(self._loading_message(_("Speech Order")))
             wx.CallAfter(self._loadSpeechOrderPage)
+        elif page is self.audioFormatsPage:
+            self._announce_ffmpeg_status()
+
+    def _announce_ffmpeg_status(self) -> None:
+        """Say whether FFmpeg is installed when the Audio Formats tab opens.
+
+        The state lives in a static text, which Tab never lands on, and the
+        only other signal is a disabled button: a blind user could not tell
+        'FFmpeg is installed' from 'this button is broken'.
+        """
+        try:
+            text = self.ffmpegStatusText.GetLabel()
+        except Exception:
+            return
+        if text:
+            ui.message(text)
 
     def _loadRulesPage(self) -> None:
         if self._rulesLoaded:

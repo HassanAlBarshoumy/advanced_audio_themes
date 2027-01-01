@@ -331,3 +331,46 @@ class TestTheSaveAndTheMasterSwitch(PanelCase):
         self.clear()
         self.panel()
         self.assertNotIn("have no effect", self.said())
+
+
+class TestTheInstallWarning(PanelCase):
+    def test_a_missing_default_theme_is_reported_on_the_next_start(self):
+        import importlib.util
+        import os
+        import tempfile
+
+        tmp = tempfile.mkdtemp()
+        global_vars = self.h.runtime.modules["globalVars"][0]
+        global_vars.appArgs.configPath = tmp
+        spec = importlib.util.spec_from_file_location(
+            "aat_install_tasks", "/workspace/aat/installTasks.py"
+        )
+        install = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(install)
+        # The Default theme cannot be copied: the add-on would have no sounds.
+        install.shutil.copytree = lambda *a, **k: (_ for _ in ()).throw(OSError("denied"))
+        install.onInstall()
+        warning = os.path.join(tmp, "audio-themes", ".install_warning.json")
+        self.assertTrue(os.path.isfile(warning), "no warning was left for the plugin")
+
+        handler = importlib.import_module(PACKAGE + ".handler")
+        handler.INSTALL_WARNING_FILE = warning
+        self.clear()
+        handler.showInstallWarning()
+        said = " ".join(self.messages())
+        self.assertIn("Default theme", said)
+        self.assertFalse(os.path.isfile(warning), "the note was left behind")
+
+
+class TestTheFFmpegStatusIsSpoken(PanelCase):
+    def test_entering_the_audio_formats_tab_says_the_ffmpeg_state(self):
+        panel = self.panel()
+        panel.ffmpegStatusText.SetLabel("FFmpeg: not installed")
+        index = None
+        for position in range(panel.notebook.GetPageCount()):
+            if panel.notebook.GetPage(position) is panel.audioFormatsPage:
+                index = position
+        self.assertIsNotNone(index)
+        self.clear()
+        panel._onLazyLoadTab(TabEvent(index))
+        self.assertIn("FFmpeg: not installed", self.said())

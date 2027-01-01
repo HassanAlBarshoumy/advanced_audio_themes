@@ -53,6 +53,7 @@ from .handler import (
     AudioThemesHandler,
     SpecialProps,
     role_int_to_name,
+    showInstallWarning,
     showPendingConflicts,
     STATE_OFFSET,
     state_sort_key,
@@ -626,6 +627,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             wx.CallAfter(showPendingConflicts)
         except Exception:
             log.debug("AudioThemes: could not schedule the conflict notice", exc_info=True)
+        # The installer cannot speak: an installation that could not put the
+        # Default theme in place leaves a note, and this is where it is said.
+        try:
+            wx.CallAfter(showInstallWarning)
+        except Exception:
+            log.debug("AudioThemes: could not schedule the install warning", exc_info=True)
         # The first-time setup guide opens after the plugin finished building,
         # never during it: it is a modal dialog, and a dialog opened inside
         # __init__ would hold up the plugin NVDA is still initialising.

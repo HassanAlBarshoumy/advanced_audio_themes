@@ -2024,6 +2024,42 @@ def _isPendingRemove(addon: Any) -> bool:
         return False
 
 
+INSTALL_WARNING_FILE = os.path.join(THEMES_DIR, ".install_warning.json")
+
+
+def showInstallWarning() -> None:
+    """Say, once, why this installation has no sounds.
+
+    installTasks writes the note when it cannot put the Default theme in place;
+    the installer cannot speak to the user, and without this the add-on simply
+    made no sound and nothing anywhere said why.
+    """
+    try:
+        with open(INSTALL_WARNING_FILE, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except Exception:
+        return
+    try:
+        os.remove(INSTALL_WARNING_FILE)
+    except OSError:
+        log.debug("AudioThemes: could not remove the install warning", exc_info=True)
+    reason = str(data.get("reason", "")) if isinstance(data, dict) else ""
+    if reason == "default_theme":
+        message = _(
+            "Advanced Audio Themes has no sounds: the Default theme could not be "
+            "copied when the add-on was installed. Add a theme in the add-on's "
+            "settings, or reinstall the add-on."
+        )
+    else:
+        message = _("Advanced Audio Themes could not finish setting up its sounds.")
+    try:
+        import ui
+
+        ui.message(message)
+    except Exception:
+        log.debug("AudioThemes: could not speak the install warning", exc_info=True)
+
+
 def showPendingConflicts() -> None:
     if config.conf["audiothemes"].get("dont_show_conflicts", False):
         return
