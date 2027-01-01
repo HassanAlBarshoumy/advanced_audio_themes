@@ -1624,6 +1624,9 @@ msgstr ""
 "Regular expression pattern matches empty string. This is not allowed. Please"
 " change the pattern."
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Перезагружать звук темы при изменении его файла на диске"
+
 msgid "Remove Audio Theme"
 msgstr "Удалить аудио тему"
 

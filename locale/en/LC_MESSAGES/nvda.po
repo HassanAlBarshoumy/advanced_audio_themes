@@ -1510,6 +1510,9 @@ msgid ""
 " change the pattern."
 msgstr ""
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Reload a theme sound when its file changes on disk"
+
 msgid "Remove Audio Theme"
 msgstr ""
 

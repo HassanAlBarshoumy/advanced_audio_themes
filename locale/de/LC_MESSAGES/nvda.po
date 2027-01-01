@@ -1654,6 +1654,9 @@ msgstr ""
 "Regulärer Ausdruck passt auf leere Zeichenfolge. Dies ist nicht erlaubt. "
 "Bitte ändern Sie das Muster."
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Theme-Klang neu laden, wenn sich seine Datei auf dem Datenträger ändert"
+
 msgid "Remove Audio Theme"
 msgstr "Audio-Theme entfernen"
 

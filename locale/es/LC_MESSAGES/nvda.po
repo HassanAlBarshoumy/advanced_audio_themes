@@ -1460,6 +1460,9 @@ msgstr "Texto de exp. regular no encontrado: se buscó '{text}' en dirección {d
 msgid "Regular expression pattern matches empty string. This is not allowed. Please change the pattern."
 msgstr "El patrón de la expresión regular coincide con una cadena vacía. Esto no está permitido. Por favor, cambia el patrón."
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Recargar el sonido de un tema cuando cambie su archivo en el disco"
+
 msgid "Remove Audio Theme"
 msgstr "Eliminar tema de audio"
 

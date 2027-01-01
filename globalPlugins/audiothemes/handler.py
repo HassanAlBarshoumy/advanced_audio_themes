@@ -299,6 +299,9 @@ audiothemes_config_defaults = {
     # Mouse hover + arrow navigation sound switches (borrowed from NavigationSounds).
     # Defaults preserve the pre-existing behaviour (sounds on, no hover delay).
     "mouse_sounds_enabled": "boolean(default=True)",
+    # Watch the active theme's folder while NVDA runs: a sound deleted or
+    # replaced there used to keep playing until the next settings save.
+    "theme_folder_watch": "boolean(default=True)",
     "mouse_hover_delay": "integer(default=0, min=0, max=2000)",
     "arrow_nav_sounds": "boolean(default=True)",
     # Event-driven browse-mode navigation: "auto" uses the NVDA
@@ -1072,8 +1075,10 @@ def scan_theme_sounds(
     (path -> (signature, sound object)), ``available`` (lower-case file
     names), ``missing`` (staple roles with no sound), ``unsupported``
     (file name, extension) for files whose format this build cannot play,
-    ``unreadable`` for supported files a decoder refused, and ``unmatched``
-    for playable files that map to no role.
+    ``unreadable`` for supported files a decoder refused, ``unmatched`` for
+    playable files that map to no role, and ``shadowed`` for (ignored, used)
+    pairs when a role has more than one file: the newest one is used and the
+    older one is only reported, never deleted or renamed.
     """
     if supported is None:
         supported = SUPPORTED_FILE_TYPES
@@ -1087,6 +1092,7 @@ def scan_theme_sounds(
         "unsupported": [],
         "unreadable": [],
         "unmatched": [],
+        "shadowed": [],
     }
     try:
         entries = sorted(os.listdir(directory))
@@ -1106,6 +1112,12 @@ def scan_theme_sounds(
         resolved[filename] = (role, alias)
         if role is not None and alias is None:
             official_roles.add(role)
+    # One role can have more than one file: button.ogg next to a newer
+    # button.wav that replaced it.  The newest file is the one the user meant,
+    # so it is the one decoded; the older one is reported, never deleted or
+    # renamed.  Decoding only the winner also skips the work the old
+    # last-name-wins loop spent on the file nobody hears.
+    candidates: dict[Any, list[tuple[int, str, str, Any]]] = {}
     for filename in entries:
         result["available"].add(filename.lower())
         path = os.path.join(directory, filename)
@@ -1118,43 +1130,53 @@ def scan_theme_sounds(
                 # the same sound under a different spelling, so it is not
                 # decoded and does not replace it.
                 continue
-            signature = None
             try:
                 stat_result = os.stat(path)
                 signature = (stat_result.st_mtime_ns, stat_result.st_size)
+                modified = stat_result.st_mtime_ns
             except OSError:
                 signature = None
-            sound_obj = None
-            if signature is not None:
-                cached = previous.get(path)
-                if cached is not None:
-                    if cached[0] == signature:
-                        sound_obj = cached[1]
-                    elif drop_cache is not None:
-                        # The file changed on disk: the shared module-level
-                        # decode cache still holds the old samples for this
-                        # path, so drop that entry.
-                        drop_cache(path)
-            if sound_obj is None:
-                try:
-                    sound_obj = player.make_sound_object(path)
-                except Exception:
-                    sound_obj = None
-                    log.warning(
-                        f"AudioThemes: failed to load sound for role {rep_role}: {path}"
-                    )
-            if sound_obj is not None:
-                sounds[rep_role] = sound_obj
-                if signature is not None:
-                    result["loaded"][path] = (signature, sound_obj)
-            else:
-                result["unreadable"].append(filename)
+                modified = -1
+            candidates.setdefault(rep_role, []).append(
+                (modified, filename, path, signature)
+            )
             continue
         ext = os.path.splitext(filename)[1].lstrip(".").lower()
         if ext in SUPPORTED_FILE_TYPES and ext not in supported:
             result["unsupported"].append((filename, ext))
         elif ext in supported:
             result["unmatched"].append(filename)
+    for rep_role, files in candidates.items():
+        # Newest first; the name breaks a tie so the choice is stable.
+        files.sort(key=lambda item: (-item[0], item[1]))
+        _modified, used_name, path, signature = files[0]
+        for ignored in files[1:]:
+            result["shadowed"].append((ignored[1], used_name))
+        sound_obj = None
+        if signature is not None:
+            cached = previous.get(path)
+            if cached is not None:
+                if cached[0] == signature:
+                    sound_obj = cached[1]
+                elif drop_cache is not None:
+                    # The file changed on disk: the shared module-level decode
+                    # cache still holds the old samples for this path, so drop
+                    # that entry.
+                    drop_cache(path)
+        if sound_obj is None:
+            try:
+                sound_obj = player.make_sound_object(path)
+            except Exception:
+                sound_obj = None
+                log.warning(
+                    f"AudioThemes: failed to load sound for role {rep_role}: {path}"
+                )
+        if sound_obj is not None:
+            sounds[rep_role] = sound_obj
+            if signature is not None:
+                result["loaded"][path] = (signature, sound_obj)
+        else:
+            result["unreadable"].append(used_name)
     result["missing"] = missing_staple_roles(sounds)
     result["missing_core"] = missing_core_roles(sounds)
     return result
@@ -1265,6 +1287,29 @@ def announce_theme_sound_gaps(theme: Any) -> None:
         log.debug("AudioThemes: could not post the theme sound report", exc_info=True)
 
 
+def folder_file_signatures(directory: Any) -> Any:
+    """{filename: (mtime_ns, size)} for the files in a folder, in one read.
+
+    One ``os.scandir`` reads the whole directory: on Windows the entry already
+    carries the times and size, so this costs one directory read however many
+    sounds a theme has.  ``None`` means the folder could not be read at all.
+    """
+    signatures: dict[str, Any] = {}
+    try:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                try:
+                    if not entry.is_file():
+                        continue
+                    stat_result = entry.stat()
+                except OSError:
+                    continue
+                signatures[entry.name] = (stat_result.st_mtime_ns, stat_result.st_size)
+    except OSError:
+        return None
+    return signatures
+
+
 @dataclass(order=True)
 class AudioTheme:
     name: str
@@ -1288,6 +1333,14 @@ class AudioTheme:
     # object carries processed samples, so it may only be reused while the
     # audio-processing settings are unchanged.
     _loaded_audio_sig: object = field(default=None, repr=False, compare=False)
+    # The folder as it was when load() last ran (see folder_file_signatures).
+    # The folder watch compares it with the folder now: equal means nothing to
+    # do, different means a sound was added, deleted or replaced.
+    folder_signature: object = field(default=None, repr=False, compare=False)
+    # Whether the last load() found a different set of sounds than the one
+    # before it.  The handler drops the player's processed-audio caches when
+    # this is True, because those are keyed by file path.
+    last_load_changed: bool = field(default=False, repr=False, compare=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     @property
@@ -1331,6 +1384,15 @@ class AudioTheme:
             if reuse and self._loaded_audio_sig == audio_sig:
                 previous = dict(self._loaded_sounds)
         if not os.path.isdir(self.directory):
+            # The folder is gone (the user deleted or moved the theme): its
+            # sounds must stop, not keep playing from the last scan.
+            with self._lock:
+                changed = bool(self.sounds) or bool(previous)
+                self.sounds = {}
+                self._loaded_sounds = {}
+                self._loaded_audio_sig = audio_sig
+                self.folder_signature = None
+                self.last_load_changed = changed
             return
         result = scan_theme_sounds(
             self.directory,
@@ -1340,6 +1402,9 @@ class AudioTheme:
             drop_cache=_drop_unspoken_sound_cache_entry,
         )
         self.report_theme_sound_gaps(result)
+        new_signatures = {path: entry[0] for path, entry in result["loaded"].items()}
+        old_signatures = {path: entry[0] for path, entry in previous.items()}
+        folder_now = folder_file_signatures(self.directory)
         with self._lock:
             self.sounds = result["sounds"]
             self.available_files = result["available"]
@@ -1348,6 +1413,12 @@ class AudioTheme:
             self.missing_roles = result["missing"]
             self.unsupported_files = result["unsupported"]
             self.unreadable_files = result["unreadable"]
+            self.folder_signature = folder_now
+            self.last_load_changed = new_signatures != old_signatures
+
+    def folder_signature_now(self) -> Any:
+        """The folder as it is on disk right now (see folder_file_signatures)."""
+        return folder_file_signatures(self.directory)
 
     def report_theme_sound_gaps(self, result: Any) -> None:
         """Record and log what this theme cannot play (see load())."""
@@ -1360,6 +1431,18 @@ class AudioTheme:
             log.warning(
                 "AudioThemes: theme audio files that could not be decoded: "
                 + ", ".join(sorted(result["unreadable"]))
+            )
+        if result.get("shadowed"):
+            # Two files for one role: the newest plays.  Reported, never
+            # deleted - the older file may be the user's own recording.
+            log.warning(
+                "AudioThemes: theme %s has more than one file for %d sounds; "
+                "the newest of each plays and the older one is ignored: %s"
+                % (
+                    self.folder,
+                    len(result["shadowed"]),
+                    ", ".join("%s (using %s)" % (ignored, used) for ignored, used in result["shadowed"]),
+                )
             )
         # Spoken: the roles that shape navigation (plus any file this build
         # cannot play).  Every gap, including the optional system sounds, is
@@ -2349,7 +2432,7 @@ class AudioThemesHandler:
             # are picked up even when the theme selection did not change.
             if self.player is not None:
                 try:
-                    self.active_theme.load(self.player, reuse=True, audio_sig=self._audio_settings_signature)
+                    self.reload_active_theme()
                 except Exception:
                     log.warning(
                         "AudioThemes: failed to reload the active theme",
@@ -2448,6 +2531,37 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception clearing the player file cache")
 
+    def theme_folder_changed(self) -> bool:
+        """Whether the active theme's folder differs from what was loaded.
+
+        One directory read (see folder_file_signatures), so the folder watch
+        can ask this often without touching a disk per file.
+        """
+        theme = self.active_theme
+        if theme is None:
+            return False
+        try:
+            return theme.folder_signature_now() != theme.folder_signature
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception checking the theme folder")
+            return False
+
+    def reload_active_theme(self, reuse: bool = True) -> bool:
+        """Rescan the active theme folder; drop stale audio when it changed.
+
+        Returns True when the folder no longer holds the sounds that were
+        loaded.  The player's processed-audio caches are keyed by file path,
+        so they are cleared then: a replaced file must not be served from them.
+        """
+        theme = self.active_theme
+        if theme is None or self.player is None:
+            return False
+        theme.load(self.player, reuse=reuse, audio_sig=self._audio_settings_signature)
+        if not theme.last_load_changed:
+            return False
+        self._clear_player_caches()
+        return True
+
     def _rebuild_hot_path_caches(self, user_config: Any) -> None:
         self.disabled_apps = []
         raw_disabled = user_config.get("disabled_apps", "")
@@ -2492,6 +2606,7 @@ class AudioThemesHandler:
             "state_sounds_suppress_role": user_config.get("state_sounds_suppress_role", True),
             "speak_states": user_config.get("speak_states", True),
             "mouse_sounds_enabled": user_config.get("mouse_sounds_enabled", True),
+            "theme_folder_watch": user_config.get("theme_folder_watch", True),
             "mouse_hover_delay": user_config.get("mouse_hover_delay", 0),
             "arrow_nav_sounds": user_config.get("arrow_nav_sounds", True),
             "browse_nav_engine": user_config.get("browse_nav_engine", "auto"),

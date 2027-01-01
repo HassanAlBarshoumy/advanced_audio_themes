@@ -1646,6 +1646,9 @@ msgstr ""
 "L'espressione regolare corrisponde a una stringa vuota. Non consentito. "
 "Cambia il pattern."
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Ricarica il suono di un tema quando il suo file cambia sul disco"
+
 msgid "Remove Audio Theme"
 msgstr "Rimuovi Tema Audio"
 
