@@ -288,6 +288,29 @@ class TestSnapshotCache(SnapshotTestCase):
         info = self.snapshot(obj, foreground_app="app")
         self.assertEqual(self.special.heading3.value, info["role"])
 
+    def test_a_snapshot_taken_before_3d_was_enabled_is_not_reused(self):
+        # The cache is keyed by the object: a snapshot taken while 3D was off
+        # must not answer for the forced-3D sound that follows.
+        obj = self.object(name="OK", location=(1, 2, 3, 4))
+        self.assertIsNone(self.snapshot(obj, foreground_app="app")["location"])
+        self.conf["audio3d"] = True
+        self.plugin._on_config_saved()
+        info = self.snapshot(
+            obj, foreground_app="app", want_location=self.plugin._wants_location()
+        )
+        self.assertEqual((1, 2, 3, 4), info["location"])
+
+    def test_a_snapshot_taken_before_the_beacon_was_placed_is_not_reused(self):
+        obj = self.object(name="OK", location=(1, 2, 3, 4))
+        self.assertIsNone(self.snapshot(obj, foreground_app="app")["location"])
+        self.runtime.navigator = obj
+        self.plugin.script_toggleAudioBeacon(None)
+        self.assertTrue(self.plugin._wants_location())
+        info = self.snapshot(
+            obj, foreground_app="app", want_location=self.plugin._wants_location()
+        )
+        self.assertEqual((1, 2, 3, 4), info["location"])
+
     def test_saving_the_configuration_refreshes_the_snapshot(self):
         obj = self.object(location=(7, 8, 9, 10))
         self.snapshot(obj, foreground_app="app")
