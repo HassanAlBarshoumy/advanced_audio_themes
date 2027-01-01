@@ -1849,6 +1849,22 @@ class AudioTheme:
 
     def report_theme_sound_gaps(self, result: Any) -> None:
         """Record and log what this theme cannot play (see load())."""
+        # A user's log carried about sixty WARNING lines in four seconds: four
+        # lines per theme load, and the theme was loaded fifteen times.  The
+        # same gap is logged once per theme state now.
+        fingerprint = (
+            self.folder,
+            tuple(sorted(result.get("unmatched") or ())),
+            tuple(sorted(result.get("unreadable") or ())),
+            tuple(sorted(result.get("shadowed") or ())),
+            tuple(result.get("missing") or ()),
+            tuple(sorted(name for name, _ext in (result.get("unsupported") or ()))),
+        )
+        # getattr: a theme built directly (by a test, or by the studio's
+        # preview) never went through the handler that seeds this.
+        if fingerprint == getattr(self, "_gap_fingerprint", None):
+            return
+        self._gap_fingerprint = fingerprint
         if result["unmatched"]:
             log.warning(
                 "AudioThemes: theme audio files that match no sound key (ignored): "
@@ -1880,12 +1896,18 @@ class AudioTheme:
             unreadable_files_message(self.name, result["unreadable"]),
         ]
         if result["missing"]:
+            # A short summary, not a wall of role names: this line is read by a
+            # human looking at a log, and the full list is the theme's own report.
+            shown = [role_display_name(role) for role in result["missing"][:5]]
+            more = len(result["missing"]) - len(shown)
             log.warning(
-                "AudioThemes: theme %s has no sound for %d roles: %s"
+                "AudioThemes: theme %s has no sound for %d roles%s"
                 % (
                     self.folder,
                     len(result["missing"]),
-                    ", ".join(role_display_name(role) for role in result["missing"]),
+                    (": " + ", ".join(shown) + (", and %d more" % more if more > 0 else ""))
+                    if shown
+                    else "",
                 )
             )
         if result["unsupported"]:
@@ -2401,6 +2423,17 @@ class AudioThemesHandler:
         self._system_monitor: Any = None
         self._system_monitor_timer: Any = None
         self._closed = False
+        # Re-entrancy and idempotence for configure().  A real user's log showed
+        # fifteen configure() calls in four seconds, alternating between
+        # "enabled, theme Default" and "disabled, no theme", each one loading
+        # the theme again on the main thread for 357-476 ms.
+        self._configuring = False
+        self._configure_calls = 0
+        self._configure_reentrant = 0
+        self._applied_signature: Any = None
+        self._gap_fingerprint: Any = None
+        self._loaded_theme: Any = None
+        self._requested_theme_folder: str | None = None
         # Tuple of the audio-processing settings; only a real change may
         # invalidate the decoded sound caches (previously every save did).
         self._audio_settings_signature: Any = None
@@ -2796,7 +2829,12 @@ class AudioThemesHandler:
         if not conf_bool(conf, "enable_audio_themes", True):
             log.debug("get_active_theme: themes disabled")
             return
-        theme = self.get_theme_from_folder(conf_str(conf, "active_theme", "Default"))
+        folder = conf_str(conf, "active_theme", "Default")
+        stamp = (folder, self._theme_folder_stamp(folder), self._audio_settings_signature)
+        cached = self._loaded_theme
+        if cached is not None and cached[0] == stamp:
+            return cached[1]
+        theme = self.get_theme_from_folder(folder)
         if not theme:
             try:
                 conf["active_theme"] = "Default"
@@ -2818,6 +2856,7 @@ class AudioThemesHandler:
                 lazy=True,
             )
             theme.is_active = True
+            self._loaded_theme = (stamp, theme)
             announce_theme_sound_gaps(theme)
             self._start_theme_prefetch(theme)
             return theme
@@ -2933,6 +2972,29 @@ class AudioThemesHandler:
             self._configure(*args, **kwargs)
 
     def _configure(self, *args: Any, **kwargs: Any) -> None:
+        self._configure_calls += 1
+        if self._configuring:
+            # A nested call: the outer one is still applying this same
+            # configuration, so running again would only load the theme twice.
+            self._configure_reentrant += 1
+            log.debug(
+                "AudioThemes: configure() called again while it was running; ignored"
+            )
+            return
+        self._configuring = True
+        try:
+            self._apply_config(*args, **kwargs)
+        finally:
+            self._configuring = False
+
+    def _theme_folder_stamp(self, folder: Any) -> Any:
+        """The theme folder's modification time: it changes when its files do."""
+        try:
+            return os.path.getmtime(os.path.join(THEMES_DIR, folder))
+        except Exception:
+            return None
+
+    def _apply_config(self, *args: Any, **kwargs: Any) -> None:
         self._normalize_config_types()
         self._migrate_config()
         new_active_theme = None
@@ -2943,11 +3005,17 @@ class AudioThemesHandler:
                 user_config = {}
             new_enabled = conf_bool(user_config, "enable_audio_themes", True)
             new_theme_folder = conf_str(user_config, "active_theme", "Default") if new_enabled else None
-            old_theme_folder = self.active_theme.folder if self.active_theme else None
+            # The folder the configuration asks for, not the folder of the
+            # object that happens to be loaded.  A theme that could not be
+            # loaded leaves active_theme None while the configuration still asks
+            # for "Default", so comparing against the loaded object made every
+            # configure() believe the theme had changed and load it again.
+            old_theme_folder = self._requested_theme_folder
             theme_changed = (
                 new_enabled != self.enabled or
                 new_theme_folder != old_theme_folder
             )
+            self._requested_theme_folder = new_theme_folder
             if theme_changed:
                 if self.active_theme is not None:
                     self.active_theme.deactivate()

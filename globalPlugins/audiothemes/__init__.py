@@ -793,6 +793,22 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             )
         except Exception:
             log.debug("AudioThemes: could not read the enabled state", exc_info=True)
+        # Seen in a real user's log, next to our own numbers: another add-on
+        # importing heavy modules on the main thread while NVDA starts.  It is
+        # recorded, never touched - it is not ours to change.
+        state["note: other add-ons on the main thread"] = (
+            "NVDAExtensionGlobalPlugin imports heavy modules in "
+            "handlePostNVDAStartup (speechEx -> sayError); not this add-on"
+        )
+        try:
+            # How often configure() ran, and how many of those calls arrived
+            # while it was already running: the two numbers that show a loop.
+            state["configure calls"] = "%d (%d ignored as re-entrant)" % (
+                getattr(self.handler, "_configure_calls", 0),
+                getattr(self.handler, "_configure_reentrant", 0),
+            )
+        except Exception:
+            log.debug("AudioThemes: could not read the configure count", exc_info=True)
         try:
             state["active theme"] = (
                 "loaded" if getattr(self.handler, "active_theme", None) else "none"
