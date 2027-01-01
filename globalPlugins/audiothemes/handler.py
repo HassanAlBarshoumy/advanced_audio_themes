@@ -47,7 +47,7 @@ _at_utils_cache: Any = None
 #: The speech reasons during which a sound already carried the role or state,
 #: so suppressing it in speech loses nothing.  Everything else - a query, a
 #: live region, a change - keeps the words.
-SPEECH_SUPPRESSING_REASONS = frozenset({"focus", "caret", "quicknav"})
+SPEECH_SUPPRESSING_REASONS = frozenset({"focus", "caret", "quicknav", "mouse"})
 
 
 #: Every output reason NVDA has, by name: used to recognise a reason whatever
@@ -73,13 +73,25 @@ def _reason_name(reason: Any) -> str:
     return ""
 
 
-def _reason_suppresses_speech(reason: Any) -> bool:
-    """Whether this output reason is one where a sound replaces the words."""
+def _reason_suppresses_speech(reason: Any, cfg: Any = None) -> bool:
+    """Whether this output reason is one where a sound replaces the words.
+
+    Mouse is special: this add-on only plays a hover sound when the user turned
+    mouse sounds on, and suppressing the role without a sound would take the
+    words away for nothing.  Say All and state changes are never suppressed:
+    nothing here plays a sound on those paths, so the words are all there is.
+    """
     try:
-        return _reason_name(reason) in SPEECH_SUPPRESSING_REASONS
+        name = _reason_name(reason)
     except Exception:
         log.debug("AudioThemes: could not read the speech reason", exc_info=True)
         return False
+    if name == "mouse":
+        try:
+            return bool((cfg or {}).get("mouse_sounds_enabled", True))
+        except Exception:
+            return True
+    return name in SPEECH_SUPPRESSING_REASONS
 
 
 def _say_all_running() -> bool:
@@ -2655,6 +2667,12 @@ class AudioThemesHandler:
         *args: Any,
         **kwargs: Any,
     ) -> None:
+        if getattr(self, "_closed", False):
+            # Another add-on may still be holding this wrapper in its chain
+            # after this one closed.  With the configuration cleared, the old
+            # code would keep filtering roles with default settings for the
+            # rest of the session; after a close it must do nothing at all.
+            return self._NVDA_getPropertiesSpeech(reason, *args, **kwargs)
         try:
             # Suppressing the role or the state in speech is only right when
             # the sound already carried it - that is, when the user is moving
@@ -2663,7 +2681,7 @@ class AudioThemesHandler:
             # must still hear the role.  Matched by name, not by value: NVDA
             # may renumber its enum, and a number would then silently match
             # the wrong reason.
-            suppress_allowed = _reason_suppresses_speech(reason)
+            suppress_allowed = _reason_suppresses_speech(reason, self._cached_config)
             # Remember Say All driven speech; the theme-sound muting gate uses
             # it to expire instead of staying closed forever after a crash.
             _note_say_all_speech(reason)

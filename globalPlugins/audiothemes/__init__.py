@@ -2103,6 +2103,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
            Windows, and a dropped hook is not a lost sound - it is a keyboard
            that stops answering.
         """
+        if getattr(self, "_terminated", False):
+            # Same rule as the speech hook: if another add-on kept this wrapper
+            # in its chain after this one closed, it must pass the key straight
+            # through instead of running a terminated plugin's work.
+            original = getattr(self, "_original_keyDownEvent", None)
+            return original(vkCode, scanCode, extended, injected) if original is not None else True
         try:
             if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
                 self._last_vkCode = vkCode

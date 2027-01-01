@@ -106,3 +106,74 @@ class TestTheWrapperIsPutBackOnlyWhenItIsStillOurs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMouseAndSayAll(ReasonCase):
+    """The gate must not take words away when no sound replaced them."""
+
+    def test_mouse_suppresses_only_while_hover_sounds_are_on(self):
+        mouse = getattr(output_reason(), "MOUSE")
+        self.assertTrue(
+            self.handler_module._reason_suppresses_speech(mouse, {"mouse_sounds_enabled": True})
+        )
+        self.assertFalse(
+            self.handler_module._reason_suppresses_speech(mouse, {"mouse_sounds_enabled": False}),
+            "the role was suppressed with no hover sound to replace it",
+        )
+
+    def test_say_all_is_never_suppressed(self):
+        say_all = getattr(output_reason(), "SAYALL")
+        self.assertFalse(self.handler_module._reason_suppresses_speech(say_all, {}))
+
+    def test_a_state_change_is_never_suppressed(self):
+        # event_stateChange only drops a cached snapshot: no sound is played
+        # for it, so the words are all the user has.
+        change = getattr(output_reason(), "CHANGE")
+        self.assertFalse(self.handler_module._reason_suppresses_speech(change, {}))
+
+
+class TestAClosedPluginDoesNothing(ReasonCase):
+    def test_the_speech_hook_passes_straight_through_after_close(self):
+        calls = []
+        real = self.handler._NVDA_getPropertiesSpeech
+
+        def capture(reason=None, **kwargs):
+            calls.append(dict(kwargs))
+            return []
+
+        self.handler._NVDA_getPropertiesSpeech = capture
+        self.handler.player = None
+        self.handler._closed = True
+        try:
+            self.handler._hook_getSpeechTextForProperties(
+                output_reason().FOCUS, role=1, states=set()
+            )
+        finally:
+            self.handler._NVDA_getPropertiesSpeech = real
+        self.assertIn("role", calls[0], "a closed handler still filtered the role")
+
+    def test_the_key_hook_passes_straight_through_after_terminate(self):
+        plugin = self.h.plugin
+        seen = []
+        plugin._original_keyDownEvent = lambda *args: seen.append(args) or True
+        plugin._terminated = True
+        self.assertTrue(plugin._new_keyDownEvent(9, 15, False, False))
+        self.assertEqual(1, len(seen), "a terminated plugin still ran its key work")
+
+    def test_the_key_hook_is_left_alone_when_another_addon_wrapped_it(self):
+        import sys
+
+        keyboard_handler = sys.modules["keyboardHandler"]
+        win_input_hook = sys.modules["winInputHook"]
+        plugin = self.h.plugin
+        plugin._keyboard_hooked = True
+
+        def other(vk, scan, ext, injected):
+            return True
+
+        keyboard_handler.internal_keyDownEvent = other
+        restored = []
+        win_input_hook.setCallbacks = lambda **kwargs: restored.append(kwargs)
+        plugin._unhook_keyboard()
+        self.assertIs(other, keyboard_handler.internal_keyDownEvent)
+        self.assertEqual(1, len(restored))
