@@ -687,6 +687,7 @@ msgstr "Конфликт импорта сайта BrowserNav"
 msgid "C&hime:"
 msgstr "З&вук (Chime):"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -4161,8 +4162,9 @@ msgstr "Любой соседний элемент – стандарт"
 msgid "Action"
 msgstr "Действие"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "All selected"
-msgstr "Всё выделено"
+msgstr "Выделено всё"
 
 msgid "Alternate redo."
 msgstr "Альтернативный повтор."
@@ -4237,6 +4239,7 @@ msgstr "Громкость звука буфера обмена"
 msgid "Configure each clipboard action individually:"
 msgstr "Настройте каждое действие буфера обмена индивидуально:"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Copied to clipboard"
 msgstr "Скопировано в буфер обмена"
 
@@ -4270,6 +4273,7 @@ msgstr ""
 msgid "Cut selected text to clipboard."
 msgstr "Вырезать выделенный текст в буфер обмена."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Cut to clipboard"
 msgstr "Вырезано в буфер обмена"
 
@@ -4287,9 +4291,11 @@ msgstr "Вставить текст из буфера обмена."
 msgid "Paste unformatted text from clipboard."
 msgstr "Вставить неформатированный текст из буфера обмена."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted as plain text"
-msgstr "Вставлено как простой текст"
+msgstr "Вставлено как обычный текст"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted from clipboard"
 msgstr "Вставлено из буфера обмена"
 
@@ -4308,6 +4314,7 @@ msgstr "Воспроизвести звук"
 msgid "Redo last undone action."
 msgstr "Повторить последнее отменённое действие."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Redone"
 msgstr "Повторено"
 
@@ -4345,6 +4352,7 @@ msgstr "Только речь"
 msgid "Undo last action."
 msgstr "Отменить последнее действие."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Undone"
 msgstr "Отменено"
 
@@ -6570,3 +6578,27 @@ msgid ""
 msgstr ""
 "Это звук элемента: такие звуки вы услышите, пока NVDA читает страницу "
 "целиком."
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr "Не удалось скомпилировать регулярное выражение для фраз"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr "Не удалось скомпилировать регулярное выражение для предложений"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr ""
+"Не удалось скопировать текст из частично доступного поля редактирования. "
+"Убедитесь, что поле редактирования не пусто."
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
+msgstr ""
+"Внимание! При копировании текста из поля редактирования элемент в фокусе на "
+"странице изменился. Повторите попытку."

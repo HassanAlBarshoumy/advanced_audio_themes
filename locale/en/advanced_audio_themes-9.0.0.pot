@@ -540,6 +540,10 @@ msgstr ""
 msgid "All rules enabled"
 msgstr ""
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid "All selected"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Always"
 msgstr ""
@@ -1101,6 +1105,7 @@ msgstr ""
 msgid "C&hime:"
 msgstr ""
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -1397,6 +1402,10 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Copied to clipboard"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Copied to clipboard: {}"
 msgstr ""
@@ -1429,6 +1438,14 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Could not save website to {}: {}"
+msgstr ""
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr ""
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -1547,6 +1564,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Cut"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Cut to clipboard"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -2298,6 +2319,12 @@ msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Failed to connect to store. Check your internet connection."
+msgstr ""
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
 msgstr ""
 
 #: globalPlugins/audiothemes/update_checker.py
@@ -3481,6 +3508,14 @@ msgstr ""
 msgid "Paste Plain"
 msgstr ""
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Pasted as plain text"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Pasted from clipboard"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Pattern"
@@ -3844,6 +3879,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Redo (Alt)"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Redone"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -5235,6 +5274,10 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Undone"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Unknown"
 msgstr ""
@@ -5358,8 +5401,8 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
-"Warning! While copying text out of edit box, focused elementon the page has "
-"changed. Please try again."
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py

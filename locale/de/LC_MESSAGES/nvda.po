@@ -699,6 +699,7 @@ msgstr "Konflikt beim Importieren der BrowserNav-Website"
 msgid "C&hime:"
 msgstr "&Klang (Chime):"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -4208,6 +4209,7 @@ msgstr "Beliebiges benachbartes Element – Standard"
 msgid "Action"
 msgstr "Aktion"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "All selected"
 msgstr "Alles ausgewählt"
 
@@ -4284,6 +4286,7 @@ msgstr "Zwischenablage-Lautstärke"
 msgid "Configure each clipboard action individually:"
 msgstr "Konfigurieren Sie jede Zwischenablage-Aktion einzeln:"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Copied to clipboard"
 msgstr "In die Zwischenablage kopiert"
 
@@ -4317,6 +4320,7 @@ msgstr ""
 msgid "Cut selected text to clipboard."
 msgstr "Ausgewählten Text in die Zwischenablage ausschneiden."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Cut to clipboard"
 msgstr "In die Zwischenablage ausgeschnitten"
 
@@ -4344,9 +4348,11 @@ msgstr "Text aus der Zwischenablage einfügen."
 msgid "Paste unformatted text from clipboard."
 msgstr "Unformatierten Text aus der Zwischenablage einfügen."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted as plain text"
-msgstr "Als Klartext eingefügt"
+msgstr "Als reiner Text eingefügt"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted from clipboard"
 msgstr "Aus der Zwischenablage eingefügt"
 
@@ -4365,6 +4371,7 @@ msgstr "Ton abspielen"
 msgid "Redo last undone action."
 msgstr "Letzte rückgängig gemachte Aktion wiederherstellen."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Redone"
 msgstr "Wiederhergestellt"
 
@@ -4402,6 +4409,7 @@ msgstr "Nur Sprache"
 msgid "Undo last action."
 msgstr "Letzte Aktion rückgängig machen."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Undone"
 msgstr "Rückgängig gemacht"
 
@@ -6678,3 +6686,27 @@ msgid ""
 msgstr ""
 "Das ist ein Elementklang: solche Klänge hörst du, während NVDA die Seite "
 "durchgehend vorliest."
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr "Der reguläre Ausdruck für Wendungen ließ sich nicht übersetzen"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr "Der reguläre Ausdruck für Sätze ließ sich nicht übersetzen"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr ""
+"Der Text konnte nicht aus dem halb zugänglichen Bearbeitungsfeld kopiert "
+"werden. Bitte stellen Sie sicher, dass das Bearbeitungsfeld nicht leer ist."
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
+msgstr ""
+"Warnung! Beim Kopieren des Textes aus dem Bearbeitungsfeld hat sich das "
+"fokussierte Element auf der Seite geändert. Bitte versuchen Sie es erneut."

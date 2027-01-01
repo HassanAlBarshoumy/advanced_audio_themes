@@ -692,6 +692,7 @@ msgstr "Conflitto di importazione del sito web di BrowserNav"
 msgid "C&hime:"
 msgstr "S&uono (Chime):"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -4193,6 +4194,7 @@ msgstr "Qualsiasi elemento adiacente – standard"
 msgid "Action"
 msgstr "Azione"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "All selected"
 msgstr "Tutto selezionato"
 
@@ -4269,6 +4271,7 @@ msgstr "Volume suono appunti"
 msgid "Configure each clipboard action individually:"
 msgstr "Configura ogni azione degli appunti individualmente:"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Copied to clipboard"
 msgstr "Copiato negli appunti"
 
@@ -4302,6 +4305,7 @@ msgstr ""
 msgid "Cut selected text to clipboard."
 msgstr "Taglia il testo selezionato negli appunti."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Cut to clipboard"
 msgstr "Tagliato negli appunti"
 
@@ -4329,9 +4333,11 @@ msgstr "Incolla il testo dagli appunti."
 msgid "Paste unformatted text from clipboard."
 msgstr "Incolla testo non formattato dagli appunti."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted as plain text"
 msgstr "Incollato come testo semplice"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted from clipboard"
 msgstr "Incollato dagli appunti"
 
@@ -4350,8 +4356,9 @@ msgstr "Riproduci suono"
 msgid "Redo last undone action."
 msgstr "Ripristina l'ultima azione annullata."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Redone"
-msgstr "Ripristinato"
+msgstr "Ripetuto"
 
 msgid "Select all content."
 msgstr "Seleziona tutto il contenuto."
@@ -4387,6 +4394,7 @@ msgstr "Solo voce"
 msgid "Undo last action."
 msgstr "Annulla l'ultima azione."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Undone"
 msgstr "Annullato"
 
@@ -6642,3 +6650,27 @@ msgid ""
 msgstr ""
 "Questo è un suono di elemento: è il tipo di suono che sentirai mentre NVDA "
 "legge la pagina di seguito."
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr "Impossibile compilare l'espressione regolare per le frasi"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr "Impossibile compilare l'espressione regolare per le frasi"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr ""
+"Impossibile copiare il testo dalla casella di modifica semiaccessibile. "
+"Assicurarsi che la casella di modifica non sia vuota."
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
+msgstr ""
+"Attenzione! Durante la copia del testo dalla casella di modifica, l'elemento"
+" attivo nella pagina è cambiato. Riprovare."

@@ -676,6 +676,7 @@ msgstr "تعارض استيراد موقع BrowserNav"
 msgid "C&hime:"
 msgstr "ال&نغمة:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -4504,6 +4505,7 @@ msgstr ""
 msgid "Action"
 msgstr "الإجراء"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "All selected"
 msgstr "تم تحديد الكل"
 
@@ -4580,6 +4582,7 @@ msgstr "مستوى صوت الحافظة"
 msgid "Configure each clipboard action individually:"
 msgstr "قم بتكوين كل إجراء من إجراءات الحافظة بشكل فردي:"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Copied to clipboard"
 msgstr "تم النسخ إلى الحافظة"
 
@@ -4613,6 +4616,7 @@ msgstr ""
 msgid "Cut selected text to clipboard."
 msgstr "قص النص المحدد إلى الحافظة."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Cut to clipboard"
 msgstr "تم القص إلى الحافظة"
 
@@ -4630,9 +4634,11 @@ msgstr "لصق النص من الحافظة."
 msgid "Paste unformatted text from clipboard."
 msgstr "لصق النص غير المنسق من الحافظة."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted as plain text"
 msgstr "تم اللصق كنص عادي"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted from clipboard"
 msgstr "تم اللصق من الحافظة"
 
@@ -4651,6 +4657,7 @@ msgstr "تشغيل الصوت"
 msgid "Redo last undone action."
 msgstr "إعادة آخر إجراء تم التراجع عنه."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Redone"
 msgstr "تمت الإعادة"
 
@@ -4688,6 +4695,7 @@ msgstr "نطق فقط"
 msgid "Undo last action."
 msgstr "تراجع عن آخر إجراء."
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Undone"
 msgstr "تم التراجع"
 
@@ -6506,3 +6514,27 @@ msgid ""
 "page straight through."
 msgstr ""
 "هذا صوت عنصر: من هذا النوع ما ستسمعه أثناء قراءة NVDA للصفحة قراءة متصلة."
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr "تعذّر تجميع التعبير النمطي للعبارات"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr "تعذّر تجميع التعبير النمطي للجمل"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr ""
+"تعذّر نسخ النص من مربع التحرير قليل الإتاحة. تأكد من أن مربع التحرير غير "
+"فارغ."
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
+msgstr ""
+"تحذير! أثناء نسخ النص من مربع التحرير، تغيّر العنصر الذي يحمل التركيز في "
+"الصفحة. أعد المحاولة."

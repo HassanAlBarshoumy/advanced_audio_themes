@@ -654,6 +654,7 @@ msgstr "BrowserNav 网站导入冲突"
 msgid "C&hime:"
 msgstr "提示音(&H)："
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -4016,6 +4017,7 @@ msgstr "任何相邻项目 – 标准"
 msgid "Action"
 msgstr "操作"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "All selected"
 msgstr "已全选"
 
@@ -4092,6 +4094,7 @@ msgstr "剪贴板声音音量"
 msgid "Configure each clipboard action individually:"
 msgstr "单独配置每个剪贴板操作："
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
@@ -4125,6 +4128,7 @@ msgstr ""
 msgid "Cut selected text to clipboard."
 msgstr "将所选文本剪切到剪贴板。"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Cut to clipboard"
 msgstr "已剪切到剪贴板"
 
@@ -4142,9 +4146,11 @@ msgstr "从剪贴板粘贴文本。"
 msgid "Paste unformatted text from clipboard."
 msgstr "从剪贴板粘贴无格式文本。"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted as plain text"
 msgstr "已粘贴为纯文本"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted from clipboard"
 msgstr "已从剪贴板粘贴"
 
@@ -4163,6 +4169,7 @@ msgstr "播放声音"
 msgid "Redo last undone action."
 msgstr "重做上一个已撤销的操作。"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Redone"
 msgstr "已重做"
 
@@ -4200,6 +4207,7 @@ msgstr "仅语音"
 msgid "Undo last action."
 msgstr "撤销上一个操作。"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid "Undone"
 msgstr "已撤销"
 
@@ -6318,3 +6326,23 @@ msgid ""
 "That is an element sound: it is the kind you will hear while NVDA reads a "
 "page straight through."
 msgstr "这是元素提示音：NVDA 连续朗读整页时，你听到的就是这种声音。"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr "无法编译用于短语的正则表达式"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr "无法编译用于句子的正则表达式"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr "无法从半可访问的编辑框中复制文本。请确保编辑框不为空。"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
+msgstr "警告！从编辑框复制文本时，页面上获得焦点的元素已更改。请重试。"

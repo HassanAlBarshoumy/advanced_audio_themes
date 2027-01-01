@@ -392,7 +392,7 @@ def getRegex(lang: Any) -> Any:
     try:
         result = re.compile(regex, re.UNICODE)
     except Exception:
-        ui.message("Couldn't compile regular expression for sentences")
+        ui.message(_("Couldn't compile regular expression for sentences"))
         raise
     regexCache[lang] = result
     return result
@@ -415,7 +415,7 @@ def getPhraseRegex() -> Any:
     try:
         result = re.compile(regex, re.UNICODE)
     except Exception:
-        ui.message("Couldn't compile regular expression for phrases")
+        ui.message(_("Couldn't compile regular expression for phrases"))
         raise
     phraseRegex = result
     return result

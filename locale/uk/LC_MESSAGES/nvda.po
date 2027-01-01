@@ -648,6 +648,7 @@ msgstr "Конфлікт імпорту вебсайту BrowserNav"
 msgid "C&hime:"
 msgstr "&Звуковий сигнал:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -6584,3 +6585,55 @@ msgid ""
 "page straight through."
 msgstr ""
 "Це звук елемента: такі звуки ви почуєте, поки NVDA читає сторінку суцільно."
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "All selected"
+msgstr "Виділено все"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Copied to clipboard"
+msgstr "Скопійовано в буфер обміну"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr "Не вдалося скомпілювати регулярний вираз для фраз"
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr "Не вдалося скомпілювати регулярний вираз для речень"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Cut to clipboard"
+msgstr "Вирізано в буфер обміну"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Pasted as plain text"
+msgstr "Вставлено як звичайний текст"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Pasted from clipboard"
+msgstr "Вставлено з буфера обміну"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Redone"
+msgstr "Повторено"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Undone"
+msgstr "Скасовано"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr ""
+"Не вдалося скопіювати текст із частково доступного поля редагування. "
+"Переконайтеся, що поле редагування не порожнє."
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
+msgstr ""
+"Увага! Під час копіювання тексту з поля редагування елемент у фокусі на "
+"сторінці змінився. Спробуйте ще раз."

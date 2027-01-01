@@ -687,6 +687,7 @@ msgstr "BrowserNav website import conflict"
 msgid "C&hime:"
 msgstr "C&hime:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -6435,4 +6436,52 @@ msgstr ""
 msgid ""
 "That is an element sound: it is the kind you will hear while NVDA reads a "
 "page straight through."
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "All selected"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Copied to clipboard"
+msgstr ""
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for phrases"
+msgstr ""
+
+#: globalPlugins/audiothemes/sentenceNavEngine.py
+msgid "Couldn't compile regular expression for sentences"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Cut to clipboard"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Pasted as plain text"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Pasted from clipboard"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Redone"
+msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid "Undone"
+msgstr ""
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
+" is not empty."
+msgstr ""
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid ""
+"Warning! While copying text out of edit box, focused element on the page has"
+" changed. Please try again."
 msgstr ""

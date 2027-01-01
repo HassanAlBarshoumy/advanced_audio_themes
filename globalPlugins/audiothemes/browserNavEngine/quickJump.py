@@ -3555,7 +3555,7 @@ class OverwriteSiteDialog(wx.Dialog):
         self.button2 = wx.Button(self.panel, label=label)
         label = _("Save this website under a different &name")
         self.button3 = wx.Button(self.panel, label=label)
-        self.button4 = wx.Button(self.panel, label="Cancel")
+        self.button4 = wx.Button(self.panel, label=_("Cancel"))
         
         button_sizer.Add(self.button1)
         button_sizer.Add(self.button2)

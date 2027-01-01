@@ -1487,11 +1487,11 @@ class BrowserNavMixin:
         if (uniqueID is not None) and (uniqueID != 0):
             focus = api.getFocusObject()
             if uniqueID != focus.IA2UniqueID:
-                message = _("Warning! While copying text out of edit box, focused elementon the page has changed. Please try again.")
+                message = _("Warning! While copying text out of edit box, focused element on the page has changed. Please try again.")
                 gui.messageBox(message)
                 return
         if (len(text) == 0) or len(preText) == 0:
-            ui.message("Failed to copy text from semi-accessible edit-box. Please make sure edit box is not empty.")
+            ui.message(_("Failed to copy text from semi-accessible edit-box. Please make sure edit box is not empty."))
             return
         preLines = preText.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         cursorLine = len(preLines) - 1
