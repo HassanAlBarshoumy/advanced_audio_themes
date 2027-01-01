@@ -67,7 +67,7 @@ class WxConstantCase(unittest.TestCase):
 
     def test_an_event_wx_does_not_have_raises(self):
         with self.assertRaises(AttributeError):
-            self.wx.EVT_NOT_A_REAL_EVENT
+            _ = self.wx.EVT_NOT_A_REAL_EVENT
 
     def test_a_constant_wx_does_not_have_raises(self):
         with self.assertRaises(AttributeError):

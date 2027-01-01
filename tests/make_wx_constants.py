@@ -12,7 +12,6 @@ Get the headers from the wxWidgets source tree (include/wx/*.h) or from
 https://raw.githubusercontent.com/wxWidgets/wxWidgets/master/include/wx/<name>.h
 The header set that produced the committed table is HEADERS below.
 """
-import glob
 import os
 import re
 import sys
@@ -78,7 +77,7 @@ def definitions(text):
         running = "0"
         first = True
         for entry in block.group(1).split(","):
-            entry = entry.strip()
+            entry = entry.strip()  # noqa: PLW2901 - normalising the loop item is the point
             if not entry:
                 continue
             match = re.match(r"(\w+)\s*(?:=\s*(.+))?$", entry, re.S)
