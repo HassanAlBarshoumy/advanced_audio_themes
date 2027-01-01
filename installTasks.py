@@ -128,36 +128,6 @@ def _migrateTypingSoundPacks():
 	return copied
 
 
-def _removeTree(path, label):
-	"""Delete a folder the add-on owns, without ever raising."""
-	try:
-		if os.path.isdir(path):
-			shutil.rmtree(path, ignore_errors=True)
-			log.info("AudioThemes: removed the %s folder %s", label, path)
-	except OSError:
-		log.debug("AudioThemes: could not remove %s", path, exc_info=True)
-
-
-def _removeConfigSection():
-	"""Delete the add-on's [audiothemes] section from nvda.ini."""
-	try:
-		base = config.conf.profiles[0]
-	except (AttributeError, IndexError):
-		log.debug("AudioThemes: no base configuration to clean", exc_info=True)
-		return
-	if "audiothemes" not in base:
-		return
-	try:
-		del base["audiothemes"]
-	except (KeyError, TypeError):
-		log.debug("AudioThemes: could not delete the audiothemes section", exc_info=True)
-		return
-	try:
-		config.conf.save()
-	except Exception:
-		log.debug("AudioThemes: could not save the configuration after cleanup", exc_info=True)
-
-
 # Audio files a theme can use for typing sounds (the extensions the add-on
 # can play; kept here so installTasks does not need to import the add-on).
 _AUDIO_EXTENSIONS = frozenset(
@@ -226,20 +196,26 @@ def _migrateTypingSoundSource():
 
 
 def onUninstall():
-	"""Remove what the add-on left in the user configuration folder.
+	"""Leave the user's themes, sound packs and settings where they are.
 
-	NVDA deletes only the add-on folder itself, so without this the themes
-	folder, the typing sound packs, the pending conflict file and the
-	[audiothemes] section of nvda.ini stayed behind for good.
+	NVDA runs this on an upgrade too, not only when the add-on is removed: an
+	upgrade marks the installed copy for removal, and that removal runs
+	onUninstall at the next start. NVDA's own Addon.requestRemove names that
+	case "Upgrade to existing add-on", and nvaccess/nvda#7658 describes the
+	same order. Deleting the audio-themes folder here therefore deleted every
+	theme the user had built or downloaded, and every pack they had imported,
+	on every update.
+
+	What goes is what this add-on wrote for itself and nothing else: the
+	pending conflict file. The themes folder, the typing packs and the
+	[audiothemes] section are the user's. They survive an update, and they
+	survive a removal, so a reinstall finds the themes and the settings again.
 	"""
-	_removeTree(THEMES_DIR, "audio themes")
-	_removeTree(TYPING_SOUNDS_DIR, "typing sound packs")
 	try:
 		if os.path.isfile(CONFLICT_PENDING_FILE):
 			os.remove(CONFLICT_PENDING_FILE)
 	except OSError:
 		log.debug("AudioThemes: could not remove the pending conflict file", exc_info=True)
-	_removeConfigSection()
 
 
 def onInstall():

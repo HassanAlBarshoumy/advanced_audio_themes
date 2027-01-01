@@ -197,42 +197,49 @@ class TestTypingSoundSourceMigration(InstallTasksCase):
 
 
 class TestUninstall(InstallTasksCase):
-    def test_everything_the_addon_left_behind_is_removed(self):
+    """An uninstall keeps the user's data, because an upgrade runs it too.
+
+    NVDA runs onUninstall on an upgrade as well: the upgrade marks the installed
+    copy for removal, and the removal runs onUninstall at the next start. The
+    add-on used to delete the whole audio-themes folder here, so every theme the
+    user had built or downloaded, and every pack they had imported, went on
+    every update.
+    """
+
+    def test_the_themes_the_user_made_are_kept(self):
         self.write("audio-themes/Default/info.json", b"{}")
-        self.write("audio-themes/.pending_conflict.json", b"[]")
+        self.write("audio-themes/MyTheme/button.ogg")
+        self.tasks.onUninstall()
+        self.assertTrue(os.path.isfile(self.path("audio-themes/MyTheme/button.ogg")))
+        self.assertTrue(os.path.isfile(self.path("audio-themes/Default/info.json")))
+
+    def test_the_typing_packs_the_user_imported_are_kept(self):
         self.write("audio-themes-typing-sounds/MyPack/a.wav")
         self.tasks.onUninstall()
-        self.assertFalse(os.path.exists(self.path("audio-themes")))
-        self.assertFalse(os.path.exists(self.path("audio-themes-typing-sounds")))
+        self.assertTrue(os.path.isfile(self.path("audio-themes-typing-sounds/MyPack/a.wav")))
 
-    def test_the_config_section_is_deleted_and_saved(self):
+    def test_the_settings_are_kept(self):
         self.tasks.onUninstall()
-        self.assertNotIn("audiothemes", self.conf.profiles[0])
-        self.assertEqual(self.conf.saves, 1)
+        self.assertIn("audiothemes", self.conf.profiles[0])
+        self.assertEqual(self.conf.saves, 0)
 
-    def test_other_sections_are_left_alone(self):
+    def test_the_pending_conflict_file_is_removed(self):
+        conflict = self.write("audio-themes/.pending_conflict.json", b"[]")
         self.tasks.onUninstall()
-        self.assertEqual(self.conf.profiles[0]["speech"], {"rate": 50})
+        self.assertFalse(os.path.isfile(conflict))
+
+    def test_nothing_raises_with_an_empty_configuration_folder(self):
+        self.tasks.onUninstall()
+        self.assertEqual(os.listdir(CONFIG_PATH), [])
 
     def test_a_missing_section_is_not_an_error(self):
         del self.conf.profiles[0]["audiothemes"]
         self.tasks.onUninstall()
         self.assertEqual(self.conf.saves, 0)
-        self.assertNotIn("audiothemes", self.conf.profiles[0])
 
-    def test_an_empty_configuration_folder_does_not_raise(self):
+    def test_other_sections_are_left_alone(self):
         self.tasks.onUninstall()
-        self.assertEqual(os.listdir(CONFIG_PATH), [])
-
-    def test_the_pending_conflict_file_is_removed_even_if_the_folder_stays(self):
-        # A locked theme folder can refuse the delete; the file is still gone.
-        conflict = self.write("audio-themes/.pending_conflict.json", b"[]")
-        self.tasks._removeTree = lambda *args, **kwargs: None
-        try:
-            self.tasks.onUninstall()
-        finally:
-            del self.tasks._removeTree
-        self.assertFalse(os.path.isfile(conflict))
+        self.assertEqual(self.conf.profiles[0]["speech"], {"rate": 50})
 
 
 if __name__ == "__main__":

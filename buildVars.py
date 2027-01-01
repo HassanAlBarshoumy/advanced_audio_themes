@@ -38,7 +38,7 @@ Empower your workflow with groundbreaking features:
 Step beyond traditional screen reading and unleash a breathtaking auditory dimension to your daily tasks!
 """),
 	# version
-	"addon_version": "10.13",
+	"addon_version": "10.14",
 	# Author(s)
 	"addon_author": u"Hassan AlBarshoumy",
 	# URL for the add-on documentation support
