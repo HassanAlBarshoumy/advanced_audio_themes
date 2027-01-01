@@ -3194,27 +3194,77 @@ class AudioThemesSettingsPanel(SettingsPanel):
             self.downloadFFmpegButton.Enable(True)
 
     def onDownloadFFmpeg(self, event: Any) -> None:
+        """Download FFmpeg off the UI thread, saying where it is.
+
+        The download is ~110 MB over urllib and used to run on the UI thread:
+        the dialog stopped responding for the whole download, and the only
+        feedback was a static text and a button label, neither of which a
+        screen reader announces when they change.  A blind user pressed the
+        button and heard nothing at all until it was over.
+        """
+        if getattr(self, "_ffmpeg_downloading", False):
+            return
+        self._ffmpeg_downloading = True
         self.downloadFFmpegButton.Enable(False)
         self.downloadFFmpegButton.SetLabel(_("Downloading..."))
-        import wx
         from .unspoken import ffmpeg_utils
+
+        ui.message(_("Downloading FFmpeg. This can take a few minutes."))
+        announced = {"percent": 0}
+
+        def say(message: str) -> None:
+            # ui.message is not thread-safe: the worker posts it to the main
+            # thread, the same way the status text is posted.
+            wx.CallAfter(ui.message, message)
+
         def cb(progress: Any, msg: Any) -> None:
-            wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(msg))
-            if progress >= 0:
-                wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                    _(f"Downloading... {progress}%")))
-            else:
-                wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
-                wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                    _("&Download and Install FFmpeg")))
-        result = ffmpeg_utils.download_ffmpeg(progress_callback=cb)
-        if result:
-            wx.CallAfter(self._updateFFmpegStatus)
-        else:
-            wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(_("FFmpeg download failed.")))
-            wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
-            wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                _("&Download and Install FFmpeg")))
+            def update() -> None:
+                try:
+                    self.ffmpegStatusText.SetLabel(msg)
+                    if progress >= 0:
+                        self.downloadFFmpegButton.SetLabel(
+                            _("Downloading... {percent}%").format(percent=progress)
+                        )
+                except Exception:
+                    log.debug("AudioThemes: could not update the FFmpeg status")
+
+            wx.CallAfter(update)
+            if progress < 0:
+                # The failure text from the downloader, said once.
+                say(msg)
+                return
+            if progress >= announced["percent"] + 10:
+                announced["percent"] = progress
+                say(_("FFmpeg download: {percent}%").format(percent=progress))
+
+        def worker() -> None:
+            try:
+                result = ffmpeg_utils.download_ffmpeg(progress_callback=cb)
+            except Exception:
+                log.debug("AudioThemes: the FFmpeg download raised", exc_info=True)
+                result = None
+            wx.CallAfter(self._onFFmpegDownloadDone, bool(result))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _onFFmpegDownloadDone(self, ok: bool) -> None:
+        """Put the button back and say how the download ended."""
+        self._ffmpeg_downloading = False
+        try:
+            self.downloadFFmpegButton.SetLabel(_("&Download and Install FFmpeg"))
+            self.downloadFFmpegButton.Enable(not ok)
+        except Exception:
+            log.debug("AudioThemes: could not restore the FFmpeg button")
+        if ok:
+            self._updateFFmpegStatus()
+            ui.message(_("FFmpeg is installed."))
+            return
+        try:
+            self.ffmpegStatusText.SetLabel(_("FFmpeg download failed."))
+            self.downloadFFmpegButton.Enable(True)
+        except Exception:
+            log.debug("AudioThemes: could not report the failed FFmpeg download")
+        ui.message(_("The FFmpeg download failed. Check the internet connection and try again."))
 
     def _selected_convert_target(self) -> str:
         """Return the selected target format as a plain extension string."""

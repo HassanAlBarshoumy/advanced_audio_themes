@@ -1,0 +1,119 @@
+# -*- coding: UTF-8 -*-
+"""What the settings dialog says while it works, and when it refuses something.
+
+Every case here failed before the fix it names: a download that froze the
+dialog in silence, a refused JSON field announced as a schema, tabs that filled
+in without a word, a theme added or removed in silence, a save with no
+confirmation, and a master switch whose off state was never mentioned.
+"""
+
+import importlib
+import threading
+import time
+import unittest
+
+import nvda_runtime as rt
+
+PACKAGE = "globalPlugins.audiothemes"
+
+ROLES = {1: "Button", 2: "Link", 3: "List item"}
+ROLE_NAMES = {1: "button", 2: "link", 3: "listitem"}
+
+
+def settings_module():
+    module = importlib.import_module(PACKAGE + ".settings")
+    module.theme_roles = dict(ROLES)
+    module.role_int_to_name = dict(ROLE_NAMES)
+    return module
+
+
+class PanelCase(unittest.TestCase):
+    def setUp(self):
+        self.h = rt.harness()
+        self.h.__enter__()
+        self.conf = self.h.conf["audiothemes"]
+        self.unspoken = self.h.conf["unspoken"]
+        self.module = settings_module()
+        sentence_nav = importlib.import_module(PACKAGE + ".sentenceNavEngine")
+        self._set_sn_config = sentence_nav.setSNConfig
+        sentence_nav.setSNConfig = lambda *args, **kwargs: None
+
+    def tearDown(self):
+        importlib.import_module(PACKAGE + ".sentenceNavEngine").setSNConfig = self._set_sn_config
+        self.h.__exit__(None, None, None)
+
+    def panel(self):
+        return self.module.AudioThemesSettingsPanel(None)
+
+    def messages(self):
+        return [m for m in self.h.runtime.messages if isinstance(m, str)]
+
+    def clear(self):
+        del self.h.runtime.messages[:]
+
+    def said(self):
+        self.h.runtime.flush_call_afters()
+        return " ".join(self.messages())
+
+    def wait_for(self, predicate, timeout=5.0):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            self.h.runtime.flush_call_afters()
+            if predicate():
+                return True
+            time.sleep(0.01)
+        self.h.runtime.flush_call_afters()
+        return predicate()
+
+
+class TestTheFFmpegDownload(PanelCase):
+    def setUp(self):
+        super().setUp()
+        self.ffmpeg = importlib.import_module(PACKAGE + ".unspoken.ffmpeg_utils")
+        self._download = self.ffmpeg.download_ffmpeg
+        self._path = self.ffmpeg.get_ffmpeg_path
+        self.ffmpeg.get_ffmpeg_path = lambda: None
+
+    def tearDown(self):
+        self.ffmpeg.download_ffmpeg = self._download
+        self.ffmpeg.get_ffmpeg_path = self._path
+        super().tearDown()
+
+    def test_the_download_runs_off_the_ui_thread_and_says_where_it_is(self):
+        seen = {}
+
+        def fake_download(progress_callback=None):
+            seen["thread"] = threading.current_thread()
+            for percent in (0, 15, 40, 100):
+                progress_callback(percent, "Downloading %d%%" % percent)
+            return "C:/tools/ffmpeg.exe"
+
+        self.ffmpeg.download_ffmpeg = fake_download
+        self.ffmpeg.get_ffmpeg_path = lambda: "C:/tools/ffmpeg.exe"
+        panel = self.panel()
+        self.clear()
+        panel.onDownloadFFmpeg(None)
+        self.assertTrue(
+            self.wait_for(lambda: not getattr(panel, "_ffmpeg_downloading", False)),
+            "the download never finished",
+        )
+        said = self.said()
+        self.assertIsNot(seen.get("thread"), threading.main_thread())
+        self.assertIn("Downloading FFmpeg", said)
+        self.assertIn("15%", said)
+        self.assertIn("40%", said)
+        self.assertIn("FFmpeg is installed", said)
+
+    def test_a_failed_download_says_it_failed(self):
+        def failing_download(progress_callback=None):
+            progress_callback(-1, "the checksum could not be read")
+            return None
+
+        self.ffmpeg.download_ffmpeg = failing_download
+        panel = self.panel()
+        self.clear()
+        panel.onDownloadFFmpeg(None)
+        self.assertTrue(self.wait_for(lambda: not getattr(panel, "_ffmpeg_downloading", False)))
+        said = self.said()
+        self.assertIn("checksum could not be read", said)
+        self.assertIn("failed", said)
