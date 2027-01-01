@@ -33,6 +33,7 @@ NAMES_AND_FORMATS = frozenset(
         "%d\u00b0",
         "%d%%",
         "{summary}\n\n{detail}",
+        "{topic}: {value} ({setting})",
         "Audio Themes NG",
         "Audio Themes Studio",
         "BrowserNav",

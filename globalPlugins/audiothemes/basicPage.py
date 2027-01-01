@@ -29,9 +29,10 @@ reads as this add-on rather than as a copy of another:
    The advanced tab shows the value the basic page set, because it is the same
    value.
 
-The voice guide (a short first-run interview that sets these eight controls)
-ships with the page. Its button sits at the end of the page, and
-``voice_guide_available()`` is the single switch that turns it on.
+The simple setup guide (a first-run interview that asks one question per
+control and sets it as the user answers) ships with the page. Its button sits
+at the end of the page, and ``voice_guide_available()`` is the single switch
+that turns it on.
 """
 
 from __future__ import annotations
@@ -223,7 +224,7 @@ def basic_options() -> tuple[BasicOption, ...]:
 
 
 def voice_guide_available() -> bool:
-    """Whether the voice guide is part of this build.
+    """Whether the simple setup guide is part of this build.
 
     It is: the button at the end of the page opens ``wizard.open_wizard()``.
     The switch stays because the panel reads it rather than the button label,

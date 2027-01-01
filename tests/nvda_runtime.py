@@ -501,6 +501,442 @@ class FakeSingleChoiceDialog(FakeWidget):
 
 
 # --------------------------------------------------------------------------
+# strict widgets: the documented wx surface, and the keyboard
+# --------------------------------------------------------------------------
+
+
+class KeyEvent:
+    """What a key handler sees: the key code, and whether it was skipped."""
+
+    def __init__(self, code):
+        self.code = code
+        self.skipped = False
+
+    def GetKeyCode(self):
+        return self.code
+
+    def Skip(self):
+        self.skipped = True
+
+
+class CommandEvent:
+    """What a button or radio-box handler sees."""
+
+    def __init__(self, source=None, selection=-1):
+        self.source = source
+        self.selection = selection
+        self.skipped = False
+
+    def GetEventObject(self):
+        return self.source
+
+    def GetSelection(self):
+        return self.selection
+
+    def Skip(self):
+        self.skipped = True
+
+
+class DocumentedWidget:
+    """A widget with the members wx documents, and no catch-all for the rest.
+
+    ``FakeWidget`` answers any attribute with a stand-in, so a call to a method
+    the real control does not have passes every test that touches it.  That is
+    how a radio box rebuilt with ``Set()`` shipped: ``wx.RadioBox`` has no such
+    method, and pressing Next on the first step of the guide raised
+    ``AttributeError`` for every user while the whole suite stayed green.
+
+    These classes define the documented members explicitly, so an undocumented
+    call raises ``AttributeError`` here the way it does in NVDA, and they model
+    the keyboard: focus, Tab, Enter, Escape and the arrow keys.
+    """
+
+    FOCUSABLE = True
+    runtime = None
+
+    def __init__(self, parent=None, id=-1, label="", *args, **kwargs):
+        self.parent = parent
+        self.id = id
+        self.label = label
+        self.name = kwargs.get("name", "")
+        self.args = args
+        self.kwargs = kwargs
+        self.shown = True
+        self.enabled = True
+        self.destroyed = False
+        self.handlers = {}
+        self.sizer = None
+        self.runtime = type(self).runtime
+        if isinstance(parent, DocumentedWidget):
+            parent.adopt(self)
+
+    # -- membership -------------------------------------------------------
+    def adopt(self, child):
+        if not hasattr(self, "children"):
+            self.children = []
+        self.children.append(child)
+
+    # -- what every window has -------------------------------------------
+    def Show(self, show=True):
+        self.shown = show
+        return True
+
+    def Hide(self):
+        self.shown = False
+
+    def Enable(self, enable=True):
+        self.enabled = enable
+        return True
+
+    def IsShown(self):
+        return self.shown
+
+    def IsEnabled(self):
+        return self.enabled
+
+    def SetFocus(self):
+        if self.runtime is not None:
+            self.runtime.focused_widget = self
+            self.runtime.focus_history.append(self)
+        return True
+
+    def SetName(self, name):
+        self.name = name
+
+    def GetName(self):
+        return self.name
+
+    def SetLabel(self, label):
+        self.label = label
+
+    def GetLabel(self):
+        return self.label
+
+    def GetId(self):
+        return self.id
+
+    def GetParent(self):
+        return self.parent
+
+    def Bind(self, event, handler, source=None):
+        """``Bind(event, handler, source)`` fires only for that source, and
+        wx lets the event travel up to the parent window, so a dialog binding
+        a button's event is called when the button is pressed."""
+        self.handlers.setdefault(event, []).append((source, handler))
+
+    def Unbind(self, event, handler=None):
+        if handler is None:
+            self.handlers.pop(event, None)
+            return
+        self.handlers[event] = [
+            entry for entry in self.handlers.get(event, []) if entry[1] != handler
+        ]
+
+    def fire(self, event, argument=None):
+        origin = self
+        target = self
+        count = 0
+        while target is not None:
+            for source, handler in list(target.handlers.get(event, [])):
+                if source is None or source is origin:
+                    handler(argument if argument is not None else CommandEvent(origin))
+                    count += 1
+            target = target.parent if isinstance(target, DocumentedWidget) else None
+        return count
+
+    def Destroy(self):
+        self.destroyed = True
+        if self.runtime is not None and self.runtime.focused_widget is self:
+            self.runtime.focused_widget = None
+        return True
+
+    def SetSizer(self, sizer):
+        self.sizer = sizer
+
+    def SetSizerAndFit(self, sizer):
+        self.sizer = sizer
+        return (0, 0)
+
+    def GetSizer(self):
+        return self.sizer
+
+    def Layout(self):
+        return None
+
+    def Fit(self):
+        return None
+
+    def Freeze(self):
+        return None
+
+    def Thaw(self):
+        return None
+
+    def Close(self, force=False):
+        self.fire(self.runtime.wx_close_event if self.runtime else "close")
+        return True
+
+
+class DocumentedSizer:
+    """A box sizer: it holds windows, and it can let one go."""
+
+    def __init__(self, orientation=0):
+        self.orientation = orientation
+        self.items = []
+
+    def Add(self, window, proportion=0, flag=0, border=0):
+        self.items.append(window)
+        return None
+
+    def AddStretchSpacer(self, *args, **kwargs):
+        return None
+
+    def AddSpacer(self, *args, **kwargs):
+        return None
+
+    def Detach(self, window):
+        if window in self.items:
+            self.items.remove(window)
+            return True
+        return False
+
+    def Clear(self, delete_windows=False):
+        removed = list(self.items)
+        self.items = []
+        if delete_windows:
+            for window in removed:
+                window.Destroy()
+        return None
+
+    def GetItemCount(self):
+        return len(self.items)
+
+    def GetChildren(self):
+        return list(self.items)
+
+    def Layout(self):
+        return None
+
+    def SetSizeHints(self, window):
+        return None
+
+
+class DocumentedStaticText(DocumentedWidget):
+    FOCUSABLE = False
+
+    def __init__(self, parent=None, id=-1, label="", *args, **kwargs):
+        super().__init__(parent, id, label, *args, **kwargs)
+
+
+class DocumentedButton(DocumentedWidget):
+    def __init__(self, parent=None, id=-1, label="", *args, **kwargs):
+        super().__init__(parent, id, label, *args, **kwargs)
+        self.is_default = False
+
+    def SetDefault(self):
+        self.is_default = True
+        if isinstance(self.parent, DocumentedDialog):
+            self.parent.default_button = self
+        return True
+
+    def click(self):
+        """Press the button the way a keyboard user does."""
+        if not (self.shown and self.enabled):
+            return False
+        if self.runtime is not None:
+            self.runtime.button_clicks.append(self)
+        self.fire(self.runtime.wx_button_event if self.runtime else "button")
+        return True
+
+
+class DocumentedRadioBox(DocumentedWidget):
+    """The documented surface of wx.RadioBox: immutable, with a selection.
+
+    There is no ``Set``, ``Append``, ``Clear`` or ``Delete``: the control is
+    built with its items, so a step with different answers needs a new one.
+    """
+
+    def __init__(
+        self,
+        parent=None,
+        id=-1,
+        label="",
+        choices=(),
+        majorDimension=0,
+        style=0,
+        name="",
+    ):
+        super().__init__(parent, id, label, name=name)
+        self.items = list(choices)
+        self.selection = 0 if self.items else -1
+
+    # the documented members
+    def Create(self, *args, **kwargs):
+        return True
+
+    def EnableItem(self, index, enable=True):
+        return True
+
+    def FindString(self, text):
+        return self.items.index(text) if text in self.items else -1
+
+    def GetClassDefaultAttributes(self, *args, **kwargs):
+        return None
+
+    def GetColumnCount(self):
+        return 1
+
+    def GetCount(self):
+        return len(self.items)
+
+    def GetItemFromPoint(self, point):
+        return -1
+
+    def GetItemHelpText(self, index):
+        return ""
+
+    def GetItemLabel(self, index):
+        return self.items[index]
+
+    def GetItemToolTip(self, index):
+        return None
+
+    def GetRowCount(self):
+        return len(self.items)
+
+    def GetSelection(self):
+        return self.selection
+
+    def GetString(self, index):
+        return self.items[index]
+
+    def IsItemEnabled(self, index):
+        return True
+
+    def IsItemShown(self, index):
+        return True
+
+    def SetItemHelpText(self, index, text):
+        return None
+
+    def SetItemLabel(self, index, text):
+        self.items[index] = text
+
+    def SetItemToolTip(self, index, text):
+        return None
+
+    def SetSelection(self, index):
+        self.selection = index
+        return None
+
+    def SetString(self, index, text):
+        self.items[index] = text
+
+    def ShowItem(self, index, show=True):
+        return None
+
+    # the keyboard
+    def move_selection(self, delta):
+        """An arrow key inside the group: it moves the selection and fires."""
+        if not self.items:
+            return False
+        index = (self.selection + delta) % len(self.items)
+        self.selection = index
+        self.fire(self.runtime.wx_radiobox_event if self.runtime else "radiobox",
+                  CommandEvent(self, index))
+        return True
+
+
+class DocumentedDialog(DocumentedWidget):
+    """A dialog that knows its default button and answers the keyboard."""
+
+    def __init__(self, parent=None, title="", *args, **kwargs):
+        super().__init__(parent, -1, title, *args, **kwargs)
+        self.title = title
+        self.children = []
+        self.default_button = None
+        self.modal_result = None
+        self.modal_shown = 0
+        self.modal_ended = 0
+        if self.runtime is not None:
+            self.runtime.dialogs.append(self)
+
+    def adopt(self, child):
+        self.children.append(child)
+
+    def SetDefault(self, button=None):
+        self.default_button = button
+        return True
+
+    def SetAffirmativeId(self, id):
+        self.affirmative_id = id
+
+    def SetEscapeId(self, id):
+        self.escape_id = id
+
+    def ShowModal(self):
+        self.modal_shown += 1
+        return self.modal_result
+
+    def EndModal(self, result=0):
+        self.modal_result = result
+        self.modal_ended += 1
+        return True
+
+    # -- the keyboard -----------------------------------------------------
+    def focusables(self):
+        return [
+            child
+            for child in self.children
+            if getattr(child, "FOCUSABLE", False) and child.shown and child.enabled
+        ]
+
+    def press_tab(self, shift=False):
+        targets = self.focusables()
+        if not targets:
+            return None
+        current = self.runtime.focused_widget if self.runtime else None
+        if current not in targets:
+            target = targets[-1] if shift else targets[0]
+        else:
+            step = -1 if shift else 1
+            target = targets[(targets.index(current) + step) % len(targets)]
+        target.SetFocus()
+        return target
+
+    def press_enter(self):
+        """Enter activates the focused button, or the default button."""
+        focused = self.runtime.focused_widget if self.runtime else None
+        if isinstance(focused, DocumentedButton) and focused.shown and focused.enabled:
+            focused.click()
+            return focused
+        if self.default_button is not None and self.default_button.shown and self.default_button.enabled:
+            self.default_button.click()
+            return self.default_button
+        return None
+
+    def press_escape(self):
+        if self.runtime is None:
+            return None
+        handlers = self.handlers.get(self.runtime.wx_char_hook_event, [])
+        if handlers:
+            self.fire(self.runtime.wx_char_hook_event, KeyEvent(self.runtime.wx_escape_key))
+            return "char-hook"
+        self.EndModal(self.runtime.wx_cancel_id)
+        return "modal"
+
+    def press_arrow(self, delta):
+        focused = self.runtime.focused_widget if self.runtime else None
+        if isinstance(focused, DocumentedRadioBox):
+            return focused.move_selection(delta)
+        return False
+
+    def close(self):
+        """The window's X: wx closes a modal dialog without a cancel event."""
+        return self.fire(self.runtime.wx_close_event, CommandEvent(self)) if self.runtime else 0
+
+
+# --------------------------------------------------------------------------
 # the runtime
 # --------------------------------------------------------------------------
 
@@ -508,7 +944,12 @@ class FakeSingleChoiceDialog(FakeWidget):
 class Runtime:
     """The installed fakes, and the state a test asserts on."""
 
-    def __init__(self):
+    def __init__(self, strict_widgets=False):
+        self.strict_widgets = strict_widgets
+        self.focused_widget = None
+        self.focus_history = []
+        self.button_clicks = []
+        self.dialogs = []
         self.messages = []
         self.beeps = []
         self.spoken = []
@@ -736,6 +1177,25 @@ class Runtime:
         wx.YES_NO = 10
         wx.PD_APP_MODAL = 1
         wx.GetActiveWindow = lambda: None
+
+        # The events and keys the strict widgets compare against.
+        runtime.wx_button_event = wx.EVT_BUTTON
+        runtime.wx_radiobox_event = wx.EVT_RADIOBOX
+        runtime.wx_char_hook_event = wx.EVT_CHAR_HOOK
+        runtime.wx_close_event = wx.EVT_CLOSE
+        runtime.wx_escape_key = wx.WXK_ESCAPE
+        runtime.wx_cancel_id = wx.ID_CANCEL
+
+        if runtime.strict_widgets:
+            # A dialog the guide's tests drive with keys: the controls it
+            # builds answer only the members wx documents, so a method the
+            # real control does not have raises here too.
+            DocumentedWidget.runtime = runtime
+            wx.Dialog = DocumentedDialog
+            wx.RadioBox = DocumentedRadioBox
+            wx.Button = DocumentedButton
+            wx.StaticText = DocumentedStaticText
+            wx.BoxSizer = DocumentedSizer
 
         # -- ui --------------------------------------------------------------
         ui = module("ui")
@@ -1147,8 +1607,8 @@ class Harness:
     ``__init__`` against the fakes, plus the fakes to assert on.
     """
 
-    def __init__(self, build_plugin=True):
-        self.runtime = Runtime()
+    def __init__(self, build_plugin=True, strict_widgets=False):
+        self.runtime = Runtime(strict_widgets=strict_widgets)
         self.build_plugin = build_plugin
         self.addon = None
         self.plugin = None
@@ -1231,5 +1691,5 @@ class Harness:
         return Gesture(name)
 
 
-def harness(build_plugin=True):
-    return Harness(build_plugin=build_plugin)
+def harness(build_plugin=True, strict_widgets=False):
+    return Harness(build_plugin=build_plugin, strict_widgets=strict_widgets)

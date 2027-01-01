@@ -365,19 +365,19 @@ class AudioThemesSettingsPanel(SettingsPanel):
         # pressed, so a build without the guide keeps the button visible and
         # unavailable, which a screen reader announces.
         guideSizer = wx.BoxSizer(wx.HORIZONTAL)
-        # Translators: label of the button that starts the voice guide.
+        # Translators: label of the button that starts the simple setup guide.
         self.voiceGuideButton = wx.Button(
-            page, -1, _("Run the voice guide"), name=_("Run the voice guide")
+            page, -1, _("Simple setup guide"), name=_("Simple setup guide")
         )
         self.voiceGuideButton.Enable(voice_guide_available())
         self.voiceGuideButton.Bind(wx.EVT_BUTTON, self.onVoiceGuide)
         guideSizer.Add(self.voiceGuideButton, 0, wx.ALL, 5)
         sizer.Add(guideSizer, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         sizer.Add(
-            # Translators: what the voice guide will do, under its button.
+            # Translators: what the simple setup guide will do, under its button.
             wx.StaticText(page, -1, _(
-                "The voice guide asks how much sound you want, then sets these "
-                "eight controls for you."
+                "The simple setup guide asks one question about each of these eight "
+                "controls, and sets them as you answer."
             )),
             0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10,
         )

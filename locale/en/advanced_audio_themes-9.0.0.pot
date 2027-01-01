@@ -222,6 +222,10 @@ msgstr ""
 msgid "&Next"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Open settings"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Pattern"
@@ -301,6 +305,10 @@ msgstr ""
 msgid "&Sort"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Start"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "&Test"
 msgstr ""
@@ -361,28 +369,12 @@ msgstr ""
 msgid "3D Spatial (Stereo)"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D audio"
-msgstr ""
-
 #: globalPlugins/audiothemes/__init__.py
 msgid "3D audio disabled"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "3D audio enabled"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D effects"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D sound"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D with spatial typing"
 msgstr ""
 
 #: globalPlugins/audiothemes/basicPage.py
@@ -492,6 +484,10 @@ msgstr ""
 msgid "Add audio rule"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "Add-on sounds"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Added '{item} to matched attributes edit box.'"
 msgstr ""
@@ -574,6 +570,39 @@ msgid ""
 "name."
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and the add-on's sounds play; answer no and it stays silent and "
+"NVDA speaks on its own."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and the element sounds keep playing while NVDA reads the page "
+"straight through."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Answer yes and you hear a click, then the tones for Space and Enter."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear the tone the add-on plays for the element under the "
+"pointer."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear the tone the add-on plays when you move to a line."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear three sounds in a row: a button, a link, then a "
+"heading."
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Any adjacent item – standard"
 msgstr ""
@@ -616,7 +645,7 @@ msgid ""
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid "Arrow navigation sounds"
+msgid "Arrow navigation"
 msgstr ""
 
 #: globalPlugins/audiothemes/navLayer.py
@@ -632,10 +661,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Attack (ms):"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Audible alerts"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -722,10 +747,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Audio beacon shortcut:"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Audio ducking"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -869,10 +890,6 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Balanced"
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 msgid "Basic"
 msgstr ""
@@ -915,14 +932,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Battery level changes (low, critical, full)"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Beacon and sonar"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Beacon shortcut"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -1092,10 +1101,6 @@ msgstr ""
 msgid "C&hime:"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Calm"
-msgstr ""
-
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
@@ -1137,10 +1142,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Caret move sounds"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Caret sounds in text fields"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -1210,7 +1211,7 @@ msgid "Chime &category:"
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid "Choices"
+msgid "Choose a degree and you hear one of the sounds at that loudness."
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_blender.py
@@ -1222,9 +1223,7 @@ msgid "Choose a folder containing audio theme files"
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Choose a level. Use the arrow keys to hear each level, then press Enter to "
-"accept it."
+msgid "Choose a set and you hear one of its sounds straight away."
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_blender.py
@@ -1233,10 +1232,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Choose an audio theme package"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Choose the six main groups yourself, one group at a time."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -1283,20 +1278,12 @@ msgstr ""
 msgid "Clipboard actions"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Clipboard and save only"
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 msgid "Clipboard announcement delay"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Clipboard announcement mode"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Clipboard announcements"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -1351,10 +1338,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Confirm Quit"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Confirm the change"
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
@@ -1498,14 +1481,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Current selection spans across multiple paragraphs."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Current: {choice}"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Custom"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -1713,6 +1688,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Do not speak anything"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Do you want the add-on to make sounds alongside NVDA?"
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
@@ -1933,6 +1912,16 @@ msgstr ""
 msgid ""
 "Eight controls, one line each on what you will hear. Everything else is in "
 "the tabs that follow."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Element sounds"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Element sounds are off: you will not hear a sound when you move between "
+"elements."
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -2228,20 +2217,6 @@ msgstr ""
 msgid "Events"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Everything"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Everything on: role sounds inside documents, typing sounds everywhere, "
-"system alerts, and 3D audio."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Everywhere"
-msgstr ""
-
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Exact URL match"
 msgstr ""
@@ -2393,20 +2368,12 @@ msgstr ""
 msgid "First Item"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "First and last item sounds"
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 msgid "First item fallback role"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "First item sound:"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "First-time setup guide"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -2451,7 +2418,7 @@ msgstr ""
 msgid "Frames"
 msgstr ""
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Full"
 msgstr ""
 
@@ -2497,10 +2464,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Go to line:"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Group {number} of {total}: {name}."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs.py
@@ -2603,14 +2566,14 @@ msgstr ""
 msgid "Highlighted"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "How loud should the add-on's sounds be?"
+msgstr ""
+
 #: globalPlugins/audiothemes/basicPage.py
 msgid ""
 "How loud the add-on's sounds are, apart from the speech; it does nothing "
 "while the sounds follow the speech volume."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "How much sound do you want"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -2669,10 +2632,6 @@ msgstr ""
 msgid "Import website from bookmar&k store"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "In edit boxes only"
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 msgid "Include &pre-release (beta) versions"
 msgstr ""
@@ -2683,10 +2642,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Increases the audio themes volume by 5 percent."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Inside documents too"
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_store.py
@@ -2813,6 +2768,11 @@ msgstr ""
 msgid "Line number must be a positive integer!"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Line sounds are off: you will not hear a tone when you move between lines."
+msgstr ""
+
 #: globalPlugins/audiothemes/navLayer.py
 msgid "Lines"
 msgstr ""
@@ -2831,6 +2791,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs.py
 msgid "Lossless, the same as the original"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Loud"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -2889,7 +2853,7 @@ msgstr ""
 msgid "Maximum prosody offset"
 msgstr ""
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Medium"
 msgstr ""
 
@@ -2927,7 +2891,7 @@ msgid "Mouse hover delay (ms):"
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid "Mouse hover sounds"
+msgid "Mouse pointer"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -3029,10 +2993,6 @@ msgstr ""
 msgid "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Navigation sounds"
-msgstr ""
-
 #: globalPlugins/audiothemes/common.py
 msgid "Negative state"
 msgstr ""
@@ -3104,10 +3064,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No bookmarks matched!"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No choice on this step"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
@@ -3240,10 +3196,6 @@ msgid ""
 "bookmarks in BrowserNav settings in NVDA settings window."
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "No shortcut"
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
 msgstr ""
@@ -3272,6 +3224,30 @@ msgstr ""
 msgid ""
 "No {category} bookmarks configured for current website. Please add "
 "{category} bookmarks in BrowserNav settings in NVDA settings window."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, NVDA on its own"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, silence during say all"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without a pointer sound"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without element sounds"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without line sounds"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without typing sounds"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -3318,18 +3294,6 @@ msgid ""
 " BrowserNav integrations."
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Nothing chosen yet"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Nothing is saved until you press Done."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Nothing will change: the add-on is already set this way."
-msgstr ""
-
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Numeric Script"
 msgstr ""
@@ -3357,7 +3321,7 @@ msgstr ""
 msgid "Objects"
 msgstr ""
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Off"
 msgstr ""
 
@@ -3393,6 +3357,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Open Help File"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Open settings"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -3447,10 +3415,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Output mode: {mode}"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Outside documents only"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -3710,17 +3674,6 @@ msgstr ""
 msgid "Prepare theme sounds in the background after a theme is loaded"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Press Done to save, Back to change something, or Escape to close without "
-"changing any setting."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Press Escape at any time to close the guide without changing any setting."
-msgstr ""
-
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Press desired keystroke now"
 msgstr ""
@@ -3775,6 +3728,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Quality"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Question {number} of {total}"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -3837,6 +3794,10 @@ msgstr ""
 msgid ""
 "QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Quiet"
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
@@ -3970,18 +3931,6 @@ msgstr ""
 msgid "Role not found."
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Role sounds"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Role sounds during say all"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Role sounds inside documents"
-msgstr ""
-
 #: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Roles"
 msgstr ""
@@ -4023,10 +3972,6 @@ msgid "Rules imported successfully"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
-msgid "Run the voice guide"
-msgstr ""
-
-#: globalPlugins/audiothemes/settings.py
 msgid "Same indent and style"
 msgstr ""
 
@@ -4038,12 +3983,12 @@ msgstr ""
 msgid "Save Audio Theme Package"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Save sound"
-msgstr ""
-
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Save this website under a different &name"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Say all"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -4189,12 +4134,6 @@ msgid ""
 "hear a sonar ping relative to this beacon."
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Setup is complete, and the add-on now uses the level you chose. You can "
-"change any option later in NVDA's settings, Advanced Audio Themes."
-msgstr ""
-
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Show BrowserNav popup menu."
 msgstr ""
@@ -4210,6 +4149,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+msgid "Simple setup guide"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -4281,10 +4224,6 @@ msgid ""
 "Smart spatial positioning (maps characters to their exact physical keys)"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Smart spatial typing"
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 msgid "Smileys & Emotion"
 msgstr ""
@@ -4345,6 +4284,10 @@ msgstr ""
 msgid "Sound repeat:"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "Sound set"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Sound volume:"
 msgstr ""
@@ -4355,10 +4298,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs.py
 msgid "Space saving"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Spatial typing sounds"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -4433,10 +4372,6 @@ msgstr ""
 msgid "Speak prefix text before emoji descriptions"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Speak role names"
-msgstr ""
-
 #: globalPlugins/audiothemes/__init__.py
 msgid "Speak roles disabled"
 msgstr ""
@@ -4452,10 +4387,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles such as button, edit box, link, etc."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Speak states"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -4502,10 +4433,6 @@ msgstr ""
 msgid "Spoken &message when bookmark is found:"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Standard"
-msgstr ""
-
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Start adjustment in millis - positive to cut off start, negative for extra "
@@ -4546,10 +4473,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Step title"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Step {number} of {total}: {title}"
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
@@ -4595,6 +4518,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Suffix text:"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Summary"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -4651,10 +4578,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
 msgid "System Wake"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "System status sounds"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -4743,8 +4666,8 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
-"The add-on's own defaults: role sounds, arrow and mouse sounds, clipboard "
-"and save sounds, and no 3D."
+"The add-on's sounds are off, and there is nothing left to set up. The "
+"summary shows every option as it is."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
@@ -4789,6 +4712,10 @@ msgid ""
 "It may be corrupted, unsafe, or not a valid typing pack."
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "The element sounds will stop while NVDA reads a page straight through."
+msgstr ""
+
 #: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The extracted ffmpeg.exe is not a valid Windows program."
 msgstr ""
@@ -4809,22 +4736,24 @@ msgstr ""
 msgid "The following roles/states have no sound in theme '{name}':"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "The guide is cancelled and every setting is back as it was."
+msgstr ""
+
 #: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "The installed version could not be determined.\n"
 "The latest published version is {tag}."
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "The pointer sound is off."
+msgstr ""
+
 #: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid ""
 "The published FFmpeg checksum could not be read, so the download was "
 "refused."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"The quietest level: half the volume, no arrow or mouse sounds, no typing or "
-"alert sounds, and no 3D."
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
@@ -4850,6 +4779,12 @@ msgstr ""
 msgid "The settings could not be saved, and nothing was changed."
 msgstr ""
 
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The simple setup guide asks one question about each of these eight controls,"
+" and sets them as you answer."
+msgstr ""
+
 #: globalPlugins/audiothemes/basicPage.py
 msgid "The sound as a whole"
 msgstr ""
@@ -4864,12 +4799,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
 msgid "The theme's own typing sounds"
-msgstr ""
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"The voice guide asks how much sound you want, then sets these eight controls"
-" for you."
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/__init__.py
@@ -4928,7 +4857,9 @@ msgid ""
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid "These settings will change:"
+msgid ""
+"These are the eight controls of the Basic tab in NVDA's settings, and you "
+"can change any of them there."
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -4939,15 +4870,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
-"This guide sets up Advanced Audio Themes in a few steps. Every step is "
-"spoken, and the keyboard is enough: Tab moves between the choices, the arrow"
-" keys pick one, and Enter goes on."
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This guide will not open on its own again. To open it again, press the "
-"button Run the voice guide on the Basic tab of those settings."
+"This guide asks eight short questions about the sounds you will hear. Every "
+"answer is applied at once and you hear the result straight away. You can go "
+"back to any question with the Back button, and you can press Escape at any "
+"time to cancel the guide and put every setting back as it was."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
@@ -5226,16 +5152,16 @@ msgstr ""
 msgid "Typing sounds"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "Typing sounds are off: you will not hear a click while you type."
+msgstr ""
+
 #: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds disabled"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds enabled"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Typing sounds in edit boxes only"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -5340,10 +5266,6 @@ msgstr ""
 msgid "Use speech synthesizer volume"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "Use the arrow keys to hear the choices, then press Enter to go on."
-msgstr ""
-
 #: globalPlugins/audiothemes/__init__.py
 msgid "Verbose state reporting"
 msgstr ""
@@ -5354,6 +5276,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Vertical margin between paragraphs"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Very quiet"
 msgstr ""
 
 #: globalPlugins/audiothemes/navLayer.py
@@ -5485,6 +5411,12 @@ msgstr ""
 msgid "What you hear while you read and write"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When NVDA reads a whole page straight through, do you want the element "
+"sounds to keep playing while it reads?"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "When no sound for first/last item:"
 msgstr ""
@@ -5493,16 +5425,41 @@ msgstr ""
 msgid "When no sound is found for a role or state:"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When the mouse pointer rests on an element, do you want a tone that points "
+"to it?"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you move between elements on a page, do you want a different sound for "
+"each one: a button, a link, a heading?"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you move between lines with the arrow keys, do you want a short tone "
+"with every line?"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you type, do you want a soft click with every letter, and a different "
+"tone for Space and Enter?"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Which set of sounds do you want? Each set gives every element its own voice."
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Width"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Width:"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Without the spoken role names"
 msgstr ""
 
 #: globalPlugins/audiothemes/navLayer.py
@@ -5523,6 +5480,30 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Yes"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, I want the sounds"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a click with every letter"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a sound for every element"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a tone for the element under the pointer"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a tone with every line"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, keep the sounds while it reads"
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
@@ -5605,10 +5586,6 @@ msgstr ""
 msgid "no indent"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "no shortcut"
-msgstr ""
-
 #: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "not downloaded, %s on disk when installed"
 msgstr ""
@@ -5623,14 +5600,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/frenzy.py
 msgid "out of"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "per field"
-msgstr ""
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "per field and line"
 msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
@@ -5672,10 +5641,6 @@ msgstr ""
 msgid "{roleText} level {level}"
 msgstr ""
 
-#: globalPlugins/audiothemes/wizard.py
-msgid "{setting}: from {old} to {new}"
-msgstr ""
-
 #: globalPlugins/audiothemes/optional_packs.py
 msgid "{size} kilobytes"
 msgstr ""
@@ -5689,4 +5654,12 @@ msgid ""
 "{summary}\n"
 "\n"
 "{detail}"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value} ({setting})"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{value} of 100"
 msgstr ""

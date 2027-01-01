@@ -2,35 +2,42 @@
 
 # This file is covered by the GNU General Public License.
 
-"""The first-time setup guide of Advanced Audio Themes.
+"""The simple setup guide of Advanced Audio Themes.
 
-The add-on has a long list of options and, until now, no guidance: a user who
-installed it got every sound it makes and no way to learn that it can be
-calmer. This module is the spoken guide that opens once, on the first start
-after installation, and lets the user pick one of three prepared levels or
-choose the six main groups himself.
+The add-on carries more than a hundred and forty settings in thirteen tabs. A
+user who installs it needs eight of them, and needs to be asked about them in
+his own words, one at a time: what he hears, not what the key is called.
 
-Four properties are deliberate and every one of them is pinned by the tests:
+This module is that guide. It walks the eight controls of the Basic tab in the
+order the tab shows them, asks one question per control, applies the answer at
+once and plays the sound that answer produces, so the choice is heard instead
+of described. It ends with a summary of what was set and a button that opens
+the settings dialog.
 
-1. It is spoken and the keyboard is enough. Each step says its title, its
-   choices, the current choice and how to move on, both with ``ui.message``
-   and through controls a screen reader reads. Tab, the arrow keys, Enter and
-   Escape drive the whole guide; nothing needs a mouse or the visual layout.
-2. Escape closes it at any point and changes nothing.
-3. Nothing is written before the user confirms. The choices live in
-   ``SetupWizard``, a plain object with no wx and no configuration access;
-   only ``apply()`` writes, and the dialog calls it when the user presses Done.
+Four properties are deliberate and each one is pinned by a test:
+
+1. One question at a time, in the user's words. The question is the label of
+   the choice group, so NVDA reads it when the focus lands on the group, and
+   the answer is a radio button with a name of its own.
+2. The answer is applied immediately and heard immediately: the value is
+   written, the add-on is told to reconfigure, and the sound that value
+   controls is played.
+3. Nothing survives a cancel. The guide copies the eight values when it opens;
+   Escape, Cancel and closing the window put them all back and say so. Only
+   ``commit()`` saves, and only the Done button calls it.
 4. It never opens on its own again. ``show_first_run_wizard`` stores the flag
-   before the dialog is built, so a user who closes it with Escape does not
-   see it again; the settings panel has a button that opens it again.
+   before the dialog is built; the settings panel has a button that opens it
+   whenever the user wants it.
 
-The levels are numbers taken from the add-on's own configuration keys, never
-labels without content: see ``LEVELS`` below, and the test that holds every
-key and value against ``audiothemes_config_defaults``.
+The eight questions are generated from ``basicPage.basic_options()``, which is
+the same data the Basic tab builds its controls from, so a control added to the
+tab and a question asked by the guide cannot drift apart.
 """
 
 from __future__ import annotations
 
+import os
+import random
 from typing import Any
 
 import config
@@ -43,8 +50,9 @@ from logHandler import log
 try:
     addonHandler.initTranslation()
 except AttributeError:
-    log.debug("AudioThemes: swallowed AttributeError in the setup wizard")
+    log.debug("AudioThemes: swallowed AttributeError in the setup guide")
 
+from .basicPage import basic_options
 from .handler import (
     audiothemes_config_defaults,
     audiotheme_changed,
@@ -61,9 +69,7 @@ from .handler import (
 SHOWN_KEY = "wizard_shown"
 
 # Keys the add-on writes by itself on any start, so they say nothing about
-# whether the user has used it before. Everything else in the section was put
-# there by a user, and a user who already has settings must not be shown a
-# first-time guide.
+# whether the user has used it before.
 SELF_WRITTEN_KEYS = frozenset(
     (
         "config_version",
@@ -74,306 +80,161 @@ SELF_WRITTEN_KEYS = frozenset(
     )
 )
 
-# The value of ``SetupWizard.level`` that means "the user picks the groups".
-CUSTOM_ID = "custom"
+# The two steps that are not a question.
+WELCOME = "welcome"
+SUMMARY = "summary"
 
-# The four choices of the level step, in the order they are offered.
-LEVEL_IDS = ("calm", "balanced", "full", CUSTOM_ID)
+# The keys that carry the whole guide: the master switch decides whether the
+# rest is worth asking, and the theme is skipped when there is only one.
+ENABLE_KEY = "enable_audio_themes"
+THEME_KEY = "active_theme"
+VOLUME_KEY = "volume"
+DEFAULT_THEME = "Default"
 
-#: The prepared levels, as real configuration keys and real values.
-#:
-#: "calm" is built to be the quietest usable setup: half the shipped volume,
-#: no arrow or mouse navigation sounds, no caret sounds, no typing sounds, no
-#: system or clipboard alerts, no save sound and no 3D, with audio ducking on
-#: so the add-on steps back whenever NVDA speaks. "balanced" is the add-on's
-#: own shipped configuration, so choosing it changes nothing at all. "full"
-#: turns on every sound the add-on can make, including role sounds inside
-#: documents, typing sounds everywhere, the system status monitor and 3D.
-#:
-#: The emoji feature is deliberately in no level: switching it on downloads
-#: the CLDR data and writes a cache, which is a decision for the settings
-#: dialog, not something a level should do behind the user's back.
-LEVELS = {
-    "calm": {
-        "label": _("Calm"),
-        "description": _(
-            "The quietest level: half the volume, no arrow or mouse sounds, "
-            "no typing or alert sounds, and no 3D."
-        ),
-        "values": {
-            "volume": 10,
-            "speak_roles": False,
-            "speak_states": False,
-            "use_in_say_all": False,
-            "document_role_sounds": False,
-            "arrow_nav_sounds": False,
-            "mouse_sounds_enabled": False,
-            "caret_nav_sounds": "off",
-            "universal_fl_enabled": False,
-            "typing_sounds": False,
-            "sys_status_enabled": False,
-            "clipboard_enabled": False,
-            "save_sound_enabled": False,
-            "audio3d": False,
-            "audio_ducking_enabled": True,
-            "beacon_gesture": "none",
-        },
-    },
-    "balanced": {
-        "label": _("Balanced"),
-        "description": _(
-            "The add-on's own defaults: role sounds, arrow and mouse sounds, "
-            "clipboard and save sounds, and no 3D."
-        ),
-        "values": {
-            "volume": 20,
-            "speak_roles": True,
-            "speak_states": True,
-            "use_in_say_all": True,
-            "document_role_sounds": False,
-            "arrow_nav_sounds": True,
-            "mouse_sounds_enabled": True,
-            "caret_nav_sounds": "off",
-            "universal_fl_enabled": True,
-            "typing_sounds": False,
-            "typing_sounds_edit_only": True,
-            "typing_sounds_spatial": False,
-            "typing_sounds_spatial_smart": False,
-            "sys_status_enabled": False,
-            "clipboard_enabled": True,
-            "save_sound_enabled": True,
-            "audio3d": False,
-            "audio_ducking_enabled": False,
-            "beacon_gesture": "nvda+alt+b",
-        },
-    },
-    "full": {
-        "label": _("Full"),
-        "description": _(
-            "Everything on: role sounds inside documents, typing sounds "
-            "everywhere, system alerts, and 3D audio."
-        ),
-        "values": {
-            "volume": 20,
-            "speak_roles": True,
-            "speak_states": True,
-            "use_in_say_all": True,
-            "document_role_sounds": True,
-            "arrow_nav_sounds": True,
-            "mouse_sounds_enabled": True,
-            "caret_nav_sounds": "field_line",
-            "universal_fl_enabled": True,
-            "typing_sounds": True,
-            "typing_sounds_edit_only": False,
-            "typing_sounds_spatial": True,
-            "typing_sounds_spatial_smart": True,
-            "sys_status_enabled": True,
-            "clipboard_enabled": True,
-            "save_sound_enabled": True,
-            "audio3d": True,
-            "audio_ducking_enabled": False,
-            "beacon_gesture": "nvda+alt+b",
-        },
-    },
-    CUSTOM_ID: {
-        "label": _("Custom"),
-        "description": _("Choose the six main groups yourself, one group at a time."),
-        "values": {},
-    },
-}
-
-
-#: How one configuration value is read back for the confirmation screen.
-VALUE_LABELS = {
-    "caret_nav_sounds": {
-        "off": _("off"),
-        "field": _("per field"),
-        "field_line": _("per field and line"),
-    },
-    "beacon_gesture": {
-        "none": _("no shortcut"),
-        "nvda+alt+b": "NVDA+Alt+B",
-        "nvda+shift+b": "NVDA+Shift+B",
-    },
-}
-
-#: The name of every key a level or a group can change, as the user reads it.
-SETTING_LABELS = {
-    "volume": _("Volume"),
-    "speak_roles": _("Speak role names"),
-    "speak_states": _("Speak states"),
-    "use_in_say_all": _("Role sounds during say all"),
-    "document_role_sounds": _("Role sounds inside documents"),
-    "arrow_nav_sounds": _("Arrow navigation sounds"),
-    "mouse_sounds_enabled": _("Mouse hover sounds"),
-    "caret_nav_sounds": _("Caret sounds in text fields"),
-    "universal_fl_enabled": _("First and last item sounds"),
-    "typing_sounds": _("Typing sounds"),
-    "typing_sounds_edit_only": _("Typing sounds in edit boxes only"),
-    "typing_sounds_spatial": _("Spatial typing sounds"),
-    "typing_sounds_spatial_smart": _("Smart spatial typing"),
-    "sys_status_enabled": _("System status sounds"),
-    "clipboard_enabled": _("Clipboard announcements"),
-    "save_sound_enabled": _("Save sound"),
-    "audio3d": _("3D audio"),
-    "audio_ducking_enabled": _("Audio ducking"),
-    "beacon_gesture": _("Beacon shortcut"),
-}
-
-#: The six groups the custom path asks about, and nothing else.
-GROUPS = (
-    {
-        "id": "roles",
-        "label": _("Role sounds"),
-        "options": (
-            {
-                "label": _("Outside documents only"),
-                "values": {"speak_roles": True, "document_role_sounds": False},
-            },
-            {
-                "label": _("Inside documents too"),
-                "values": {"speak_roles": True, "document_role_sounds": True},
-            },
-            {
-                "label": _("Without the spoken role names"),
-                "values": {"speak_roles": False, "document_role_sounds": False},
-            },
-        ),
-    },
-    {
-        "id": "typing",
-        "label": _("Typing sounds"),
-        "options": (
-            {"label": _("Off"), "values": {"typing_sounds": False}},
-            {
-                "label": _("In edit boxes only"),
-                "values": {"typing_sounds": True, "typing_sounds_edit_only": True},
-            },
-            {
-                "label": _("Everywhere"),
-                "values": {"typing_sounds": True, "typing_sounds_edit_only": False},
-            },
-        ),
-    },
-    {
-        "id": "navigation",
-        "label": _("Navigation sounds"),
-        "options": (
-            {
-                "label": _("Off"),
-                "values": {
-                    "arrow_nav_sounds": False,
-                    "mouse_sounds_enabled": False,
-                    "caret_nav_sounds": "off",
-                    "universal_fl_enabled": False,
-                },
-            },
-            {
-                "label": _("Standard"),
-                "values": {
-                    "arrow_nav_sounds": True,
-                    "mouse_sounds_enabled": True,
-                    "caret_nav_sounds": "off",
-                    "universal_fl_enabled": True,
-                },
-            },
-            {
-                "label": _("Everything"),
-                "values": {
-                    "arrow_nav_sounds": True,
-                    "mouse_sounds_enabled": True,
-                    "caret_nav_sounds": "field_line",
-                    "universal_fl_enabled": True,
-                },
-            },
-        ),
-    },
-    {
-        "id": "alerts",
-        "label": _("Audible alerts"),
-        "options": (
-            {
-                "label": _("Off"),
-                "values": {
-                    "sys_status_enabled": False,
-                    "clipboard_enabled": False,
-                    "save_sound_enabled": False,
-                },
-            },
-            {
-                "label": _("Clipboard and save only"),
-                "values": {
-                    "sys_status_enabled": False,
-                    "clipboard_enabled": True,
-                    "save_sound_enabled": True,
-                },
-            },
-            {
-                "label": _("Everything"),
-                "values": {
-                    "sys_status_enabled": True,
-                    "clipboard_enabled": True,
-                    "save_sound_enabled": True,
-                },
-            },
-        ),
-    },
-    {
-        "id": "beacon",
-        "label": _("Beacon and sonar"),
-        "options": (
-            {"label": _("No shortcut"), "values": {"beacon_gesture": "none"}},
-            {"label": "NVDA+Alt+B", "values": {"beacon_gesture": "nvda+alt+b"}},
-            {"label": "NVDA+Shift+B", "values": {"beacon_gesture": "nvda+shift+b"}},
-        ),
-    },
-    {
-        "id": "spatial",
-        "label": _("3D effects"),
-        "options": (
-            {
-                "label": _("Off"),
-                "values": {
-                    "audio3d": False,
-                    "typing_sounds_spatial": False,
-                    "typing_sounds_spatial_smart": False,
-                },
-            },
-            {
-                "label": _("3D sound"),
-                "values": {
-                    "audio3d": True,
-                    "typing_sounds_spatial": False,
-                    "typing_sounds_spatial_smart": False,
-                },
-            },
-            {
-                "label": _("3D with spatial typing"),
-                "values": {
-                    "audio3d": True,
-                    "typing_sounds_spatial": True,
-                    "typing_sounds_spatial_smart": True,
-                },
-            },
-        ),
-    },
+#: The four loudness degrees, as words and as the number the add-on stores.
+VOLUME_DEGREES = (
+    (_("Very quiet"), 10),
+    (_("Quiet"), 20),
+    (_("Medium"), 40),
+    (_("Loud"), 60),
 )
+
+#: One question per control of the Basic tab, in the order the tab shows them.
+QUESTIONS = {
+    ENABLE_KEY: _("Do you want the add-on to make sounds alongside NVDA?"),
+    THEME_KEY: _(
+        "Which set of sounds do you want? Each set gives every element its own voice."
+    ),
+    VOLUME_KEY: _("How loud should the add-on's sounds be?"),
+    "document_role_sounds": _(
+        "When you move between elements on a page, do you want a different sound "
+        "for each one: a button, a link, a heading?"
+    ),
+    "arrow_nav_sounds": _(
+        "When you move between lines with the arrow keys, do you want a short tone "
+        "with every line?"
+    ),
+    "mouse_sounds_enabled": _(
+        "When the mouse pointer rests on an element, do you want a tone that points "
+        "to it?"
+    ),
+    "use_in_say_all": _(
+        "When NVDA reads a whole page straight through, do you want the element "
+        "sounds to keep playing while it reads?"
+    ),
+    "typing_sounds": _(
+        "When you type, do you want a soft click with every letter, and a different "
+        "tone for Space and Enter?"
+    ),
+}
+
+#: What the user will hear on this step, said before he chooses.
+BODIES = {
+    ENABLE_KEY: _(
+        "Answer yes and the add-on's sounds play; answer no and it stays silent and "
+        "NVDA speaks on its own."
+    ),
+    THEME_KEY: _("Choose a set and you hear one of its sounds straight away."),
+    VOLUME_KEY: _("Choose a degree and you hear one of the sounds at that loudness."),
+    "document_role_sounds": _(
+        "Answer yes and you hear three sounds in a row: a button, a link, then a heading."
+    ),
+    "arrow_nav_sounds": _(
+        "Answer yes and you hear the tone the add-on plays when you move to a line."
+    ),
+    "mouse_sounds_enabled": _(
+        "Answer yes and you hear the tone the add-on plays for the element under the "
+        "pointer."
+    ),
+    "use_in_say_all": _(
+        "Answer yes and the element sounds keep playing while NVDA reads the page "
+        "straight through."
+    ),
+    "typing_sounds": _(
+        "Answer yes and you hear a click, then the tones for Space and Enter."
+    ),
+}
+
+#: The two answers of every yes-or-no question, said in the user's words.
+YES_NO = {
+    ENABLE_KEY: (_("Yes, I want the sounds"), _("No, NVDA on its own")),
+    "document_role_sounds": (
+        _("Yes, a sound for every element"),
+        _("No, without element sounds"),
+    ),
+    "arrow_nav_sounds": (
+        _("Yes, a tone with every line"),
+        _("No, without line sounds"),
+    ),
+    "mouse_sounds_enabled": (
+        _("Yes, a tone for the element under the pointer"),
+        _("No, without a pointer sound"),
+    ),
+    "use_in_say_all": (
+        _("Yes, keep the sounds while it reads"),
+        _("No, silence during say all"),
+    ),
+    "typing_sounds": (
+        _("Yes, a click with every letter"),
+        _("No, without typing sounds"),
+    ),
+}
+
+#: Said when the answer turns a sound off, because then there is nothing to hear.
+OFF_NOTES = {
+    ENABLE_KEY: _(
+        "The add-on's sounds are off, and there is nothing left to set up. The "
+        "summary shows every option as it is."
+    ),
+    "document_role_sounds": _(
+        "Element sounds are off: you will not hear a sound when you move between "
+        "elements."
+    ),
+    "arrow_nav_sounds": _(
+        "Line sounds are off: you will not hear a tone when you move between lines."
+    ),
+    "mouse_sounds_enabled": _("The pointer sound is off."),
+    "use_in_say_all": _(
+        "The element sounds will stop while NVDA reads a page straight through."
+    ),
+    "typing_sounds": _("Typing sounds are off: you will not hear a click while you type."),
+}
+
+#: The short name of each control, used in the summary.
+TOPICS = {
+    ENABLE_KEY: _("Add-on sounds"),
+    THEME_KEY: _("Sound set"),
+    VOLUME_KEY: _("Volume"),
+    "document_role_sounds": _("Element sounds"),
+    "arrow_nav_sounds": _("Arrow navigation"),
+    "mouse_sounds_enabled": _("Mouse pointer"),
+    "use_in_say_all": _("Say all"),
+    "typing_sounds": _("Typing sounds"),
+}
+
+#: The sounds played as the answer is applied. Every name is a file the theme
+#: ships, played through the add-on's own player, at the add-on's own volume.
+PREVIEW_SOUNDS = {
+    ENABLE_KEY: ("button",),
+    THEME_KEY: ("button",),
+    VOLUME_KEY: ("button",),
+    "document_role_sounds": ("button", "link", "heading"),
+    "arrow_nav_sounds": ("filler",),
+    "mouse_sounds_enabled": ("button",),
+    "use_in_say_all": ("heading",),
+}
+
+#: The keys the guide asks a yes-or-no question about.
+BOOLEAN_KEYS = frozenset(YES_NO)
+
+#: Extensions a typing sound may carry.
+TYPING_EXTENSIONS = (".wav", ".ogg", ".flac", ".mp3", ".opus", ".m4a")
 
 
 def spec_kind(key: str) -> str:
     """The declared type of one configuration key ("boolean", "integer", ...)."""
     spec = audiothemes_config_defaults.get(key, "")
     return spec.split("(", 1)[0].strip().lower()
-
-
-def value_label(key: str, value: Any) -> str:
-    """How one configuration value is said out loud."""
-    if isinstance(value, bool):
-        return _("on") if value else _("off")
-    named = VALUE_LABELS.get(key, {}).get(str(value))
-    if named is not None:
-        return named
-    return str(value)
 
 
 def _section(conf: Any = None) -> Any:
@@ -387,31 +248,121 @@ def _section(conf: Any = None) -> Any:
         return {}
 
 
-class SetupWizard:
-    """The guide's state: which step, what is chosen, what would change.
+def _handler() -> Any:
+    """The running add-on handler, or None when the guide runs alone."""
+    try:
+        from . import utils
 
-    No wx and no writes. The dialog asks this object for the text of a step and
-    for the choices of that step; ``apply()`` is the only method that touches
-    the configuration, and only the dialog calls it, when the user presses Done.
+        return getattr(utils, "_handler_ref", None)
+    except Exception:
+        log.debug("AudioThemes: the setup guide found no handler", exc_info=True)
+        return None
+
+
+def installed_theme_folders() -> tuple:
+    """The folder name of every installed theme, in the add-on's own order."""
+    folders = []
+    handler = _handler()
+    lister = getattr(handler, "get_installed_themes", None)
+    if lister is None:
+        try:
+            from .handler import AudioThemesHandler
+
+            lister = AudioThemesHandler.get_installed_themes
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not find the theme list", exc_info=True)
+            lister = None
+    if lister is not None:
+        try:
+            folders = [theme.folder for theme in lister()]
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not list the themes", exc_info=True)
+            folders = []
+    return tuple(folders) or (DEFAULT_THEME,)
+
+
+def _play_preview_file(path: str) -> None:
+    """Play one preview file through the player the settings dialog uses."""
+    try:
+        from .settings import _play_preview_audio
+
+        _play_preview_audio(path)
+    except Exception:
+        log.debug("AudioThemes: the setup guide could not play %s", path, exc_info=True)
+
+
+def _typing_folders() -> list:
+    """Every folder a typing sound may live in: the theme's, then the bundled set.
+
+    A theme keeps its own sounds under ``typingSounds``; the bundled set is a
+    folder of packs, so one level below it counts too.
+    """
+    folders = []
+    handler = _handler()
+    theme = getattr(handler, "active_theme", None)
+    directory = getattr(theme, "directory", None)
+    if directory:
+        folders.append(os.path.join(directory, "typingSounds"))
+    try:
+        from .handler import BUNDLED_TYPING_SOUNDS_DIR
+
+        folders.append(BUNDLED_TYPING_SOUNDS_DIR)
+        try:
+            folders.extend(
+                os.path.join(BUNDLED_TYPING_SOUNDS_DIR, name)
+                for name in sorted(os.listdir(BUNDLED_TYPING_SOUNDS_DIR))
+            )
+        except OSError:
+            log.debug("AudioThemes: the bundled typing sounds folder is unreadable", exc_info=True)
+    except Exception:
+        log.debug("AudioThemes: no bundled typing sounds for the preview", exc_info=True)
+    return folders
+
+
+def _typing_sound_file() -> Any:
+    """One typing sound of the active theme, or of the bundled set."""
+    for folder in _typing_folders():
+        try:
+            names = [
+                name
+                for name in os.listdir(folder)
+                if os.path.splitext(name)[1].lower() in TYPING_EXTENSIONS
+            ]
+        except OSError:
+            continue
+        if names:
+            return os.path.join(folder, random.choice(names))
+    return None
+
+
+class SetupGuide:
+    """The guide's state: the steps, the answers, and the only code that writes.
+
+    No wx. The dialog asks this object for a step's question and answers, and
+    calls ``apply()`` when the user picks one. ``restore()`` puts the eight
+    values back, ``commit()`` is the only save.
     """
 
     def __init__(self, conf: Any = None) -> None:
         self._conf = conf
         self._index = 0
-        self.level: Any = None
-        self.custom: dict = {}
+        #: The eight values as they were when the guide opened.
+        self.snapshot = {key: self.current(key) for key in self.keys()}
+        #: The eight values as the user has answered them so far.
+        self.answers = dict(self.snapshot)
+        #: True only after the user pressed Done and the configuration saved.
+        self.saved = False
 
     # -- the configuration -------------------------------------------------
     def section(self) -> Any:
         return _section(self._conf)
 
-    def current(self, key: str) -> Any:
-        """The value one key has now, read the way the add-on reads it.
+    def keys(self) -> tuple:
+        """The eight configuration keys of the Basic tab, in its own order."""
+        return tuple(option.key for option in basic_options())
 
-        A key that is not in nvda.ini yet reads as the default its spec
-        declares, not as False: "Balanced" is the shipped configuration, and a
-        key that was never stored must not look like a change to it.
-        """
+    def current(self, key: str) -> Any:
+        """The value one key has now, read the way the add-on reads it."""
         section = self.section()
         default = spec_default_value(audiothemes_config_defaults.get(key), None)
         kind = spec_kind(key)
@@ -421,12 +372,20 @@ class SetupWizard:
             return conf_int(section, key, int(default) if default is not None else 0)
         return conf_str(section, key, str(default) if default is not None else "")
 
+    def themes(self) -> tuple:
+        return installed_theme_folders()
+
     # -- the steps ---------------------------------------------------------
     def steps(self) -> tuple:
-        steps = ["welcome", "level"]
-        if self.level == CUSTOM_ID:
-            steps.extend("custom:" + group["id"] for group in GROUPS)
-        steps.extend(("confirm", "done"))
+        """Every step, in order, for the answers given so far."""
+        steps = [WELCOME]
+        for key in self.keys():
+            if key == THEME_KEY and len(self.themes()) <= 1:
+                continue
+            steps.append(key)
+            if key == ENABLE_KEY and not self.answers.get(ENABLE_KEY, True):
+                break
+        steps.append(SUMMARY)
         return tuple(steps)
 
     @property
@@ -436,379 +395,393 @@ class SetupWizard:
     def current_step(self) -> str:
         return self.steps()[self.index]
 
+    def question_steps(self) -> tuple:
+        return tuple(step for step in self.steps() if step not in (WELCOME, SUMMARY))
+
+    def position(self, step: str) -> tuple:
+        """(number, total) of a question step, counted among the questions."""
+        questions = self.question_steps()
+        try:
+            return questions.index(step) + 1, len(questions)
+        except ValueError:
+            return 0, len(questions)
+
     def advance(self) -> bool:
-        """Move one step on. False when the guide is already at its last step."""
         if self.index >= len(self.steps()) - 1:
             return False
         self._index = self.index + 1
         return True
 
     def go_back(self) -> bool:
-        """Move one step back. False on the first step."""
         if self.index <= 0:
             return False
         self._index = self.index - 1
         return True
 
-    def jump_to_end(self) -> None:
-        self._index = len(self.steps()) - 1
+    # -- the question of a step --------------------------------------------
+    def question(self, step: str) -> str:
+        return QUESTIONS.get(step, "")
 
-    def _group(self) -> Any:
-        """The group the current step asks about, or None."""
-        step = self.current_step()
-        if not step.startswith("custom:"):
-            return None
-        wanted = step.split(":", 1)[1]
-        for group in GROUPS:
-            if group["id"] == wanted:
-                return group
-        return None
+    def body(self, step: str) -> str:
+        return BODIES.get(step, "")
 
-    # -- the choices -------------------------------------------------------
-    def options(self) -> tuple:
-        """The labels of the current step's choices, in order."""
-        step = self.current_step()
-        if step == "level":
-            return tuple(LEVELS[level]["label"] for level in LEVEL_IDS)
-        group = self._group()
-        if group is not None:
-            return tuple(option["label"] for option in group["options"])
+    def answers_for(self, step: str) -> tuple:
+        """((label, value), ...) for the step, in the order they are offered."""
+        if step == THEME_KEY:
+            return tuple((folder, folder) for folder in self.themes())
+        if step == VOLUME_KEY:
+            return tuple(VOLUME_DEGREES)
+        if step in YES_NO:
+            yes, no = YES_NO[step]
+            return ((yes, True), (no, False))
         return ()
 
-    def selected(self) -> int:
-        """The index of the choice that is current now, or -1 for none."""
-        step = self.current_step()
-        if step == "level":
-            if self.level in LEVEL_IDS:
-                return LEVEL_IDS.index(self.level)
-            return -1
-        group = self._group()
-        if group is not None:
-            return self.custom.get(group["id"], 0)
-        return -1
-
-    def choose(self, index: int) -> None:
-        """Record the user's choice on the current step. Writes nothing."""
-        step = self.current_step()
-        if step == "level":
-            if 0 <= index < len(LEVEL_IDS):
-                self.level = LEVEL_IDS[index]
-                self.custom = self._initial_custom()
-            return
-        group = self._group()
-        if group is not None and 0 <= index < len(group["options"]):
-            self.custom[group["id"]] = index
-
-    def _initial_custom(self) -> dict:
-        """The choice in every group that matches the configuration as it is."""
-        chosen = {}
-        for group in GROUPS:
-            chosen[group["id"]] = 0
-            for index, option in enumerate(group["options"]):
-                if all(self.current(key) == value for key, value in option["values"].items()):
-                    chosen[group["id"]] = index
-                    break
-        return chosen
-
-    def _chosen(self) -> dict:
-        """{key: value} for what the current choice would write."""
-        if self.level in LEVELS and self.level != CUSTOM_ID:
-            return dict(LEVELS[self.level]["values"])
-        if self.level == CUSTOM_ID:
-            values = {}
-            for group in GROUPS:
-                index = self.custom.get(group["id"], 0)
-                options = group["options"]
-                if 0 <= index < len(options):
-                    values.update(options[index]["values"])
-            return values
-        return {}
-
-    def pending(self) -> tuple:
-        """(key, old value, new value) for every key the choice would change."""
-        changes = []
-        for key, new in self._chosen().items():
-            old = self.current(key)
-            if old != new:
-                changes.append((key, old, new))
-        return tuple(changes)
-
-    def apply(self) -> tuple:
-        """Write the chosen values into the configuration.
-
-        This is the only write in the module and it never saves: the caller
-        decides when the configuration goes to disk. Returns the keys it set.
-        """
-        changed = []
-        section = self.section()
-        for key, _old, new in self.pending():
+    def selected_index(self, step: str) -> int:
+        """The answer the current value corresponds to, or 0."""
+        options = self.answers_for(step)
+        value = self.current(step)
+        for index, (_label, candidate) in enumerate(options):
+            if candidate == value:
+                return index
+        if step == VOLUME_KEY and options:
+            # A volume set by hand between two degrees: point at the nearest one
+            # rather than at an answer the user never gave.
             try:
-                section[key] = new
+                number = int(value)
+            except (TypeError, ValueError):
+                return 0
+            return min(
+                range(len(options)),
+                key=lambda index: abs(int(options[index][1]) - number),
+            )
+        return 0
+
+    # -- the answer --------------------------------------------------------
+    def apply(self, step: str, value: Any) -> bool:
+        """Write one answer into the configuration and reconfigure the add-on."""
+        self.answers[step] = value
+        section = self.section()
+        try:
+            section[step] = value
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not set %s", step, exc_info=True)
+            return False
+        try:
+            audiotheme_changed.notify()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not reconfigure", exc_info=True)
+        return True
+
+    def off_note(self, step: str) -> str:
+        """What to say when the answer is the one that makes no sound."""
+        return OFF_NOTES.get(step, "")
+
+    def preview(self, step: str, value: Any) -> None:
+        """Play the sound the answer produces, right now."""
+        if step != ENABLE_KEY and not self.answers.get(ENABLE_KEY, True):
+            return
+        if step in BOOLEAN_KEYS and not value:
+            return
+        if step == "typing_sounds":
+            path = _typing_sound_file()
+            if path:
+                _play_preview_file(path)
+            return
+        handler = _handler()
+        if handler is None:
+            return
+        for name in PREVIEW_SOUNDS.get(step, ()):
+            try:
+                handler.play_theme_sound(name)
             except Exception:
-                log.debug("AudioThemes: the setup guide could not set %s", key, exc_info=True)
+                log.debug("AudioThemes: the setup guide could not play %s", name, exc_info=True)
+
+    def restore(self) -> tuple:
+        """Put every value back to what it was when the guide opened."""
+        section = self.section()
+        changed = []
+        for key, value in self.snapshot.items():
+            if self.current(key) == value:
+                continue
+            try:
+                section[key] = value
+            except Exception:
+                log.debug("AudioThemes: the setup guide could not restore %s", key, exc_info=True)
                 continue
             changed.append(key)
+        self.answers = dict(self.snapshot)
+        if changed:
+            try:
+                audiotheme_changed.notify()
+            except Exception:
+                log.debug("AudioThemes: the setup guide could not reconfigure", exc_info=True)
         return tuple(changed)
 
+    def commit(self) -> bool:
+        """Save the configuration. False, with everything put back, on failure."""
+        try:
+            config.conf.save()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not save", exc_info=True)
+            self.restore()
+            return False
+        self.saved = True
+        return True
+
     # -- what the user hears -----------------------------------------------
-    def step_title(self) -> str:
-        step = self.current_step()
-        if step == "welcome":
-            return _("Welcome")
-        if step == "level":
-            return _("How much sound do you want")
-        if step == "confirm":
-            return _("Confirm the change")
-        if step == "done":
-            return _("Done")
-        group = self._group()
-        return group["label"] if group is not None else _("Custom")
+    def value_word(self, key: str) -> str:
+        """How the current value of one key is said in the summary."""
+        value = self.current(key)
+        if key == VOLUME_KEY:
+            for label, degree in VOLUME_DEGREES:
+                if degree == value:
+                    return label
+            return _("{value} of 100").format(value=value)
+        if key in BOOLEAN_KEYS:
+            return _("on") if value else _("off")
+        return str(value)
 
-    def choice_text(self) -> str:
-        """The current choice said on its own, with what it means."""
-        step = self.current_step()
-        index = self.selected()
-        if step == "level":
-            if self.level not in LEVELS:
-                return _("Nothing chosen yet")
-            entry = LEVELS[self.level]
-            return "%s. %s" % (entry["label"], entry["description"])
-        group = self._group()
-        if group is not None and 0 <= index < len(group["options"]):
-            return group["options"][index]["label"]
-        return ""
-
-    def changes_text(self) -> str:
-        """Exactly what the guide would change, one line per setting."""
-        changes = self.pending()
-        if not changes:
-            return _("Nothing will change: the add-on is already set this way.")
-        lines = [_("These settings will change:")]
-        for key, old, new in changes:
+    def summary_lines(self) -> tuple:
+        """One line per control: what it is called, its value, where it lives."""
+        lines = []
+        for option in basic_options():
             lines.append(
-                _("{setting}: from {old} to {new}").format(
-                    setting=SETTING_LABELS.get(key, key),
-                    old=value_label(key, old),
-                    new=value_label(key, new),
+                _("{topic}: {value} ({setting})").format(
+                    topic=TOPICS.get(option.key, option.key),
+                    value=self.value_word(option.key),
+                    setting=option.label.strip().rstrip(":."),
                 )
             )
-        return "\n".join(lines)
+        return tuple(lines)
 
-    def step_body(self) -> str:
-        step = self.current_step()
-        if step == "welcome":
-            return "\n".join(
-                (
-                    _(
-                        "This guide sets up Advanced Audio Themes in a few steps. "
-                        "Every step is spoken, and the keyboard is enough: Tab moves "
-                        "between the choices, the arrow keys pick one, and Enter goes on."
-                    ),
-                    _("Press Escape at any time to close the guide without changing any setting."),
-                )
+    def step_title(self, step: Any = None) -> str:
+        step = self.current_step() if step is None else step
+        if step == WELCOME:
+            return _("Welcome")
+        if step == SUMMARY:
+            return _("Summary")
+        number, total = self.position(step)
+        return _("Question {number} of {total}").format(number=number, total=total)
+
+    def step_body(self, step: Any = None) -> str:
+        step = self.current_step() if step is None else step
+        if step == WELCOME:
+            return _(
+                "This guide asks eight short questions about the sounds you will hear. "
+                "Every answer is applied at once and you hear the result straight away. "
+                "You can go back to any question with the Back button, and you can press "
+                "Escape at any time to cancel the guide and put every setting back as it "
+                "was."
             )
-        if step == "level":
+        if step == SUMMARY:
             return "\n".join(
-                (
-                    _("Choose a level. Use the arrow keys to hear each level, then press Enter to accept it."),
-                    self._options_text(),
-                    self._current_text(),
-                )
-            )
-        if step == "confirm":
-            return "\n".join(
-                (
-                    _("Nothing is saved until you press Done."),
-                    self.changes_text(),
-                    _("Press Done to save, Back to change something, or Escape to close without changing any setting."),
-                )
-            )
-        if step == "done":
-            return "\n".join(
-                (
+                self.summary_lines()
+                + (
                     _(
-                        "Setup is complete, and the add-on now uses the level you chose. "
-                        "You can change any option later in NVDA's settings, Advanced Audio Themes."
-                    ),
-                    _(
-                        "This guide will not open on its own again. To open it again, press the "
-                        "button Run the voice guide on the Basic tab of those settings."
+                        "These are the eight controls of the Basic tab in NVDA's settings, "
+                        "and you can change any of them there."
                     ),
                 )
             )
-        group = self._group()
-        if group is None:
-            return ""
-        number = [entry["id"] for entry in GROUPS].index(group["id"]) + 1
-        return "\n".join(
-            (
-                _("Group {number} of {total}: {name}.").format(
-                    number=number, total=len(GROUPS), name=group["label"]
-                ),
-                _("Use the arrow keys to hear the choices, then press Enter to go on."),
-                self._options_text(),
-                self._current_text(),
-            )
-        )
+        return self.body(step)
 
-    def _options_text(self) -> str:
-        return "\n".join(self.options())
-
-    def _current_text(self) -> str:
-        choice = self.choice_text()
-        if not choice:
-            return _("Nothing chosen yet")
-        return _("Current: {choice}").format(choice=choice)
-
-    def step_text(self) -> str:
+    def step_text(self, step: Any = None) -> str:
         """The whole step as one spoken string."""
-        header = _("Step {number} of {total}: {title}").format(
-            number=self.index + 1, total=len(self.steps()), title=self.step_title()
-        )
-        return "\n".join((header, self.step_body()))
+        step = self.current_step() if step is None else step
+        parts = [self.step_title(step)]
+        question = self.question(step)
+        if question:
+            parts.append(question)
+        body = self.step_body(step)
+        if body:
+            parts.append(body)
+        return "\n".join(parts)
 
 
-class SetupWizardDialog(wx.Dialog):
-    """The guide's window: one step at a time, spoken, keyboard only.
+class SetupGuideDialog(wx.Dialog):
+    """The guide's window: one question at a time, spoken, keyboard only.
 
-    Every control carries a name, the step's text is spoken as it appears, and
-    Escape closes the window from any step without writing anything.
+    The question is the label of the choice group, so NVDA reads it when the
+    focus lands on the group; each answer is a radio button with its own name.
+    The Next button is the default button, so Enter moves on from anywhere;
+    Escape, Cancel and closing the window put every value back.
     """
 
-    def __init__(self, parent: Any = None, wizard: Any = None) -> None:
-        super().__init__(parent, title=_("First-time setup guide"))
-        self.wizard = wizard if wizard is not None else SetupWizard()
-        #: None while the guide is open, "cancel" or "done" once it closed.
+    def __init__(self, parent: Any = None, guide: Any = None) -> None:
+        super().__init__(parent, title=_("Simple setup guide"))
+        self.guide = guide if guide is not None else SetupGuide()
+        #: None while the guide is open, "cancel", "done" or "settings" once closed.
         self.outcome: Any = None
-        #: True only after the user pressed Done and the values were written.
+        #: True only after the user pressed Done and the configuration saved.
         self.saved = False
+        #: The choice group of the current step, rebuilt on every step.
+        self.choices: Any = None
 
-        # Translators: the heading of one step of the first-time setup guide
+        # Translators: the heading of one step of the simple setup guide
         self.heading = wx.StaticText(self, -1, "", name=_("Step title"))
-        # Translators: the text of one step of the first-time setup guide
+        # Translators: the text of one step of the simple setup guide
         self.body = wx.StaticText(self, -1, "", name=_("Step text"))
-        # Translators: the name of the control that holds the choices of a step
-        self.choices = wx.RadioBox(
-            self,
-            -1,
-            label=_("Choices"),
-            choices=[_("No choice on this step")],
-            majorDimension=1,
-            style=wx.RA_SPECIFY_ROWS,
-            name=_("Choices"),
-        )
+        self.choiceSizer = wx.BoxSizer(wx.VERTICAL)
+
         self.backButton = wx.Button(self, -1, _("&Back"), name=_("Back"))
         self.nextButton = wx.Button(self, -1, _("&Next"), name=_("Next"))
         self.doneButton = wx.Button(self, -1, _("&Done"), name=_("Done"))
-        self.cancelButton = wx.Button(self, wx.ID_CANCEL, _("&Cancel"), name=_("Cancel"))
+        self.settingsButton = wx.Button(self, -1, _("&Open settings"), name=_("Open settings"))
+        self.cancelButton = wx.Button(self, -1, _("&Cancel"), name=_("Cancel"))
 
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.heading, 0, wx.ALL, 10)
         sizer.Add(self.body, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        sizer.Add(self.choices, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.choiceSizer, 0, wx.EXPAND)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        buttons.Add(self.backButton, 0, wx.ALL, 5)
-        buttons.Add(self.nextButton, 0, wx.ALL, 5)
-        buttons.Add(self.doneButton, 0, wx.ALL, 5)
-        buttons.Add(self.cancelButton, 0, wx.ALL, 5)
+        for button in (
+            self.backButton,
+            self.nextButton,
+            self.doneButton,
+            self.settingsButton,
+            self.cancelButton,
+        ):
+            buttons.Add(button, 0, wx.ALL, 5)
         sizer.Add(buttons, 0, wx.ALIGN_CENTER | wx.ALL, 5)
         self.SetSizerAndFit(sizer)
 
         self.Bind(wx.EVT_BUTTON, self.onBack, self.backButton)
         self.Bind(wx.EVT_BUTTON, self.onNext, self.nextButton)
         self.Bind(wx.EVT_BUTTON, self.onDone, self.doneButton)
+        self.Bind(wx.EVT_BUTTON, self.onOpenSettings, self.settingsButton)
         self.Bind(wx.EVT_BUTTON, self.onCancel, self.cancelButton)
-        self.Bind(wx.EVT_RADIOBOX, self.onChoice, self.choices)
         self.Bind(wx.EVT_CHAR_HOOK, self.onCharHook)
+        self.Bind(wx.EVT_CLOSE, self.onClose)
         self.render()
 
     # -- drawing and speaking ---------------------------------------------
+    def _drop_choices(self) -> None:
+        if self.choices is None:
+            return
+        try:
+            self.choiceSizer.Detach(self.choices)
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not detach its choices", exc_info=True)
+        try:
+            self.choices.Destroy()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not destroy its choices", exc_info=True)
+        self.choices = None
+
+    def _build_choices(self, step: str) -> None:
+        """A fresh group for this step: a radio box is built with its items."""
+        options = self.guide.answers_for(step)
+        if not options:
+            return
+        question = self.guide.question(step)
+        self.choices = wx.RadioBox(
+            self,
+            -1,
+            label=question,
+            choices=[label for label, _value in options],
+            majorDimension=1,
+            style=wx.RA_SPECIFY_ROWS,
+            name=question,
+        )
+        selected = self.guide.selected_index(step)
+        if 0 <= selected < len(options):
+            self.choices.SetSelection(selected)
+        self.choices.Bind(wx.EVT_RADIOBOX, self.onChoice)
+        self.choiceSizer.Add(self.choices, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+
     def render(self) -> None:
-        """Show the current step, then say it."""
-        step = self.wizard.current_step()
-        self.heading.SetLabel(self.wizard.step_title())
-        self.body.SetLabel(self.wizard.step_body())
-        options = self.wizard.options()
-        if options:
-            self.choices.Set(list(options))
-            selected = self.wizard.selected()
-            if selected >= 0:
-                self.choices.SetSelection(selected)
-        self.choices.Show(bool(options))
-        self.choices.Enable(bool(options))
-        self.backButton.Show(step != "welcome")
-        self.nextButton.Show(step not in ("confirm", "done"))
-        self.doneButton.Show(step in ("confirm", "done"))
-        self.speak()
+        """Show the current step, say it once, then put the focus on the answer."""
+        step = self.guide.current_step()
+        self._drop_choices()
+        self._build_choices(step)
+        self.heading.SetLabel(self.guide.step_title(step))
+        self.body.SetLabel(self.guide.step_body(step))
+        self.backButton.Show(step != WELCOME)
+        self.nextButton.Show(step != SUMMARY)
+        self.nextButton.SetLabel(_("&Start") if step == WELCOME else _("&Next"))
+        self.doneButton.Show(step == SUMMARY)
+        self.settingsButton.Show(step == SUMMARY)
+        self.cancelButton.Show(step != SUMMARY)
+        ui.message(self.guide.step_text(step))
         try:
             self.Layout()
+            self.Fit()
         except Exception:
             log.debug("AudioThemes: the setup guide could not lay out its step", exc_info=True)
-        try:
-            if options:
+        if step == SUMMARY:
+            self.doneButton.SetDefault()
+            self.doneButton.SetFocus()
+        else:
+            self.nextButton.SetDefault()
+            if self.choices is not None:
                 self.choices.SetFocus()
             else:
-                self.doneButton.SetFocus()
-        except Exception:
-            log.debug("AudioThemes: the setup guide could not move the focus", exc_info=True)
-
-    def speak(self) -> None:
-        ui.message(self.wizard.step_text())
-
-    def speak_choice(self) -> None:
-        choice = self.wizard.choice_text()
-        if choice:
-            ui.message(choice)
+                self.nextButton.SetFocus()
 
     # -- the user's keys ---------------------------------------------------
     def onChoice(self, event: Any) -> None:
+        step = self.guide.current_step()
+        options = self.guide.answers_for(step)
         try:
             index = self.choices.GetSelection()
         except Exception:
-            log.debug("AudioThemes: the setup guide could not read the choice", exc_info=True)
+            log.debug("AudioThemes: the setup guide could not read the answer", exc_info=True)
             return
-        if index >= 0:
-            self.wizard.choose(index)
-            self.speak_choice()
+        if not 0 <= index < len(options):
+            return
+        _label, value = options[index]
+        self.guide.apply(step, value)
+        note = self.guide.off_note(step) if step in BOOLEAN_KEYS and not value else ""
+        if note:
+            ui.message(note)
+        self.guide.preview(step, value)
 
     def onNext(self, event: Any = None) -> None:
-        if self.wizard.advance():
+        if self.guide.advance():
             self.render()
 
     def onBack(self, event: Any = None) -> None:
-        if self.wizard.go_back():
+        if self.guide.go_back():
             self.render()
 
     def onDone(self, event: Any = None) -> None:
-        """Save on the first press, close on the next one."""
-        if self.saved:
-            self.outcome = "done"
-            self.EndModal(wx.ID_OK)
+        """Save what the user answered and close, in one press."""
+        if self.outcome is not None:
             return
-        try:
-            changed = self.wizard.apply()
-        except Exception:
-            log.debug("AudioThemes: the setup guide could not write its values", exc_info=True)
+        if not self.guide.commit():
             ui.message(_("The settings could not be saved, and nothing was changed."))
+            self.render()
             return
-        if changed:
-            try:
-                config.conf.save()
-                audiotheme_changed.notify()
-            except Exception:
-                log.debug("AudioThemes: the setup guide could not save the configuration", exc_info=True)
-                ui.message(_("The settings could not be saved, and nothing was changed."))
-                return
         self.saved = True
-        self.wizard.jump_to_end()
-        self.render()
+        self.outcome = "done"
+        self.EndModal(wx.ID_OK)
+
+    def onOpenSettings(self, event: Any = None) -> None:
+        """Save, close, and let the caller open the settings dialog."""
+        if self.outcome is not None:
+            return
+        if not self.guide.commit():
+            ui.message(_("The settings could not be saved, and nothing was changed."))
+            self.render()
+            return
+        self.saved = True
+        self.outcome = "settings"
+        self.EndModal(wx.ID_OK)
 
     def onCancel(self, event: Any = None) -> None:
+        """Put every value back and close."""
+        if self.outcome is not None:
+            return
+        self.guide.restore()
         self.outcome = "cancel"
+        ui.message(_("The guide is cancelled and every setting is back as it was."))
         self.EndModal(wx.ID_CANCEL)
 
+    def onClose(self, event: Any = None) -> None:
+        self.onCancel(event)
+
     def onCharHook(self, event: Any) -> None:
-        """Escape closes the guide from any step, whatever holds the focus."""
+        """Escape cancels from any step, whatever holds the focus."""
         try:
             code = event.GetKeyCode()
         except Exception:
@@ -819,8 +792,27 @@ class SetupWizardDialog(wx.Dialog):
         event.Skip()
 
 
+def open_settings_panel() -> bool:
+    """Open the add-on's settings dialog. False when it could not be opened."""
+    try:
+        import gui
+
+        from .settings import AudioThemesSettingsPanel
+
+        frame = gui.mainFrame
+        if hasattr(frame, "popupSettingsDialog"):
+            frame.popupSettingsDialog(AudioThemesSettingsPanel)
+        else:
+            frame._popupSettingsDialog(AudioThemesSettingsPanel)
+        return True
+    except Exception:
+        log.debug("AudioThemes: could not open the settings dialog", exc_info=True)
+        return False
+
+
 def open_wizard(parent: Any = None) -> Any:
     """Open the guide and return its dialog, or None when it could not open."""
+    standalone = parent is None
     if parent is None:
         try:
             import gui
@@ -830,7 +822,7 @@ def open_wizard(parent: Any = None) -> Any:
             log.debug("AudioThemes: no main window for the setup guide", exc_info=True)
             parent = None
     try:
-        dialog = SetupWizardDialog(parent)
+        dialog = SetupGuideDialog(parent)
     except Exception:
         log.debug("AudioThemes: could not build the setup guide", exc_info=True)
         return None
@@ -843,17 +835,15 @@ def open_wizard(parent: Any = None) -> Any:
             dialog.Destroy()
         except Exception:
             log.debug("AudioThemes: could not destroy the setup guide", exc_info=True)
+    if dialog.outcome == "settings" and standalone:
+        # The guide opened on its own (the first start), so nothing else is
+        # going to bring the settings dialog up: do it here.
+        open_settings_panel()
     return dialog
 
 
 def has_used_the_addon_before(conf: Any = None) -> bool:
-    """Whether this machine already carries settings from an earlier version.
-
-    A user who has used the add-on before is not a first-time user: an update
-    must not open the guide, and neither must an installation over settings
-    that were already there. Only keys the add-on writes by itself are
-    ignored; anything else was written because somebody used it.
-    """
+    """Whether this machine already carries settings from an earlier version."""
     section = _section(conf)
     try:
         stored = set(section.keys())
@@ -897,12 +887,7 @@ def mark_shown(conf: Any = None) -> None:
 
 
 def show_first_run_wizard(parent: Any = None) -> Any:
-    """Open the guide once, on the first start after the add-on was installed.
-
-    The flag is stored before the dialog is built: a user who closes the guide
-    with Escape, or whose guide fails to build, must not be asked again on the
-    next start. The settings panel's button opens it whenever the user wants.
-    """
+    """Open the guide once, on the first start after the add-on was installed."""
     try:
         if not should_open():
             return None

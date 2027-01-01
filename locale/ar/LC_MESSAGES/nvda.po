@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -1332,7 +1331,7 @@ msgstr "حجم الخط"
 msgid "Format"
 msgstr "شكل"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Full"
 msgstr "كامل"
 
@@ -1567,7 +1566,7 @@ msgstr "الحد الأعلى لحجم الخط أو مستوى العنوان"
 msgid "Maximum prosody offset"
 msgstr "الحد الأعلى لإزاحة النبرة"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Medium"
 msgstr "متوسط"
 
@@ -2447,11 +2446,11 @@ msgstr "نطق الكلمات التي تم تغييرها فقط (فرق)"
 #: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
-msgstr "نطق الوظائف أثناء قراءة الكل"
+msgstr "نطق الأدوار أثناء القراءة المتصلة"
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles such as button, edit box, link, etc."
-msgstr "نطق الوظائف مثل الزر ومربع التحرير والرابط وغيرها"
+msgstr "نطق الأدوار مثل الزر ومربع التحرير والرابط وغيرها"
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Speech Action"
@@ -5235,11 +5234,11 @@ msgstr "حد البطارية المنخفض"
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Mouse hover delay"
-msgstr "تأخير التحويم بالماوس"
+msgstr "تأخير التحويم بالفأرة"
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Mouse hover delay (ms):"
-msgstr "تأخير التحويم بالماوس (مللي ثانية):"
+msgstr "تأخير التحويم بالفأرة (مللي ثانية):"
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Network check interval"
@@ -5261,7 +5260,7 @@ msgstr "لم يتم اختيار أي ثيم"
 msgid "Non-Heading Element"
 msgstr "عنصر غير عنوان"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Off"
 msgstr "إيقاف"
 
@@ -5298,7 +5297,7 @@ msgstr "تشغيل أصوات الثيمات أثناء التنقل بالأس�
 #: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
-msgstr "تشغيل أصوات الثيمات عند التحويم بالماوس"
+msgstr "تشغيل أصوات الثيمات عند التحويم بالفأرة"
 
 msgid "Please enter a version in order to  export this website.\n"
 msgstr "يرجى إدخال إصدار لتصدير هذا الموقع.\n"
@@ -5801,7 +5800,7 @@ msgstr "نقرة خفيفة مع كل حرف، ونغمة مختلفة للمس�
 #: globalPlugins/audiothemes/basicPage.py
 msgid ""
 "A tone when the mouse rests on an element, instead of reading its name."
-msgstr "نغمة عند وقوف الماوس على عنصر، بدلًا من نطق اسمه."
+msgstr "نغمة عند وقوف الفأرة على عنصر، بدلًا من نطق اسمه."
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Basic"
@@ -6201,3 +6200,271 @@ msgstr "لكل حقل ولكل سطر"
 #: globalPlugins/audiothemes/wizard.py
 msgid "{setting}: from {old} to {new}"
 msgstr "{setting}: من {old} إلى {new}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Open settings"
+msgstr "&افتح الإعدادات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Start"
+msgstr "&ابدأ"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Add-on sounds"
+msgstr "أصوات الإضافة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and the add-on's sounds play; answer no and it stays silent and "
+"NVDA speaks on its own."
+msgstr ""
+"اختر «نعم» فتُعزف أصوات الإضافة، واختر «لا» فتصمت الإضافة ويتحدث NVDA بصوته "
+"وحده."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and the element sounds keep playing while NVDA reads the page "
+"straight through."
+msgstr "اختر «نعم» فتستمر أصوات العناصر أثناء قراءة NVDA للصفحة قراءة متصلة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Answer yes and you hear a click, then the tones for Space and Enter."
+msgstr "اختر «نعم» فتسمع نقرة، ثم نغمتي المسافة والإدخال."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear the tone the add-on plays for the element under the "
+"pointer."
+msgstr ""
+"اختر «نعم» فتسمع النغمة التي تعزفها الإضافة للعنصر الذي يقف عليه المؤشر."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear the tone the add-on plays when you move to a line."
+msgstr "اختر «نعم» فتسمع النغمة التي تعزفها الإضافة عند الانتقال إلى سطر."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear three sounds in a row: a button, a link, then a "
+"heading."
+msgstr "اختر «نعم» فتسمع ثلاثة أصوات متتابعة: زر، ثم رابط، ثم عنوان."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Arrow navigation"
+msgstr "التنقل بالأسهم"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose a degree and you hear one of the sounds at that loudness."
+msgstr "اختر درجة فتسمع أحد الأصوات بهذا العلو."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose a set and you hear one of its sounds straight away."
+msgstr "اختر مجموعة فتسمع أحد أصواتها فورًا."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Do you want the add-on to make sounds alongside NVDA?"
+msgstr "هل تريد أن تصدر الإضافة أصواتًا مع NVDA؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Element sounds"
+msgstr "أصوات العناصر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Element sounds are off: you will not hear a sound when you move between "
+"elements."
+msgstr "أصوات العناصر متوقفة: لن تسمع صوتًا عند الانتقال بين العناصر."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "How loud should the add-on's sounds be?"
+msgstr "بأي درجة تريد أن تسمع أصوات الإضافة؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Line sounds are off: you will not hear a tone when you move between lines."
+msgstr "أصوات الأسطر متوقفة: لن تسمع نغمة عند الانتقال بين الأسطر."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Loud"
+msgstr "عالٍ"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Mouse pointer"
+msgstr "مؤشر الفأرة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, NVDA on its own"
+msgstr "لا، NVDA وحده"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, silence during say all"
+msgstr "لا، صمت أثناء القراءة المتصلة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without a pointer sound"
+msgstr "لا، دون صوت للمؤشر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without element sounds"
+msgstr "لا، دون أصوات العناصر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without line sounds"
+msgstr "لا، دون أصوات للأسطر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without typing sounds"
+msgstr "لا، دون أصوات الكتابة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Open settings"
+msgstr "افتح الإعدادات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Question {number} of {total}"
+msgstr "السؤال {number} من {total}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Quiet"
+msgstr "هادئ"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Say all"
+msgstr "القراءة المتصلة"
+
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+msgid "Simple setup guide"
+msgstr "مرشد الإعداد البسيط"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Sound set"
+msgstr "مجموعة الأصوات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Summary"
+msgstr "الملخص"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The add-on's sounds are off, and there is nothing left to set up. The "
+"summary shows every option as it is."
+msgstr "أصوات الإضافة متوقفة، ولم يبقَ ما يُضبط. يعرض الملخص كل خيار كما هو."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The element sounds will stop while NVDA reads a page straight through."
+msgstr "ستتوقف أصوات العناصر أثناء قراءة NVDA للصفحة قراءة متصلة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The guide is cancelled and every setting is back as it was."
+msgstr "أُلغي المرشد، وعادت كل الإعدادات كما كانت."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The pointer sound is off."
+msgstr "صوت المؤشر متوقف."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The simple setup guide asks one question about each of these eight controls,"
+" and sets them as you answer."
+msgstr ""
+"يسألك مرشد الإعداد البسيط سؤالًا عن كل واحد من هذه المفاتيح الثمانية، "
+"ويضبطها مع كل إجابة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"These are the eight controls of the Basic tab in NVDA's settings, and you "
+"can change any of them there."
+msgstr ""
+"هذه هي المفاتيح الثمانية في تبويبة «أساسي» من إعدادات NVDA، ويمكنك تغيير أي "
+"منها من هناك."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks eight short questions about the sounds you will hear. Every "
+"answer is applied at once and you hear the result straight away. You can go "
+"back to any question with the Back button, and you can press Escape at any "
+"time to cancel the guide and put every setting back as it was."
+msgstr ""
+"يسألك هذا المرشد ثمانية أسئلة قصيرة عن الأصوات التي ستسمعها. تُطبَّق كل "
+"إجابة فورًا وتسمع نتيجتها في الحال. يمكنك الرجوع إلى أي سؤال بزر «رجوع»، "
+"والضغط على Escape في أي وقت لإلغاء المرشد وإعادة كل إعداد كما كان."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Typing sounds are off: you will not hear a click while you type."
+msgstr "أصوات الكتابة متوقفة: لن تسمع نقرة أثناء الكتابة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Very quiet"
+msgstr "هادئ جدًا"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When NVDA reads a whole page straight through, do you want the element "
+"sounds to keep playing while it reads?"
+msgstr ""
+"عندما يقرأ NVDA صفحة كاملة قراءة متصلة، هل تريد أن تستمر أصوات العناصر أثناء"
+" القراءة؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When the mouse pointer rests on an element, do you want a tone that points "
+"to it?"
+msgstr "عندما يستقر مؤشر الفأرة على عنصر، هل تريد نغمة تدل عليه؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you move between elements on a page, do you want a different sound for "
+"each one: a button, a link, a heading?"
+msgstr ""
+"عندما تنتقل بين عناصر الصفحة، هل تريد صوتًا مختلفًا لكل عنصر: زر، أو رابط، "
+"أو عنوان؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you move between lines with the arrow keys, do you want a short tone "
+"with every line?"
+msgstr "عندما تنتقل بين الأسطر بالأسهم، هل تريد نغمة قصيرة مع كل سطر؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you type, do you want a soft click with every letter, and a different "
+"tone for Space and Enter?"
+msgstr ""
+"عندما تكتب، هل تريد نقرة خفيفة مع كل حرف، ونغمة مختلفة للمسافة والإدخال؟"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Which set of sounds do you want? Each set gives every element its own voice."
+msgstr "أي مجموعة أصوات تريد؟ كل مجموعة تمنح كل عنصر صوته الخاص."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, I want the sounds"
+msgstr "نعم، أريد الأصوات"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a click with every letter"
+msgstr "نعم، نقرة مع كل حرف"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a sound for every element"
+msgstr "نعم، صوت لكل عنصر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a tone for the element under the pointer"
+msgstr "نعم، نغمة للعنصر الذي يقف عليه المؤشر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a tone with every line"
+msgstr "نعم، نغمة مع كل سطر"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, keep the sounds while it reads"
+msgstr "نعم، استمرار الأصوات أثناء القراءة"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value} ({setting})"
+msgstr "{topic}: {value} ({setting})"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{value} of 100"
+msgstr "{value} من 100"

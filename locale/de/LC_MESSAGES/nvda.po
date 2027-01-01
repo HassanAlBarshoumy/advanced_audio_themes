@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -1369,7 +1368,7 @@ msgstr "Schriftgröße"
 msgid "Format"
 msgstr "Format"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Full"
 msgstr "Voll"
 
@@ -1611,7 +1610,7 @@ msgstr "Maximale Schriftgröße oder Überschriftenebene"
 msgid "Maximum prosody offset"
 msgstr "Maximaler Prosodie-Offset"
 
-#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Medium"
 msgstr "Mittel"
 
@@ -5215,7 +5214,7 @@ msgstr "Nicht-Überschriften-Element"
 msgid "Note"
 msgstr "Hinweis"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Off"
 msgstr "Aus"
 
@@ -6346,3 +6345,295 @@ msgstr "pro Feld und Zeile"
 #: globalPlugins/audiothemes/wizard.py
 msgid "{setting}: from {old} to {new}"
 msgstr "{setting}: von {old} auf {new}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Open settings"
+msgstr "&Einstellungen öffnen"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Start"
+msgstr "&Starten"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Add-on sounds"
+msgstr "Klänge des Add-ons"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and the add-on's sounds play; answer no and it stays silent and "
+"NVDA speaks on its own."
+msgstr ""
+"Antworte mit „Ja“, und die Klänge des Add-ons werden gespielt; mit „Nein“ "
+"bleibt es still und NVDA spricht allein."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and the element sounds keep playing while NVDA reads the page "
+"straight through."
+msgstr ""
+"Antworte mit „Ja“, und die Elementklänge laufen weiter, während NVDA die "
+"Seite durchgehend vorliest."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Answer yes and you hear a click, then the tones for Space and Enter."
+msgstr ""
+"Antworte mit „Ja“, und du hörst ein Klicken und dann die Töne für Leertaste "
+"und Eingabetaste."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear the tone the add-on plays for the element under the "
+"pointer."
+msgstr ""
+"Antworte mit „Ja“, und du hörst den Ton, den das Add-on für das Element "
+"unter dem Zeiger spielt."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear the tone the add-on plays when you move to a line."
+msgstr ""
+"Antworte mit „Ja“, und du hörst den Ton, den das Add-on beim Wechsel in eine"
+" Zeile spielt."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Answer yes and you hear three sounds in a row: a button, a link, then a "
+"heading."
+msgstr ""
+"Antworte mit „Ja“, und du hörst drei Töne nacheinander: eine Schaltfläche, "
+"einen Link, dann eine Überschrift."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Arrow navigation"
+msgstr "Pfeilnavigation"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose a degree and you hear one of the sounds at that loudness."
+msgstr "Wähle einen Grad, und du hörst einen der Klänge in dieser Lautstärke."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Choose a set and you hear one of its sounds straight away."
+msgstr "Wähle ein Set, und du hörst sofort einen seiner Klänge."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Do you want the add-on to make sounds alongside NVDA?"
+msgstr "Soll das Add-on zusammen mit NVDA Klänge erzeugen?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Element sounds"
+msgstr "Elementklänge"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Element sounds are off: you will not hear a sound when you move between "
+"elements."
+msgstr ""
+"Elementklänge sind aus: Beim Wechsel zwischen Elementen hörst du keinen Ton."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "How loud should the add-on's sounds be?"
+msgstr "Wie laut sollen die Klänge des Add-ons sein?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Line sounds are off: you will not hear a tone when you move between lines."
+msgstr ""
+"Zeilentöne sind aus: Beim Wechsel zwischen Zeilen hörst du keinen Ton."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Loud"
+msgstr "Laut"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Mouse pointer"
+msgstr "Mauszeiger"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, NVDA on its own"
+msgstr "Nein, NVDA allein"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, silence during say all"
+msgstr "Nein, Stille beim Durchlesen"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without a pointer sound"
+msgstr "Nein, ohne Zeigerton"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without element sounds"
+msgstr "Nein, ohne Elementklänge"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without line sounds"
+msgstr "Nein, ohne Zeilentöne"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "No, without typing sounds"
+msgstr "Nein, ohne Tippklänge"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Question {number} of {total}"
+msgstr "Frage {number} von {total}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Quiet"
+msgstr "Leise"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Say all"
+msgstr "Durchlesen"
+
+#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+msgid "Simple setup guide"
+msgstr "Einfache Einrichtung"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Sound set"
+msgstr "Klangset"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The add-on's sounds are off, and there is nothing left to set up. The "
+"summary shows every option as it is."
+msgstr ""
+"Die Klänge des Add-ons sind aus, und es bleibt nichts einzurichten. Die "
+"Zusammenfassung zeigt jede Option so, wie sie ist."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The element sounds will stop while NVDA reads a page straight through."
+msgstr ""
+"Die Elementklänge halten an, während NVDA die Seite durchgehend vorliest."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The guide is cancelled and every setting is back as it was."
+msgstr ""
+"Die Einrichtung wurde abgebrochen, und alle Einstellungen sind wieder wie "
+"zuvor."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The pointer sound is off."
+msgstr "Der Zeigerton ist aus."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The simple setup guide asks one question about each of these eight controls,"
+" and sets them as you answer."
+msgstr ""
+"Die einfache Einrichtung stellt zu jedem dieser acht Steuerelemente eine "
+"Frage und setzt sie, während du antwortest."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"These are the eight controls of the Basic tab in NVDA's settings, and you "
+"can change any of them there."
+msgstr ""
+"Das sind die acht Steuerelemente der Registerkarte „Grundlagen“ in den NVDA-"
+"Einstellungen; du kannst jedes dort ändern."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks eight short questions about the sounds you will hear. Every "
+"answer is applied at once and you hear the result straight away. You can go "
+"back to any question with the Back button, and you can press Escape at any "
+"time to cancel the guide and put every setting back as it was."
+msgstr ""
+"Diese Einrichtung stellt acht kurze Fragen zu den Klängen, die du hören "
+"wirst. Jede Antwort wird sofort übernommen, und du hörst das Ergebnis "
+"gleich. Mit der Schaltfläche „Zurück“ kommst du zu jeder Frage zurück, und "
+"mit Escape brichst du die Einrichtung jederzeit ab und stellst alles wieder "
+"her."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Typing sounds are off: you will not hear a click while you type."
+msgstr "Tippklänge sind aus: Beim Tippen hörst du kein Klicken."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Very quiet"
+msgstr "Sehr leise"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When NVDA reads a whole page straight through, do you want the element "
+"sounds to keep playing while it reads?"
+msgstr ""
+"Wenn NVDA eine ganze Seite durchgehend vorliest, sollen die Elementklänge "
+"währenddessen weiterlaufen?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When the mouse pointer rests on an element, do you want a tone that points "
+"to it?"
+msgstr ""
+"Wenn der Mauszeiger auf einem Element ruht, soll ein Ton darauf hinweisen?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you move between elements on a page, do you want a different sound for "
+"each one: a button, a link, a heading?"
+msgstr ""
+"Wenn du dich auf einer Seite zwischen Elementen bewegst, soll jedes seinen "
+"eigenen Ton haben: eine Schaltfläche, ein Link, eine Überschrift?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you move between lines with the arrow keys, do you want a short tone "
+"with every line?"
+msgstr ""
+"Wenn du dich mit den Pfeiltasten zwischen Zeilen bewegst, soll jede Zeile "
+"einen kurzen Ton haben?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"When you type, do you want a soft click with every letter, and a different "
+"tone for Space and Enter?"
+msgstr ""
+"Soll beim Tippen ein leises Klicken mit jedem Buchstaben kommen, und ein "
+"anderer Ton für Leertaste und Eingabetaste?"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"Which set of sounds do you want? Each set gives every element its own voice."
+msgstr ""
+"Welches Klangset möchtest du? Jedes Set gibt jedem Element seine eigene "
+"Stimme."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, I want the sounds"
+msgstr "Ja, ich möchte die Klänge"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a click with every letter"
+msgstr "Ja, ein Klicken bei jedem Buchstaben"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a sound for every element"
+msgstr "Ja, ein Ton für jedes Element"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a tone for the element under the pointer"
+msgstr "Ja, ein Ton für das Element unter dem Zeiger"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, a tone with every line"
+msgstr "Ja, ein Ton bei jeder Zeile"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Yes, keep the sounds while it reads"
+msgstr "Ja, Klänge beim Durchlesen weiterlaufen lassen"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value} ({setting})"
+msgstr "{topic}: {value} ({setting})"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{value} of 100"
+msgstr "{value} von 100"
