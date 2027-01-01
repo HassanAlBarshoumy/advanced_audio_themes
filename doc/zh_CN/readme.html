@@ -4,42 +4,82 @@
 <p>此附加组件通过为各种用户界面事件播放声音，为 NVDA 屏幕阅读器用户提供沉浸式的音频体验。它允许创建、安装和自定义音频主题，从而增强来自用户界面的听觉反馈。</p>
 <h2>功能特性</h2>
 <ul>
-<li><strong>音频特效 (Audio effects)：</strong> 为聚焦控件、浏览列表等 UI 事件播放声音。</li>
-<li><strong>3D 音频 (3D Audio)：</strong> 利用 Steam Audio 提供 3D 定位音频，让您感知控件在屏幕上的具体位置。</li>
-<li><strong>高级音频 DSP (Advanced Audio DSP)：</strong> 实时音频处理，包括低音增强 (Bass Boost)、噪声门 (Noise Gate)、静音修剪 (Silence Trimming)、智能音量标准化 (Smart Volume Normalization) 和平滑包络 (Smooth Envelopes)。</li>
-<li><strong>音频闪避 (Audio Ducking)：</strong> 当 NVDA 说话时，自动降低主题音量以确保语音清晰度。</li>
-<li><strong>混响 (Reverb)：</strong> 为音频添加混响效果，带来更加身临其境的体验。</li>
-<li><strong>可定制的主题 (Customizable Themes)：</strong> 允许用户创建、安装并在不同的音频主题之间切换。</li>
-<li><strong>音频主题工作室 V2 (Audio Themes Studio V2)：</strong> 一个内置工具，可以直接通过麦克风或拖拽的方式来创建新的音频主题或编辑现有主题。</li>
-<li><strong>扩展的音频格式 (Extended Audio Formats)：</strong> 内置 FFmpeg 支持，可播放 MP3, FLAC, OGG, M4A 等格式。</li>
-<li><strong>高级打字音效 (Advanced Typing Sounds)：</strong> 通过空间音频定位、动态力度音量调整以及对特殊键（Enter, Backspace, Space, Shift, Ctrl, Alt）的智能键位映射，模拟真实的物理键盘打字体验。</li>
-<li><strong>上下文感知打字 (Context-Aware Typing)：</strong> 可以选择仅在可编辑的文本字段中播放打字声音。</li>
-<li><strong>智能进度条 (Smart Progress Bars)：</strong> 进度条动态变调（音调越高 = 进度百分比越高）。</li>
-<li><strong>首尾项目检测 (First/Last Item Detection)：</strong> 当到达列表或菜单的边界时，播放特定的碰撞 (bump) 声音。</li>
-<li><strong>音频信标 / 声纳 (Audio Beacon / Sonar)：</strong> 在屏幕上的任意位置放置一个空间音频信标，四处导航时可以听到实时的声纳脉冲声，引导您找到信标的相对位置。</li>
-<li><strong>高级导航 (Advanced Navigation)：</strong> 集成 SentenceNav（句子导航）和 BrowserNav（浏览器导航）引擎，实现无缝的文本和网页导航，且与方向键无冲突。</li>
-<li><strong>导航层 (Navigation Layer)：</strong> 按下 NVDA+Win+N 进入快速导航模式，此时可以直接使用方向键按句子、段落或其他元素进行导航，无需按住修饰键。</li>
-<li><strong>云主题商店 (Cloud Theme Store)：</strong> 直接在音频主题工作室中下载、试听并安装社区创建的音频主题。</li>
+<li>
+<p><strong>音频特效 (Audio effects)：</strong> 为聚焦控件、浏览列表等 UI 事件播放声音。</p>
+</li>
+<li>
+<p><strong>3D 音频 (3D Audio)：</strong> 利用 Steam Audio 提供 3D 定位音频，让您感知控件在屏幕上的具体位置。</p>
+</li>
+<li>
+<p><strong>高级音频 DSP (Advanced Audio DSP)：</strong> 实时音频处理，包括低音增强 (Bass Boost)、噪声门 (Noise Gate)、静音修剪 (Silence Trimming)、智能音量标准化 (Smart Volume Normalization) 和平滑包络 (Smooth Envelopes)。</p>
+</li>
+<li>
+<p><strong>音频闪避 (Audio Ducking)：</strong> 当 NVDA 说话时，自动降低主题音量以确保语音清晰度。</p>
+</li>
+<li>
+<p><strong>混响 (Reverb)：</strong> 为音频添加混响效果，带来更加身临其境的体验。</p>
+</li>
+<li>
+<p><strong>可定制的主题 (Customizable Themes)：</strong> 允许用户创建、安装并在不同的音频主题之间切换。</p>
+</li>
+<li>
+<p><strong>音频主题工作室 V2 (Audio Themes Studio V2)：</strong> 一个内置工具，可以直接通过麦克风或拖拽的方式来创建新的音频主题或编辑现有主题。</p>
+</li>
+<li>
+<p><strong>扩展的音频格式 (Extended Audio Formats)：</strong> 内置 FFmpeg 支持，可播放 MP3, FLAC, OGG, M4A 等格式。</p>
+</li>
+<li>
+<p><strong>高级打字音效 (Advanced Typing Sounds)：</strong> 通过空间音频定位、动态力度音量调整以及对特殊键（Enter, Backspace, Space, Shift, Ctrl, Alt）的智能键位映射，模拟真实的物理键盘打字体验。</p>
+</li>
+<li>
+<p><strong>上下文感知打字 (Context-Aware Typing)：</strong> 可以选择仅在可编辑的文本字段中播放打字声音。</p>
+</li>
+<li>
+<p><strong>智能进度条 (Smart Progress Bars)：</strong> 进度条动态变调（音调越高 = 进度百分比越高）。</p>
+</li>
+<li>
+<p><strong>首尾项目检测 (First/Last Item Detection)：</strong> 当到达列表或菜单的边界时，播放特定的碰撞 (bump) 声音。</p>
+</li>
+<li>
+<p><strong>音频信标 / 声纳 (Audio Beacon / Sonar)：</strong> 在屏幕上的任意位置放置一个空间音频信标，四处导航时可以听到实时的声纳脉冲声，引导您找到信标的相对位置。</p>
+</li>
+<li>
+<p><strong>高级导航 (Advanced Navigation)：</strong> 集成 SentenceNav（句子导航）和 BrowserNav（浏览器导航）引擎，实现无缝的文本和网页导航，且与方向键无冲突。</p>
+</li>
+<li>
+<p><strong>导航层 (Navigation Layer)：</strong> 按下 NVDA+Win+N 进入快速导航模式，此时可以直接使用方向键按句子、段落或其他元素进行导航，无需按住修饰键。</p>
+</li>
+<li>
+<p><strong>云主题商店 (Cloud Theme Store)：</strong> 直接在音频主题工作室中下载、试听并安装社区创建的音频主题。</p>
+</li>
 <li>
 <p><strong>应用程序专属配置文件 (App-Specific Profiles)：</strong> 根据当前活动的应用程序，自动切换到特定的音频主题和打字音效包。</p>
 </li>
 <li>
 <p><strong>系统状态声音 (System Status Sounds)：</strong> 针对系统级事件（如交流电源更改、电池状态、USB 设备连接和网络连接）播放音频提示。</p>
 </li>
-<li><strong>表情增强 (Emoji Enhancement)：</strong> 增强的表情符号支持，改进了识别、发音和表情字符的声音反馈。</li>
-<li><strong>剪贴板通知 (Clipboard Notifications)：</strong> 通过剪贴板进行复制、剪切和粘贴操作时的声音通知。</li>
+<li>
+<p><strong>表情增强 (Emoji Enhancement)：</strong> 增强的表情符号支持，改进了识别、发音和表情字符的声音反馈。</p>
+</li>
+<li>
+<p><strong>剪贴板通知 (Clipboard Notifications)：</strong> 通过剪贴板进行复制、剪切和粘贴操作时的声音通知。</p>
+</li>
 </ul>
 <h2>开发与致谢</h2>
 <p>此附加组件的开发和整合始于5月初（具体为 2026 年 5 月 3 日），由 <strong>Hassan AlBarshoumy</strong> 独家完成。</p>
 <p>执行了所有的代码重构、结构整合以及图形界面集成（包括 Audio Themes Studio V2 和统一的设置对话框），以确保与 NVDA 2026.1+ 版本的最大稳定性和兼容性。</p>
-<p><strong>主要开发者和整合者：</strong>
-* Hassan AlBarshoumy</p>
+<p><strong>主要开发者和整合者：</strong></p>
+<ul>
+<li>Hassan AlBarshoumy</li>
+</ul>
 <p><strong>致谢名单：</strong>
-此附加组件在很大程度上得益于 NVDA 社区中早期开源项目的合并与发展。特别感谢以下原始开发者：
-* <strong>Ahmed Sami:</strong> navSounds (导航音效) 附加组件的原始开发者，感谢他的贡献。
-* <strong>Musharraf Omer:</strong> Audio Themes 3D 附加组件的原始开发者。
-* <strong>Tony Malykh:</strong> Earcons and Speech Rules, BrowserNav, SentenceNav 和 TextNav 附加组件的原始开发者。
-* <strong>Austin Hicks &amp; Bryan Smart:</strong> Unspoken 附加组件的原始开发者。</p>
+此附加组件在很大程度上得益于 NVDA 社区中早期开源项目的合并与发展。特别感谢以下原始开发者：</p>
+<ul>
+<li><strong>Ahmed Sami:</strong> navSounds (导航音效) 附加组件的原始开发者，感谢他的贡献。</li>
+<li><strong>Musharraf Omer:</strong> Audio Themes 3D 附加组件的原始开发者。</li>
+<li><strong>Tony Malykh:</strong> Earcons and Speech Rules, BrowserNav, SentenceNav 和 TextNav 附加组件的原始开发者。</li>
+<li><strong>Austin Hicks &amp; Bryan Smart:</strong> Unspoken 附加组件的原始开发者。</li>
+</ul>
 <p><strong>联系方式与更新：</strong> <a href="https://t.me/HassanAlBarshoumy">https://t.me/HassanAlBarshoumy</a></p>
 <h2>安装方法</h2>
 <ol>
@@ -156,33 +196,42 @@
 <li><strong>进度条空间音频：</strong> 选择进度条是从左到右平移（基于其进度百分比），还是基于其在屏幕上的物理位置。还包含一个开关：随着进度的增加，提高音调。</li>
 </ul>
 <h4>3. 混响选项卡 (Reverb)</h4>
-<p>模拟环境声学，让声音听起来像是在物理房间中播放一样。
-- <strong>启用混响：</strong> 环境效果的总开关。
-- <strong>房间大小 (Room Size)：</strong> 调整感知到的虚拟房间的大小。
-- <strong>阻尼 (Damping)：</strong> 控制高频被吸收的速度（模拟柔软墙壁与坚硬墙壁的区别）。
-- <strong>湿声/干声电平 (Wet / Dry Level)：</strong> 平衡处理后的混响音量与原始纯净声音的音量。
-- <strong>宽度 (Width)：</strong> 调整混响尾音的立体声扩展宽度。</p>
+<p>模拟环境声学，让声音听起来像是在物理房间中播放一样。</p>
+<ul>
+<li><strong>启用混响：</strong> 环境效果的总开关。</li>
+<li><strong>房间大小 (Room Size)：</strong> 调整感知到的虚拟房间的大小。</li>
+<li><strong>阻尼 (Damping)：</strong> 控制高频被吸收的速度（模拟柔软墙壁与坚硬墙壁的区别）。</li>
+<li><strong>湿声/干声电平 (Wet / Dry Level)：</strong> 平衡处理后的混响音量与原始纯净声音的音量。</li>
+<li><strong>宽度 (Width)：</strong> 调整混响尾音的立体声扩展宽度。</li>
+</ul>
 <h4>4. 音频格式选项卡 (Audio Formats)</h4>
 <ul>
 <li><strong>使用 FFmpeg：</strong> 启用对压缩音频格式（如 MP3, FLAC, M4A, OGG）的支持。</li>
-<li><strong>FFmpeg 状态：</strong> 显示是否已安装 FFmpeg。如果没有，提供了一个按钮来自动下载和提取它（约 110MB）。</li>
+<li><strong>FFmpeg 状态：</strong> 显示是否已安装 FFmpeg。如果没有，提供了一个按钮来自动下载和提取它（约 12MB）。</li>
 </ul>
 <h4>5. 提示音与语音规则选项卡 (Earcons &amp; Speech Rules)</h4>
-<p>一个强大的规则引擎，用于实现语音重读 (prosody) 和自定义的状态声音。
-- <strong>规则列表：</strong> 显示所有活动规则，并可按类别（角色、状态、文本、字符等）过滤。
-- <strong>规则编辑器：</strong> 在添加或编辑规则时，您可以定义：
-  - <strong>匹配模式/值：</strong> 要匹配的正则表达式、角色或状态。
-  - <strong>动作类型：</strong> 选择播放内置音频、自定义 WAV 文件、发出蜂鸣声、调整语音重读（音调/语速）、替换文本或不执行任何操作。
-  - <strong>语音动作：</strong> 当规则匹配时，决定 NVDA 是应保留原始文本、编辑朗读文本还是完全静音。
-  - <strong>音频微调：</strong> 音量滑块、开始/结束修剪偏移量（以毫秒为单位）、蜂鸣声的音调/持续时间。
-  - <strong>过滤器：</strong> 将规则限制为特定的应用程序、窗口标题或网站 URL（支持正则表达式）。
-- <strong>批量操作：</strong> 导出/导入规则字典、启用/禁用所有规则，或直接从界面测试规则。</p>
+<p>一个强大的规则引擎，用于实现语音重读 (prosody) 和自定义的状态声音。</p>
+<ul>
+<li><strong>规则列表：</strong> 显示所有活动规则，并可按类别（角色、状态、文本、字符等）过滤。</li>
+<li><strong>规则编辑器：</strong> 在添加或编辑规则时，您可以定义：
+<ul>
+<li><strong>匹配模式/值：</strong> 要匹配的正则表达式、角色或状态。</li>
+<li><strong>动作类型：</strong> 选择播放内置音频、自定义 WAV 文件、发出蜂鸣声、调整语音重读（音调/语速）、替换文本或不执行任何操作。</li>
+<li><strong>语音动作：</strong> 当规则匹配时，决定 NVDA 是应保留原始文本、编辑朗读文本还是完全静音。</li>
+<li><strong>音频微调：</strong> 音量滑块、开始/结束修剪偏移量（以毫秒为单位）、蜂鸣声的音调/持续时间。</li>
+<li><strong>过滤器：</strong> 将规则限制为特定的应用程序、窗口标题或网站 URL（支持正则表达式）。</li>
+</ul>
+</li>
+<li><strong>批量操作：</strong> 导出/导入规则字典、启用/禁用所有规则，或直接从界面测试规则。</li>
+</ul>
 <h4>6. 杂项选项卡 (Miscellaneous)</h4>
-<p>导航模块的高级配置。
-- <strong>句子导航 (Alt+方向键)：</strong> 调整段落边界提示音的音量、切换格式化宣告、配置跳过维基百科引用标记、调整跨段落的句子重构，以及定义用于断句的自定义标点符号。
-- <strong>文本导航 (Alt+Shift+方向键)：</strong> 调整纸张摩擦 (crackle) 音量并配置文本结束提示音行为。
-- <strong>高级浏览器导航 (BrowserNav)：</strong> 调整快速搜索导航期间的摩擦声和蜂鸣声音量，以及“跳过杂乱元素 (Skip Clutter)” 提示音的音量。
-- <strong>导航层 (NVDA+Win+N)：</strong> 配置自动退出超时、导航层动作音效、直通键 (pass-through keys)，以及开启或关闭特定的导航模式。</p>
+<p>导航模块的高级配置。</p>
+<ul>
+<li><strong>句子导航 (Alt+方向键)：</strong> 调整段落边界提示音的音量、切换格式化宣告、配置跳过维基百科引用标记、调整跨段落的句子重构，以及定义用于断句的自定义标点符号。</li>
+<li><strong>文本导航 (Alt+Shift+方向键)：</strong> 调整纸张摩擦 (crackle) 音量并配置文本结束提示音行为。</li>
+<li><strong>高级浏览器导航 (BrowserNav)：</strong> 调整快速搜索导航期间的摩擦声和蜂鸣声音量，以及“跳过杂乱元素 (Skip Clutter)” 提示音的音量。</li>
+<li><strong>导航层 (NVDA+Win+N)：</strong> 配置自动退出超时、导航层动作音效、直通键 (pass-through keys)，以及开启或关闭特定的导航模式。</li>
+</ul>
 <h4>7. 朗读顺序选项卡 (Speech Order)</h4>
 <ul>
 <li><strong>全局宣告格式：</strong> 更改 NVDA 在全局范围内朗读元素的方式（例如，默认：名称 -&gt; 角色 -&gt; 状态，或者 状态 -&gt; 角色 -&gt; 名称）。</li>
@@ -249,28 +298,38 @@
 </ol>
 <h3>状态冗长度 (State Verbosity)</h3>
 <p>此附加组件包含一项功能，允许您静音和隐藏那些可能会引起持续烦恼的状态的语音或声音（例如，“已展开”或“未选中”状态）。
-要使用此功能：
-1. 转到“语音规则”设置，编辑您想要静音的状态。
-2. 勾选标记为 <strong>“抑制状态杂音 (Suppress state clutter)”</strong> 的选项。
-3. 现在您可以随时使用快捷键来切换冗长度级别。
-* 您可以通过导航层快捷键 <strong>(NVDA+Shift+A 然后按 s)</strong>，或者直接使用快捷键 <strong>(NVDA+Alt+[)</strong> 来切换此选项。
-* 当您降低冗长度时，任何开启了此选项的状态都将被静音。当您将冗长度恢复时，附加组件将恢复正常朗读所有状态。</p>
+要使用此功能：</p>
+<ol>
+<li>转到“语音规则”设置，编辑您想要静音的状态。</li>
+<li>勾选标记为 <strong>“抑制状态杂音 (Suppress state clutter)”</strong> 的选项。</li>
+<li>现在您可以随时使用快捷键来切换冗长度级别。</li>
+</ol>
+<ul>
+<li>您可以通过导航层快捷键 <strong>(NVDA+Shift+A 然后按 s)</strong>，或者直接使用快捷键 <strong>(NVDA+Alt+[)</strong> 来切换此选项。</li>
+<li>当您降低冗长度时，任何开启了此选项的状态都将被静音。当您将冗长度恢复时，附加组件将恢复正常朗读所有状态。</li>
+</ul>
 <h2>高级功能与秘密彩蛋</h2>
 <p>此附加组件集成了一系列非常高级的功能，这些功能乍一看可能并不明显：</p>
 <h3>1. 导航层 (Navigation Layer)</h3>
 <ul>
 <li><strong>快捷键：</strong> <code>NVDA+Win+N</code></li>
 <li><strong>描述：</strong> 这是一个高度优化的隔离导航环境，旨在加速文本和网页浏览。进入后，您无需按住 <code>Alt</code> 或 <code>Shift</code> 等修饰键即可轻松导航，只需使用方向键即可，从而减轻手指疲劳并加快工作流程。</li>
-<li><strong>使用方法（在导航层中）：</strong></li>
+<li><strong>使用方法（在导航层中）：</strong>
+<ul>
 <li><strong>左 / 右方向键：</strong> 在 <strong>27 种不同的导航模式</strong> 之间循环切换（字符、单词、行、句子、段落，以及标题、链接、按钮、编辑框、表格、列表、图形、地标等网页元素）。</li>
 <li><strong>上 / 下方向键：</strong> 根据当前选择的模式跳转到上一个或下一个项目。</li>
 <li><strong>按 <code>C</code> 键：</strong> 立即将当前项目的文本复制到剪贴板。</li>
 <li><strong>按 <code>S</code> 键：</strong> 拼读当前项目的文本。</li>
 <li><strong>按 <code>Escape</code> 键：</strong> 退出导航层并返回正常操作。</li>
-<li><strong>智能功能与自定义：</strong></li>
+</ul>
+</li>
+<li><strong>智能功能与自定义：</strong>
+<ul>
 <li><strong>自动退出 (Timeout)：</strong> 如果闲置 10 秒钟未操作，导航层将发出轻柔的提示音并自动退出，确保您不会被困在其中。</li>
 <li><strong>按键穿透 (Pass-through)：</strong> 按下未绑定到导航层的任何按键将立即退出该层，并将按键操作无缝传递给操作系统。</li>
 <li><strong>完全自定义 (设置选项卡 6)：</strong> 您可以启用或禁用这 27 种模式中的任何一种，以保持模式切换的整洁，调整导航层的超时时间，并配置操作提示音。</li>
+</ul>
+</li>
 </ul>
 <h3>2. 音频声纳 (Audio Sonar)</h3>
 <ul>
@@ -285,7 +344,8 @@
 <h3>4. 音频主题命令层</h3>
 <ul>
 <li><strong>快捷键：</strong> <code>NVDA+Shift+A</code></li>
-<li><strong>描述：</strong> 无需记住几十个快捷键，只需进入此层并按单键即可执行命令：</li>
+<li><strong>描述：</strong> 无需记住几十个快捷键，只需进入此层并按单键即可执行命令：
+<ul>
 <li><code>t</code> : 开启/关闭音频主题。</li>
 <li><code>p</code> : 切换提示音与语音规则。</li>
 <li><code>n</code> 和 <code>b</code> : 下一个/上一个主题。</li>
@@ -297,6 +357,8 @@
 <li><code>i</code> : 循环切换打字音效。</li>
 <li><code>u</code> : 开启/关闭打字音效。</li>
 <li><code>h</code> : 获取帮助。</li>
+</ul>
+</li>
 </ul>
 <h3>5. 3D 对象报告</h3>
 <ul>
@@ -310,15 +372,18 @@
 <h3>7. 系统状态声音 (System Status Sounds)</h3>
 <ul>
 <li><strong>说明：</strong> 针对系统级事件（如 USB 设备的插入/拔出、交流电源的更改、电池状态、网络连接以及系统睡眠/唤醒）播放音频提示。所有事件均通过 Windows 原生通知进行监控（无需轮询）。</li>
-<li><strong>事件：</strong></li>
+<li><strong>事件：</strong>
+<ul>
 <li><strong>交流电源连接/断开：</strong> 在插入或拔出笔记本电脑电源线时播放声音。</li>
 <li><strong>电池电量低/极低/已充满：</strong> 当电池电量低于可配置的百分比或充满电时，播放基于阈值的警报。</li>
 <li><strong>USB 设备插入/拔出：</strong> 检测任何 USB 设备的连接或移除（键盘、鼠标、闪存驱动器等）。</li>
 <li><strong>存储卷装载/卸载：</strong> 检测闪存驱动器、外部硬盘和 SD 卡的驱动器号分配。</li>
 <li><strong>网络连接/断开：</strong> 按可配置的时间间隔检查连接状态，并在状态更改时播放声音。</li>
 <li><strong>系统唤醒/睡眠：</strong> 在计算机从睡眠模式恢复或进入睡眠模式时播放声音。</li>
+</ul>
+</li>
 <li><strong>自定义声音：</strong> 将具有以下名称的 <code>.wav</code> 文件放入您的主题文件夹中：
-  <code>sys_ac_plug.wav</code>, <code>sys_ac_unplug.wav</code>, <code>sys_battery_low.wav</code>, <code>sys_battery_critical.wav</code>, <code>sys_battery_full.wav</code>, <code>sys_usb_plug.wav</code>, <code>sys_usb_unplug.wav</code>, <code>sys_volume_plug.wav</code>, <code>sys_volume_unplug.wav</code>, <code>sys_network_connect.wav</code>, <code>sys_network_disconnect.wav</code>, <code>sys_wake.wav</code>, <code>sys_sleep.wav</code></li>
+<code>sys_ac_plug.wav</code>, <code>sys_ac_unplug.wav</code>, <code>sys_battery_low.wav</code>, <code>sys_battery_critical.wav</code>, <code>sys_battery_full.wav</code>, <code>sys_usb_plug.wav</code>, <code>sys_usb_unplug.wav</code>, <code>sys_volume_plug.wav</code>, <code>sys_volume_unplug.wav</code>, <code>sys_network_connect.wav</code>, <code>sys_network_disconnect.wav</code>, <code>sys_wake.wav</code>, <code>sys_sleep.wav</code></li>
 <li><strong>配置：</strong> 打开 NVDA 设置 -&gt; 高级音频主题 -&gt; “系统状态”选项卡，以启用/禁用单个事件、调整音量以及设置电池阈值。</li>
 </ul>
 <h2>键盘快捷键</h2>
