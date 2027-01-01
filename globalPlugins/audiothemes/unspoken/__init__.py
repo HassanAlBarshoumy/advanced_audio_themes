@@ -10,6 +10,7 @@ import random
 import time
 import threading
 import queue
+import sys
 import wave
 from array import array
 from collections import OrderedDict
@@ -30,6 +31,58 @@ except ImportError as e:
 
 sounds: dict[str, object] = dict()  # For holding instances in RAM.
 sounds_lock = threading.Lock()  # Protects `sounds` from concurrent access across threads.
+
+# Decoded audio kept in RAM, in bytes.  Nothing here is ever written to disk: the
+# cache holds only what was decoded from the theme files, and a sound that is
+# evicted is decoded again from its file the next time it is needed.  The
+# shipped theme is about 6.8 MB decoded, so this holds several themes at once.
+SOUNDS_CACHE_MAX_BYTES = 48 * 1024 * 1024
+SOUNDS_CACHE_MAX_ENTRIES = 256
+PLAY_CACHE_MAX_BYTES = 32 * 1024 * 1024
+
+
+def _entry_bytes(entry: Any) -> int:
+	"""Rough RAM footprint of one decoded sound or one processed buffer."""
+	try:
+		if isinstance(entry, dict):
+			for key in ("data", "raw_data"):
+				data = entry.get(key)
+				if data is not None:
+					return sys.getsizeof(data)
+			return sys.getsizeof(entry)
+		return sys.getsizeof(entry)
+	except Exception:
+		return 0
+
+
+def _trim_sounds_cache(keep: Any = None) -> None:
+	"""Drop the least recently used decoded sounds until the cache fits.
+
+	The caller holds ``sounds_lock``.  ``keep`` is the path just inserted, so the
+	sound being requested is never the one evicted.
+	"""
+	total = sum(_entry_bytes(value) for value in sounds.values())
+	while (
+		total > SOUNDS_CACHE_MAX_BYTES or len(sounds) > SOUNDS_CACHE_MAX_ENTRIES
+	) and len(sounds) > 1:
+		for path in list(sounds):
+			if path == keep:
+				continue
+			total -= _entry_bytes(sounds.pop(path, None))
+			break
+		else:
+			break
+
+
+def _trim_play_cache(cache: Any) -> None:
+	"""Drop the least recently used processed buffers until the cache fits.
+
+	The caller holds the cache's own lock.
+	"""
+	total = sum(_entry_bytes(value) for value in cache.values())
+	while total > PLAY_CACHE_MAX_BYTES and len(cache) > 1:
+		_key, dropped = cache.popitem(last=False)
+		total -= _entry_bytes(dropped)
 
 # Physical keyboard position map.
 # Key: vkCode, or (vkCode, extended) for keys that share a vkCode.
@@ -839,8 +892,7 @@ class UnspokenPlayer:
 		if use_cache:
 			with sounds_lock:
 				sounds[path] = result
-				if len(sounds) > 256:
-					sounds.pop(next(iter(sounds)))
+				_trim_sounds_cache(keep=path)
 		return result
 
 	def _compute_volume(self, volume_override: float | None = None) -> float:
@@ -1065,9 +1117,8 @@ class UnspokenPlayer:
 				final_audio = _downmix_to_mono_bytes(final_audio)
 
 			with self._play_cache_lock:
-				if len(self._play_cache) >= 100:
-					self._play_cache.popitem(last=False)
 				self._play_cache[cache_key] = final_audio
+				_trim_play_cache(self._play_cache)
 
 		# Play the final audio
 		self._repair_player_if_needed()
