@@ -505,6 +505,12 @@ class FakeSingleChoiceDialog(FakeWidget):
 # strict widgets: the documented wx surface, and the keyboard
 # --------------------------------------------------------------------------
 
+# The two radio-box layout flags, with the values wx gives them. They are kept
+# here as well as on the fake wx module so the layout model below reads the
+# same numbers the code passes.
+_RA_SPECIFY_ROWS = 0x0200
+_RA_SPECIFY_COLS = 0x0400
+
 
 class KeyEvent:
     """What a key handler sees: the key code, and whether it was skipped."""
@@ -861,11 +867,38 @@ class DocumentedRadioBox(DocumentedWidget):
         return None
 
     # the keyboard
-    def move_selection(self, delta):
+    def step_size(self, vertical=True):
+        """How far one arrow key moves, from the layout the style asks for.
+
+        The group is built with ``majorDimension`` and either
+        ``wx.RA_SPECIFY_COLS`` (that many columns) or ``wx.RA_SPECIFY_ROWS``
+        (that many rows). A group in a single row answers Up and Down with
+        nothing, which is the defect the guide's answers had: the second answer
+        sat beside the first and the arrows never reached it.
+        """
+        count = len(self.items)
+        if not count:
+            return 0
+        if self.style & _RA_SPECIFY_ROWS:
+            rows = max(1, min(self.major_dimension or 1, count))
+            columns = max(1, -(-count // rows))
+            vertical_step, horizontal_step = 1, columns
+            can_go_down, can_go_across = rows > 1, columns > 1
+        else:
+            columns = max(1, min(self.major_dimension or count, count))
+            rows = max(1, -(-count // columns))
+            vertical_step, horizontal_step = columns, 1
+            can_go_down, can_go_across = rows > 1, columns > 1
+        if vertical:
+            return vertical_step if can_go_down else 0
+        return horizontal_step if can_go_across else 0
+
+    def move_selection(self, delta, vertical=True):
         """An arrow key inside the group: it moves the selection and fires."""
-        if not self.items:
+        step = self.step_size(vertical)
+        if not self.items or not step:
             return False
-        index = (self.selection + delta) % len(self.items)
+        index = (self.selection + delta * step) % len(self.items)
         self.selection = index
         self.fire(self.runtime.wx_radiobox_event if self.runtime else "radiobox",
                   CommandEvent(self, index))
@@ -990,6 +1023,57 @@ class DocumentedDialog(DocumentedWidget):
         return self.fire(self.runtime.wx_close_event, CommandEvent(self)) if self.runtime else 0
 
 
+class DocumentedListBox(DocumentedWidget):
+    """A list: it takes the focus, and the arrows walk its items."""
+
+    def __init__(self, parent=None, id=-1, label="", *args, **kwargs):
+        super().__init__(parent, id, label, *args, **kwargs)
+        self.items = label.split("\n") if label else []
+        self.selection = 0 if self.items else -1
+
+
+class NvdaConfirmDialog(DocumentedDialog):
+    """NVDA's own add-on install confirmation: a list, then "Yes" and "No".
+
+    ``gui.addonGui.ConfirmAddonInstallDialog`` is NVDA's, not ours: it lists
+    the add-ons about to be installed, gives the Yes button the focus, and Tab
+    walks the list, Yes, No and back to the list. The add-on's low-level
+    keyboard hook runs on every one of those Tabs, so the user-reported
+    "second Tab never reaches No" lives exactly here, and the harness had no
+    dialog with a real focus to show it in: the hook tests answered with a
+    function that returned a constant.
+
+    ``confirmed`` counts the times a user actually said Yes. A test that walks
+    to "No" and presses Enter must leave it at zero.
+    """
+
+    def __init__(self, parent=None, addons=("Advanced Audio Themes 10.17",)):
+        super().__init__(parent, "Install Add-on")
+        self.addons = list(addons)
+        self.addonList = DocumentedListBox(self, -1, "\n".join(self.addons))
+        self.yesButton = DocumentedButton(self, 5103, "&Yes")
+        self.noButton = DocumentedButton(self, 5104, "&No")
+        self.yesButton.SetDefault()
+        self.confirmed = 0
+        self.cancelled = 0
+        if self.runtime is not None:
+            self.Bind(self.runtime.wx_button_event, self._on_button)
+            # The list of add-ons takes the focus first; that is why the user's
+            # first Tab landed on Yes and the second was the one that had to
+            # reach No.
+            self.addonList.SetFocus()
+
+    def _on_button(self, event):
+        source = event.GetEventObject()
+        if source is self.yesButton:
+            self.confirmed += 1
+            self.EndModal(5103)
+        elif source is self.noButton:
+            self.cancelled += 1
+            self.EndModal(5104)
+        return True
+
+
 # --------------------------------------------------------------------------
 # the runtime
 # --------------------------------------------------------------------------
@@ -1027,6 +1111,11 @@ class Runtime:
         self.desktop = None
         self._url = None
         self.message_box_result = None
+        # When True, a message box answers the way Enter would: with the
+        # default button its style names. ``message_box_result`` alone let a
+        # test hand the code the answer it wanted, so a confirmation that
+        # defaulted to "Yes" (Enter deletes the user's theme) stayed green.
+        self.message_box_answers_with_the_default_button = False
         self.language = "en"
         self.modules = {}
         self._installed = None
@@ -1230,6 +1319,20 @@ class Runtime:
         wx.ICON_INFORMATION = 1024
         wx.ICON_QUESTION = 32
         wx.YES_NO = 10
+        # The default-button flags. wx.YES_DEFAULT is 0, so a dialog that asks
+        # for it and one that names no default at all look the same; NO_DEFAULT
+        # is the only one a test can read off the style. Which button Enter
+        # presses is a user-visible decision: the replace confirmation defaults
+        # to No so that one stray Enter cannot delete an installed theme.
+        wx.YES_DEFAULT = 0
+        wx.NO_DEFAULT = 0x0010
+        wx.CANCEL_DEFAULT = 0x0020
+        wx.OK_DEFAULT = 0
+        # The two radio-box layout flags. The code picks between them, and the
+        # pick decides whether Up and Down reach the other answers at all, so
+        # they have to be distinct here instead of being invented per name.
+        wx.RA_SPECIFY_ROWS = 0x0200
+        wx.RA_SPECIFY_COLS = 0x0400
         wx.PD_APP_MODAL = 1
         wx.GetActiveWindow = lambda: None
 
@@ -1368,7 +1471,20 @@ class Runtime:
         input_core.normalizeGestureIdentifier = normalize
         input_core.InputGesture = Gesture
         input_core.GlobalGestureMap = Stub("inputCore.GlobalGestureMap")
-        input_core.InputManager = Stub("inputCore.InputManager")
+
+        class InputManager:
+            """NVDA's input manager: a class, so the patch on it can be checked.
+
+            It used to be a stand-in that answers any attribute, and a test
+            asserted ``executeGesture`` was not None after ``terminate()``.
+            That assertion could never fail, so a terminate() that left the
+            method replaced by None would have passed it.
+            """
+
+            def executeGesture(self, gesture):
+                return None
+
+        input_core.InputManager = InputManager
 
         # -- core --------------------------------------------------------------------------
         core = module("core")
@@ -1487,7 +1603,21 @@ class Runtime:
 
     def _message_box(self, message, caption="", style=0, parent=None):
         self.message_boxes.append((message, caption, style))
+        if self.message_box_answers_with_the_default_button:
+            return self._default_button_answer(style)
         return self.message_box_result
+
+    def _default_button_answer(self, style):
+        """What a real message box returns when the user presses Enter.
+
+        Enter activates the default button, and the style is what names it.
+        ``wx.NO_DEFAULT`` is the only flag that can be read back (``YES_DEFAULT``
+        is 0 in wx), so a dialog with no default flag answers Yes.
+        """
+        wx = self.modules["wx"][0]
+        if style & wx.NO_DEFAULT:
+            return wx.NO
+        return wx.YES
 
     def _report_focus(self, gesture):
         self.messages.append("reportCurrentFocus")

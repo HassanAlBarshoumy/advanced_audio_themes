@@ -9,6 +9,11 @@ for a user who cannot see the screen to work around it.
 The tests build the real classes against the fake ``SettingsPanel`` base,
 which calls ``makeSettings`` the way NVDA does, and check that the widgets the
 panel's own code depends on were created.
+
+"Were created" is read from ``vars(window)`` and not from ``hasattr``: every
+fake widget answers any attribute with a stand-in, so ``hasattr`` was true for
+a name the panel never built, and deleting a control from the panel left these
+tests green. Where a control is worth having, a test here also uses it.
 """
 
 import importlib
@@ -37,6 +42,23 @@ class DialogTestCase(unittest.TestCase):
     def panel(self, module_name, class_name):
         module = importlib.import_module(PACKAGE + "." + module_name)
         return module, getattr(module, class_name)
+
+    def built(self, window, name, kind=None):
+        """The control the window built, or a failure naming what is missing.
+
+        ``vars()`` and not ``hasattr``: the fake widgets answer any attribute
+        with a stand-in, so ``hasattr`` was true for a name the window never
+        built.
+        """
+        self.assertIn(name, vars(window), "the window never built %r" % name)
+        control = vars(window)[name]
+        if kind is not None:
+            self.assertIsInstance(
+                control,
+                kind,
+                "%r is a %s, not a %s" % (name, type(control).__name__, kind.__name__),
+            )
+        return control
 
 
 class TestAudioThemesSettingsPanel(DialogTestCase):
@@ -67,29 +89,50 @@ class TestAudioThemesSettingsPanel(DialogTestCase):
             "firstLastPage",
             "sysStatusPage",
         ):
-            self.assertTrue(hasattr(self.panel, attribute), "missing tab %s" % attribute)
+            self.built(self.panel, attribute, rt.FakeWidget)
 
     def test_the_heavy_tabs_are_lazy(self):
         # Building the rules grid, the quick-search grid and the per-role
         # speech-order grid at open time froze the dialog for seconds.
-        self.assertFalse(self.panel._rulesLoaded)
-        self.assertFalse(self.panel._quickJumpLoaded)
-        self.assertFalse(self.panel._speechOrderLoaded)
+        # The flag has to exist and be False: a missing attribute on a fake
+        # widget reads as False, so a bare assertFalse passed for a flag that
+        # was never set at all.
+        for name in ("_rulesLoaded", "_quickJumpLoaded", "_speechOrderLoaded"):
+            self.assertIs(
+                False,
+                vars(self.panel).get(name, "missing"),
+                "%s is not False when the panel opens" % name,
+            )
 
     def test_the_general_tab_has_its_controls(self):
+        # "themesList" and "themeNameLabel" used to be listed here. The panel
+        # builds neither of them, and the check passed anyway: a fake widget
+        # answers any name with a stand-in. The controls below are the ones the
+        # tab really has.
         for attribute in (
-            "themesList",
-            "themeNameLabel",
             "volumeSlider",
             "typingSoundsCheckbox",
             "firstlastFallbackChoice",
             "announceFormatChoice",
         ):
-            self.assertTrue(hasattr(self.panel, attribute), "missing control %s" % attribute)
+            self.built(self.panel, attribute, rt.FakeWidget)
+
+    def test_the_basic_volume_slider_drives_the_advanced_one(self):
+        # A control that exists is not a control that works: this drives the
+        # two sliders through the handler the panel itself uses, so a slider
+        # that was never built (a stand-in answers any call) fails here.
+        basic = self.built(self.panel, "basicVolumeSlider", rt.FakeWidget)
+        advanced = self.built(self.panel, "volumeSlider", rt.FakeWidget)
+        basic.SetValue(64)
+        self.panel._on_basic_volume_changed("volume", None)
+        self.assertEqual(64, advanced.GetValue())
 
     def test_the_panel_exposes_the_save_and_discard_hooks_nvda_calls(self):
-        self.assertTrue(callable(self.panel.onSave))
-        self.assertTrue(callable(self.panel.onDiscard))
+        for name in ("onSave", "onDiscard"):
+            handler = getattr(self.panel, name)
+            # A stand-in is callable too, so callable() alone proves nothing.
+            self.assertNotIsInstance(handler, rt.Stub, "%s is not defined by the panel" % name)
+            self.assertTrue(callable(handler))
 
 
 class TestBrowserNavSettingsDialog(DialogTestCase):
@@ -107,7 +150,10 @@ class TestBrowserNavSettingsDialog(DialogTestCase):
             "useBackgroundColorCheckBox",
             "useBoldItalicCheckBox",
         ):
-            self.assertTrue(hasattr(dialog, attribute), "missing control %s" % attribute)
+            # Sliders built with wx directly are checked as controls; the two
+            # checkboxes come from guiHelper.addItem, which the harness still
+            # leaves a stand-in (see the review note on guiHelper).
+            self.built(dialog, attribute)
 
     def test_the_sliders_take_their_initial_value_from_the_config(self):
         module, dialog_class = self.panel("browserNavEngine", "SettingsDialog")
@@ -135,7 +181,10 @@ class TestQuickJumpSettingsDialog(DialogTestCase):
             "moveDownButton",
             "importButton",
         ):
-            self.assertTrue(hasattr(dialog, attribute), "missing control %s" % attribute)
+            # Built through NVDA's guiHelper, which the harness still leaves a
+            # stand-in: the name is what can be checked here (see the note in
+            # the review about guiHelper hiding the real control).
+            self.built(dialog, attribute)
 
 
 class TestRulesDialog(DialogTestCase):
@@ -153,8 +202,12 @@ class TestRulesDialog(DialogTestCase):
         module, dialog_class = self.panel("phoneticPunctuationGui", "RulesDialog")
         dialog = dialog_class(None)
         for attribute in ("frenzyCategory", "ruleSearchEdit", "rulesList", "statsLabel"):
-            self.assertTrue(hasattr(dialog, attribute), "missing control %s" % attribute)
+            self.built(dialog, attribute)
         # The dialog opens on the text-rules category, so the visible list is
         # the text rules; the search box starts empty.
         self.assertIsInstance(dialog.frenzyRules, list)
         self.assertEqual("", dialog._searchQuery)
+
+
+if __name__ == "__main__":
+    unittest.main()

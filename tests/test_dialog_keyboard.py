@@ -60,13 +60,27 @@ class TestEveryControlIsReachable(guide_case.GuideCase):
 
     def test_the_answers_are_one_per_line(self):
         # A single row put the answers side by side, where Up and Down do
-        # nothing and the second one is easy to miss.
+        # nothing and the second one is easy to miss. The layout is what makes
+        # that true, so the assertion is on the layout and on the key that
+        # depends on it, not only on the constant the code passed: a group laid
+        # out as one row answers Down with nothing.
         dialog = self.dialog()
         self.walk_to(dialog, "enable_audio_themes")
-        self.assertEqual(1, dialog.choices.major_dimension)
         import wx
 
-        self.assertEqual(wx.RA_SPECIFY_COLS, dialog.choices.style)
+        self.assertEqual(1, dialog.choices.major_dimension)
+        self.assertTrue(
+            dialog.choices.style & wx.RA_SPECIFY_COLS,
+            "the answers must be laid out as one column",
+        )
+        self.assertEqual(
+            1,
+            dialog.choices.step_size(vertical=True),
+            "one Down has to reach the answer below the current one",
+        )
+        before = dialog.choices.selection
+        self.assertTrue(dialog.press_arrow(1), "Down did nothing inside the group")
+        self.assertNotEqual(before, dialog.choices.selection, "Down did not move to the next answer")
 
     def test_every_button_on_a_step_is_shown_and_focusable(self):
         dialog = self.dialog()
