@@ -306,6 +306,10 @@ audiothemes_config_defaults = {
     # Watch the active theme's folder while NVDA runs: a sound deleted or
     # replaced there used to keep playing until the next settings save.
     "theme_folder_watch": "boolean(default=True)",
+    # Decode the active theme's sounds in the background after a load, so the
+    # first sound of a role does not wait for it.  On by default; off keeps
+    # every decode on the thread that plays the sound.
+    "theme_prefetch": "boolean(default=True)",
     # light / medium / full: one switch for the heavy audio processing.
     "quality_level": "string(default='light')",
     # Role sounds inside documents and web pages.  Off by default: it is new
@@ -420,7 +424,7 @@ audiothemes_config_defaults = {
 # Current config schema version.  Increment when making backward-incompatible
 # changes (e.g. renaming or removing a key, changing a default that existing
 # users should not inherit without migration).
-CONFIG_VERSION = 1
+CONFIG_VERSION = 2
 
 
 _blacklisted_roles_cache = None
@@ -1650,13 +1654,16 @@ def _theme_folder_stat(directory: Any) -> Any:
     return (stat_result.st_mtime_ns, stat_result.st_size)
 
 
+# The themes folder's own stat at the last listing: a theme folder copied in by
+# hand (or restored from a backup) invalidates the installed-themes cache.
+_last_themes_dir_stat: Any = None
 # The folder's own stat at the last full listing, and when that listing ran.
 _last_theme_folder_stat: Any = None
 _last_theme_full_check = 0.0
 # A file replaced in place does not change the folder's own timestamp, so the
 # full listing still runs this often even when the cheap check says nothing
 # changed.  Adding, deleting and renaming are caught on every call.
-THEME_FOLDER_FULL_CHECK_INTERVAL = 15.0
+THEME_FOLDER_FULL_CHECK_INTERVAL = 3.0
 
 
 def folder_file_signatures(directory: Any) -> Any:
@@ -2731,10 +2738,63 @@ class AudioThemesHandler:
             return
         if saved < 1:
             pass  # Placeholder for future migrations.
+        if saved < 2:
+            self._migrate_active_theme_name(conf)
         try:
             conf["config_version"] = CONFIG_VERSION
         except Exception:
             log.debug("AudioThemes: swallowed Exception in _migrate_config")
+
+    def _migrate_active_theme_name(self, conf: Any) -> None:
+        """Turn a theme display name stored in active_theme into its folder.
+
+        Version 10.2's NVDA+Alt+T shortcut stored the theme's display name where
+        a folder name belongs, so the theme could not be found and the user
+        silently fell back to the Default theme.  The name is matched once, the
+        folder is stored, and the user is told what happened: either the theme is
+        still active, or it is gone and the Default theme took over.
+        """
+        try:
+            stored = str(conf.get("active_theme", "Default") or "Default").strip()
+        except Exception:
+            return
+        if not stored or stored.lower() == "default":
+            return
+        try:
+            if os.path.isdir(os.path.join(THEMES_DIR, stored)):
+                return
+        except Exception:
+            return
+        AudioThemesHandler._invalidate_themes_cache()
+        folder = None
+        try:
+            wanted = stored.lower()
+            for theme in AudioThemesHandler.get_installed_themes():
+                if str(theme.name).strip().lower() == wanted:
+                    folder = theme.folder
+                    break
+        except Exception:
+            folder = None
+        try:
+            conf["active_theme"] = folder or "Default"
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception in _migrate_active_theme_name")
+            return
+        if folder:
+            message = _(
+                "Audio theme {name} is still active; its stored name was corrected."
+            ).format(name=stored)
+        else:
+            message = _(
+                "Audio theme {name} is not installed any more. The Default theme is now active."
+            ).format(name=stored)
+        try:
+            import ui
+            import wx
+            # configure() also runs from a worker; speaking must be on the main thread.
+            wx.CallAfter(ui.message, message)
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception announcing a theme migration")
 
     def _normalize_config_types(self) -> None:
         """Coerce raw nvda.ini strings back into the types the specs declare.
@@ -3143,6 +3203,7 @@ class AudioThemesHandler:
             "speak_states": user_config.get("speak_states", True),
             "mouse_sounds_enabled": user_config.get("mouse_sounds_enabled", True),
             "theme_folder_watch": user_config.get("theme_folder_watch", True),
+            "theme_prefetch": user_config.get("theme_prefetch", True),
             "document_role_sounds": user_config.get("document_role_sounds", False),
             "mouse_hover_delay": user_config.get("mouse_hover_delay", 0),
             "arrow_nav_sounds": user_config.get("arrow_nav_sounds", True),
@@ -3936,6 +3997,16 @@ class AudioThemesHandler:
 
     @classmethod
     def get_installed_themes(cls) -> list[Any]:
+        global _last_themes_dir_stat
+        # One stat of the themes folder per listing.  A theme folder added by
+        # hand (copied from another machine, restored from a backup) is listed
+        # the next time anything asks for the themes, instead of only after the
+        # next NVDA restart: the cache used to be dropped by the add-on's own
+        # install and remove, and by nothing else.
+        dir_stat = _theme_folder_stat(THEMES_DIR)
+        if cls._installed_themes_cache is not None and dir_stat != _last_themes_dir_stat:
+            cls._installed_themes_cache = None
+        _last_themes_dir_stat = dir_stat
         if cls._installed_themes_cache is not None:
             return list(cls._installed_themes_cache)
         result = []

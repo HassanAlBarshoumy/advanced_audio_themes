@@ -324,6 +324,12 @@ msgstr ""
 "Audio-Theme erfolgreich installiert. Sie können es jetzt im Themenmenü "
 "auswählen."
 
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr "Audioprofilsammlung {name} ist weiterhin aktiv; der gespeicherte Name wurde korrigiert."
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr "Audioprofilsammlung {name} ist nicht mehr installiert. Die Standard-Audioprofilsammlung ist jetzt aktiv."
+
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr ""
 "Audioprofilsammlung {name}: {count} Rollen haben keinen Klang ({roles})."
@@ -1571,6 +1577,9 @@ msgstr ""
 
 msgid "Please enter website name in order to export it."
 msgstr "Bitte geben Sie den Namen der Website ein, um sie zu exportieren."
+
+msgid "Prepare theme sounds in the background after a theme is loaded"
+msgstr "Audioprofilklänge nach dem Laden im Hintergrund vorbereiten"
 
 msgid "Press desired keystroke now"
 msgstr "Drücken Sie jetzt den gewünschten Tastenbefehl"

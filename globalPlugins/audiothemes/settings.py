@@ -534,6 +534,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressContainerCheckbox = wx.CheckBox(themePanel, -1, _("Silence theme sounds for container elements (documents, panes, windows)"))
         # Translators: checkbox to reload a theme sound when its file changes on disk
         self.themeWatchCheckbox = wx.CheckBox(themePanel, -1, _("Reload a theme sound when its file changes on disk"))
+        # Translators: checkbox to decode a theme's sounds in the background after it loads
+        self.themePrefetchCheckbox = wx.CheckBox(themePanel, -1, _("Prepare theme sounds in the background after a theme is loaded"))
         # Translators: checkbox to play a sound for every role inside documents and web pages
         self.documentRoleSoundsCheckbox = wx.CheckBox(themePanel, -1, _("Play a sound for every role inside documents and web pages"))
         # Translators: checkbox to convert theme sounds that need FFmpeg into WAV or FLAC files on disk
@@ -561,6 +563,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             (self.suppressSelectingCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.suppressContainerCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.themeWatchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
+            (self.themePrefetchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.documentRoleSoundsCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.autoConvertCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
         ])
@@ -2750,6 +2753,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressSelectingCheckbox.SetValue(_b(conf.get("suppress_sounds_while_selecting", True)))
         self.suppressContainerCheckbox.SetValue(_b(conf.get("suppress_container_role_sounds", True)))
         self.themeWatchCheckbox.SetValue(_b(conf.get("theme_folder_watch", True)))
+        self.themePrefetchCheckbox.SetValue(_b(conf.get("theme_prefetch", True)))
         self.documentRoleSoundsCheckbox.SetValue(_b(conf.get("document_role_sounds", False)))
         self.autoConvertCheckbox.SetValue(_b(conf.get("auto_convert_non_native", False)))
         self._update_mouse_controls()
@@ -3424,6 +3428,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["suppress_sounds_while_selecting"] = self.suppressSelectingCheckbox.GetValue()
         conf["suppress_container_role_sounds"] = self.suppressContainerCheckbox.GetValue()
         conf["theme_folder_watch"] = self.themeWatchCheckbox.GetValue()
+        conf["theme_prefetch"] = self.themePrefetchCheckbox.GetValue()
         conf["document_role_sounds"] = self.documentRoleSoundsCheckbox.GetValue()
         conf["auto_convert_non_native"] = self.autoConvertCheckbox.GetValue()
 

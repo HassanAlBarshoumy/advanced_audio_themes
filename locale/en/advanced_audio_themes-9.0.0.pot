@@ -530,6 +530,12 @@ msgid ""
 "menu."
 msgstr ""
 
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr ""
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr ""
+
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr ""
 
@@ -2626,6 +2632,9 @@ msgid "Prefix text for %s"
 msgstr ""
 
 msgid "Prefix text:"
+msgstr ""
+
+msgid "Prepare theme sounds in the background after a theme is loaded"
 msgstr ""
 
 msgid "Press desired keystroke now"

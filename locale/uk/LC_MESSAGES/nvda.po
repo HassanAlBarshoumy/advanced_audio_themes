@@ -1538,6 +1538,9 @@ msgstr ""
 msgid "Please enter website name in order to export it."
 msgstr "Введіть назву вебсайту для його експорту."
 
+msgid "Prepare theme sounds in the background after a theme is loaded"
+msgstr "Готувати звуки теми у фоні після завантаження теми"
+
 msgid "Press desired keystroke now"
 msgstr "Натисніть потрібну комбінацію клавіш"
 
@@ -4244,6 +4247,12 @@ msgstr ""
 "у папці теми, тому FFmpeg для їх відтворення більше не потрібен.\n"
 "Для декодування вихідних файлів під час перетворення FFmpeg усе ще потрібен.\n"
 "Розмір завантаження: близько 50 МБ, після розпакування: близько 12 МБ."
+
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr "Звукова тема {name} досі активна; збережену назву виправлено."
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr "Звукова тема {name} більше не встановлена. Зараз активна тема за замовчуванням."
 
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "Аудіотема {name}: для {count} ролей немає звуків ({roles})."

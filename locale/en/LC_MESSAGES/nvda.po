@@ -324,6 +324,12 @@ msgstr ""
 "Audio theme successfully installed. You can now select it from the themes "
 "menu."
 
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr "Audio theme {name} is still active; its stored name was corrected."
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr "Audio theme {name} is not installed any more. The Default theme is now active."
+
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "Audio theme {name}: {count} roles have no sound ({roles})."
 
@@ -1532,6 +1538,9 @@ msgstr ""
 
 msgid "Please enter website name in order to export it."
 msgstr "Please enter website name in order to export it."
+
+msgid "Prepare theme sounds in the background after a theme is loaded"
+msgstr "Prepare theme sounds in the background after a theme is loaded"
 
 msgid "Press desired keystroke now"
 msgstr "Press desired keystroke now"

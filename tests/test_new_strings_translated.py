@@ -40,6 +40,11 @@ NEW_STRINGS = (
     # themes/files audit - a theme folder that could not be deleted
     "Audio theme {name}: the folder could not be deleted. "
     "Its files may be in use, or you may not have permission to delete them.",
+    # themes/files round two - the background prefetch option
+    "Prepare theme sounds in the background after a theme is loaded",
+    # themes/files round two - a theme name left in active_theme by 10.2
+    "Audio theme {name} is still active; its stored name was corrected.",
+    "Audio theme {name} is not installed any more. The Default theme is now active.",
 )
 
 PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}|%[sd]")

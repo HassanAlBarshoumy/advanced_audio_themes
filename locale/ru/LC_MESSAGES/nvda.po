@@ -321,6 +321,12 @@ msgid ""
 msgstr ""
 "Аудио тема успешно установлена. Теперь вы можете выбрать её в меню тем."
 
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr "Звуковая тема {name} по-прежнему активна; сохранённое имя исправлено."
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr "Звуковая тема {name} больше не установлена. Сейчас активна тема по умолчанию."
+
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "Звуковая тема {name}: у {count} ролей нет звука ({roles})."
 
@@ -1536,6 +1542,9 @@ msgstr ""
 
 msgid "Please enter website name in order to export it."
 msgstr "Пожалуйста, введите имя сайта для экспорта."
+
+msgid "Prepare theme sounds in the background after a theme is loaded"
+msgstr "Готовить звуки темы в фоне после загрузки темы"
 
 msgid "Press desired keystroke now"
 msgstr "Нажмите нужную комбинацию клавиш сейчас"
