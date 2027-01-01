@@ -305,6 +305,8 @@ audiothemes_config_defaults = {
     # Watch the active theme's folder while NVDA runs: a sound deleted or
     # replaced there used to keep playing until the next settings save.
     "theme_folder_watch": "boolean(default=True)",
+    # light / medium / full: one switch for the heavy audio processing.
+    "quality_level": "string(default='light')",
     # Role sounds inside documents and web pages.  Off by default: it is new
     # sound for every role, not only the headings that were always meant to
     # play, so the lightest behaviour stays the default.
@@ -1294,6 +1296,72 @@ def announce_theme_sound_gaps(theme: Any) -> None:
         log.debug("AudioThemes: could not post the theme sound report", exc_info=True)
 
 
+# One level for the heavy audio processing, above the individual options.
+# Light is the default: the lightest thing that still sounds right.  The strong
+# settings stay available, and the individual options stay editable after a
+# level is applied - the level is a preset, not a lock.
+QUALITY_LEVELS = ("light", "medium", "full")
+
+# audio3d lives in the audiothemes section, the rest in unspoken.
+QUALITY_LEVEL_PRESETS: dict[str, dict[str, Any]] = {
+    "light": {
+        "audio3d": False,
+        "UnspokenReverb": False,
+        "SmartVolume": False,
+        "SmoothEnvelope": False,
+        "NoiseGate": False,
+        "BassBoost": False,
+        "TrimSilence": False,
+    },
+    "medium": {
+        "audio3d": False,
+        "UnspokenReverb": False,
+        "SmartVolume": True,
+        "SmoothEnvelope": True,
+        "NoiseGate": False,
+        "BassBoost": False,
+        "TrimSilence": True,
+    },
+    "full": {
+        "audio3d": True,
+        "UnspokenReverb": True,
+        "SmartVolume": True,
+        "SmoothEnvelope": True,
+        "NoiseGate": True,
+        "BassBoost": True,
+        "TrimSilence": True,
+    },
+}
+
+# Keys that live in the unspoken section rather than the audiothemes one.
+QUALITY_UNSPOKEN_KEYS = frozenset(
+    key for preset in QUALITY_LEVEL_PRESETS.values() for key in preset if key != "audio3d"
+)
+
+
+def apply_quality_level(level: Any, audio_conf: Any, unspoken_conf: Any) -> list:
+    """Write one quality level's switches into the configuration.
+
+    Returns the keys it changed, so a caller can say what happened.  Only the
+    keys in the preset are touched; every other option keeps its value.
+    """
+    preset = QUALITY_LEVEL_PRESETS.get(str(level).strip().lower())
+    if preset is None:
+        return []
+    changed = []
+    for key, value in preset.items():
+        target = unspoken_conf if key in QUALITY_UNSPOKEN_KEYS else audio_conf
+        if target is None:
+            continue
+        try:
+            if target.get(key) != value:
+                target[key] = value
+                changed.append(key)
+        except Exception:
+            log.debug("AudioThemes: could not set %s for the quality level", key)
+    return changed
+
+
 def folder_file_signatures(directory: Any) -> Any:
     """{filename: (mtime_ns, size)} for the files in a folder, in one read.
 
@@ -1937,7 +2005,7 @@ class AudioThemesHandler:
         try:
             import wx as _wx
             self._system_monitor_timer = _wx.CallLater(
-                3000, self._start_system_status_monitoring
+                3000, self._sync_system_status_monitor
             )
         except Exception:
             try:
@@ -2495,6 +2563,12 @@ class AudioThemesHandler:
         # Rebuild the hot-path config caches (disabled_apps + _cached_config)
         # and republish them to the player/monitor instances.
         self._rebuild_hot_path_caches(user_config)
+        # The system sounds setting may have just changed: start or stop the
+        # monitor instead of leaving it running (or missing) until the restart.
+        try:
+            self._sync_system_status_monitor()
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception syncing the system monitor")
         try:
             raw = user_config.get("app_sound_overrides", "{}")
             parsed = json.loads(raw) if isinstance(raw, str) else (raw or {})
@@ -2818,6 +2892,28 @@ class AudioThemesHandler:
             self._utils_mod_cache = _u
         except Exception:
             log.debug("AudioThemes: swallowed Exception in handler.configure")
+
+    def _sync_system_status_monitor(self) -> None:
+        """Run the system status monitor only while system sounds are on.
+
+        The monitor is a Win32 window with a message loop and two timers
+        (battery every 30 s, network every 15 s).  It used to start on every
+        startup whatever the setting, so the add-on kept a thread and two timers
+        alive for sounds the user had switched off.
+        """
+        if self._closed:
+            return
+        enabled = bool(self._cached_config.get("sys_status_enabled", False))
+        if enabled:
+            if self._system_monitor is None:
+                self._start_system_status_monitoring()
+            return
+        if self._system_monitor is not None:
+            try:
+                self._system_monitor.stop()
+            except Exception:
+                log.debug("AudioThemes: swallowed Exception stopping the system monitor")
+            self._system_monitor = None
 
     def _start_system_status_monitoring(self) -> None:
         # A deferred CallLater may fire after close(); never resurrect the monitor.

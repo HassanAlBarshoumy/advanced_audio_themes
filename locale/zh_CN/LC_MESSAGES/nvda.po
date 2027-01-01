@@ -308,6 +308,12 @@ msgstr ""
 msgid "Audio preview failed."
 msgstr "音频预览失败。"
 
+msgid "Audio quality"
+msgstr "音频质量"
+
+msgid "Audio quality:"
+msgstr "音频质量："
+
 msgid "Audio rule Error"
 msgstr "声音规则错误"
 
@@ -988,6 +994,9 @@ msgstr "字体大小"
 msgid "Format"
 msgstr "格式"
 
+msgid "Full"
+msgstr "完整"
+
 msgid "Full width phrase breakers:"
 msgstr "全角短语分隔符："
 
@@ -1133,6 +1142,9 @@ msgstr "上次编辑的文本已复制到剪贴板。"
 msgid "Level {announceLevel}"
 msgstr "级别 {announceLevel}"
 
+msgid "Light"
+msgstr "轻"
+
 msgid "Line number must be a positive integer!"
 msgstr "行号必须是正整数！"
 
@@ -1162,6 +1174,9 @@ msgstr "最大字号或标题级别"
 
 msgid "Maximum prosody offset"
 msgstr "最大韵律偏移"
+
+msgid "Medium"
+msgstr "中"
 
 msgid "Minimum font size or heading level"
 msgstr "最小字号或标题级别"

@@ -306,6 +306,12 @@ msgstr ""
 msgid "Audio preview failed."
 msgstr "Anteprima audio non riuscita."
 
+msgid "Audio quality"
+msgstr "Qualità audio"
+
+msgid "Audio quality:"
+msgstr "Qualità audio:"
+
 msgid "Audio rule Error"
 msgstr "Errore regola audio"
 
@@ -1004,6 +1010,9 @@ msgstr "Dimensione carattere"
 msgid "Format"
 msgstr "Formato"
 
+msgid "Full"
+msgstr "Completa"
+
 msgid "Full width phrase breakers:"
 msgstr "Interruzioni di frase a larghezza intera:"
 
@@ -1154,6 +1163,9 @@ msgstr "L'ultimo testo modificato è stato copiato negli appunti."
 msgid "Level {announceLevel}"
 msgstr "Livello {announceLevel}"
 
+msgid "Light"
+msgstr "Leggera"
+
 msgid "Line number must be a positive integer!"
 msgstr "Il numero di riga deve essere un intero positivo!"
 
@@ -1183,6 +1195,9 @@ msgstr "Dimensione massima del carattere o livello di intestazione"
 
 msgid "Maximum prosody offset"
 msgstr "Offset massimo di prosodia"
+
+msgid "Medium"
+msgstr "Media"
 
 msgid "Minimum font size or heading level"
 msgstr "Dimensione minima del carattere o livello di intestazione"

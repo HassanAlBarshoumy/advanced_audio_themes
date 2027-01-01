@@ -32,6 +32,7 @@ from .handler import (
 	list_typing_sound_packs,
 	normalize_typing_sound_source,
 	resolve_typing_sound_dirs,
+	apply_quality_level,
 )
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
@@ -535,8 +536,21 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.documentRoleSoundsCheckbox = wx.CheckBox(themePanel, -1, _("Play a sound for every role inside documents and web pages"))
         # Translators: checkbox to convert theme sounds that need FFmpeg into WAV or FLAC files on disk
         self.autoConvertCheckbox = wx.CheckBox(themePanel, -1, _("Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"))
+        # Translators: label for the audio quality level choice
+        qualityLabel = wx.StaticText(themePanel, -1, _("Audio quality:"))
+        self.qualityLevelChoice = wx.Choice(
+            themePanel,
+            -1,
+            # Translators: the lightest audio quality level
+            choices=[_("Light"), _("Medium"), _("Full")],
+            name=_("Audio quality"),
+        )
+        qualitySizer = wx.BoxSizer(wx.HORIZONTAL)
+        qualitySizer.Add(qualityLabel, 0, wx.ALIGN_CENTER_VERTICAL)
+        qualitySizer.Add(self.qualityLevelChoice, 0, wx.LEFT, 10)
         themeSizer.AddMany([
-            (self.mouseSoundsCheckbox, 0, wx.TOP | wx.LEFT | wx.RIGHT, 10),
+            (qualitySizer, 0, wx.TOP | wx.LEFT | wx.RIGHT, 10),
+            (self.mouseSoundsCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (mouseDelaySizer, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.arrowNavSoundsCheckbox, 0, wx.ALL, 10),
             (browseEngineSizer, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
@@ -2669,6 +2683,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.speakStatesCheckbox.SetValue(_b(conf.get("speak_states", True)))
 
         # Mouse hover + arrow navigation switches
+        _quality_map = {"light": 0, "medium": 1, "full": 2}
+        self.qualityLevelChoice.SetSelection(
+            _quality_map.get(str(conf.get("quality_level", "light")).strip().lower(), 0)
+        )
         self.mouseSoundsCheckbox.SetValue(_b(conf.get("mouse_sounds_enabled", True)))
         self.mouseHoverDelaySpin.SetValue(_i(conf.get("mouse_hover_delay", 0), 0))
         self.arrowNavSoundsCheckbox.SetValue(_b(conf.get("arrow_nav_sounds", True)))
@@ -3354,6 +3372,21 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["suppress_container_role_sounds"] = self.suppressContainerCheckbox.GetValue()
         conf["theme_folder_watch"] = self.themeWatchCheckbox.GetValue()
         conf["document_role_sounds"] = self.documentRoleSoundsCheckbox.GetValue()
+        # The quality level is applied last, so choosing it wins for this save;
+        # the detailed switches then show what it set the next time the panel
+        # opens.  Picking the same level again changes nothing.
+        _level = ("light", "medium", "full")[
+            max(0, min(2, self.qualityLevelChoice.GetSelection()))
+        ]
+        _previous_level = str(conf.get("quality_level", "light")).strip().lower()
+        conf["quality_level"] = _level
+        if _level != _previous_level:
+            try:
+                from config import conf as _nvda_conf
+                _unspoken = _nvda_conf["unspoken"]
+            except Exception:
+                _unspoken = None
+            apply_quality_level(_level, conf, _unspoken)
         conf["auto_convert_non_native"] = self.autoConvertCheckbox.GetValue()
 
         # First/Last Item tab
