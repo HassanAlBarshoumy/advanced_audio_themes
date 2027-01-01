@@ -6499,3 +6499,10 @@ msgid ""
 msgstr ""
 "هذا الثيم لا يحتوي على صوت لهذه المعاينة، فلن تسمع شيئًا. سيُطبَّق الجواب "
 "على أي حال."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"That is an element sound: it is the kind you will hear while NVDA reads a "
+"page straight through."
+msgstr ""
+"هذا صوت عنصر: من هذا النوع ما ستسمعه أثناء قراءة NVDA للصفحة قراءة متصلة."

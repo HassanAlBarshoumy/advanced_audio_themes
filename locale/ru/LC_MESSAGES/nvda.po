@@ -6562,3 +6562,11 @@ msgid ""
 msgstr ""
 "В этой теме нет звука для этого предпрослушивания, поэтому вы ничего не "
 "услышите. Ответ всё равно будет применён."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"That is an element sound: it is the kind you will hear while NVDA reads a "
+"page straight through."
+msgstr ""
+"Это звук элемента: такие звуки вы услышите, пока NVDA читает страницу "
+"целиком."

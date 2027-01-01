@@ -6670,3 +6670,11 @@ msgid ""
 msgstr ""
 "Dieses Theme hat keinen Klang für diese Vorschau, du hörst also nichts. Die "
 "Antwort wird trotzdem übernommen."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"That is an element sound: it is the kind you will hear while NVDA reads a "
+"page straight through."
+msgstr ""
+"Das ist ein Elementklang: solche Klänge hörst du, während NVDA die Seite "
+"durchgehend vorliest."

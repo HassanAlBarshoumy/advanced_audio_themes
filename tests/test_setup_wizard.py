@@ -269,6 +269,28 @@ class TestTheAnswerIsAppliedAndHeard(GuideCase):
             self.answer(dialog, 1 if key == "active_theme" else 0)
             self.assertGreater(len(self.theme_sounds()), before, key)
 
+    def test_the_say_all_answer_explains_what_the_preview_was(self):
+        # The preview is an element sound; nothing in it says it is the sound
+        # that keeps playing while NVDA reads the page straight through.
+        dialog = self.dialog()
+        self.walk_to(dialog, "use_in_say_all")
+        self.answer(dialog, 1)  # off
+        before = len(self.h.runtime.messages)
+        self.answer(dialog, 0)  # on: plays, then explains
+        self.h.runtime.flush_call_laters()
+        spoken = " ".join(str(m) for m in self.h.runtime.messages[before:])
+        self.assertIn("element sound", spoken)
+        self.assertIn("straight through", spoken)
+
+    def test_the_other_answers_say_nothing_after_the_preview(self):
+        dialog = self.dialog()
+        self.walk_to(dialog, "document_role_sounds")
+        before = len(self.h.runtime.messages)
+        self.answer(dialog, 0)
+        self.h.runtime.flush_call_laters()
+        spoken = " ".join(str(m) for m in self.h.runtime.messages[before:])
+        self.assertNotIn("element sound", spoken)
+
     def test_a_no_answer_plays_nothing_and_says_why(self):
         dialog = self.dialog()
         self.walk_to(dialog, "document_role_sounds")
@@ -364,6 +386,43 @@ class TestTheAnswerIsAppliedAndHeard(GuideCase):
         self.walk_to(dialog, "active_theme")
         self.answer(dialog, 1)
         self.assertEqual("Soft", self.conf.get("active_theme"))
+
+
+class TestTheWindowFitsTheScreen(GuideCase):
+    """A step taller than the screen must not hide the buttons.
+
+    The summary is nine lines; on a small screen, or at a large text scale, a
+    dialog fitted to its content is taller than the display, and the buttons
+    that sit below the text go off the bottom of the screen.
+    """
+
+    def test_a_tall_step_is_capped_and_the_words_scroll(self):
+        dialog = self.dialog()
+        self.h.runtime.display_size = (1024, 600)
+        dialog.best_size = (500, 900)
+        dialog.fit_to_the_screen()
+        self.assertEqual(540, dialog.GetSize()[1])  # 90% of the screen
+        self.assertEqual(500, dialog.GetSize()[0])
+        self.assertGreaterEqual(dialog.scroller.fitted_inside, 1)
+
+    def test_a_step_that_fits_keeps_its_size(self):
+        dialog = self.dialog()
+        self.h.runtime.display_size = (1024, 768)
+        dialog.best_size = (500, 400)
+        dialog.fit_to_the_screen()
+        self.assertEqual((500, 400), dialog.GetSize())
+
+    def test_the_buttons_are_outside_the_scrolled_area(self):
+        dialog = self.dialog()
+        self.walk_to(dialog, self.module.SUMMARY)
+        for button in (dialog.backButton, dialog.doneButton, dialog.settingsButton):
+            self.assertIs(dialog, button.parent)
+        self.assertIs(dialog.scroller, dialog.heading.parent)
+        self.assertIs(dialog.scroller, dialog.body.parent)
+
+    def test_the_scrolled_pane_is_not_a_tab_stop(self):
+        dialog = self.dialog()
+        self.assertFalse(dialog.scroller.FOCUSABLE)
 
 
 class TestTheSummary(GuideCase):

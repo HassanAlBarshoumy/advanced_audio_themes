@@ -4662,6 +4662,12 @@ msgstr ""
 msgid "TextNav sounds (Alt+Shift+Up/Down)"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"That is an element sound: it is the kind you will hear while NVDA reads a "
+"page straight through."
+msgstr ""
+
 #: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The FFmpeg archive is larger than the allowed size."
 msgstr ""

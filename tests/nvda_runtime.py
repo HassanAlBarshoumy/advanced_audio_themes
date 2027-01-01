@@ -613,6 +613,26 @@ class DocumentedWidget:
     def GetLabel(self):
         return self.label
 
+    def SetSize(self, size):
+        self.size = tuple(size)
+        return True
+
+    def GetSize(self):
+        return getattr(self, "size", (0, 0))
+
+    def SetMinSize(self, size):
+        self.min_size = tuple(size)
+
+    def SetMaxSize(self, size):
+        self.max_size = tuple(size)
+
+    def GetMaxSize(self):
+        return getattr(self, "max_size", (-1, -1))
+
+    def GetBestSize(self):
+        """The size the sizer would like: what a test can check a cap against."""
+        return getattr(self, "best_size", (400, 300))
+
     def GetId(self):
         return self.id
 
@@ -665,6 +685,8 @@ class DocumentedWidget:
         return None
 
     def Fit(self):
+        """wx sizes a window to its best size here."""
+        self.size = self.GetBestSize()
         return None
 
     def Freeze(self):
@@ -848,6 +870,35 @@ class DocumentedRadioBox(DocumentedWidget):
         return True
 
 
+class DocumentedScrolledWindow(DocumentedWidget):
+    """The documented surface of wx.ScrolledWindow: a view over a larger area."""
+
+    def __init__(self, parent=None, id=-1, *args, **kwargs):
+        super().__init__(parent, id, "", *args, **kwargs)
+        self.scroll_rate = (0, 0)
+        self.fitted_inside = 0
+
+    def DisableFocusFromKeyboard(self):
+        """Keep the pane out of the tab order; the mouse wheel still scrolls."""
+        self.FOCUSABLE = False
+
+    def SetScrollRate(self, xstep, ystep):
+        self.scroll_rate = (xstep, ystep)
+
+    def GetScrollRate(self):
+        return self.scroll_rate
+
+    def FitInside(self):
+        self.fitted_inside += 1
+        return True
+
+    def SetVirtualSize(self, size):
+        self.virtual_size = tuple(size)
+
+    def GetVirtualSize(self):
+        return getattr(self, "virtual_size", (0, 0))
+
+
 class DocumentedDialog(DocumentedWidget):
     """A dialog that knows its default button and answers the keyboard."""
 
@@ -947,6 +998,7 @@ class Runtime:
 
     def __init__(self, strict_widgets=False):
         self.strict_widgets = strict_widgets
+        self.display_size = (1024, 768)
         self.focused_widget = None
         self.focus_history = []
         self.button_clicks = []
@@ -1196,7 +1248,9 @@ class Runtime:
             wx.RadioBox = DocumentedRadioBox
             wx.Button = DocumentedButton
             wx.StaticText = DocumentedStaticText
+            wx.ScrolledWindow = DocumentedScrolledWindow
             wx.BoxSizer = DocumentedSizer
+            wx.DisplaySize = lambda: runtime.display_size
 
         # -- ui --------------------------------------------------------------
         ui = module("ui")

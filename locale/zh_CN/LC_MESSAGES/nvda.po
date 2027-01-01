@@ -6312,3 +6312,9 @@ msgid ""
 "This theme has no sound for this preview, so you will hear nothing. The "
 "answer is applied all the same."
 msgstr "这个主题没有可用于此预览的声音，所以你不会听到任何声音。回答仍会照常生效。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"That is an element sound: it is the kind you will hear while NVDA reads a "
+"page straight through."
+msgstr "这是元素提示音：NVDA 连续朗读整页时，你听到的就是这种声音。"

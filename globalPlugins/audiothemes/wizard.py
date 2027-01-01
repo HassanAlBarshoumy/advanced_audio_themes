@@ -601,6 +601,20 @@ class SetupGuide:
         """What to say when the answer is the one that makes no sound."""
         return OFF_NOTES.get(step, "")
 
+    def preview_note(self, step: str, value: Any) -> str:
+        """What to say after a preview that cannot show itself.
+
+        The say-all answer plays an element sound, and nothing in that sound
+        says "this is what keeps playing while NVDA reads the page straight
+        through". The sentence after it makes the answer and the preview agree.
+        """
+        if step == "use_in_say_all" and value:
+            return _(
+                "That is an element sound: it is the kind you will hear while NVDA "
+                "reads a page straight through."
+            )
+        return ""
+
     def missing_preview_sounds(self, step: str) -> tuple:
         """The preview sounds the theme in use does not carry.
 
@@ -777,10 +791,28 @@ class SetupGuideDialog(wx.Dialog):
         #: The choice group of the current step, rebuilt on every step.
         self.choices: Any = None
 
+        # The words of the step live in a scrolled area and the buttons live
+        # outside it: the summary is nine lines, and on a small screen or at a
+        # large text scale a dialog fitted to its content pushes Done off the
+        # bottom of the screen, where a mouse cannot reach it.
+        self.scroller = wx.ScrolledWindow(self, -1)
+        try:
+            self.scroller.SetScrollRate(0, 10)
+            # The whole step is spoken whether or not it fits, so the pane is
+            # not a tab stop: a screen reader user would meet one nameless
+            # "pane" between the answers and the buttons on every step. A
+            # sighted user scrolls it with the wheel.
+            self.scroller.DisableFocusFromKeyboard()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not set its scroll rate", exc_info=True)
+        self.scrollerSizer = wx.BoxSizer(wx.VERTICAL)
         # Translators: the heading of one step of the simple setup guide
-        self.heading = wx.StaticText(self, -1, "", name=_("Step title"))
+        self.heading = wx.StaticText(self.scroller, -1, "", name=_("Step title"))
         # Translators: the text of one step of the simple setup guide
-        self.body = wx.StaticText(self, -1, "", name=_("Step text"))
+        self.body = wx.StaticText(self.scroller, -1, "", name=_("Step text"))
+        self.scrollerSizer.Add(self.heading, 0, wx.ALL, 10)
+        self.scrollerSizer.Add(self.body, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        self.scroller.SetSizer(self.scrollerSizer)
         self.choiceSizer = wx.BoxSizer(wx.VERTICAL)
 
         self.backButton = wx.Button(self, -1, _("&Back"), name=_("Back"))
@@ -790,8 +822,7 @@ class SetupGuideDialog(wx.Dialog):
         self.cancelButton = wx.Button(self, -1, _("&Cancel"), name=_("Cancel"))
 
         sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(self.heading, 0, wx.ALL, 10)
-        sizer.Add(self.body, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.scroller, 1, wx.EXPAND)
         sizer.Add(self.choiceSizer, 0, wx.EXPAND)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         for button in (
@@ -869,11 +900,7 @@ class SetupGuideDialog(wx.Dialog):
         self.doneButton.Show(step == SUMMARY)
         self.settingsButton.Show(step == SUMMARY)
         self.cancelButton.Show(step != SUMMARY)
-        try:
-            self.Layout()
-            self.Fit()
-        except Exception:
-            log.debug("AudioThemes: the setup guide could not lay out its step", exc_info=True)
+        self.fit_to_the_screen()
         if step == SUMMARY:
             self.doneButton.SetDefault()
             self.doneButton.SetFocus()
@@ -887,6 +914,31 @@ class SetupGuideDialog(wx.Dialog):
         if note:
             spoken = note + "\n" + spoken
         self._announce(spoken)
+
+    def fit_to_the_screen(self) -> None:
+        """Lay the step out, and never taller than the screen it is on.
+
+        The words scroll inside ``self.scroller``; the buttons stay below it, so
+        a cap on the height takes nothing away from the user. Nine lines of
+        summary at a large text scale are taller than a small screen, and a
+        window fitted to them put Done where neither the mouse nor the eye
+        could reach it.
+        """
+        try:
+            self.Layout()
+            self.Fit()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not lay out its step", exc_info=True)
+            return
+        try:
+            width, height = self.GetSize()
+            _screen_width, screen_height = wx.DisplaySize()
+            limit = int(screen_height * 0.9)
+            if height > limit:
+                self.SetSize((width, limit))
+            self.scroller.FitInside()
+        except Exception:
+            log.debug("AudioThemes: the setup guide could not size itself to the screen", exc_info=True)
 
     def _announce(self, text: str) -> None:
         """Say the step after the focus has moved and the window is shown."""
@@ -929,6 +981,12 @@ class SetupGuideDialog(wx.Dialog):
                 )
             )
         self.guide.preview(step, value)
+        after = self.guide.preview_note(step, value)
+        if after:
+            try:
+                wx.CallLater(PREVIEW_GAP_MS + 250, self._say, after)
+            except Exception:
+                log.debug("AudioThemes: the setup guide could not schedule its note", exc_info=True)
 
     def onNext(self, event: Any = None) -> None:
         if self.guide.advance():

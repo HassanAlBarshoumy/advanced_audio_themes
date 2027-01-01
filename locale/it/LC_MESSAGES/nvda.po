@@ -6634,3 +6634,11 @@ msgid ""
 msgstr ""
 "Questo tema non ha un suono per questa anteprima, quindi non sentirai nulla."
 " La risposta viene applicata lo stesso."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"That is an element sound: it is the kind you will hear while NVDA reads a "
+"page straight through."
+msgstr ""
+"Questo è un suono di elemento: è il tipo di suono che sentirai mentre NVDA "
+"legge la pagina di seguito."
