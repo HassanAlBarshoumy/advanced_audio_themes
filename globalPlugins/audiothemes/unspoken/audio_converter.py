@@ -211,7 +211,9 @@ def _verify_file(path: str, fmt_ext: str = ".wav") -> bool:
 def convert_file(
 	src_path: str,
 	target_ext: str = ".wav",
-	delete_original: bool = True,
+	# Never delete a user's file by default: a caller that really wants the
+	# source gone has to ask for it explicitly.
+	delete_original: bool = False,
 	allow_ffmpeg: bool = True,
 	compression: int = 5,
 ) -> tuple[bool, str]:
@@ -280,7 +282,7 @@ def convert_folder(
 	root: str,
 	target_ext: str = ".wav",
 	candidate_exts: set[str] | None = None,
-	delete_original: bool = True,
+	delete_original: bool = False,
 	allow_ffmpeg: bool = True,
 	report: Callable[[str, bool, str], None] | None = None,
 ) -> tuple[int, int, int, list[tuple[str, str]]]:
@@ -322,7 +324,7 @@ def convert_all(
 	roots: Sequence[str],
 	target_ext: str = ".wav",
 	candidate_exts: set[str] | None = None,
-	delete_original: bool = True,
+	delete_original: bool = False,
 	allow_ffmpeg: bool = True,
 	report: Callable[[str, bool, str], None] | None = None,
 ) -> tuple[int, int, int, list[tuple[str, str]]]:

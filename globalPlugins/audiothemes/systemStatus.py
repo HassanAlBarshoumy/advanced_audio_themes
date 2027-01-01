@@ -191,13 +191,20 @@ class SystemStatusMonitor:
 
     def stop(self) -> None:
         self._running = False
+        thread = self._thread
         if self._hwnd:
             user32.PostMessageW(self._hwnd, WM_QUIT, 0, 0)
-        if self._thread:
-            self._thread.join(timeout=3)
+        if thread is not None:
+            # No window yet means the thread is still starting: it checks
+            # _running right after creating its window and leaves on its own,
+            # so the stop does not have to block for the full timeout.
+            thread.join(timeout=3 if self._hwnd else 0.2)
             self._thread = None
 
     def _run(self) -> None:
+        if not self._running:
+            # stop() ran before the thread got going.
+            return
         hinstance = kernel32.GetModuleHandleW(None)
         wc = WNDCLASSEXW()
         wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
@@ -218,6 +225,13 @@ class SystemStatusMonitor:
         )
         if not self._hwnd:
             log.debugWarning("SystemStatusMonitor: CreateWindowExW failed")
+            return
+
+        if not self._running:
+            # stop() ran while the window was being created: nothing will post
+            # a quit message to it, so close it here instead of looping forever.
+            user32.DestroyWindow(self._hwnd)
+            self._hwnd = None
             return
 
         self._register_device_notifications()
