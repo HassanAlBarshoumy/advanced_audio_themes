@@ -43,6 +43,7 @@ import sys
 import types
 from typing import ClassVar
 
+import entry_point_trace
 import nvda_stubs
 
 Stub = nvda_stubs.Stub
@@ -99,7 +100,7 @@ def script(*args, **kwargs):
         func._description = kwargs.get("description")
         func._category = kwargs.get("category")
         func._is_script = True
-        return func
+        return entry_point_trace.record_script(func)
 
     if len(args) == 1 and callable(args[0]) and not kwargs:
         return decorate(args[0])
@@ -1503,7 +1504,7 @@ class Runtime:
         settings_dialogs.SettingsDialog = SettingsPanel
         gui.settingsDialogs = settings_dialogs
         gui.guiHelper = _build_gui_helper(wx, module)
-        gui.nvdaControls = module("gui.nvdaControls")
+        gui.nvdaControls = _build_nvda_controls(wx, module)
 
         # -- languageHandler ---------------------------------------------------------
         language = module("languageHandler")
@@ -1866,6 +1867,71 @@ class FakeHandler:
         return None
 
 
+def _build_nvda_controls(wx, module):
+    """NVDA's own controls (``gui.nvdaControls``), the three the add-on builds.
+
+    They were one stand-in module, so a list built with
+    ``AutoWidthColumnListCtrl`` had no type and no columns: the dialogs that
+    show rules and sites could not be checked beyond the attribute existing.
+    """
+
+    controls_module = module("gui.nvdaControls")
+
+    class AutoWidthColumnListCtrl(wx.ListCtrl):
+        """NVDA's list control: it records the columns the dialog adds."""
+
+        def __init__(self, parent=None, autoSizeColumn=None, itemTextCallable=None, **kwargs):
+            super().__init__(parent, **kwargs)
+            self.auto_size_column = autoSizeColumn
+            self.item_text_callable = itemTextCallable
+            self.columns = []
+            self.item_count = 0
+
+        def InsertColumn(self, index, heading, width=-1):
+            self.columns.append((index, heading, width))
+            return index
+
+        def OnGetItemText(self, item, column):
+            if self.item_text_callable is None:
+                return ""
+            return self.item_text_callable(item, column)
+
+        def SetItemCount(self, count):
+            self.item_count = count
+
+    class SelectOnFocusSpinCtrl(wx.SpinCtrl):
+        """A spin control that selects its text when it takes the focus."""
+
+        def __init__(self, parent=None, *args, **kwargs):
+            super().__init__(parent, *args, **kwargs)
+            self.focused = 0
+
+        def SetFocus(self):
+            self.focused += 1
+            return super().SetFocus()
+
+    class CustomCheckListBox(wx.CheckListBox):
+        """A check list that keeps its checked items."""
+
+        def __init__(self, parent=None, *args, **kwargs):
+            super().__init__(parent, *args, **kwargs)
+            self.checked = []
+
+        def Check(self, index, check=True):
+            if check and index not in self.checked:
+                self.checked.append(index)
+            elif not check and index in self.checked:
+                self.checked.remove(index)
+
+        def GetCheckedItems(self):
+            return list(self.checked)
+
+    controls_module.AutoWidthColumnListCtrl = AutoWidthColumnListCtrl
+    controls_module.SelectOnFocusSpinCtrl = SelectOnFocusSpinCtrl
+    controls_module.CustomCheckListBox = CustomCheckListBox
+    return controls_module
+
+
 def _build_gui_helper(wx, module):
     """NVDA's ``gui.guiHelper``: the three helpers the add-on builds controls with.
 
@@ -1959,6 +2025,7 @@ class Harness:
         self.runtime.install()
         self._purge_addon_modules()
         self.addon = self._import_addon()
+        entry_point_trace.watch_loaded_addon()
         self._wire()
         if self.build_plugin:
             self.plugin = self.addon.GlobalPlugin()
@@ -2032,3 +2099,9 @@ class Harness:
 
 def harness(build_plugin=True, strict_widgets=False):
     return Harness(build_plugin=build_plugin, strict_widgets=strict_widgets)
+
+
+# Installed when this module is imported, which is before a test module binds a
+# function of the add-on to a name of its own: a wrapper installed later is
+# never reached by that binding.
+entry_point_trace.install()

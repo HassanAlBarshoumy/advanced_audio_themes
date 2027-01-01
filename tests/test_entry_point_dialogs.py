@@ -169,9 +169,19 @@ class TestQuickJumpSettingsDialog(DialogTestCase):
     def test_dialog_builds_its_site_list_and_buttons(self):
         module, dialog_class = self.panel("browserNavEngine.quickJump", "SettingsDialog")
         dialog = dialog_class(None)
-        # The list is NVDA's own control (gui.nvdaControls), which the harness
-        # still leaves a stand-in; the buttons are built here.
-        self.built(dialog, "sitesList")
+        # The list is NVDA's own control (gui.nvdaControls), modelled now, so
+        # what the dialog puts in it can be read.
+        sites = self.built(dialog, "sitesList", rt.FakeWidget)
+        self.assertEqual(
+            ["Name", "Domain", "Type"],
+            [heading for _index, heading, _width in sites.columns],
+            "the site list lost its columns",
+        )
+        self.assertEqual(
+            len(dialog.config.sites),
+            sites.ItemCount,
+            "the list does not show every site the dialog holds",
+        )
         for attribute in (
             "addButton",
             "editButton",
@@ -199,9 +209,14 @@ class TestRulesDialog(DialogTestCase):
         module, dialog_class = self.panel("phoneticPunctuationGui", "RulesDialog")
         dialog = dialog_class(None)
         # frenzyCategory is the helper that holds the control; rulesList is
-        # NVDA's own list control, which the harness still leaves a stand-in.
+        # NVDA's own list control, modelled now.
         self.built(dialog, "frenzyCategory")
-        self.built(dialog, "rulesList")
+        rules = self.built(dialog, "rulesList", rt.FakeWidget)
+        self.assertEqual(
+            ["Pattern", "Status", "Type", "Effect"],
+            [heading for _index, heading, _width in rules.columns],
+            "the rules list lost its columns",
+        )
         for attribute in ("ruleSearchEdit", "statsLabel"):
             self.built(dialog, attribute, rt.FakeWidget)
         # The category choice is built through LabeledControlHelper, so it is a
