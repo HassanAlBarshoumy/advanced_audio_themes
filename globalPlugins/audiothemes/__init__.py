@@ -2580,12 +2580,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # elements stay two sounds.  Without an identity there is nothing to
         # match on, and the two paths both play (a lost sound is worse than a
         # duplicate one).
+        key: tuple = (role_key, name)
         if not isinstance(name, str) or not name:
             if obj_id is None:
                 return False
             key = (role_key, "object", obj_id)
-        else:
-            key = (role_key, name)
         try:
             with _role_sound_shared_lock:
                 seen: dict = getattr(self, "_role_sound_seen_times", None) or {}

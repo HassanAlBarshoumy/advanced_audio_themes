@@ -10,6 +10,14 @@ from array import array
 
 from logHandler import log
 
+# Bound at import time: _normalize_channels() runs on the theme prefetch thread
+# and on the play path, and a relative import there is a first import on that
+# thread (see Round 96 in AGENTS-HISTORY.md).
+try:
+    from . import audio_filters as _audio_filters
+except Exception:  # pragma: no cover - only a half-imported package
+    _audio_filters = None  # type: ignore[assignment]
+
 
 def _normalize_channels(
     float_samples: array[float], channels: int
@@ -19,8 +27,9 @@ def _normalize_channels(
         return float_samples, 1
     if channels == 2:
         return float_samples, 2
-    from . import audio_filters
-    return audio_filters.fold_down_to_mono(float_samples, channels)
+    if _audio_filters is None:
+        return float_samples, channels
+    return _audio_filters.fold_down_to_mono(float_samples, channels)
 
 
 def _decode_pcm_8(frames: bytes) -> array[float]:

@@ -132,7 +132,7 @@ class DuckingCase(unittest.TestCase):
     def test_the_cached_buffer_is_not_ducked(self):
         """Ducking is not baked into what the cache keeps."""
         self.frenzy.last_speech_time = time.time()
-        sound = self.play_once()
+        self.play_once()
         cached = list(self.player._play_cache.values())[0]
         self.assertEqual(30000, peak(cached), "the cached buffer was ducked")
 

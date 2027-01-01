@@ -27,6 +27,13 @@ class ConfigureCase(unittest.TestCase):
         self.diagnostics = diagnostics
         self.diagnostics.reset()
         self.handler = AudioThemesHandler()
+        # A real handler owns a real player (seven wave players and an audio
+        # worker thread) and a prefetch thread.  Left open, those threads outlive
+        # the harness's purge of globalPlugins between tests and re-import the
+        # package from a thread, which is the deadlock Round 96 removed from the
+        # other handler tests.  Cleanups run last-in-first-out, so this closes
+        # before the harness unloads the package.
+        self.addCleanup(self.handler.close)
 
     def loads(self):
         return self.diagnostics._stats.get("theme load", {}).get("count", 0)

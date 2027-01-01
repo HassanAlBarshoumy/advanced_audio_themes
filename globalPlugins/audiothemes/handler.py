@@ -22,6 +22,7 @@ import config
 import controlTypes
 import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
+from . import unspoken as _unspoken_module
 from .unspoken import (
     NATIVE_DECODER_FORMATS,
     UnspokenPlayer,
@@ -946,10 +947,14 @@ def _drop_unspoken_sound_cache_entry(path: str) -> None:
     ``UnspokenPlayer.make_sound_object`` caches by path only, so a file that was
     replaced on disk would otherwise keep playing the old samples.
     """
+    # The module is bound at import time, never imported here: this runs on the
+    # theme prefetch thread, and a thread that imports a submodule for the first
+    # time can deadlock against the main thread's own import (Round 96).  The
+    # harness purges the package between tests, which makes that first import
+    # happen on this thread for real.
     try:
-        from . import unspoken as _unspoken_mod
-        with _unspoken_mod.sounds_lock:
-            _unspoken_mod.sounds.pop(path, None)
+        with _unspoken_module.sounds_lock:
+            _unspoken_module.sounds.pop(path, None)
     except Exception:
         log.debug("AudioThemes: swallowed Exception dropping the unspoken sound cache entry")
 

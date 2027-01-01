@@ -8,7 +8,6 @@ bound anything when the entries are whole sounds: a ten-second theme sound is
 each volume step or angle adds another entry for the same file.
 """
 
-import array
 import os
 import shutil
 import struct

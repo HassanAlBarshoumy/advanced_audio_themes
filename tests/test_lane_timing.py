@@ -8,7 +8,6 @@ actually began: the lane looked free, the next sound took it and stopped the
 sound that had just started.
 """
 
-import array
 import os
 import shutil
 import struct

@@ -28,6 +28,15 @@ THREAD_PATHS = (
     ("globalPlugins/audiothemes/phoneticPunctuation.py", "_load_cldr_emoji_data"),
     ("globalPlugins/audiothemes/optional_packs.py", "refresh_sound_caches"),
     ("globalPlugins/audiothemes/commands.py", "_ensureLoaded"),
+    # The theme prefetch thread decodes every sound of a theme, and it is the
+    # thread that reaches the FFmpeg fallback: a relative import of wav_decode
+    # there deadlocked two prefetches against each other on the package lock.
+    ("globalPlugins/audiothemes/unspoken/ffmpeg_utils.py", "decode_with_ffmpeg"),
+    # The prefetch thread also drops a decoded sound from the shared cache when
+    # a lazy sound is materialised.
+    ("globalPlugins/audiothemes/handler.py", "_drop_unspoken_sound_cache_entry"),
+    # The decode path of a WAV with more than two channels.
+    ("globalPlugins/audiothemes/unspoken/wav_decode.py", "_normalize_channels"),
 )
 
 
