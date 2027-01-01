@@ -42,9 +42,9 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -96,7 +96,7 @@ jobs:
       # minutes to build; they do not change between runs.
       - name: Cache the Steam Audio dependencies
         id: deps-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/steam-audio/core/deps
           # v3: v2 was built with the dynamic-CRT mysofa. The dependency check
@@ -132,7 +132,7 @@ jobs:
       # after a successful build - so only save when this run filled the cache.
       - name: Save the dependency cache even when the build fails
         if: always() && steps.deps-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/steam-audio/core/deps
           key: steam-audio-deps-${{ env.STEAM_AUDIO_TAG }}-win22-x64-vs2022-v3
@@ -320,7 +320,7 @@ jobs:
 
       - name: Upload the engine and the reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phonon-limited-${{ github.run_number }}
           path: |
