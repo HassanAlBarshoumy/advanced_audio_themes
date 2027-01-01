@@ -173,9 +173,29 @@ class TestADownloadedIndexBelongsToThisCheckout(unittest.TestCase):
             },
             self.root,
         )
-        self.assertEqual(self.root, rewritten["repoPath"])
-        self.assertEqual(os.path.join(self.root, ".gitnexus"), rewritten["storagePath"])
+        self.assertEqual(os.path.normpath(self.root), os.path.normpath(rewritten["repoPath"]))
+        self.assertEqual(
+            os.path.normpath(os.path.join(self.root, ".gitnexus")),
+            os.path.normpath(rewritten["storagePath"]),
+        )
         self.assertEqual("a" * 40, rewritten["lastCommit"])
+
+    def test_a_windows_checkout_gets_no_mixed_separators(self):
+        # The recorded path is a POSIX one; a Windows root glued to it made
+        # "C:\\checkout/.gitnexus", which the CLI may refuse. On the Linux
+        # runner os.sep is "/" and this is the same string either way; on the
+        # Windows runner it is the test that catches the mixed path.
+        root = os.path.join(os.sep, "checkout", "repo")
+        rewritten = self.module.rewrite(
+            {
+                "repoPath": "/home/runner/work/advanced_audio_themes/advanced_audio_themes",
+                "storagePath": "/home/runner/work/advanced_audio_themes/advanced_audio_themes/.gitnexus",
+            },
+            root,
+        )
+        self.assertEqual(root, rewritten["repoPath"])
+        self.assertEqual(os.path.join(root, ".gitnexus"), rewritten["storagePath"])
+        self.assertNotIn("/", rewritten["storagePath"].replace(os.sep, ""))
 
     def test_a_path_outside_the_ci_checkout_is_left_alone(self):
         payload = {"runner": "/opt/hostedtoolcache/node/22.24.0/x64/bin/node"}

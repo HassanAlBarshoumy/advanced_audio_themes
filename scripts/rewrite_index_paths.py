@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,8 +35,20 @@ def rewrite(node: object, root: str) -> object:
         return [rewrite(value, root) for value in node]
     if isinstance(node, str) and node.startswith("/") and CI_MARKER in node:
         _before, _separator, after = node.partition(CI_MARKER)
-        return root + after
+        return _under(root, after)
     return node
+
+
+def _under(root: str, suffix: str) -> str:
+    """*root* followed by the recorded suffix, with this platform's separators.
+
+    The recorded path is always a POSIX one ("/.gitnexus/..."), because it was
+    written on the Linux runner. Gluing it to a Windows root produced
+    "C:\\checkout/.gitnexus", a path the CLI may refuse to open. The suffix is
+    split and joined again instead, so the result uses os.sep throughout.
+    """
+    parts = [part for part in suffix.split("/") if part]
+    return os.path.join(root, *parts) if parts else root
 
 
 def rewrite_files(root: Path) -> list[str]:
