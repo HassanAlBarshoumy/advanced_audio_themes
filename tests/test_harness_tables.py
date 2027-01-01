@@ -193,9 +193,9 @@ class StandInCase(unittest.TestCase):
         import ctypes
 
         with self.assertRaises(AttributeError):
-            ctypes.windll.kernel32.FormatHardDrive
+            _ = ctypes.windll.kernel32.FormatHardDrive
         with self.assertRaises(AttributeError):
-            ctypes.windll.no_such_dll
+            _ = ctypes.windll.no_such_dll
 
     def test_the_desktop_object_is_the_one_the_test_set(self):
         self.assertIs(self.runtime.desktop, self.nvda_objects.api.getDesktopObject())

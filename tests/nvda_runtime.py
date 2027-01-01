@@ -905,7 +905,7 @@ class FakeWinDLL:
     # (dll, function) -> what Windows answers in a test. The pairs are read from
     # the add-on's own source (see windll_functions below); this map only says
     # what a few of those calls answer, because a test reads the answer.
-    ANSWERS = {
+    ANSWERS: ClassVar[dict] = {
         ("kernel32", "GetSystemPowerStatus"): 1,
         ("kernel32", "GetTickCount"): 1000,
         ("wininet", "InternetGetConnectedState"): 1,
