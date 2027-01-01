@@ -61,9 +61,10 @@ from .handler import (
     conf_int,
     conf_toggle,
 )
-from .settings import AudioThemesSettingsPanel
-from .studio import AudioThemesStudioStartupDialog
-from .update_checker import check_for_updates_auto
+# The settings panel, the studio dialog and the update check are imported where
+# they are used, not here.  Importing them at module level cost 25 ms of NVDA's
+# startup (settings 17 ms, studio 3 ms, update_checker 5 ms) for dialogs the
+# user may never open and a network check that runs 15 seconds later.
 
 from . import phoneticPunctuation as pp
 from .phoneticPunctuation import is_emoji_suppress_role_flag_set
@@ -188,6 +189,31 @@ def _role_name(role: Any) -> Any:
     return name
 # Pre-computed earcon angles (main thread) for worker thread access.
 _latest_earcon_angles: tuple[Any, Any] = (0.0, 0.0)
+
+def __getattr__(name: str) -> Any:
+    """Import the heavy dialogs on first use, not at NVDA's startup.
+
+    The names used to be module-level imports, which is what put the settings
+    panel, the studio and the update checker in NVDA's import path for every
+    start.  They stay reachable as attributes of this module (that is how the
+    add-on's own entry points and its tests reach them), but the import only
+    happens when something asks for the name.
+    """
+    if name == "AudioThemesSettingsPanel":
+        from .settings import AudioThemesSettingsPanel as value
+    elif name == "AudioThemesStudioStartupDialog":
+        from .studio import AudioThemesStudioStartupDialog as value
+    elif name == "check_for_updates_auto":
+        from .update_checker import check_for_updates_auto as value
+    elif name in ("studio", "settings", "update_checker"):
+        import importlib
+
+        value = importlib.import_module("." + name, __name__)
+    else:
+        raise AttributeError(name)
+    globals()[name] = value
+    return value
+
 
 class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPluginHandler.GlobalPlugin):
 
@@ -456,6 +482,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         
         try:
             with diagnostics.measure("settings panel"):
+                with diagnostics.measure("dialog: settings panel build"):
+                    from .settings import AudioThemesSettingsPanel
+
                 gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(
                     AudioThemesSettingsPanel
                 )
@@ -516,7 +545,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
         # Auto-check for updates (runs in background thread, respects config)
         # Delayed 15 seconds to let the add-on fully initialize first
-        self._update_check_timer = wx.CallLater(15000, check_for_updates_auto)
+        self._update_check_timer = wx.CallLater(15000, self._check_for_updates_auto)
 
         # Browse-mode navigation: the primary source is now the vision
         # extension point `post_browseModeMove`, which NVDA fires on every
@@ -676,6 +705,15 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             log.error("AudioThemes: Failed to install speech patches", exc_info=True)
 
+    def _check_for_updates_auto(self) -> Any:
+        """The deferred update check, imported only when it runs."""
+        try:
+            from .update_checker import check_for_updates_auto
+        except Exception:
+            log.debug("AudioThemes: the update checker is not part of this build", exc_info=True)
+            return None
+        return check_for_updates_auto()
+
     def _show_first_run_guide(self) -> Any:
         """Open the setup guide once, on the first start after the add-on was installed.
 
@@ -701,7 +739,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             log.debug("AudioThemes: the setup guide is not part of this build", exc_info=True)
             return None
-        return show_first_run_wizard()
+        with diagnostics.measure("dialog: setup guide build"):
+            return show_first_run_wizard()
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
@@ -1209,6 +1248,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     "session; no browse-mode move was missed without an event."
                 )
         with suppress(Exception):
+            from .settings import AudioThemesSettingsPanel
+
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
                 AudioThemesSettingsPanel
             )
@@ -1322,7 +1363,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             obj_info = self._snapshot_obj(
                 obj, foreground_app=app, want_location=self._wants_location()
             )
-            utils.threadPool.add_task(self.playObject, obj_info)
+            with diagnostics.measure("event: focus queue"):
+                utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
             if self._audio_beacon_location:
@@ -1672,6 +1714,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 return
             except Exception:
                 self._studioDialog = None
+        from .studio import AudioThemesStudioStartupDialog
+
         with AudioThemesStudioStartupDialog(self, _("Audio Themes Studio")) as dlg:
             self._studioDialog = dlg
             dlg.Raise()
@@ -1683,8 +1727,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         def do_open() -> Any:
             try:
                 if hasattr(gui.mainFrame, "popupSettingsDialog"):
+                    from .settings import AudioThemesSettingsPanel
+
                     gui.mainFrame.popupSettingsDialog(AudioThemesSettingsPanel)
                 else:
+                    from .settings import AudioThemesSettingsPanel
+
                     gui.mainFrame._popupSettingsDialog(AudioThemesSettingsPanel)
             except Exception as e:
                 log.error(f"Failed to open Audio Themes settings: {e}", exc_info=True)
@@ -1779,11 +1827,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 self._last_focus_is_editable = self._is_editable(obj)
                 self._schedule_pending_dispatch(obj, self.handler._current_app_name)
                 return
-            obj_info = self._snapshot_obj(
-                obj,
-                foreground_app=self.handler._current_app_name,
-                want_location=self._wants_location(),
-            )
+            with diagnostics.measure("event: focus snapshot"):
+                obj_info = self._snapshot_obj(
+                    obj,
+                    foreground_app=self.handler._current_app_name,
+                    want_location=self._wants_location(),
+                )
             # Compute editable from snapshot dict instead of live COM object
             # (avoids redundant obj.role + obj.states COM accesses already done by _snapshot_obj)
             _r = obj_info.get("role", 0)
@@ -3027,6 +3076,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             except Exception:
                 self._studioDialog = None
         from .studio import AudioThemesStudioStartupDialog
+
         with AudioThemesStudioStartupDialog(self, _("Audio Themes Studio")) as dlg:
             self._studioDialog = dlg
             dlg.Raise()
@@ -3046,8 +3096,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         def do_open() -> Any:
             try:
                 if hasattr(mainFrame, "popupSettingsDialog"):
+                    from .settings import AudioThemesSettingsPanel
+
                     mainFrame.popupSettingsDialog(AudioThemesSettingsPanel)
                 else:
+                    from .settings import AudioThemesSettingsPanel
+
                     mainFrame._popupSettingsDialog(AudioThemesSettingsPanel)
             except Exception as e:
                 log.error(f"Failed to open Audio Themes settings: {e}", exc_info=True)
