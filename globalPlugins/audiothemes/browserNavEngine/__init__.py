@@ -367,12 +367,45 @@ blockBeeper = Beeper()
 # دالة NVDA الأصلية قبل الترقيع. يجب تعريفها على مستوى الموديول: هناك دالة
 # أخرى تقرأها، ولو لم تعمل التهيئة لظهر NameError.
 _original_editInBrowserNav: Any = None
+# The exact object this module installed, and what the gesture entry held before.
+_installed_editInBrowserNav: Any = None
+_MISSING = object()
+_original_editInBrowserNavGesture: Any = _MISSING
 blockKeysUntil: float = 0
 _post_startup_handler: Any = None
+
+
 def _installExecuteGesturePatch() -> None:
+    """Hook NVDA's gesture entry point, once.
+
+    ``core.postNvdaStartup`` fires once per NVDA run, so enabling the add-on
+    without restarting NVDA never reaches this.  ``initBrowserNav`` calls it
+    directly for that case, which makes idempotence load-bearing: the original
+    is captured only while NVDA's own function is still installed, so a second
+    call can never store our own wrapper as "the original".
+    """
     global originalExecuteGesture
-    originalExecuteGesture = inputCore.InputManager.executeGesture
+    current = inputCore.InputManager.executeGesture
+    if current is preExecuteGesture:
+        # Already installed (the other caller ran first, or a reload kept it).
+        # Recover the original this wrapper recorded instead of leaving the
+        # restore path with nothing to put back.
+        if originalExecuteGesture is None:
+            originalExecuteGesture = getattr(preExecuteGesture, "_aat_replaced", None)
+        return
+    stale = getattr(current, "_aat_replaced", None)
+    if stale is not None:
+        # A previous load of this module left its wrapper installed.
+        originalExecuteGesture = stale
+    elif originalExecuteGesture is None:
+        originalExecuteGesture = current
+    try:
+        preExecuteGesture._aat_replaced = originalExecuteGesture  # type: ignore[attr-defined]
+    except Exception:
+        log.debug("AudioThemes: could not mark the executeGesture patch", exc_info=True)
     inputCore.InputManager.executeGesture = preExecuteGesture
+
+
 _post_startup_handler = core.postNvdaStartup.register(_installExecuteGesturePatch)
 
 def preExecuteGesture(selfself: Any, gesture: Any, *args: Any, **kwargs: Any) -> Any:
@@ -759,9 +792,37 @@ def getCurrentURL() -> Any:
     return globalVars.currentURL
 
 
+def _is_our_patch(value: Any) -> bool:
+    """Whether ``value`` is something this module installed (survives a reload)."""
+    return bool(getattr(value, "_aat_patch", False))
+
+
+try:
+    getCurrentURL._aat_patch = True  # type: ignore[attr-defined]
+except Exception:
+    log.debug("AudioThemes: could not mark getCurrentURL", exc_info=True)
+
+# Installed at import because the URL rules read api.getCurrentURL during
+# start-up.  An api.postFocusOrURLChange that already exists is reused, never
+# replaced: NVDA or another add-on may have handlers registered on that exact
+# object, and swapping it in would drop them silently.
 _original_api_getCurrentURL = getattr(api, 'getCurrentURL', None)
+if _is_our_patch(_original_api_getCurrentURL):
+    # A previous load of this module left its patch behind.
+    _original_api_getCurrentURL = None
 api.getCurrentURL = getCurrentURL
-api.postFocusOrURLChange = extensionPoints.Action()
+
+_original_api_postFocusOrURLChange = getattr(api, 'postFocusOrURLChange', None)
+if _original_api_postFocusOrURLChange is not None and hasattr(_original_api_postFocusOrURLChange, "notify"):
+    _post_focus_action = _original_api_postFocusOrURLChange
+else:
+    _original_api_postFocusOrURLChange = None
+    _post_focus_action = extensionPoints.Action()
+    try:
+        _post_focus_action._aat_patch = True  # type: ignore[attr-defined]
+    except Exception:
+        log.debug("AudioThemes: could not mark postFocusOrURLChange", exc_info=True)
+    api.postFocusOrURLChange = _post_focus_action
 updateURLLock = threading.Lock()
 def updateURLIfChanged() -> None:
     newURL = getFocusedURL()
@@ -797,6 +858,32 @@ originalSpeakTextInfo: Any = None
 def bnSpeakTextInfo(info: Any, *args: Any, **kwargs: Any) -> Any:
     return  originalSpeakTextInfo(quickJump.adjustTextInfoForSpeech(info), *args, **kwargs)
 
+def _restore_patch(module: Any, path: str, original: Any, patched: Any) -> None:
+    """Put ``original`` back on ``module.path``, but only when it is ours.
+
+    Two guards, both needed.  ``original`` is ``None`` when the patch was never
+    installed (``initBrowserNav`` did not run, or a capture failed), and writing
+    ``None`` over a live NVDA function breaks NVDA itself.  The identity check
+    keeps us from overwriting a patch another add-on installed after ours.
+
+    ``path`` is dotted so every lookup happens inside the guard: one attribute
+    that an NVDA release moved cannot stop the rest of the restore.
+    """
+    if original is None:
+        return
+    try:
+        parts = path.split(".")
+        owner = module
+        for part in parts[:-1]:
+            owner = getattr(owner, part)
+        name = parts[-1]
+        if getattr(owner, name, None) is not patched:
+            return
+        setattr(owner, name, original)
+    except Exception:
+        log.debug(f"AudioThemes: could not restore {path}", exc_info=True)
+
+
 class BrowserNavMixin:
     """Mixin providing BrowserNav's indentation/style/QuickJump navigation.
     Inherit alongside globalPluginHandler.GlobalPlugin in the main plugin."""
@@ -809,9 +896,18 @@ class BrowserNavMixin:
         refreshBNEConfigCache()
         global _activeAudioThemesPlugin
         _activeAudioThemesPlugin = self
+        # The gesture hook is normally installed from core.postNvdaStartup.
+        # That event fires once per NVDA run, so when the add-on is enabled
+        # without a restart nothing would install it and the navigation layer
+        # would stay dead.  Idempotent, so the normal path is unaffected.
+        try:
+            _installExecuteGesturePatch()
+        except Exception:
+            log.error("AudioThemes: could not hook executeGesture", exc_info=True)
         self.injectBrowseModeKeystrokes()
         self.lastJupyterText = ""
         global originalCaretMovementScriptHelper, originalQuickNavScript, originalTableScriptHelper, original_set_selection, _original_editInBrowserNav
+        global _installed_editInBrowserNav, _original_editInBrowserNavGesture
         originalCaretMovementScriptHelper = cursorManager.CursorManager._caretMovementScriptHelper
         cursorManager.CursorManager._caretMovementScriptHelper = preCaretMovementScriptHelper
         originalQuickNavScript = browseMode.BrowseModeTreeInterceptor._quickNavScript
@@ -821,7 +917,12 @@ class BrowserNavMixin:
         original_set_selection = cursorManager.CursorManager._set_selection
         cursorManager.CursorManager._set_selection = pre_set_selection
         _original_editInBrowserNav = getattr(editableText.EditableText, 'script_editInBrowserNav', None)
-        editableText.EditableText.script_editInBrowserNav = lambda selfself, gesture: self.script_editJupyter(gesture, selfself)
+        _installed_editInBrowserNav = lambda selfself, gesture: self.script_editJupyter(gesture, selfself)
+        editableText.EditableText.script_editInBrowserNav = _installed_editInBrowserNav
+        try:
+            _original_editInBrowserNavGesture = editableText.EditableText._EditableText__gestures.get("kb:NVDA+E", _MISSING)
+        except Exception:
+            _original_editInBrowserNavGesture = _MISSING
         editableText.EditableText._EditableText__gestures['kb:NVDA+E'] = 'editInBrowserNav'
         quickJump.original_event_gainFocus = browseMode.BrowseModeDocumentTreeInterceptor.event_gainFocus
         browseMode.BrowseModeDocumentTreeInterceptor.event_gainFocus = quickJump.new_event_gainFocus
@@ -850,65 +951,55 @@ class BrowserNavMixin:
         # Register QuickJump settings panel removed - now in settings.py tabs
 
     def terminateBrowserNav(self) -> None:
-        """Call from the main GlobalPlugin.terminate to restore BrowserNav patches."""
-        global _activeAudioThemesPlugin
+        """Call from the main GlobalPlugin.terminate to restore BrowserNav patches.
+
+        Safe when ``initBrowserNav`` never ran (the call is deferred by a timer,
+        so a quick enable/disable never reaches it): every restore is a no-op
+        unless this module installed that exact patch.  Nothing is ever written
+        as ``None`` over a live NVDA function, and a patch another add-on put
+        there after ours is left alone.
+        """
+        global _activeAudioThemesPlugin, _original_editInBrowserNav
         _activeAudioThemesPlugin = None
         from contextlib import suppress
-        with suppress(Exception):
-            cursorManager.CursorManager._caretMovementScriptHelper = originalCaretMovementScriptHelper
-        with suppress(Exception):
-            inputCore.InputManager.executeGesture = originalExecuteGesture
-        with suppress(Exception):
-            browseMode.BrowseModeTreeInterceptor._quickNavScript = originalQuickNavScript
-        with suppress(Exception):
-            documentBase.DocumentWithTableNavigation._tableMovementScriptHelper = originalTableScriptHelper
-        with suppress(Exception):
-            cursorManager.CursorManager._set_selection = original_set_selection
-        with suppress(Exception):
-            browseMode.BrowseModeDocumentTreeInterceptor.event_gainFocus = quickJump.original_event_gainFocus
-        with suppress(Exception):
-            browseMode.BrowseModeDocumentTreeInterceptor.getAlternativeScript = quickJump.originalGetAlternativeScript
-        with suppress(Exception):
-            browseMode.BrowseModeTreeInterceptor.shouldPassThrough = quickJump.originalShouldPassThrough
-        with suppress(Exception):
-            browseMode.BrowseModeDocumentTreeInterceptor.event_treeInterceptor_gainFocus = quickJump.original_event_treeInterceptor_gainFocus
+        _restore_patch(cursorManager, "CursorManager._caretMovementScriptHelper", originalCaretMovementScriptHelper, preCaretMovementScriptHelper)
+        _restore_patch(inputCore, "InputManager.executeGesture", originalExecuteGesture, preExecuteGesture)
+        _restore_patch(browseMode, "BrowseModeTreeInterceptor._quickNavScript", originalQuickNavScript, preQuickNavScript)
+        _restore_patch(documentBase, "DocumentWithTableNavigation._tableMovementScriptHelper", originalTableScriptHelper, preTableScriptHelper)
+        _restore_patch(cursorManager, "CursorManager._set_selection", original_set_selection, pre_set_selection)
+        _restore_patch(browseMode, "BrowseModeDocumentTreeInterceptor.event_gainFocus", getattr(quickJump, "original_event_gainFocus", None), quickJump.new_event_gainFocus)
+        _restore_patch(browseMode, "BrowseModeDocumentTreeInterceptor.getAlternativeScript", getattr(quickJump, "originalGetAlternativeScript", None), quickJump.postGetAlternativeScript)
+        _restore_patch(browseMode, "BrowseModeTreeInterceptor.shouldPassThrough", getattr(quickJump, "originalShouldPassThrough", None), quickJump.newShouldPassThrough)
+        _restore_patch(browseMode, "BrowseModeDocumentTreeInterceptor.event_treeInterceptor_gainFocus", getattr(quickJump, "original_event_treeInterceptor_gainFocus", None), quickJump.pre_event_treeInterceptor_gainFocus)
         # Safe Live Region unhook: only restore if the hook was successfully installed
         with suppress(Exception):
-            if getattr(quickJump, 'originalReportLiveRegion', None) is not None:
-                NVDAHelper.nvdaControllerInternal_reportLiveRegion = quickJump.originalReportLiveRegion
-        
+            _restore_patch(NVDAHelper, "nvdaControllerInternal_reportLiveRegion", getattr(quickJump, "originalReportLiveRegion", None), quickJump.newReportLiveRegion)
+        _restore_patch(virtualBuffers, "VirtualBuffer._handleUpdate", originalVirtualBufferHandleUpdate, bnVirtualBufferHandleUpdate)
+        _restore_patch(speech, "speakTextInfo", originalSpeakTextInfo, bnSpeakTextInfo)
+        # api module patches: only ever remove what this module put there.
         with suppress(Exception):
-            virtualBuffers.VirtualBuffer._handleUpdate = originalVirtualBufferHandleUpdate
-        with suppress(Exception):
-            speech.speakTextInfo = originalSpeakTextInfo
-        # Restore api module patches
-        with suppress(Exception):
-            if _original_api_getCurrentURL is not None:
-                api.getCurrentURL = _original_api_getCurrentURL
-            else:
-                try:
+            if getattr(api, "getCurrentURL", None) is getCurrentURL:
+                if _original_api_getCurrentURL is not None:
+                    api.getCurrentURL = _original_api_getCurrentURL
+                else:
                     del api.getCurrentURL
-                except AttributeError:
-                    log.debug("AudioThemes: swallowed AttributeError in browserNavEngine.terminateBrowserNav")
         with suppress(Exception):
-            try:
+            if _original_api_postFocusOrURLChange is None and getattr(api, "postFocusOrURLChange", None) is _post_focus_action:
                 del api.postFocusOrURLChange
-            except AttributeError:
-                log.debug("AudioThemes: swallowed AttributeError in browserNavEngine.terminateBrowserNav")
-        # Restore editableText class patches
+        # editableText class patches
         with suppress(Exception):
-            if _original_editInBrowserNav is not None:
-                editableText.EditableText.script_editInBrowserNav = _original_editInBrowserNav
-            else:
-                try:
+            if getattr(editableText.EditableText, "script_editInBrowserNav", None) is _installed_editInBrowserNav:
+                if _original_editInBrowserNav is not None:
+                    editableText.EditableText.script_editInBrowserNav = _original_editInBrowserNav
+                else:
                     del editableText.EditableText.script_editInBrowserNav
-                except AttributeError:
-                    log.debug("AudioThemes: swallowed AttributeError in browserNavEngine.terminateBrowserNav")
         with suppress(Exception):
-            try:
-                del editableText.EditableText._EditableText__gestures['kb:NVDA+E']
-            except KeyError:
-                log.debug("AudioThemes: swallowed KeyError in browserNavEngine.terminateBrowserNav")
+            gestures = editableText.EditableText._EditableText__gestures
+            if gestures.get("kb:NVDA+E") == "editInBrowserNav":
+                if _original_editInBrowserNavGesture is _MISSING:
+                    del gestures["kb:NVDA+E"]
+                else:
+                    gestures["kb:NVDA+E"] = _original_editInBrowserNavGesture
         with suppress(Exception):
             from core import postNvdaStartup
             postNvdaStartup.unregister(_installExecuteGesturePatch)

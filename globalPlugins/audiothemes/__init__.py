@@ -513,12 +513,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # re-checks (cheap identity test) and re-registers when that happens.
         self._ensure_nav_event_registration()
 
-        # Phonetic Punctuation Initialization
-        try:
-            self.injectMonkeyPatches()
-        except Exception:
-            log.error("AudioThemes: Failed to install speech patches", exc_info=True)
-        
+        # Phonetic Punctuation Initialization runs at the END of __init__: NVDA
+        # only tracks a global plugin that finished constructing (globalPluginHandler
+        # .initialize adds it to runningPlugins after the call returns), so a
+        # failure further down would leave these hooks installed with no
+        # terminate() to remove them.  Installing them last means a failed init
+        # leaves nothing behind.
+
         self._keyboard_hooked = False
         try:
             self._hook_keyboard()
@@ -583,6 +584,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             self._config_save_action = None
             log.debug("AudioThemes: could not subscribe to config saves", exc_info=True)
+        try:
+            self.injectMonkeyPatches()
+        except Exception:
+            log.error("AudioThemes: Failed to install speech patches", exc_info=True)
         wx.CallAfter(showPendingConflicts)
 
     def _on_toggle_from_menu(self, event: Any) -> Any:

@@ -301,11 +301,17 @@ def monkeyPatch() -> None:
         speech.speech.getObjectPropertiesSpeech = new_getObjectPropertiesSpeech
 
 
-    global original_getTextInfoSpeech
+    global original_getTextInfoSpeech, original_sayAll_getTextInfoSpeech
     if speech.speech.getTextInfoSpeech is not new_getTextInfoSpeech:
         original_getTextInfoSpeech = speech.speech.getTextInfoSpeech
         speech.speech.getTextInfoSpeech = new_getTextInfoSpeech
-        speech.sayAll.SayAllHandler._getTextInfoSpeech = speech.speech.getTextInfoSpeech
+        try:
+            sayAllCurrent = speech.sayAll.SayAllHandler._getTextInfoSpeech
+        except AttributeError:
+            sayAllCurrent = None
+        if sayAllCurrent is not None and sayAllCurrent is not new_getTextInfoSpeech:
+            original_sayAll_getTextInfoSpeech = sayAllCurrent
+        speech.sayAll.SayAllHandler._getTextInfoSpeech = new_getTextInfoSpeech
     
     global original_getPropertiesSpeech, original_getControlFieldSpeech
     if hasattr(speech.speech, 'getPropertiesSpeech') and speech.speech.getPropertiesSpeech is not new_getPropertiesSpeech:
@@ -345,7 +351,18 @@ def monkeyUnpatch() -> None:
 
     if original_getTextInfoSpeech is not None:
         speech.speech.getTextInfoSpeech = original_getTextInfoSpeech
-        speech.sayAll.SayAllHandler._getTextInfoSpeech = speech.speech.getTextInfoSpeech
+        global original_sayAll_getTextInfoSpeech
+        try:
+            sayAllHandler = speech.sayAll.SayAllHandler
+        except AttributeError:
+            sayAllHandler = None
+        if sayAllHandler is not None and getattr(sayAllHandler, "_getTextInfoSpeech", None) is new_getTextInfoSpeech:
+            sayAllHandler._getTextInfoSpeech = (
+                original_sayAll_getTextInfoSpeech
+                if original_sayAll_getTextInfoSpeech is not None
+                else original_getTextInfoSpeech
+            )
+        original_sayAll_getTextInfoSpeech = None
     if original_getPropertiesSpeech is not None:
         speech.speech.getPropertiesSpeech = original_getPropertiesSpeech
     if hasattr(speech, 'getPropertiesSpeech') and original_getPropertiesSpeech is not None:
@@ -810,6 +827,10 @@ def computeCacheableStateAtEnd(fields: Any) -> Any:
     return result
 
 original_getTextInfoSpeech: Any = None
+# Say All keeps its own reference to the function it speaks through.  Another
+# add-on (an extension plugin, a say-all enhancer) may already have replaced it,
+# so what was there is kept and put back instead of being overwritten for good.
+original_sayAll_getTextInfoSpeech: Any = None
 def new_getTextInfoSpeech(
         info: Any,
         useCache: Any = True,

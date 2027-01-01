@@ -271,6 +271,21 @@ class NavLayerMixin:
         wx.CallAfter(wx.CallLater, 60, lambda: self._playNavTone(600, 50))
         ui.message(_("Exited navigation layer") if "_" in globals() else "Exited navigation layer")
 
+    def _dispatchGesture(self, gest: Any) -> None:
+        """Run a gesture through NVDA as if the user had pressed it.
+
+        ``browserNavEngine.originalExecuteGesture`` is the function NVDA had
+        before this add-on hooked it, and it is None until that hook is
+        installed (for example right after the add-on is enabled without a
+        restart).  Calling it blindly raised TypeError and the arrow keys of
+        the layer did nothing, so it is used only when it is callable.
+        """
+        from .browserNavEngine import originalExecuteGesture
+        if callable(originalExecuteGesture):
+            originalExecuteGesture(inputCore.manager, gest)
+        else:
+            inputCore.manager.executeGesture(gest)
+
     def _sendNormalKey(self, keyName: str) -> None:
         try:
             gest = keyboardHandler.KeyboardInputGesture.fromName(keyName)
@@ -282,8 +297,7 @@ class NavLayerMixin:
             
         self._navLayerActive = False
         try:
-            from .browserNavEngine import originalExecuteGesture
-            originalExecuteGesture(inputCore.manager, gest)
+            self._dispatchGesture(gest)
         except inputCore.NoInputGestureAction:
             self._playNavTone(300, 100)
         finally:
@@ -299,8 +313,7 @@ class NavLayerMixin:
         
         self._navLayerActive = False
         try:
-            from .browserNavEngine import originalExecuteGesture
-            originalExecuteGesture(inputCore.manager, gest)
+            self._dispatchGesture(gest)
         except inputCore.NoInputGestureAction:
             self._playNavTone(300, 100)
         finally:
