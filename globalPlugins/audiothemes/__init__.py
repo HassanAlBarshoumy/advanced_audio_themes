@@ -1845,12 +1845,59 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._keyboard_hooked = False
 
     def _new_keyDownEvent(self, vkCode: Any, scanCode: Any, extended: Any, injected: Any) -> Any:
-        # Only record last vkCode/extended if it is not injected, and not a modifier key
-        if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
-            self._last_vkCode = vkCode
-            self._last_extended = extended
-        # Cache handler and config once (avoids duplicate hasattr + attribute lookups per keypress)
-        handler = getattr(self, 'handler', None)
+        """The low-level keyboard hook: look, queue, and get out of the way.
+
+        Two rules, both learned from a report of a dialog where the second Tab
+        never arrived:
+
+        1. Nothing here may decide that a key the add-on does not own is
+           consumed. Whatever happens above, the verdict is NVDA's - the hook
+           returns exactly what NVDA's own callback returns, and True when there
+           is no callback to ask (True is "pass it on": winInputHook's
+           keyboardHook returns 1 only when the callback returns False).
+        2. Nothing here may block. The sounds this feeds are queued to the main
+           thread, because a low-level hook that runs long is dropped by
+           Windows, and a dropped hook is not a lost sound - it is a keyboard
+           that stops answering.
+        """
+        try:
+            if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
+                self._last_vkCode = vkCode
+                self._last_extended = extended
+            self._queue_key_work(vkCode, extended, injected)
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception in the keyboard hook", exc_info=True)
+        try:
+            original = self._original_keyDownEvent
+            if original is not None:
+                return original(vkCode, scanCode, extended, injected)
+        except Exception:
+            log.error("AudioThemes: NVDA's key handler failed; passing the key on", exc_info=True)
+        return True
+
+    def _queue_key_work(self, vkCode: Any, extended: Any, injected: Any) -> None:
+        """Queue the optional work of one key press, off the hook thread."""
+        if injected:
+            return
+        handler = getattr(self, "handler", None)
+        cfg = handler._cached_config if handler is not None else {}
+        if not cfg:
+            return
+        wants = (
+            cfg.get("typing_sounds", False)
+            or cfg.get("clipboard_enabled", True)
+            or cfg.get("save_sound_enabled", True)
+        )
+        if not wants:
+            return
+        try:
+            wx.CallAfter(self._key_work, vkCode, extended, injected)
+        except Exception:
+            log.debug("AudioThemes: could not queue the key work", exc_info=True)
+
+    def _key_work(self, vkCode: Any, extended: Any, injected: Any) -> None:
+        """What one key press does for the add-on: typing, clipboard, save sounds."""
+        handler = getattr(self, "handler", None)
         cfg = handler._cached_config if handler is not None else {}
         # Play advanced typing sounds for non-characters
         try:
@@ -1859,7 +1906,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 play = True
                 if cfg.get("typing_sounds_edit_only", True):
                     play = getattr(self, "_last_focus_is_editable", True)
-                
+
                 if play:
                     # Specific keys
                     if vkCode in (0x0D, 0x08, 0x10, 0x11, 0x12, 0x5B, 0x5C): # Enter, Backspace, Shift, Ctrl, Alt, Win
@@ -1888,7 +1935,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                         elif vkCode == 0x59:  # Y
                             self._clipboard_mgr.announce("redo")
             except Exception:
-                log.debug("AudioThemes: swallowed Exception in __init__._new_keyDownEvent")
+                log.debug("AudioThemes: swallowed Exception in _key_work (clipboard)")
         # Document save (Ctrl+S) sound
         if not injected and handler is not None:
             try:
@@ -1912,10 +1959,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                                     except Exception:
                                         log.debug("AudioThemes: swallowed Exception playing document_saved sound")
             except Exception:
-                log.debug("AudioThemes: swallowed Exception in __init__._new_keyDownEvent (save)")
-        if self._original_keyDownEvent:
-            return self._original_keyDownEvent(vkCode, scanCode, extended, injected)
-        return True
+                log.debug("AudioThemes: swallowed Exception in _key_work (save)")
 
     @staticmethod
     def _drop_snapshot(obj: Any) -> Any:

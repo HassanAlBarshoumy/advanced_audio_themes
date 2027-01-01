@@ -409,6 +409,20 @@ def _installExecuteGesturePatch() -> None:
 _post_startup_handler = core.postNvdaStartup.register(_installExecuteGesturePatch)
 
 def preExecuteGesture(selfself: Any, gesture: Any, *args: Any, **kwargs: Any) -> Any:
+    global originalExecuteGesture
+    if originalExecuteGesture is None:
+        # Returning from here consumes the gesture: NVDA's key processing calls
+        # this and treats a plain return as "handled". A None original therefore
+        # took every key with it, so recover it from the wrapper that recorded
+        # it before doing anything else.
+        originalExecuteGesture = getattr(preExecuteGesture, "_aat_replaced", None)
+        if originalExecuteGesture is None:
+            log.error(
+                "AudioThemes: no original executeGesture to fall back to; "
+                "leaving NVDA's key handling alone",
+                exc_info=True,
+            )
+            return
     now = time.time()
     if now < blockKeysUntil:
         # Block this keystroke!
