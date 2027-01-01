@@ -1615,6 +1615,9 @@ msgid ""
 msgstr ""
 "نمط التعبير النظامي يطابق نصا فارغا. هذا غير مسموح به. يرجى تغيير النمط."
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "أعد تحميل صوت الثيم عند تغيّر ملفه على القرص"
+
 msgid "Remove Audio Theme"
 msgstr "إزالة السمة الصوتية"
 

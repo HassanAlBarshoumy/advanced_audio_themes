@@ -1610,6 +1610,9 @@ msgid ""
 " change the pattern."
 msgstr "正则表达式不允许匹配空字符串，请更改。"
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "当磁盘上的文件更改时重新加载主题声音"
+
 msgid "Remove Audio Theme"
 msgstr "移除音效主题"
 

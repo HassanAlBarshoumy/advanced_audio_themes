@@ -529,6 +529,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressSelectingCheckbox = wx.CheckBox(themePanel, -1, _("Silence theme sounds while selecting text (Shift + arrow keys)"))
         # Translators: checkbox to silence theme sounds for container elements
         self.suppressContainerCheckbox = wx.CheckBox(themePanel, -1, _("Silence theme sounds for container elements (documents, panes, windows)"))
+        # Translators: checkbox to reload a theme sound when its file changes on disk
+        self.themeWatchCheckbox = wx.CheckBox(themePanel, -1, _("Reload a theme sound when its file changes on disk"))
         themeSizer.AddMany([
             (self.mouseSoundsCheckbox, 0, wx.TOP | wx.LEFT | wx.RIGHT, 10),
             (mouseDelaySizer, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
@@ -538,6 +540,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             (dedupSizer, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.suppressSelectingCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.suppressContainerCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
+            (self.themeWatchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
         ])
 
         themeSizer.Fit(themePanel)
@@ -2672,6 +2675,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.sameObjectDedupSpin.SetValue(dedup_ms)
         self.suppressSelectingCheckbox.SetValue(_b(conf.get("suppress_sounds_while_selecting", True)))
         self.suppressContainerCheckbox.SetValue(_b(conf.get("suppress_container_role_sounds", True)))
+        self.themeWatchCheckbox.SetValue(_b(conf.get("theme_folder_watch", True)))
         self._update_mouse_controls()
 
         # First/Last Item tab
@@ -3340,6 +3344,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["dedupe_same_object_ms"] = self.sameObjectDedupSpin.GetValue()
         conf["suppress_sounds_while_selecting"] = self.suppressSelectingCheckbox.GetValue()
         conf["suppress_container_role_sounds"] = self.suppressContainerCheckbox.GetValue()
+        conf["theme_folder_watch"] = self.themeWatchCheckbox.GetValue()
 
         # First/Last Item tab
         conf["universal_fl_enabled"] = self.flEnableCheckbox.GetValue()

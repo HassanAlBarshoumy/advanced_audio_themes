@@ -448,6 +448,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._pending_dispatch_app = None
         self._pending_dispatch_timer = None
         self._audio_beacon_location: Any = None
+        # Theme folder watch: when the active theme's folder was last read.
+        self._last_theme_watch = 0.0
         self._audio_beacon_desktop: Any = None
         self._sonar_sweep_active = False
         self._last_focus_is_editable = False
@@ -1320,6 +1322,33 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self.playObject(obj_info)
         globalCommands.commands.script_reportCurrentFocus(gesture)
 
+    # How often the theme folder may be read at most.  One directory read
+    # (os.scandir) covers the whole folder, so twice a second is cheap even on
+    # a weak device, and a sound deleted or replaced there stops playing within
+    # a couple of seconds instead of at the next NVDA restart.
+    THEME_WATCH_INTERVAL = 2.0
+
+    def _watch_theme_folder(self) -> None:
+        """Reload the active theme when its folder changed on disk.
+
+        The theme used to be scanned only on a settings save or a theme switch,
+        so a sound the user deleted or replaced in the folder kept playing.  The
+        check is one directory listing, throttled, and only while audio themes
+        are on; the reload reuses every unchanged sound, so nothing is decoded
+        twice.
+        """
+        if not self.handler._cached_config.get("theme_folder_watch", True):
+            return
+        now = time.monotonic()
+        if now - self._last_theme_watch < self.THEME_WATCH_INTERVAL:
+            return
+        self._last_theme_watch = now
+        try:
+            if self.handler.theme_folder_changed() and self.handler.reload_active_theme():
+                log.info("AudioThemes: the active theme folder changed; its sounds were reloaded")
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception watching the theme folder")
+
     def event_gainFocus(self, obj: Any, nextHandler: Any) -> Any:
         """
         Snapshot all COM properties on the main thread, then dispatch the
@@ -1330,6 +1359,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._last_focused_obj = obj
         self._last_focus_time = time.monotonic()
         self._last_play_time = self._last_focus_time
+        # A focus change is the cheapest regular moment to notice that the theme
+        # folder changed (throttled inside).
+        self._watch_theme_folder()
         # Seed the physical-caret tracker so the optional caret feature does
         # not repeat the sound this focus event is already playing.
         self._last_caret_obj = obj

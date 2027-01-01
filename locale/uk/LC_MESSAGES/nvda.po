@@ -1452,6 +1452,9 @@ msgstr "Текст за регулярним виразом не знайден�
 msgid "Regular expression pattern matches empty string. This is not allowed. Please change the pattern."
 msgstr "Шаблон регулярного виразу відповідає порожньому рядку. Це неприпустимо. Змініть шаблон."
 
+msgid "Reload a theme sound when its file changes on disk"
+msgstr "Перезавантажувати звук теми, коли змінюється його файл на диску"
+
 msgid "Remove Audio Theme"
 msgstr "Видалити аудіотему"
 
