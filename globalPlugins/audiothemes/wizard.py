@@ -323,14 +323,20 @@ def installed_theme_folders() -> tuple:
     return tuple(folder for folder, _name in installed_themes())
 
 
-def _play_preview_file(path: str) -> None:
-    """Play one preview file through the player the settings dialog uses."""
+def _play_preview_file(path: str) -> bool:
+    """Play one preview file through the player the settings dialog uses.
+
+    False when the player refused or raised: the guide promised a sound, and
+    an answer that is applied in silence has to be reported.
+    """
     try:
         from .settings import _play_preview_audio
 
         _play_preview_audio(path)
     except Exception:
         log.debug("AudioThemes: the setup guide could not play %s", path, exc_info=True)
+        return False
+    return True
 
 
 def _typing_folders() -> list:
@@ -641,7 +647,7 @@ class SetupGuide:
                 missing.append(name)
         return tuple(missing)
 
-    def preview(self, step: str, value: Any) -> None:
+    def preview(self, step: str, value: Any) -> bool:
         """Play the sound the answer produces, one sound after another.
 
         The sounds of a step are spaced by PREVIEW_GAP_MS rather than fired in
@@ -649,11 +655,16 @@ class SetupGuide:
         before it and stops the sound it is playing when the next one starts,
         so three calls in a row were heard as one sound while the guide
         promised three.
+
+        Returns False when the first sound of the step could not be played at
+        all, so the caller can say so; True when the step plays nothing on
+        purpose (the sounds are off, or the answer is the one that turns a
+        sound off and its note does the talking).
         """
         if step != ENABLE_KEY and not self.answers.get(ENABLE_KEY, True):
-            return
+            return True
         if step in BOOLEAN_KEYS and not value:
-            return
+            return True
         players = []
         if step == "typing_sounds":
             for path in _typing_preview_files():
@@ -661,11 +672,16 @@ class SetupGuide:
         else:
             handler = _handler()
             if handler is None:
-                return
+                return False
             for name in PREVIEW_SOUNDS.get(step, ()):
                 players.append(lambda name=name: handler.play_theme_sound(name))
+        played = True
         for position, play in enumerate(players):
-            _play_soon(position * PREVIEW_GAP_MS, play)
+            if position == 0:
+                played = play() is not False
+            else:
+                _play_soon(position * PREVIEW_GAP_MS, play)
+        return played
 
     def restore(self) -> tuple:
         """Put every value back to what it was when the guide opened."""
@@ -1012,14 +1028,22 @@ class SetupGuideDialog(wx.Dialog):
         note = self.guide.off_note(step) if step in BOOLEAN_KEYS and not value else ""
         if note:
             ui.message(note)
-        if self.guide.missing_preview_sounds(step):
+        missing = self.guide.missing_preview_sounds(step)
+        if missing:
             ui.message(
                 _(
                     "This theme has no sound for this preview, so you will hear "
                     "nothing. The answer is applied all the same."
                 )
             )
-        self.guide.preview(step, value)
+        if step == VOLUME_KEY:
+            # The four degrees are heard, not read: without the word the user
+            # cannot tell "Quiet" from "Medium" when the preview is the only
+            # difference, and the group only shows a selection.
+            ui.message(_("Volume: {degree}").format(degree=_label))
+        played = self.guide.preview(step, value)
+        if not played and not missing:
+            ui.message(_("The answer is applied, but the sound could not be played here."))
         after = self.guide.preview_note(step, value)
         if after:
             try:

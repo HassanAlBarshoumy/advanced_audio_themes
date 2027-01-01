@@ -145,3 +145,31 @@ class TestTheStepCanBeRepeated(JourneyCase):
         said = dialog.guide.step_text(self.module.WELCOME)
         self.assertIn("arrow keys", said)
         self.assertIn("Enter", said)
+
+
+class TestTheVolumeAnswerIsHeardAndNamed(JourneyCase):
+    def test_the_volume_answer_says_the_degree(self):
+        dialog = self.dialog()
+        self.walk_to(dialog, "volume")
+        self.clear()
+        dialog.press_arrow(1)
+        said = self.drain()
+        # the value ships at 20 ("Quiet"), so one step up is 40 ("Medium")
+        self.assertIn("Volume: %s" % self.module.VOLUME_DEGREES[2][0], said)
+
+    def test_a_preview_that_cannot_play_says_so(self):
+        self.h.handler.play_theme_sound = lambda name, *a, **k: False
+        dialog = self.dialog()
+        self.walk_to(dialog, "document_role_sounds")
+        self.clear()
+        dialog.press_arrow(-1)
+        said = self.drain()
+        self.assertIn("could not be played", said)
+
+    def test_a_preview_that_plays_says_nothing_about_failure(self):
+        dialog = self.dialog()
+        self.walk_to(dialog, "document_role_sounds")
+        self.clear()
+        dialog.press_arrow(-1)
+        said = self.drain()
+        self.assertNotIn("could not be played", said)
