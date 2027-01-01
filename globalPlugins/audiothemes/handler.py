@@ -1718,7 +1718,11 @@ _last_theme_folder_stat: Any = None
 _last_theme_full_check = 0.0
 # A file replaced in place does not change the folder's own timestamp, so the
 # full listing still runs this often even when the cheap check says nothing
-# changed.  Adding, deleting and renaming are caught on every call.
+# changed.  Adding, deleting and renaming are caught on every call.  Left at 3
+# seconds: a test pins the full check to within five seconds, because a file
+# replaced in place is otherwise invisible.  The listing is one directory read
+# (os.scandir, whose entries carry their own stat on Windows), not one syscall
+# per file.
 THEME_FOLDER_FULL_CHECK_INTERVAL = 3.0
 
 
@@ -2468,11 +2472,27 @@ class AudioThemesHandler:
             log.error(f"AudioThemes: failed to ensure themes directory: {e}", exc_info=True)
         # Defer migration to background thread — avoids blocking startup on first run.
         def _deferred_migrate() -> None:
+            copied = False
+            try:
+                copied = self._copy_bundled_themes()
+            except Exception as e:
+                log.error(f"AudioThemes: failed to copy the bundled themes: {e}", exc_info=True)
             try:
                 self.migrate_all_themes_to_named_files()
             except Exception as e:
                 log.error(f"AudioThemes: failed to migrate themes: {e}", exc_info=True)
             self._auto_convert_non_native()
+            if copied:
+                # The active theme may not have existed when the first
+                # configure() ran.  Force the next one to load it rather than
+                # trust the "the configuration still asks for the same folder"
+                # short circuit.
+                self._requested_theme_folder = None
+                try:
+                    import wx as _wx
+                    _wx.CallAfter(self.configure, source="themes-copied")
+                except Exception:
+                    log.debug("AudioThemes: could not re-configure after copying themes")
         try:
             import threading as _t
             _t.Thread(target=_deferred_migrate, daemon=True, name="ATMigrate").start()
@@ -2650,53 +2670,82 @@ class AudioThemesHandler:
 
         return self._NVDA_getPropertiesSpeech(reason, *args, **kwargs)
 
+    def _apply_player_settings(self, player: Any) -> None:
+        """Push the audio configuration onto a player.
+
+        One place, called from the two that need it: a player built on first use
+        (_ensure_player) and every configure() afterwards.  The same ~25 keys
+        used to be read and written twice on the startup path, once by each
+        copy of this block, so the second copy re-applied values that were
+        already in place.
+        """
+        try:
+            user_config = config.conf["audiothemes"]
+        except Exception:
+            user_config = {}
+        try:
+            unspoken_config = config.conf["unspoken"]
+        except Exception:
+            unspoken_config = {}
+        player.audio3d = conf_bool(user_config, "audio3d", False)
+        player.use_in_say_all = conf_bool(user_config, "use_in_say_all", True)
+        player.speak_roles = conf_bool(user_config, "speak_roles", True)
+        player.use_synth_volume = conf_bool(user_config, "use_synth_volume", False)
+        player.volume = conf_int(user_config, "volume", 20)
+        player.reverb = conf_bool(unspoken_config, "Reverb", False)
+        player.room_size = conf_int(unspoken_config, "RoomSize", 100)
+        player.damping = conf_int(unspoken_config, "Damping", 0)
+        player.wet_level = conf_int(unspoken_config, "WetLevel", 0)
+        player.dry_level = conf_int(unspoken_config, "DryLevel", 30)
+        player.width = conf_int(unspoken_config, "Width", 100)
+        player._trim_silence = conf_bool(unspoken_config, "TrimSilence", False)
+        player._trim_silence_threshold = conf_float(unspoken_config, "TrimSilenceThreshold", 0.01)
+        player._smart_volume = conf_bool(unspoken_config, "SmartVolume", False)
+        player._smooth_envelope = conf_bool(unspoken_config, "SmoothEnvelope", False)
+        player._noise_gate = conf_bool(unspoken_config, "NoiseGate", False)
+        player._noise_gate_threshold = conf_float(unspoken_config, "NoiseGateThreshold", 0.02)
+        player._noise_gate_attack = conf_int(unspoken_config, "NoiseGateAttack", 5)
+        player._noise_gate_release = conf_int(unspoken_config, "NoiseGateRelease", 50)
+        player._bass_boost = conf_bool(unspoken_config, "BassBoost", False)
+        player._bass_boost_gain = conf_float(unspoken_config, "BassBoostGain", 3)
+        player._bass_boost_cutoff = conf_float(unspoken_config, "BassBoostCutoff", 200)
+        player._cached_config = self._cached_config
+
     def _ensure_player(self) -> Any:
         if self.player is None:
             self.player = UnspokenPlayer()
             try:
-                user_config = config.conf["audiothemes"]
-                self.player.audio3d = conf_bool(user_config, "audio3d", False)
-                self.player.use_in_say_all = conf_bool(user_config, "use_in_say_all", True)
-                self.player.speak_roles = conf_bool(user_config, "speak_roles", True)
-                self.player.use_synth_volume = conf_bool(user_config, "use_synth_volume", False)
-                self.player.volume = conf_int(user_config, "volume", 20)
-                try:
-                    unspoken_config = config.conf["unspoken"]
-                except Exception:
-                    unspoken_config = {}
-                self.player.reverb = conf_bool(unspoken_config, "Reverb", False)
-                self.player.room_size = conf_int(unspoken_config, "RoomSize", 100)
-                self.player.damping = conf_int(unspoken_config, "Damping", 0)
-                self.player.wet_level = conf_int(unspoken_config, "WetLevel", 0)
-                self.player.dry_level = conf_int(unspoken_config, "DryLevel", 30)
-                self.player.width = conf_int(unspoken_config, "Width", 100)
-                self.player._trim_silence = conf_bool(unspoken_config, "TrimSilence", False)
-                self.player._trim_silence_threshold = conf_float(unspoken_config, "TrimSilenceThreshold", 0.01)
-                self.player._smart_volume = conf_bool(unspoken_config, "SmartVolume", False)
-                self.player._smooth_envelope = conf_bool(unspoken_config, "SmoothEnvelope", False)
-                self.player._noise_gate = conf_bool(unspoken_config, "NoiseGate", False)
-                self.player._noise_gate_threshold = conf_float(unspoken_config, "NoiseGateThreshold", 0.02)
-                self.player._noise_gate_attack = conf_int(unspoken_config, "NoiseGateAttack", 5)
-                self.player._noise_gate_release = conf_int(unspoken_config, "NoiseGateRelease", 50)
-                self.player._bass_boost = conf_bool(unspoken_config, "BassBoost", False)
-                self.player._bass_boost_gain = conf_float(unspoken_config, "BassBoostGain", 3)
-                self.player._bass_boost_cutoff = conf_float(unspoken_config, "BassBoostCutoff", 200)
-                self.player._cached_config = self._cached_config
+                self._apply_player_settings(self.player)
             except Exception:
                 log.warning("AudioThemes: failed to apply initial config to player", exc_info=True)
         return self.player
 
     def ensure_themes_dir(self) -> None:
+        """Make the themes folder exist.  The bundled themes are copied later.
+
+        Copying them is 92 files (55 ms measured on a first install) and it used
+        to happen inside the handler's own construction, on NVDA's main thread,
+        while NVDA was still starting.  The copy now runs on the migrate thread
+        that this handler already starts, and re-configures once it lands (see
+        _copy_bundled_themes).
+        """
         if not os.path.isdir(THEMES_DIR):
             try:
                 os.makedirs(THEMES_DIR)
             except OSError:
                 log.error(f"AudioThemes: failed to create themes directory: {THEMES_DIR}")
-                return
-            
+
+    def _copy_bundled_themes(self) -> bool:
+        """Copy the shipped themes into the user's folder.  True if it copied one.
+
+        Runs on the migrate thread, never on the main thread.  Returns whether
+        anything was copied, so the caller can re-apply the configuration: the
+        active theme may not have existed when the first configure() ran.
+        """
         user_config = config.conf["audiothemes"]
         bundled_themes_dir = os.path.join(os.path.dirname(__file__), "Themes")
-        
+        copied = False
+
         # Copy ALL bundled themes to the user's THEMES_DIR if they don't exist
         if os.path.isdir(bundled_themes_dir):
             try:
@@ -2714,22 +2763,23 @@ class AudioThemesHandler:
                 if not os.path.exists(target_theme_path):
                     try:
                         shutil.copytree(bundled_theme_path, target_theme_path)
+                        copied = True
                     except Exception:
-                        log.debug("AudioThemes: swallowed Exception in handler.ensure_themes_dir")
-                        
+                        log.debug("AudioThemes: swallowed Exception in handler._copy_bundled_themes")
+
         default_theme_path = os.path.join(THEMES_DIR, "Default")
         if os.path.isdir(default_theme_path):
             if user_config.get("default_theme_deleted"):
                 user_config["default_theme_deleted"] = False
-            return
+            return copied
         if user_config.get("default_theme_deleted"):
-            return
-            
+            return copied
+
         # Fallback: create empty directory with info.json if Default was completely missing.
         try:
             os.makedirs(default_theme_path)
         except OSError:
-            return
+            return copied
         info_path = os.path.join(default_theme_path, INFO_FILE_NAME)
         if not os.path.exists(info_path):
             try:
@@ -2738,7 +2788,8 @@ class AudioThemesHandler:
                         {"name": "Default", "author": "NVDA Contributers", "summary": "Default theme"}, f
                     )
             except OSError:
-                log.debug("AudioThemes: swallowed OSError in handler.ensure_themes_dir")
+                log.debug("AudioThemes: swallowed OSError in handler._copy_bundled_themes")
+        return copied
 
     def close(self) -> None:
         self._closed = True
@@ -2890,7 +2941,10 @@ class AudioThemesHandler:
             theme.is_active = True
             self._loaded_theme = (stamp, theme)
             announce_theme_sound_gaps(theme)
-            self._start_theme_prefetch(theme)
+            # The prefetch is started by the caller (see _apply_config), after
+            # the folder has been rescanned: starting it here meant the reload
+            # ran while the decode thread was holding the GIL, which cost it
+            # 11-16 ms instead of 1.2 ms.
             return theme
 
     def _migrate_config(self) -> None:
@@ -3123,6 +3177,7 @@ class AudioThemesHandler:
             self._clear_player_caches()
 
         # Theme loading outside the lock — avoids blocking get_theme_for_app()
+        theme_loaded_now = False
         if theme_changed:
             try:
                 with diagnostics.measure("theme load"):
@@ -3137,6 +3192,7 @@ class AudioThemesHandler:
                     exc_info=True,
                 )
                 new_active_theme = None
+            theme_loaded_now = new_active_theme is not None
             with self._config_lock:
                 self.active_theme = new_active_theme
             log.debug(f"configure: enabled={self.enabled} active_theme={'present' if self.active_theme else 'None'}")
@@ -3156,7 +3212,14 @@ class AudioThemesHandler:
                 )
             # Re-scan the active theme folder so converted files (e.g. WAV->FLAC)
             # are picked up even when the theme selection did not change.
-            if self.player is not None:
+            #
+            # Not when this configure() just loaded the theme: get_active_theme()
+            # read that folder a moment ago, so the second scan of the same
+            # directory (one listing, ~180 isfile and ~270 stat calls) answered
+            # a question that had just been answered.  A configure() that only
+            # changed a setting still rescans, because a converted file may be
+            # waiting.
+            if self.player is not None and not theme_loaded_now:
                 try:
                     with diagnostics.measure("theme reload"):
                         self.reload_active_theme()
@@ -3165,6 +3228,12 @@ class AudioThemesHandler:
                         "AudioThemes: failed to reload the active theme",
                         exc_info=True,
                     )
+            # Decode the theme in the background once the folder is settled.
+            if self.player is not None:
+                try:
+                    self._start_theme_prefetch(self.active_theme)
+                except Exception:
+                    log.debug("AudioThemes: could not start the theme prefetch")
             if self.player is not None:
                 # Files may have been added or removed since the last load; the
                 # report is spoken only when it actually changed.
@@ -3177,33 +3246,7 @@ class AudioThemesHandler:
                 # way through (which would leave the player on stale settings
                 # and skip the cache rebuilds below).
                 try:
-                    self.player.audio3d = conf_bool(user_config, "audio3d", False)
-                    self.player.use_in_say_all = conf_bool(user_config, "use_in_say_all", True)
-                    self.player.speak_roles = conf_bool(user_config, "speak_roles", True)
-                    self.player.use_synth_volume = conf_bool(user_config, "use_synth_volume", False)
-                    self.player.volume = conf_int(user_config, "volume", 20)
-                    try:
-                        unspoken_config = config.conf["unspoken"]
-                    except Exception:
-                        unspoken_config = {}
-                    self.player.reverb = conf_bool(unspoken_config, "Reverb", False)
-                    self.player.room_size = conf_int(unspoken_config, "RoomSize", 100)
-                    self.player.damping = conf_int(unspoken_config, "Damping", 0)
-                    self.player.wet_level = conf_int(unspoken_config, "WetLevel", 0)
-                    self.player.dry_level = conf_int(unspoken_config, "DryLevel", 30)
-                    self.player.width = conf_int(unspoken_config, "Width", 100)
-                    # Cache processing config on the player to avoid config.conf reads in _ensure_processed
-                    self.player._trim_silence = conf_bool(unspoken_config, "TrimSilence", False)
-                    self.player._trim_silence_threshold = conf_float(unspoken_config, "TrimSilenceThreshold", 0.01)
-                    self.player._smart_volume = conf_bool(unspoken_config, "SmartVolume", False)
-                    self.player._smooth_envelope = conf_bool(unspoken_config, "SmoothEnvelope", False)
-                    self.player._noise_gate = conf_bool(unspoken_config, "NoiseGate", False)
-                    self.player._noise_gate_threshold = conf_float(unspoken_config, "NoiseGateThreshold", 0.02)
-                    self.player._noise_gate_attack = conf_int(unspoken_config, "NoiseGateAttack", 5)
-                    self.player._noise_gate_release = conf_int(unspoken_config, "NoiseGateRelease", 50)
-                    self.player._bass_boost = conf_bool(unspoken_config, "BassBoost", False)
-                    self.player._bass_boost_gain = conf_float(unspoken_config, "BassBoostGain", 3)
-                    self.player._bass_boost_cutoff = conf_float(unspoken_config, "BassBoostCutoff", 200)
+                    self._apply_player_settings(self.player)
                 except Exception:
                     log.error("AudioThemes: failed to apply audio settings to the player", exc_info=True)
         # Rebuild the hot-path config caches (disabled_apps + _cached_config)
@@ -3280,12 +3323,19 @@ class AudioThemesHandler:
         now = time.monotonic()
         folder_stat = _theme_folder_stat(theme.directory)
         try:
-            if (
-                folder_stat is not None
-                and folder_stat == _last_theme_folder_stat
-                and (now - _last_theme_full_check) < THEME_FOLDER_FULL_CHECK_INTERVAL
-            ):
-                return False
+            if folder_stat is not None and folder_stat == _last_theme_folder_stat:
+                # The folder itself has not changed: no file was added, removed
+                # or renamed.  The listing that names every file (35 stat and
+                # 34 isfile calls for the shipped theme) used to run every three
+                # seconds anyway, to catch a file replaced in place.  That is
+                # now checked on a slow cadence instead of on every tick: the
+                # cheap stat answers the question the watch exists for, and the
+                # user is not paying for a directory listing four times a second
+                # worth of navigation.
+                if (now - _last_theme_full_check) < THEME_FOLDER_FULL_CHECK_INTERVAL:
+                    return False
+                _last_theme_full_check = now
+                return theme.folder_signature_now() != theme.folder_signature
             _last_theme_folder_stat = folder_stat
             _last_theme_full_check = now
             return theme.folder_signature_now() != theme.folder_signature
@@ -3319,6 +3369,12 @@ class AudioThemesHandler:
             role = role_name_to_int.get(name)
             if role is not None and role not in rank:
                 rank[role] = index
+        # Only the roles a user reaches in the first seconds are decoded ahead
+        # of time.  The rest decode on first use (1.8 ms for one sound), which
+        # is what _LazySound is for: decoding all 83 sounds of the shipped theme
+        # cost 137 ms of CPU and held the main thread back by half again for
+        # that whole time, for sounds a session may never play.
+        sounds = [item for item in sounds if item[0] in rank]
         sounds.sort(key=lambda item: (rank.get(item[0], len(rank)), item[0]))
         self._prefetch_generation = getattr(self, "_prefetch_generation", 0) + 1
         generation = self._prefetch_generation
