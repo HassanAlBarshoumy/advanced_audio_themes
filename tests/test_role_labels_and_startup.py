@@ -53,10 +53,11 @@ class RoleLabelCase(unittest.TestCase):
         self.assertEqual(set(nvda_control_types.STATES), {m.name for m in self.control.State})
 
     def test_a_role_nvda_does_not_have_does_not_exist(self):
+        # The two names are deliberately misspelled: they must not exist.
         with self.assertRaises(AttributeError):
-            self.control.Role.BUTTONN
+            _ = self.control.Role.BUTTONN
         with self.assertRaises(AttributeError):
-            self.control.State.FOCUSEDD
+            _ = self.control.State.FOCUSEDD
 
     def test_the_add_on_builds_its_role_names_from_the_real_labels(self):
         theme_roles = self.handler_module.theme_roles

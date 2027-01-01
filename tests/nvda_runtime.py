@@ -308,7 +308,7 @@ class MemberSet:
             raise AttributeError(
                 "%s has no member %r (NVDA's own names are in nvda_control_types)"
                 % (self.group, name)
-            )
+            ) from None
 
     def __iter__(self):
         return iter(sorted(self._members.values(), key=lambda member: member.value))
