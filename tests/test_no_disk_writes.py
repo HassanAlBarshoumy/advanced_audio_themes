@@ -74,9 +74,30 @@ class TestConflictBookkeeping(NoWriteCase):
         self.h.runtime.flush_call_afters()
         self.assertEqual([], self.files())
 
+    def record_dialogs(self):
+        """Every wx.Dialog the code opens, by title."""
+        wx = self.h.runtime.modules["wx"][0]
+        shown = []
+        plain_dialog = wx.Dialog
+
+        class Recording(plain_dialog):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                shown.append(kwargs.get("title", args[1] if len(args) > 1 else ""))
+
+        wx.Dialog = Recording
+        self.addCleanup(setattr, wx, "Dialog", plain_dialog)
+        return shown
+
     def test_the_conflict_is_still_reported_and_consumed(self):
+        # The name of this test promised "reported" and only checked the list
+        # was empty, so a function that returned before showing anything passed
+        # it. It was written when the bookkeeping moved from a file to memory;
+        # the report is the half the user sees.
+        shown = self.record_dialogs()
         self.handler_module.showPendingConflicts()
         self.h.runtime.flush_call_afters()
+        self.assertEqual(["Conflicting Add-ons"], shown, "the user was never told")
         # The list is handed to the dialog and cleared, exactly as the file was
         # read once and deleted.
         self.assertEqual([], self.handler_module._pending_conflicts)

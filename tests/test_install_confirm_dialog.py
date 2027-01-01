@@ -41,10 +41,13 @@ class ConfirmDialogCase(unittest.TestCase):
     def press(self, vkCode):
         """One key press: through the add-on's hook, then into the dialog."""
         passed_on = self.plugin._new_keyDownEvent(vkCode, 0, False, False)
-        if vkCode == TAB:
-            self.dialog.press_tab()
-        elif vkCode == ENTER:
-            self.dialog.press_enter()
+        # A key the hook swallows never reaches the dialog, which is the whole
+        # point: the focus has to move only when the key was passed on.
+        if passed_on:
+            if vkCode == TAB:
+                self.dialog.press_tab()
+            elif vkCode == ENTER:
+                self.dialog.press_enter()
         self.passed.append(passed_on)
         return passed_on
 
