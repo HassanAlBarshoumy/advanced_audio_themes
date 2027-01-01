@@ -63,6 +63,67 @@ Questo componente aggiuntivo ha beneficiato notevolmente della fusione e dello s
 </ul>
 <h3>Panoramica delle schede delle impostazioni</h3>
 <p>Il pannello delle impostazioni Temi audio avanzati contiene diverse schede per personalizzare ogni aspetto dell'esperienza audio. Di seguito un approfondimento su ogni opzione disponibile:</p>
+<h4>La scheda Base: la prima scheda</h4>
+<p>È la scheda con cui si apre la finestra delle impostazioni. Contiene gli otto controlli che servono tutti i giorni, e nient'altro; le altre tredici schede restano come sono e contengono tutto il resto. Ogni controllo ha una riga che dice ciò che sentirai, e i controlli sono raggruppati per quando li senti, non per il nome della funzione che c'è dietro.</p>
+<ul>
+<li><strong>Il suono nel suo insieme</strong>
+<ul>
+<li><strong>Abilita temi audio:</strong> senza la spunta il componente aggiuntivo tace e NVDA parla solo con la propria voce.</li>
+<li><strong>Seleziona tema:</strong> l'insieme di suoni che dà a ogni elemento la propria voce.</li>
+<li><strong>Volume temi audio:</strong> quanto sono forti i suoni del componente, separatamente dalla voce; non ha effetto finché i suoni seguono il volume della voce.</li>
+</ul>
+</li>
+<li><strong>Ciò che senti mentre ti muovi</strong>
+<ul>
+<li><strong>Riproduci un suono per ogni ruolo all'interno di documenti e pagine web:</strong> un suono diverso per ogni elemento: pulsante, collegamento, casella di controllo, intestazione.</li>
+<li><strong>Riproduci i suoni del tema durante la navigazione con le frecce:</strong> un tono breve con ogni riga che attraversi con le frecce.</li>
+<li><strong>Riproduci i suoni del tema al passaggio del mouse:</strong> un tono quando il mouse si ferma su un elemento, invece di leggerne il nome.</li>
+</ul>
+</li>
+<li><strong>Ciò che senti mentre leggi e scrivi</strong>
+<ul>
+<li><strong>Pronuncia ruoli durante il leggi tutto:</strong> i suoni del tema continuano mentre NVDA legge una pagina da cima a fondo.</li>
+<li><strong>Abilita suoni di digitazione:</strong> un clic leggero con ogni lettera e un tono diverso per Spazio e Invio.</li>
+</ul>
+</li>
+</ul>
+<p>In cima alla scheda c'è una riga: «Otto opzioni, con una riga su ciò che sentirai. Tutto il resto è nelle schede successive.»</p>
+<p>La pagina non aggiunge nessuna impostazione propria: ogni controllo qui è la stessa impostazione di quello sulla sua scheda avanzata, con la stessa chiave di configurazione, lo stesso valore predefinito e lo stesso comportamento. Cambiare un valore qui lo cambia là, e la scheda avanzata mostra ciò che ha impostato la pagina base.</p>
+<p>In fondo alla pagina c'è il pulsante <strong>Guida alla configurazione semplice</strong>, e sotto una riga che dice che la guida pone una domanda su ciascuno di questi otto controlli e li imposta mentre rispondi.</p>
+<h5>La guida alla configurazione semplice</h5>
+<p>La guida è una finestra a sé, e il suo titolo è il nome del pulsante. Ti pone domande sugli otto controlli uno alla volta, nell'ordine in cui la scheda Base li mostra, e con parole che descrivono il suono che sentirai, non il nome dell'impostazione. Ogni risposta viene applicata nel momento in cui la scegli e senti il suono che quella risposta produce, così giudichi a orecchio invece che da una descrizione.</p>
+<p>Come si apre:</p>
+<ol>
+<li>Dal pulsante <strong>Guida alla configurazione semplice</strong>, in fondo alla scheda Base.</li>
+<li>Da sola, una volta, al primo avvio dopo l'installazione del componente, e mai più da sola. Il fatto che si sia aperta è memorizzato nella configurazione di base di NVDA, quindi cambiare profilo non la fa tornare.</li>
+</ol>
+<p>Quante domande fa:</p>
+<ul>
+<li>Otto, una per ogni controllo. La domanda sul tema viene saltata quando è installato un solo tema, quindi la guida ne pone sette.</li>
+<li>Se rispondi No a «Vuoi che il componente aggiuntivo produca suoni insieme a NVDA?», la guida si ferma a quella domanda e passa subito al riepilogo.</li>
+</ul>
+<p>Come ci si muove:</p>
+<ul>
+<li>Il primo passo è un benvenuto che dice quante domande ci sono; premi <strong>Inizia</strong>.</li>
+<li>Ogni domanda è un gruppo di scelte, e la domanda è l'etichetta del gruppo, così NVDA la legge quando il focus arriva sul gruppo. Le frecce Su e Giù si spostano fra le risposte, e sceglierne una la applica subito.</li>
+<li><strong>Avanti</strong> è il pulsante predefinito della finestra, quindi Invio prosegue da qualsiasi punto. <strong>Indietro</strong> torna a qualsiasi domanda precedente con la risposta che hai dato ancora selezionata.</li>
+<li>Nell'ultimo passo <strong>Fatto</strong> salva e chiude, e <strong>Apri impostazioni</strong> salva, chiude e apre la finestra delle impostazioni del componente.</li>
+</ul>
+<p>Come si annulla e si riporta tutto indietro:</p>
+<ul>
+<li>Esc, il pulsante <strong>Annulla</strong> o la chiusura della finestra riportano tutti e otto i valori a com'erano all'apertura della guida, e lo dicono. Nulla viene salvato prima di premere <strong>Fatto</strong> o <strong>Apri impostazioni</strong>.</li>
+</ul>
+<p>Che cosa dice il riepilogo:</p>
+<ul>
+<li>Una riga per ciascuno degli otto controlli: il nome breve e il valore in vigore. Poi una riga che dice che questi sono gli otto controlli della scheda Base nelle impostazioni di NVDA, e che ognuno si può cambiare lì.</li>
+</ul>
+<p>Da sapere:</p>
+<ul>
+<li>La domanda sul volume offre quattro gradi: Molto basso, Basso, Media e Forte. Se il cursore sta fra due gradi, il passo dice il valore attuale su 100 e indica il grado più vicino.</li>
+<li>Quando una risposta spegne un suono, la guida dice ciò che non sentirai.</li>
+<li>Se il tema attivo non ha il file per il suono che un'anteprima dovrebbe riprodurre, la guida lo dice, e la risposta viene applicata lo stesso.</li>
+<li>Se la configurazione non si può salvare, la guida resta sul riepilogo e dice che non è cambiato nulla.</li>
+</ul>
 <h4>1. Livello di navigazione (Navigation Layer)</h4>
 <ul>
 <li><strong>Scorciatoia:</strong> <code>NVDA+Win+N</code></li>
