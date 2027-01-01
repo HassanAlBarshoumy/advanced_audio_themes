@@ -14,7 +14,9 @@ This script does the surgery deterministically:
      went away (they return ``IPL_STATUS_FAILURE`` / null, never crash),
   3. trims the C API definitions in ``phonon_interfaces.h`` so the export table
      shrinks too, and
-  4. removes the deleted files from ``src/core/CMakeLists.txt``.
+  4. removes the deleted files from ``src/core/CMakeLists.txt`` and adds
+     ``api_stubs.cpp`` to the same target - a generated file that is not
+     compiled is the same as no file at all.
 
 The accelerator backends need no edit: with IPP, oneMKL, Embree, Radeon Rays and
 TrueAudioNext absent from ``deps/``, CMake disables them by itself, and PFFFT is
@@ -28,6 +30,7 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -37,13 +40,18 @@ UPSTREAM_VERSION = "project(Phonon VERSION 4.7.0)"
 # Implementation files kept. This is the closure the ten functions need, proven to
 # compile and run in the reference minimal build; the two panning files stay
 # because the HRTF/panning headers reference them.
+# Every entry earns its place: the file defines a symbol some kept file still
+# references. A file that is merely "probably needed" does not belong here.
 KEEP_CPP = (
     "api_audio_buffer.cpp",
     "api_binaural_effect.cpp",
     "api_context.cpp",
     "api_hrtf.cpp",
     "api_panning_effect.cpp",
-    "api_validation_layer.cpp",
+    # hrtf_database.cpp reads AmbisonicsPanningEffect::kVirtualSpeakers, and this
+    # file is the only definition of it. It needs sh.cpp and panning_effect.cpp,
+    # both already kept.
+    "ambisonics_panning_effect.cpp",
     "array_math.cpp",
     "audio_buffer.cpp",
     "bands.cpp",
@@ -53,6 +61,13 @@ KEEP_CPP = (
     "hrtf_database.cpp",
     "hrtf_map.cpp",
     "hrtf_map_factory.cpp",
+    # AVX is on by default and --minimal does not clear it, so the root
+    # CMakeLists defines IPL_ENABLE_FLOAT8 and iir.cpp dispatches to
+    # IIR2Filterer::resetFilter_float8 / setFilter_float8 / apply_float8 and
+    # IIRFilterer::applyFloat8_switchable / applyFloat8_iir2. This file is the
+    # only definition of those five. Dropping it to save bytes would also drop
+    # the spatial audio quality the engine exists for.
+    "float8_iir.cpp",
     "iir.cpp",
     "library.cpp",
     "log.cpp",
@@ -75,12 +90,29 @@ KEEP_CPP = (
 # Written by this script; it must not be listed as an upstream file.
 GENERATED_CPP = ("api_stubs.cpp",)
 
+# The line in the core target's source list the generated file is added after.
+# api_context.cpp is the file that would otherwise define these virtuals, so the
+# stub file belongs next to it.
+STUB_ANCHOR = "api_context.cpp"
+
 # C API definitions kept in phonon_interfaces.h: the ten the wrapper imports plus
 # their retain/reset/tail siblings, which cost nothing and protect a future shim.
+# The ten functions steam_audio.dll imports from phonon.dll, read out of the
+# shim's own import table. If one of them is not exported, Windows refuses to
+# load the shim and the add-on loses its spatial audio, so this list is the
+# requirement KEEP_EXPORTS has to cover. It is checked here and again on the
+# built DLL by check_exports.py.
+SHIM_IMPORTS = (
+    "iplAudioBufferAllocate", "iplAudioBufferFree", "iplAudioBufferInterleave",
+    "iplBinauralEffectApply", "iplBinauralEffectCreate", "iplBinauralEffectRelease",
+    "iplContextCreate", "iplContextRelease", "iplHRTFCreate", "iplHRTFRelease",
+)
+
 KEEP_EXPORTS = (
     "iplContextCreate", "iplContextRetain", "iplContextRelease",
     "iplHRTFCreate", "iplHRTFRetain", "iplHRTFRelease",
     "iplBinauralEffectCreate", "iplBinauralEffectRetain", "iplBinauralEffectRelease",
+    "iplBinauralEffectApply",
     "iplBinauralEffectReset", "iplBinauralEffectGetTailSize", "iplBinauralEffectGetTail",
     "iplAudioBufferAllocate", "iplAudioBufferFree", "iplAudioBufferInterleave",
     "iplAudioBufferDeinterleave", "iplAudioBufferMix", "iplAudioBufferDownmix",
@@ -156,6 +188,46 @@ def implemented_virtuals(source_dir, keep_cpp):
     return implemented
 
 
+# ``iplContextCreate`` (kept) calls ``CContext::createContext``, and upstream
+# defines that in api_validation_layer.cpp - the file the limited engine drops.
+# The body below is upstream's, minus the validation branch, which needs the
+# CValidatedContext class from that same file. A caller that asks for
+# IPL_CONTEXTFLAGS_VALIDATION gets IPL_STATUS_FAILURE instead of a context that
+# quietly skipped the checks it asked for; the add-on never sets that flag.
+CONTEXT_CREATE = """// iplContextCreate() has no other definition left in the limited engine.
+IPLerror CContext::createContext(IPLContextSettings* settings, IContext** context)
+{
+    if (!settings || !context)
+        return IPL_STATUS_FAILURE;
+
+    if (settings->flags & IPL_CONTEXTFLAGS_VALIDATION)
+        return IPL_STATUS_FAILURE;
+
+    if (!isVersionCompatible(settings->version))
+        return IPL_STATUS_FAILURE;
+
+    Context::sAPIVersion = settings->version;
+
+    auto _allocateCallback = reinterpret_cast<AllocateCallback>(settings->allocateCallback);
+    auto _freeCallback = reinterpret_cast<FreeCallback>(settings->freeCallback);
+    Context::sMemory.init(_allocateCallback, _freeCallback);
+
+    try
+    {
+        auto _context = reinterpret_cast<CContext*>(gMemory().allocate(sizeof(CContext), Memory::kDefaultAlignment));
+        new (_context) CContext(settings);
+        *context = _context;
+    }
+    catch (Exception exception)
+    {
+        return static_cast<IPLerror>(exception.status());
+    }
+
+    return IPL_STATUS_SUCCESS;
+}
+"""
+
+
 def stub_source(virtuals, implemented):
     """Build api_stubs.cpp for the virtuals that no kept file implements."""
     lines = [
@@ -166,6 +238,9 @@ def stub_source(virtuals, implemented):
         "// link, so it is stubbed: a caller gets IPL_STATUS_FAILURE or a null handle",
         "// instead of a crash, and the add-on never calls these.",
         "",
+        '#include "error.h"',
+        '#include "context.h"',
+        '#include "memory_allocator.h"',
         '#include "vector.h"',
         "using namespace ipl;",
         "",
@@ -195,6 +270,7 @@ def stub_source(virtuals, implemented):
         lines.append("}")
         lines.append("")
         stubbed.append(name)
+    lines.append(CONTEXT_CREATE)
     lines.append("}")
     lines.append("")
     return "\n".join(lines), stubbed
@@ -242,12 +318,19 @@ def trim_exports(header_text, keep_exports):
 
 
 def edit_cmake(cmake_text, deleted):
-    """Drop the deleted files from the core target's source list.
+    """Drop the deleted files from the core target's source list, add the stubs.
 
     A few files in the tree are not listed in CMakeLists.txt at all (dead sources
     upstream), so a missing line is not an error by itself. What must not survive
     is a reference to a file that no longer exists: that breaks the build later,
     in CMake, with a message that hides the real cause.
+
+    ``api_stubs.cpp`` is written by this script, so upstream never lists it. It
+    still has to be compiled: it is the only definition left for every
+    ``CContext`` virtual whose backend file went away, and without a line here
+    the link ends with one unresolved symbol per virtual, all of them pointing at
+    ``api_context.obj`` - which looks like a missing implementation in a file
+    that was never supposed to have one.
     """
     removed_lines = 0
     unlisted = []
@@ -260,7 +343,89 @@ def edit_cmake(cmake_text, deleted):
     leftovers = [name for name in deleted if re.search(r"\b%s\b" % re.escape(name), cmake_text)]
     if leftovers:
         raise PatchError("still referenced by CMakeLists.txt: %s" % ", ".join(leftovers))
+    if re.search(r"^[ \t]*%s[ \t]*\n" % re.escape(GENERATED_CPP[0]), cmake_text, re.M):
+        raise PatchError("%s is already listed in CMakeLists.txt" % GENERATED_CPP[0])
+    anchor = re.compile(r"^([ \t]*)%s[ \t]*\n" % re.escape(STUB_ANCHOR), re.M)
+    match = anchor.search(cmake_text)
+    if not match:
+        raise PatchError("no %s line in CMakeLists.txt to add %s next to"
+                         % (STUB_ANCHOR, GENERATED_CPP[0]))
+    listed = match.group(0) + match.group(1) + GENERATED_CPP[0] + "\n"
+    cmake_text = cmake_text[:match.start()] + listed + cmake_text[match.end():]
+    if len(re.findall(r"^[ \t]*%s[ \t]*$" % re.escape(GENERATED_CPP[0]), cmake_text, re.M)) != 1:
+        raise PatchError("%s was added more than once to CMakeLists.txt" % GENERATED_CPP[0])
     return cmake_text, removed_lines, unlisted
+
+
+MYSOFA_CRT_FLAGS = (
+    # libmysofa pins cmake_minimum_required(VERSION 3.5), so CMP0091 stays OLD
+    # inside it: the CMAKE_MSVC_RUNTIME_LIBRARY that get_dependencies.py does
+    # pass is silently ignored, and CMake falls back to the flag defaults - whose
+    # Release set starts with /MD. mysofa.lib then imports the DLL runtime
+    # (__imp_fopen, __imp_realloc, __imp___stdio_common_vsscanf ...) while
+    # phonon links the static one, because STEAMAUDIO_STATIC_RUNTIME is ON
+    # upstream, and the link dies on those eight symbols.
+    #
+    # Under the old policy the only lever is the flag set itself: replacing it
+    # removes the /MD instead of shadowing it. A toolchain file with
+    # CMAKE_POLICY_DEFAULT_CMP0091 cannot help, because cmake_minimum_required
+    # sets the policy explicitly and that wins over any default.
+    "-DCMAKE_C_FLAGS_RELEASE=/MT /O2 /Ob2 /DNDEBUG",
+    "-DCMAKE_C_FLAGS_RELWITHDEBINFO=/MT /Zi /O2 /Ob1 /DNDEBUG",
+    "-DCMAKE_C_FLAGS_MINSIZEREL=/MT /O1 /Ob1 /DNDEBUG",
+    "-DCMAKE_CXX_FLAGS_RELEASE=/MT /O2 /Ob2 /DNDEBUG",
+    "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=/MT /Zi /O2 /Ob1 /DNDEBUG",
+    "-DCMAKE_CXX_FLAGS_MINSIZEREL=/MT /O1 /Ob1 /DNDEBUG",
+)
+
+
+def plan_dependencies(path):
+    """Build libmysofa against the static CRT, the same one phonon uses.
+
+    The whole engine links one CRT: STEAMAUDIO_STATIC_RUNTIME defaults to ON
+    upstream, so phonon is compiled /MT and the published phonon.dll carries no
+    dependency on the Visual C++ redistributable. mysofa is the one dependency
+    that ignores the runtime-library variable (old policy), so it is the one
+    that needs the flags spelled out; without them the build stops on
+    ``mysofa.lib(reader.obj) : error LNK2001: unresolved external symbol
+    __imp_fopen``.
+
+    The flags are added as their own windows layer, so other platforms keep the
+    dependency exactly as upstream ships it. Returns the new file text and the
+    number of flags added; nothing is written here.
+    """
+    with open(path, "r", encoding="utf-8") as handle:
+        text = handle.read()
+    original = json.loads(text)
+    if "mysofa" not in original:
+        raise PatchError("dependencies.json has no mysofa entry to patch")
+    for layer in original["mysofa"].get("configure", {}).get("cmake", []):
+        if any(flag.startswith("-DCMAKE_C_FLAGS_RELEASE=") for flag in layer.get("flags", [])):
+            raise PatchError("mysofa already carries a CRT flag override in dependencies.json")
+    # Insert the layer as text instead of re-serialising the file: the upstream
+    # formatting is not json.dump's, and a build-time rewrite of 800 lines is
+    # noise nobody wants to read in a diff. The result is parsed again below.
+    start = text.find('\n    "mysofa": {')
+    if start < 0:
+        raise PatchError("dependencies.json has no mysofa entry to patch")
+    marker = '"cmake": ['
+    pos = text.find(marker, start)
+    if pos < 0:
+        raise PatchError("mysofa has no cmake layer list in dependencies.json")
+    layer = (
+        '\n                {\n'
+        '                    "platforms": ["windows-x86", "windows-x64"],\n'
+        '                    "flags": [\n'
+        + ",\n".join('                        "%s"' % flag for flag in MYSOFA_CRT_FLAGS)
+        + '\n                    ]\n'
+        '                },'
+    )
+    patched = text[:pos + len(marker)] + layer + text[pos + len(marker):]
+    check = json.loads(patched)
+    layers = check["mysofa"]["configure"]["cmake"]
+    if not layers or layers[0].get("flags") != list(MYSOFA_CRT_FLAGS):
+        raise PatchError("the mysofa CRT layer did not land in mysofa's own layer list")
+    return patched, len(MYSOFA_CRT_FLAGS)
 
 
 def run(root, check_only):
@@ -272,6 +437,11 @@ def run(root, check_only):
     virtuals = parse_icontext_virtuals(header_text)
     implemented = implemented_virtuals(source_dir, KEEP_CPP)
     stubs, stubbed = stub_source(virtuals, implemented)
+    uncovered = [name for name in SHIM_IMPORTS if name not in KEEP_EXPORTS]
+    if uncovered:
+        raise PatchError(
+            "KEEP_EXPORTS is missing function(s) the shim imports: %s" % ", ".join(uncovered)
+        )
     trimmed, removed_exports = trim_exports(header_text, set(KEEP_EXPORTS))
 
     print("keep %d implementation files, delete %d" % (len(KEEP_CPP), len(deleted)))
@@ -283,7 +453,11 @@ def run(root, check_only):
         raise PatchError("kept exports missing from the trimmed header: %s" % ", ".join(missing))
     cmake_path = os.path.join(source_dir, "CMakeLists.txt")
     cmake_text, removed_lines, unlisted = edit_cmake(read(cmake_path), deleted)
-    print("CMake: %d source lines removed, %d files were not listed" % (removed_lines, len(unlisted)))
+    print("CMake: %d source lines removed, %d files were not listed, %s added to the target"
+          % (removed_lines, len(unlisted), GENERATED_CPP[0]))
+    deps_path = os.path.join(root, "core", "build", "dependencies.json")
+    deps_text, flags = plan_dependencies(deps_path)
+    print("mysofa: %d static-CRT flags to add to core/build/dependencies.json" % flags)
 
     if check_only:
         print("deleted files:", ", ".join(deleted))
@@ -297,7 +471,8 @@ def run(root, check_only):
         os.remove(os.path.join(source_dir, name))
     write(os.path.join(source_dir, "api_stubs.cpp"), stubs)
     write(header_path, trimmed)
-    print("wrote api_stubs.cpp, trimmed phonon_interfaces.h, patched CMakeLists.txt")
+    write(deps_path, deps_text)
+    print("wrote api_stubs.cpp, trimmed phonon_interfaces.h, patched CMakeLists.txt, dependencies.json")
     return 0
 
 
