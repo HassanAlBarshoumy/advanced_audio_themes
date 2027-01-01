@@ -60,7 +60,7 @@ class WxConstantCase(unittest.TestCase):
 
     def test_a_constant_wx_does_not_have_raises(self):
         with self.assertRaises(AttributeError):
-            self.wx.LC_REPORTT
+            _ = self.wx.LC_REPORTT
 
     def test_the_values_come_from_the_headers(self):
         # 0x0080 in wxWidgets' defs.h: a value the harness used to make up.

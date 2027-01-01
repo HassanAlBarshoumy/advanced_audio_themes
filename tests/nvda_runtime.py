@@ -1358,7 +1358,7 @@ class Runtime:
                         raise AttributeError(
                             "wx has no constant %r (the real ones are in "
                             "nvda_wx_constants)" % name
-                        )
+                        ) from None
                 return super().__getattr__(name)
 
         wx = WxModule("wx")
@@ -1676,7 +1676,7 @@ class Runtime:
 
             # NVDA keeps its browse-mode gesture table here, and the add-on
             # adds and removes its own scripts from it.
-            __gestures = {}
+            __gestures: ClassVar[dict] = {}
 
             def __init__(self):
                 self.quick_nav_calls = []
@@ -1738,7 +1738,7 @@ class Runtime:
         editable_text = module("editableText")
 
         class EditableText:
-            __gestures = {}
+            __gestures: ClassVar[dict] = {}
 
             def __init__(self):
                 self.edited = 0
