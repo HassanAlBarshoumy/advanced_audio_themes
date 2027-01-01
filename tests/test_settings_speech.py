@@ -29,7 +29,9 @@ def settings_module():
 
 class PanelCase(unittest.TestCase):
     def setUp(self):
-        self.h = rt.harness()
+        # No plugin: the first-run guide is scheduled by GlobalPlugin.__init__
+        # and would speak in the middle of these cases when the call-afters run.
+        self.h = rt.harness(build_plugin=False)
         self.h.__enter__()
         self.conf = self.h.conf["audiothemes"]
         self.unspoken = self.h.conf["unspoken"]
@@ -141,3 +143,48 @@ class TestARefusedJSONField(PanelCase):
         panel.appSoundOverridesEdit.SetValue('{"notepad.exe": {}}')
         panel.onSave()
         self.assertNotIn("not valid JSON", self.said())
+
+
+class TabEvent:
+    def __init__(self, index):
+        self.index = index
+
+    def GetSelection(self):
+        return self.index
+
+    def Skip(self):
+        return None
+
+
+class TestALazilyLoadedTab(PanelCase):
+    def page_index(self, panel, page):
+        for index in range(panel.notebook.GetPageCount()):
+            if panel.notebook.GetPage(index) is page:
+                return index
+        raise AssertionError("the page is not in the notebook")
+
+    def test_switching_to_a_lazy_tab_says_it_is_loading(self):
+        panel = self.panel()
+        index = self.page_index(panel, panel.speechOrderPage)
+        self.clear()
+        panel._onLazyLoadTab(TabEvent(index))
+        said = " ".join(self.messages())
+        self.assertIn("Loading the Speech Order tab", said)
+
+    def test_a_loaded_tab_says_it_is_ready(self):
+        panel = self.panel()
+        self.clear()
+        panel._loadSpeechOrderPage()
+        said = self.said()
+        self.assertIn("The Speech Order tab is ready", said)
+        self.assertTrue(panel._speechOrderLoaded)
+
+    def test_a_second_visit_says_nothing(self):
+        panel = self.panel()
+        index = self.page_index(panel, panel.speechOrderPage)
+        panel._onLazyLoadTab(TabEvent(index))
+        self.h.runtime.flush_call_afters()
+        self.clear()
+        panel._onLazyLoadTab(TabEvent(index))
+        self.h.runtime.flush_call_afters()
+        self.assertEqual("", " ".join(self.messages()))

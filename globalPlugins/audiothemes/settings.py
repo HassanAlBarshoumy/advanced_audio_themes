@@ -3544,6 +3544,24 @@ class AudioThemesSettingsPanel(SettingsPanel):
         # theme list and the volume switch above have settled.
         self._sync_basic_from_general()
 
+    def _announce_lazy_tab(self, message: str) -> None:
+        """Say what a tab that builds itself is doing.
+
+        Three tabs replace their empty page after the notebook has already
+        switched to it, so a user landed on a page with nothing on it and the
+        content appeared later in silence.
+        """
+        try:
+            ui.message(message)
+        except Exception:
+            log.debug("AudioThemes: could not announce a lazy tab", exc_info=True)
+
+    def _loading_message(self, title: str) -> str:
+        return _("Loading the {tab} tab. It opens in a moment.").format(tab=title)
+
+    def _ready_message(self, title: str) -> str:
+        return _("The {tab} tab is ready.").format(tab=title)
+
     def _onLazyLoadTab(self, event: Any) -> None:
         event.Skip()
         idx = event.GetSelection()
@@ -3553,10 +3571,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # whenever the basic page comes into view.
             self._sync_basic_from_general()
         elif page is self.rulesPage and not self._rulesLoaded:
+            self._announce_lazy_tab(self._loading_message(_("Earcons & Speech Rules")))
             wx.CallAfter(self._loadRulesPage)
         elif page is self.quickJumpPage and not self._quickJumpLoaded:
+            self._announce_lazy_tab(self._loading_message(_("QuickSearch & Bookmarks")))
             wx.CallAfter(self._loadQuickJumpPage)
         elif page is self.speechOrderPage and not self._speechOrderLoaded:
+            self._announce_lazy_tab(self._loading_message(_("Speech Order")))
             wx.CallAfter(self._loadSpeechOrderPage)
 
     def _loadRulesPage(self) -> None:
@@ -3574,6 +3595,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._rulesLoaded = True
         if self.notebook.GetSelection() != idx:
             self.notebook.SetSelection(idx)
+        self._announce_lazy_tab(self._ready_message(_("Earcons & Speech Rules")))
 
     def _loadQuickJumpPage(self) -> None:
         if self._quickJumpLoaded:
@@ -3590,11 +3612,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._quickJumpLoaded = True
         if self.notebook.GetSelection() != idx:
             self.notebook.SetSelection(idx)
+        self._announce_lazy_tab(self._ready_message(_("QuickSearch & Bookmarks")))
 
     def _loadSpeechOrderPage(self) -> None:
         if self._speechOrderLoaded:
             return
         self._createRoleGrid()
+        self._announce_lazy_tab(self._ready_message(_("Speech Order")))
 
     def _initSpeechOrderFormats(self) -> None:
         conf = config.conf.get("audiothemes", {})
