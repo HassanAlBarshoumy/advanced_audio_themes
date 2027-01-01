@@ -263,7 +263,7 @@ msgid ""
 msgstr "السونار الصوتي: يقوم بمسح النافذة النشطة لإنشاء خريطة صوتية لعناصرها."
 
 msgid "Audio Theme"
-msgstr "موضوع الصوت"
+msgstr "ثيم صوتي"
 
 msgid "Audio Theme Package (*.atp)|*.atp"
 msgstr "حزمة ثيم صوتي (*.atp)|*.atp"
@@ -272,7 +272,7 @@ msgid "Audio Theme Packages"
 msgstr "حزم الثيمات الصوتية"
 
 msgid "Audio Theme:"
-msgstr "موضوع الصوت:"
+msgstr "ثيم صوتي:"
 
 msgid "Audio Themes Commands"
 msgstr "أوامر الثيمات الصوتية"
@@ -329,7 +329,7 @@ msgstr ""
 "({files}). فعّل FFmpeg من إعدادات الثيمات الصوتية أو حوّل هذه الملفات."
 
 msgid "Audio theme: {theme}"
-msgstr "موضوع الصوت: {theme}"
+msgstr "ثيم صوتي: {theme}"
 
 msgid "Audio themes"
 msgstr "الثيمات الصوتية"
@@ -339,7 +339,7 @@ msgid ""
 msgstr "طبقة أوامر الثيمات الصوتية. اضغط هذا ثم مفتاح الأمر (مثل h للمساعدة)."
 
 msgid "Audio themes disabled"
-msgstr "تم تعطيل موضوعات الصوت"
+msgstr "تم تعطيل الثيمات الصوتية"
 
 msgid "Audio themes enabled"
 msgstr "تم تمكين الثيمات الصوتية"
@@ -734,7 +734,7 @@ msgid "Dry Level:"
 msgstr "مستوى الصوت الأصلي:"
 
 msgid "Ducked Volume (%):"
-msgstr "الحجم المنخفض (%):"
+msgstr "مستوى الصوت المخفض (%):"
 
 msgid "Duration in milliseconds:"
 msgstr "المدة بالمللي ثانية:"
@@ -1025,25 +1025,25 @@ msgid "Heading"
 msgstr "عنوان"
 
 msgid "Heading level"
-msgstr "مستوى العنوان"
+msgstr "عنوان مستوى"
 
 msgid "Heading level 1"
-msgstr "مستوى العنوان 1"
+msgstr "عنوان مستوى 1"
 
 msgid "Heading level 2"
-msgstr "مستوى العنوان 2"
+msgstr "عنوان مستوى 2"
 
 msgid "Heading level 3"
-msgstr "مستوى العنوان 3"
+msgstr "عنوان مستوى 3"
 
 msgid "Heading level 4"
-msgstr "مستوى العنوان 4"
+msgstr "عنوان مستوى 4"
 
 msgid "Heading level 5"
-msgstr "مستوى العنوان 5"
+msgstr "عنوان مستوى 5"
 
 msgid "Heading level 6"
-msgstr "مستوى العنوان 6"
+msgstr "عنوان مستوى 6"
 
 msgid "Hello"
 msgstr "مرحبا"
@@ -1071,7 +1071,7 @@ msgid "Import website from bookmar&k store"
 msgstr "استيراد موقع الويب من متجر bookmark&k"
 
 msgid "Increase Audio Themes Volume"
-msgstr "زيادة حجم الموضوعات الصوتية"
+msgstr "زيادة مستوى صوت الثيمات"
 
 msgid "Increases the audio themes volume by 5 percent."
 msgstr "رفع مستوى صوت الثيمات بمقدار 5 بالمئة."
@@ -1264,7 +1264,7 @@ msgid "New Notification Sound"
 msgstr "صوت تنبيه جديد"
 
 msgid "Next Audio Theme"
-msgstr "موضوع الصوت التالي"
+msgstr "الثيم الصوتي التالي"
 
 msgid ""
 "Next paragraph not found: current position is at the end of the document."
@@ -1278,10 +1278,10 @@ msgid "No URL"
 msgstr "لا يوجد عنوان URL"
 
 msgid "No audio themes available"
-msgstr "لا توجد مواضيع صوتية متاحة"
+msgstr "لا توجد ثيمات صوتية متاحة"
 
 msgid "No beeps"
-msgstr "لا الصفافير"
+msgstr "لا توجد أصوات تنبيه"
 
 msgid "No bookmarks matched!"
 msgstr "لا توجد إشارات مرجعية متطابقة!"
@@ -1318,10 +1318,10 @@ msgid "No match!"
 msgstr "لا يوجد تطابق!"
 
 msgid "No more sentences chime volume:"
-msgstr "لا مزيد من الجمل حجم الرنين:"
+msgstr "مستوى صوت رنين \"لا توجد جمل أخرى\":"
 
 msgid "No more text units chime volume:"
-msgstr "لا مزيد من وحدات النص حجم الرنين:"
+msgstr "مستوى صوت رنين \"لا توجد وحدات نصية أخرى\":"
 
 msgid ""
 "No next QuickJump result. To configure QuickJump rules, please go to "
@@ -1432,10 +1432,10 @@ msgid "Ogg audio files"
 msgstr "ملفات صوتية Ogg"
 
 msgid "Other audio rule"
-msgstr "حكم صوتية أخرى"
+msgstr "قاعدة صوتية أخرى"
 
 msgid "Other audio rules"
-msgstr "قواعد الصوت الأخرى"
+msgstr "قواعد صوتية أخرى"
 
 msgid "Out of container"
 msgstr "خارج الحاوية"
@@ -1447,10 +1447,10 @@ msgid "P&review"
 msgstr "ف&مراجعة"
 
 msgid "Paragraph boundary chime volume:"
-msgstr "حجم صوت رنين حدود الفقرة:"
+msgstr "مستوى صوت رنين حدود الفقرة:"
 
 msgid "Paragraph crackle volume:"
-msgstr "حجم فرقعة الفقرة:"
+msgstr "مستوى صوت فرقعة الفقرة:"
 
 msgid ""
 "Pass raw text through to synth. Typically you want to enable this only for "
@@ -1490,7 +1490,7 @@ msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "لم يتم العثور على نص عادي: حاول البحث عن '{text}' {direction}."
 
 msgid "Play a sound for every role inside documents and web pages"
-msgstr "شغّل صوت لكل دور جوه المستندات وصفحات الويب"
+msgstr "شغّل صوتًا لكل دور داخل المستندات وصفحات الويب"
 
 msgid "Play chime when bookmark appears on the page"
 msgstr "قم بتشغيل الرنين عندما تظهر الإشارة المرجعية على الصفحة"
@@ -1537,7 +1537,7 @@ msgid "Preview finished."
 msgstr "تمت المعاينة."
 
 msgid "Previous Audio Theme"
-msgstr "موضوع الصوت السابق"
+msgstr "الثيم الصوتي السابق"
 
 msgid ""
 "Previous paragraph not found: current position is at the beginning of the "
@@ -1554,19 +1554,19 @@ msgid "Protected Edit Field"
 msgstr "حقل تحرير محمي"
 
 msgid "Quick speak"
-msgstr "تحدث بسرعة"
+msgstr "QuickSpeak"
 
 msgid "Quick speak 2"
-msgstr "التحدث السريع 2"
+msgstr "QuickSpeak 2"
 
 msgid "QuickClick"
-msgstr "انقر سريعا"
+msgstr "QuickClick"
 
 msgid "QuickClick2"
-msgstr "النقر السريع2"
+msgstr "QuickClick2"
 
 msgid "QuickClick3"
-msgstr "النقر السريع3"
+msgstr "QuickClick3"
 
 msgid "QuickJump"
 msgstr "قفزة سريعة"
@@ -1749,7 +1749,7 @@ msgid "Select wav file:"
 msgstr "اختيار ملف صوتي:"
 
 msgid "Sentence Navigation (Alt+Arrows)"
-msgstr "التنقل بين الجملة (Alt+الأسهم)"
+msgstr "التنقل بين الجمل (Alt+الأسهم)"
 
 msgid "Sentence breakers:"
 msgstr "قواطع الجملة:"
@@ -1891,13 +1891,13 @@ msgid "Start adjustment must be a number."
 msgstr "تعديل البداية يجب أن يكون رقما."
 
 msgid "State"
-msgstr "ولاية"
+msgstr "الحالة"
 
 msgid "State, then name"
 msgstr "الحالة، ثم الاسم"
 
 msgid "State, then name (State Label)"
-msgstr "الولاية ثم الاسم (تسمية الولاية)"
+msgstr "الحالة ثم الاسم (تسمية الحالة)"
 
 msgid "States"
 msgstr "الحالات"
@@ -1918,13 +1918,13 @@ msgid "Success"
 msgstr "نجاح"
 
 msgid "Suppress aria label announcements for landmarks and regions"
-msgstr "منع إعلانات تصنيفات النغمات للمعالم والمناطق"
+msgstr "منع إعلانات تسميات ARIA للمعالم والمناطق"
 
 msgid "Suppress aria name announcements for editables and combo boxes"
 msgstr "كتم إعلانات أسماء Aria لحقول التحرير ومربعات التحرير والسرد"
 
 msgid "Suppress aria role text announcements"
-msgstr "قمع الإعلانات النصية لدور الأغنية"
+msgstr "منع إعلانات نص دور ARIA"
 
 msgid "Suppress descriptions"
 msgstr "قمع الأوصاف"
@@ -1995,10 +1995,10 @@ msgid "Theme Sounds"
 msgstr "أصوات الثيم"
 
 msgid "Theme Studio"
-msgstr "استوديو الموضوع"
+msgstr "استوديو الثيمات"
 
 msgid "Theme Studio - "
-msgstr "استوديو الموضوع -"
+msgstr "استوديو الثيمات - "
 
 msgid "Theme sounds first, then the pack"
 msgstr "أصوات الثيم أولاً ثم حزمة أصوات الكتابة"
@@ -2019,7 +2019,7 @@ msgid ""
 "Are you sure you  want to remove audio theme {name}?"
 msgstr ""
 "لا يمكن التراجع عن هذا.\n"
-"هل أنت متأكد أنك تريد إزالة موضوع الصوت {name}؟"
+"هل أنت متأكد أنك تريد إزالة الثيم الصوتي {name}؟"
 
 msgid ""
 "This package contains audio themes.\n"
@@ -2514,7 +2514,7 @@ msgid ""
 " the General tab under \"When no sound for first/last item\"."
 msgstr ""
 "ملاحظة: يمكن تكوين السلوك البديل عند عدم وجود صوت للعنصر الأول/الأخير في "
-"تبويبة \"عام\" تحت خيار \"عند عدم وجود صوت للعنصر الأول/الأخير\"."
+"تبويب \"عام\" تحت خيار \"عند عدم وجود صوت للعنصر الأول/الأخير\"."
 
 msgid "Detection scope"
 msgstr "نطاق الاكتشاف"
@@ -2776,7 +2776,7 @@ msgid "Heading Level 9"
 msgstr "ترويسة من المستوى 9"
 
 msgid "Headings"
-msgstr "الترويسات"
+msgstr "العناوين"
 
 msgid "Images"
 msgstr "الصور"
@@ -3024,7 +3024,7 @@ msgid "UI feedback beeps (layer, error, beacon)"
 msgstr "أصوات واجهة المستخدم (الطبقات، الأخطاء، الإشارات)"
 
 msgid "Unvisited links"
-msgstr "روابط غير مزورة"
+msgstr "روابط غير مُزارة"
 
 msgid "Update Error"
 msgstr "خطأ في التحديث"
@@ -3346,7 +3346,7 @@ msgid "Type text with emoji to preview:"
 msgstr "اكتب نصاً مع إيموجي للمعاينة:"
 
 msgid "Hello 😊 world 🌍!"
-msgstr "مرحباً 😊 أيها العالم 🌍!"
+msgstr "مرحبًا بالعالم 😊🌍!"
 
 msgid "Test emoji text"
 msgstr "نص اختبار الإيموجي"
@@ -3792,7 +3792,7 @@ msgid "Missing sounds"
 msgstr "أصوات مفقودة"
 
 msgid "Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
-msgstr "تجاوزات صوت per-app (JSON: {app: {sound_key: target_key_or_name}})"
+msgstr "تجاوزات صوت لكل تطبيق (JSON: {app: {sound_key: target_key_or_name}})"
 
 msgid ""
 "Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
@@ -3920,7 +3920,7 @@ msgid "Emoji Smileys Sound"
 msgstr "صوت إيموجي الوجوه المبتسمة"
 
 msgid "Emoji sounds can be assigned in your theme by creating sound files\n"
-msgstr "يمكن تعيين أصوات الإيموجي في سمتك بإنشاء ملفات صوتية\n"
+msgstr "يمكن تعيين أصوات الإيموجي في ثيمك بإنشاء ملفات صوتية\n"
 
 msgid "Emoji Symbols Sound"
 msgstr "صوت إيموجي الرموز"
@@ -4063,7 +4063,7 @@ msgstr ""
 "الكلام.\n"
 
 msgid "Place .wav files in your theme folder with these names:\n"
-msgstr "ضع ملفات .wav في مجلد سمتك بهذه الأسماء:\n"
+msgstr "ضع ملفات .wav في مجلد ثيمك بهذه الأسماء:\n"
 
 msgid "Play theme sounds during arrow navigation"
 msgstr "تشغيل أصوات الثيمات أثناء التنقل بالأسهم"
@@ -4118,7 +4118,7 @@ msgid "Sounds when the caret moves in text fields:"
 msgstr "الأصوات عند تحرك المؤشر في حقول النص:"
 
 msgid "Speak states such as checked, expanded, selected etc."
-msgstr "نطق الحالات مثل محدَّد وموسَّع ومُنتقى وما إلى ذلك."
+msgstr "نطق الحالات مثل المؤشَّر والموسَّع والمحدَّد وما إلى ذلك."
 
 msgid "Suppress repeated sounds for the same element (ms, 0 = off):"
 msgstr "كتم الأصوات المتكررة للعنصر نفسه (مللي ثانية، 0 = إيقاف):"
@@ -4331,13 +4331,13 @@ msgstr ""
 "سيستبدله وسيشغل %(newsize)s على القرص. هل تريد المتابعة؟"
 
 msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
-msgstr "تم تثبيت %(name)s، بجودة %(quality)s، وواخدة %(size)s على القرص."
+msgstr "%(name)s مثبّت، بجودة %(quality)s، ويشغل %(size)s على القرص."
 
 msgid "%(quality)s: %(size)s on disk for every pack."
 msgstr "%(quality)s: %(size)s على القرص لكل الحزم."
 
 msgid "%s percent"
-msgstr "%s في المية"
+msgstr "%s بالمئة"
 
 msgid "%s was removed."
 msgstr "تم حذف %s."

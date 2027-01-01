@@ -266,20 +266,32 @@ def load_build_vars():
 
 
 def parse_po(relative_or_path):
-    """Return ``[{"msgid": ..., "msgstr": ...}]`` in file order."""
+    """Return ``[{"msgid": ..., "msgstr": ...}]`` in file order.
+
+    ``msgctxt`` and plural forms are parsed as well, and an entry carries them
+    under ``msgctxt``, ``msgid_plural`` and ``msgstr_plural``.  A test that
+    only looked at ``msgid``/``msgstr`` would silently skip a contextual or
+    plural entry, so the extra fields are read here and every caller can check
+    ``po_forms(entry)`` instead of the bare ``msgstr``.
+    """
     path = Path(relative_or_path)
     if not path.is_absolute():
         path = ROOT / path
     entries = []
     current = None
     field = None
+    plural_index = None
+
+    def new_entry():
+        return {"msgid": "", "msgstr": ""}
 
     def flush():
-        nonlocal current, field
+        nonlocal current, field, plural_index
         if current is not None:
             entries.append(current)
             current = None
             field = None
+            plural_index = None
 
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -290,26 +302,56 @@ def parse_po(relative_or_path):
             continue
         if line.startswith("msgctxt "):
             flush()
-            current = {"msgid": "", "msgstr": ""}
-            field = None
+            current = new_entry()
+            current["msgctxt"] = ast.literal_eval(line[len("msgctxt "):])
+            field = "msgctxt"
+        elif line.startswith("msgid_plural "):
+            if current is None:
+                current = new_entry()
+            current["msgid_plural"] = ast.literal_eval(line[len("msgid_plural "):])
+            field = "msgid_plural"
         elif line.startswith("msgid "):
             if current is None:
-                current = {"msgid": "", "msgstr": ""}
+                current = new_entry()
             current["msgid"] = ast.literal_eval(line[len("msgid "):])
             field = "msgid"
+        elif line.startswith("msgstr["):
+            if current is None:
+                current = new_entry()
+            head, _, rest = line.partition("]")
+            plural_index = int(head[len("msgstr["):])
+            forms = current.setdefault("msgstr_plural", {})
+            forms[plural_index] = ast.literal_eval(rest.strip())
+            if plural_index == 0:
+                current["msgstr"] = forms[0]
+            field = "msgstr_plural"
         elif line.startswith("msgstr "):
             if current is None:
-                current = {"msgid": "", "msgstr": ""}
+                current = new_entry()
             current["msgstr"] = ast.literal_eval(line[len("msgstr "):])
             field = "msgstr"
         elif line.startswith('"'):
             if current is None:
                 continue
             fragment = ast.literal_eval(line)
-            if field in ("msgid", "msgstr"):
+            if field == "msgstr_plural":
+                current["msgstr_plural"][plural_index] += fragment
+                if plural_index == 0:
+                    current["msgstr"] = current["msgstr_plural"][0]
+            elif field in ("msgid", "msgstr", "msgctxt", "msgid_plural"):
                 current[field] = current[field] + fragment
     flush()
     return entries
+
+
+def po_forms(entry):
+    """Every translated string of one entry: the singular one and all plurals."""
+    forms = [entry.get("msgstr", "")]
+    for index in sorted(entry.get("msgstr_plural", {})):
+        text = entry["msgstr_plural"][index]
+        if text not in forms:
+            forms.append(text)
+    return forms
 
 
 def read_mo(relative_or_path):

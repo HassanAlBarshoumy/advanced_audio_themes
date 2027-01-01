@@ -21,21 +21,29 @@ import unittest
 import support
 
 #: Egyptian colloquial words that must never reach an Arabic user.
+#:
+#: Deliberately absent, because they are correct standard Arabic too and would
+#: fail on good text: "فيه" (in it), "خالص" (sincere), "قوي" (strong),
+#: "شال" (shawl), "رجع" (to return), "جيب" (pocket), "فاضل" (remaining),
+#: "كفاية" (sufficiency), "محتاج"/"محتاجة" (needing), "تكمل" (you complete),
+#: "روح" (soul), "حجم" (size) and "سمة" (attribute).
 COLLOQUIAL = (
     # pronouns and demonstratives
-    "كده", "كدا", "اللي", "دي", "ده", "دول",
+    "كده", "كدا", "اللي", "اللى", "دي", "ده", "دول", "دلوقت", "أهو", "اهو",
     # "of / belonging to"
     "بتاع", "بتاعت", "بتوع",
     # verbs and modals in the Egyptian present/future
-    "هيمسح", "هيعمل", "هيستبدلها", "هيبقى", "هتكون", "هتعمل",
-    "بيتم", "بياخد", "بيتعمل", "واخدة", "اتعمل", "اتنزل", "اتنزّل",
-    "مينفعش", "مفيش",
+    "هيمسح", "هيعمل", "هيستبدلها", "هيبقى", "هتكون", "هتعمل", "هيحصل",
+    "هتبقى", "بيتم", "بياخد", "بيتعمل", "بيحصل", "واخدة", "اتعمل", "اتنزل",
+    "اتنزّل", "مينفعش", "مفيش", "مالوش", "مالهاش",
     # asking and connecting words
-    "إيه", "ايه", "ليه", "فين", "إزاي", "ازاي", "عشان", "علشان",
-    "طب", "يعني", "برضو", "كمان", "خلاص", "بقى", "لسه", "تاني",
+    "إيه", "ايه", "ليه", "فين", "إزاي", "ازاي", "عشان", "علشان", "مين",
+    "طب", "يعني", "برضو", "برضه", "كمان", "خلاص", "بقى", "لسه", "تاني",
+    # place and quantity
+    "جوه", "بره", "شوية", "أوي", "على طول",
     # general vocabulary
-    "خلي", "عايز", "عاوز", "مش", "حاجة", "حاجات", "دلوقتي", "أوي",
-    "معلش", "شوف", "بص", "هات",
+    "خلي", "عايز", "عاوز", "مش", "حاجة", "حاجات", "دلوقتي", "معلش",
+    "شوف", "بص", "هات", "خد",
 )
 
 #: "Attributes" is a different word in Arabic; these three keep "سمات".
@@ -58,13 +66,19 @@ THEME_WORD = re.compile(
 
 
 def arabic_sources():
-    """(name, text) for every shipped Arabic text a user can read."""
+    """(name, text) for every shipped Arabic text a user can read.
+
+    ``support.po_forms`` returns the singular string and every plural form, so
+    an entry with a context or a plural is checked instead of skipped.
+    """
     yield (
         "locale/ar/LC_MESSAGES/nvda.po",
         "\n".join(
-            entry["msgstr"]
+            form
             for entry in support.parse_po("locale/ar/LC_MESSAGES/nvda.po")
-            if entry["msgid"] and entry["msgstr"]
+            if entry["msgid"]
+            for form in support.po_forms(entry)
+            if form
         ),
     )
     for name in ("locale/ar/manifest.ini", "doc/ar/readme.md"):
@@ -73,8 +87,11 @@ def arabic_sources():
 
 def arabic_entries():
     for entry in support.parse_po("locale/ar/LC_MESSAGES/nvda.po"):
-        if entry["msgid"] and entry["msgstr"]:
-            yield entry["msgid"], entry["msgstr"]
+        if not entry["msgid"]:
+            continue
+        for form in support.po_forms(entry):
+            if form:
+                yield entry["msgid"], form
 
 
 class TestArabicIsModernStandard(unittest.TestCase):
@@ -102,13 +119,16 @@ class TestArabicIsModernStandard(unittest.TestCase):
 
     def test_one_word_for_theme(self):
         # "theme" is "ثيم" everywhere; "سمة" survives only where the English
-        # source means "attribute".
+        # source means "attribute".  "موضوع" (topic) was used for "theme" in
+        # eleven strings and reads as a different thing entirely.
         problems = []
         for msgid, msgstr in arabic_entries():
             if msgid in ATTRIBUTE_STRINGS:
                 continue
             if THEME_WORD.search(msgstr):
                 problems.append("%r -> %r" % (msgid[:50], msgstr[:80]))
+            elif "موضوع" in msgstr:
+                problems.append("%r -> موضوع for theme: %r" % (msgid[:40], msgstr[:70]))
         self.assertEqual([], problems, "\n".join(problems[:40]))
 
     def test_the_attribute_strings_still_use_the_attribute_word(self):
