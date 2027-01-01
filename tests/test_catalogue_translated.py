@@ -122,13 +122,14 @@ class TestWholeCatalogueIsTranslated(unittest.TestCase):
             skip = allowed(name)
             for entry in entries:
                 source = entry["msgid"]
-                translated = entry["msgstr"].strip()
                 if source.strip() in skip:
                     continue
-                if not translated:
-                    problems.append("%s: empty for %r" % (name, source[:70]))
-                elif translated == source.strip():
-                    problems.append("%s: still English %r" % (name, source[:70]))
+                for raw in support.po_forms(entry):
+                    translated = raw.strip()
+                    if not translated:
+                        problems.append("%s: empty for %r" % (name, source[:70]))
+                    elif translated == source.strip():
+                        problems.append("%s: still English %r" % (name, source[:70]))
         self.assertEqual([], problems, "\n".join(problems[:40]))
 
     def test_the_allowlist_has_no_stale_entries(self):
@@ -148,16 +149,16 @@ class TestWholeCatalogueIsTranslated(unittest.TestCase):
         problems = []
         for name, _locale, entries in catalogues():
             for entry in entries:
-                translated = entry["msgstr"].strip()
-                if not translated:
-                    continue
-                wanted = sorted(set(PLACEHOLDER.findall(entry["msgid"])))
-                got = sorted(set(PLACEHOLDER.findall(entry["msgstr"])))
-                if wanted != got:
-                    problems.append(
-                        "%s: %r has %s, translation has %s"
-                        % (name, entry["msgid"][:60], wanted, got)
-                    )
+                for translated in support.po_forms(entry):
+                    if not translated.strip():
+                        continue
+                    wanted = sorted(set(PLACEHOLDER.findall(entry["msgid"])))
+                    got = sorted(set(PLACEHOLDER.findall(translated)))
+                    if wanted != got:
+                        problems.append(
+                            "%s: %r has %s, translation has %s"
+                            % (name, entry["msgid"][:60], wanted, got)
+                        )
         self.assertEqual([], problems, "\n".join(problems[:40]))
 
     def test_every_compiled_catalogue_matches_its_po(self):
@@ -167,6 +168,27 @@ class TestWholeCatalogueIsTranslated(unittest.TestCase):
             for entry in entries:
                 if compiled.get(entry["msgid"]) != entry["msgstr"]:
                     problems.append("%s: .mo out of date for %r" % (name, entry["msgid"][:60]))
+        self.assertEqual([], problems, "\n".join(problems[:40]))
+
+    def test_every_entry_in_the_file_is_actually_checked(self):
+        # The parser used to read only msgid/msgstr, so a contextual or plural
+        # entry could sit in the catalogue unexamined.  Every msgid line in the
+        # file (including the header entry, and the empty first line of a
+        # multi-line string) must become exactly one parsed entry, and every
+        # form of that entry is what the other tests look at.
+        problems = []
+        for name, locale, _entries in catalogues():
+            path = locale / "LC_MESSAGES" / "nvda.po"
+            raw = path.read_text(encoding="utf-8")
+            declared = sum(1 for line in raw.splitlines() if line.startswith("msgid "))
+            parsed = support.parse_po(path)
+            if declared != len(parsed):
+                problems.append(
+                    "%s: %d msgid lines, %d entries parsed" % (name, declared, len(parsed))
+                )
+            for entry in parsed:
+                if not support.po_forms(entry):
+                    problems.append("%s: no form read for %r" % (name, entry["msgid"][:50]))
         self.assertEqual([], problems, "\n".join(problems[:40]))
 
 
