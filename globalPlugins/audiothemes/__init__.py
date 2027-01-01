@@ -167,7 +167,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     scriptCategory = "Advanced Audio Themes"
 
     # -- COM-safety: extract everything on the main thread ---------------
-    def _snapshot_obj(self, obj: Any, extra_snd: Any=None, foreground_app: Any=None, need_location: bool=False) -> Any:
+    def _snapshot_obj(self, obj: Any, extra_snd: Any=None, foreground_app: Any=None, want_location: bool = False) -> Any:
         """Build a plain dict from a live NVDAObject.
 
         Every property read here is a COM call on Windows, and a focus event
@@ -179,10 +179,16 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         * the first/last item data (parent, position info, previous and next)
           is read only for the roles the user enabled first/last detection
           for, because getOrder() ignores it for every other role;
-        * location is read only when something uses it: 3D audio, a placed
-          beacon, a forced 3D sound, or a progress bar in screen pan mode;
+        * location is read only when the caller asks for it with
+          ``want_location``: 3D audio, a placed beacon, a forced 3D sound and
+          the screen-pan progress bar read it, nothing else does.  The caller
+          knows before the call which of those it is - ``force_3d`` is set
+          after the snapshot, for example, so it cannot decide that here;
         * the heading level is read only for headings;
         * windowClassName was collected but read by nothing, so it is gone.
+
+        The ``location`` key is always present, empty when it was not read: a
+        consumer that reads the dict must never see a missing key.
         """
         handler = GlobalPlugin._instance_handler
         fl_cfg = getattr(handler, "_cached_config", None) or {}
@@ -192,7 +198,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 cached is not None
                 and cached.get("_extra_snd") == extra_snd
                 and cached.get("_fg") == foreground_app
-                and cached.get("_loc", False) == bool(need_location)
+                and cached.get("_loc", False) == bool(want_location)
             ):
                 return cached.copy()
         except Exception:
@@ -231,18 +237,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             info["states"] = frozenset(obj.states)
         except Exception:
             info["states"] = frozenset()
-        # Location is a COM read and most sounds never use it: only 3D audio,
-        # a placed beacon, a forced 3D sound and the screen-pan progress bar
-        # read it downstream.
-        want_location = bool(
-            need_location
-            or fl_cfg.get("audio3d", False)
-            or getattr(self, "_audio_beacon_location", None)
-            or (
-                fl_cfg.get("progress_pan_mode", "progress") == "screen"
-                and info.get("role") == controlTypes.Role.PROGRESSBAR
-            )
-        )
+        # Location is a COM read and most sounds never use it.  Whether this
+        # snapshot needs it is the caller's decision, taken before the call:
+        # the callers that force 3D set force_3d *after* the snapshot, so
+        # asking here whether 3D is wanted would always answer no.
         if want_location:
             try:
                 loc = obj.location
@@ -255,10 +253,22 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # Only fetched when first/last detection is active AND for the roles
         # the user enabled it for: getOrder() ignores the data for every other
         # role, so reading it there is a COM call that changes nothing.
+        # Which roles need the first/last data must match what get_order()
+        # actually looks at, or a role skipped here has prev/next of None
+        # there and sounds "first item" on every element:
+        #   * legacy detection (universal_fl_enabled off) only ever handles
+        #     LISTITEM and TREEVIEWITEM, and ignores fl_enabled_roles;
+        #   * universal detection applies the user's role filter.
         fl_mode = fl_cfg.get("fl_detection_mode", "strict")
-        fl_roles = fl_cfg.get("fl_enabled_roles_set")
-        fl_role_wanted = fl_roles is None or _role_name(info.get("role")) in fl_roles
-        if fl_cfg.get("enable_audio_themes", True) and fl_mode != "off" and fl_role_wanted:
+        _fl_role = _role_name(info.get("role"))
+        if not fl_cfg.get("enable_audio_themes", True) or fl_mode == "off":
+            fl_role_wanted = False
+        elif not fl_cfg.get("universal_fl_enabled", True):
+            fl_role_wanted = _fl_role in ("listitem", "treeviewitem")
+        else:
+            fl_roles = fl_cfg.get("fl_enabled_roles_set")
+            fl_role_wanted = fl_roles is None or _fl_role in fl_roles
+        if fl_role_wanted:
             try:
                 info["parent_role"] = obj.parent.role if obj.parent else None
             except Exception:
@@ -369,6 +379,21 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
         return info
+
+    def _wants_location(self) -> bool:
+        """Whether a sound played from a snapshot may need the object's place.
+
+        3D audio and a placed audio beacon read the location; nothing else
+        does, and reading it is a COM call on every focus event, so the caller
+        decides before the snapshot is taken.  The callers that force 3D
+        (speakObject, audio sonar) ask for it themselves.
+        """
+        if getattr(self, "_audio_beacon_location", None):
+            return True
+        try:
+            return bool(self.handler._cached_config.get("audio3d", False))
+        except Exception:
+            return False
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -979,7 +1004,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 return
             app = self._pending_dispatch_app
             self._pending_dispatch_app = None
-            obj_info = self._snapshot_obj(obj, foreground_app=app)
+            obj_info = self._snapshot_obj(
+                obj, foreground_app=app, want_location=self._wants_location()
+            )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -1075,7 +1102,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             if last_qn and now - last_qn < 0.3:
                 return
             self._last_play_time = now
-            obj_info = self._snapshot_obj(landed_obj)
+            obj_info = self._snapshot_obj(
+                landed_obj, want_location=self._wants_location()
+            )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -1286,7 +1315,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     def script_speakObject(self, gesture: Any) -> Any:
         if scriptHandler.getLastScriptRepeatCount() == 0:
             obj = api.getFocusObject()
-            obj_info = self._snapshot_obj(obj, need_location=True)
+            obj_info = self._snapshot_obj(obj, want_location=True)
             obj_info["force_3d"] = True
             self.playObject(obj_info)
         globalCommands.commands.script_reportCurrentFocus(gesture)
@@ -1332,7 +1361,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 self._last_focus_is_editable = self._is_editable(obj)
                 self._schedule_pending_dispatch(obj, self.handler._current_app_name)
                 return
-            obj_info = self._snapshot_obj(obj, foreground_app=self.handler._current_app_name)
+            obj_info = self._snapshot_obj(
+                obj,
+                foreground_app=self.handler._current_app_name,
+                want_location=self._wants_location(),
+            )
             # Compute editable from snapshot dict instead of live COM object
             # (avoids redundant obj.role + obj.states COM accesses already done by _snapshot_obj)
             _r = obj_info.get("role", 0)
@@ -1485,7 +1518,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             self._last_navigator_object = obj
         try:
-            obj_info = self._snapshot_obj(obj, foreground_app=self.handler._current_app_name)
+            obj_info = self._snapshot_obj(
+                obj,
+                foreground_app=self.handler._current_app_name,
+                want_location=self._wants_location(),
+            )
             self._pending_dispatch_obj = None
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
@@ -1534,7 +1571,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                             pan_range = cfg.get("progress_pan_range", 180)
                             pitch_shift = cfg.get("progress_pitch_shift", True)
 
-                            obj_info = self._snapshot_obj(obj)
+                            obj_info = self._snapshot_obj(
+                                obj, want_location=(pan_mode == "screen")
+                            )
 
                             if pan_mode == "screen":
                                 loc = obj_info.get("location")
@@ -1786,7 +1825,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 if (cfg.get("enable_audio_themes", True)
                         and self.handler.active_theme
                         and cfg.get("mouse_sounds_enabled", True)):
-                    obj_info = self._snapshot_obj(obj, foreground_app=self.handler._current_app_name)
+                    obj_info = self._snapshot_obj(
+                        obj,
+                        foreground_app=self.handler._current_app_name,
+                        want_location=self._wants_location(),
+                    )
                     delay = cfg.get("mouse_hover_delay", 0) or 0
                     if delay > 0:
                         # Borrowed from NavigationSounds: only the object the
@@ -1844,7 +1887,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         try:
             if getattr(obj, "role", None) == controlTypes.Role.HELPBALLOON:
                 if self.handler._cached_config.get("enable_audio_themes", True) and self.handler.active_theme:
-                    obj_info = self._snapshot_obj(obj, extra_snd=SpecialProps.notify, foreground_app=self.handler._current_app_name)
+                    obj_info = self._snapshot_obj(
+                        obj,
+                        extra_snd=SpecialProps.notify,
+                        foreground_app=self.handler._current_app_name,
+                        want_location=self._wants_location(),
+                    )
                     utils.threadPool.add_task(self.playObject, obj_info)
         except Exception as e:
             log.debugWarning(f"event_show: {e}")
@@ -1863,7 +1911,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         try:
             if self.handler._cached_config.get("enable_audio_themes", True) and self.handler.active_theme:
                 try:
-                    obj_info = self._snapshot_obj(obj, extra_snd=SpecialProps.loaded, foreground_app=self.handler._current_app_name)
+                    obj_info = self._snapshot_obj(
+                        obj,
+                        extra_snd=SpecialProps.loaded,
+                        foreground_app=self.handler._current_app_name,
+                        want_location=self._wants_location(),
+                    )
                     utils.threadPool.add_task(self.playObject, obj_info)
                 except Exception as e:
                     log.debug(f"AudioThemes event_documentLoadComplete: {e}")
@@ -2305,12 +2358,18 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         snapshots = []
         for child in children:
             try:
-                obj_info = self._snapshot_obj(child, need_location=True)
+                obj_info = self._snapshot_obj(child, want_location=True)
                 obj_info["force_3d"] = True
-                # Force X pan based on screen position
+                # Force X pan based on screen position.  The location is read
+                # with .get() on purpose: a missing key or a None here used to
+                # raise inside the loop and drop the element from the map with
+                # only a debug line, so part of the window went silent.
                 desktop = obj_info.get("desktop_location")
+                loc = obj_info.get("location")
+                if loc is None:
+                    log.debug("AudioThemes sonar: %r has no location; it is left out of the sweep", getattr(child, "name", ""))
+                    continue
                 if desktop and desktop[2] > 0:
-                    loc = obj_info["location"]
                     c_x = loc[0] + (loc[2] / 2.0)
                     nx = (c_x / float(desktop[2])) - 0.5 # -0.5 to 0.5
                     obj_info["progress_angle"] = nx * 90.0 # -45 to 45
