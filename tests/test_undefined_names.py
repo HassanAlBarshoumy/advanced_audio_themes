@@ -36,7 +36,7 @@ def _star_imported_modules(tree):
 
 
 def _module_top_level_names(path, seen=None):
-    """أسماء المستوى الأعلى في موديول، ومعاها اللي بيجيبها هو نفسه بـ``import *``."""
+    """أسماء المستوى الأعلى في موديول، ومعها ما يجلبه هو نفسه عبر ``import *``."""
     if seen is None:
         seen = set()
     path = path.resolve()
@@ -55,7 +55,7 @@ def _module_top_level_names(path, seen=None):
 
 
 def _star_exported_names(tree, path, seen=None):
-    """الأسماء اللي بتيجي من ``from X import *``: نقرا الموديول نفسه."""
+    """الأسماء التي تأتي من ``from X import *``: نقرأ الموديول نفسه."""
     names = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
@@ -82,7 +82,7 @@ def _undefined_names(path):
     for symbol in table.get_symbols():
         if symbol.is_assigned() or symbol.is_imported() or symbol.is_namespace():
             defined.add(symbol.get_name())
-    # الأسماء المستخدمة جوه الدوال بتظهر في جداول فرعية، مش في جدول الموديول.
+    # الأسماء المستخدمة داخل الدوال تظهر في جداول فرعية، وليس في جدول الموديول.
     used = set()
     pending = [table]
     while pending:
@@ -91,10 +91,10 @@ def _undefined_names(path):
             if symbol.is_referenced() and symbol.is_global() and not symbol.is_declared_global():
                 used.add(symbol.get_name())
         pending.extend(current.get_children())
-    # ``_`` هو اسم الترجمة اللي ``initTranslation`` بيحقنه وقت التشغيل.
+    # ``_`` هو اسم الترجمة الذي يحقنه ``initTranslation`` وقت التشغيل.
     allowed = set(dir(builtins)) | {
         "__file__", "__name__", "__package__", "__doc__", "__builtins__", "_",
-        # أسماء موجودة على ويندوز بس (Linux مش بيعرفها).
+        # أسماء موجودة على ويندوز فقط (لا يعرفها Linux).
         "WindowsError",
     }
     defined |= _star_exported_names(tree, path)
@@ -102,8 +102,8 @@ def _undefined_names(path):
     for name in used:
         if name in defined or name in allowed:
             continue
-        # نجم من ``from X import *`` بيجيب الأسماء لا اسم الموديول نفسه: لو
-        # الكود بيستخدم ``common.TextFormat`` فـ``common`` نفسه مش معرّف.
+        # نجمة ``from X import *`` تجلب الأسماء لا اسم الموديول نفسه: لو
+        # كان الكود يستخدم ``common.TextFormat`` فإن ``common`` نفسه غير معرّف.
         if name in stars:
             missing.add(name + " (star import does not bind the module name)")
             continue
@@ -120,7 +120,7 @@ class TestUndefinedNames(unittest.TestCase):
         self.assertEqual(problems, [], "names used but never bound:\n" + "\n".join(problems))
 
     def test_no_module_imports_the_package_init_attribute(self):
-        """``from . import __init__`` بيرجّع خاصية الحزمة لا الموديول."""
+        """``from . import __init__`` يعيد خاصية الحزمة لا الموديول."""
         problems = []
         for path in _module_files():
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

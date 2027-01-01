@@ -820,8 +820,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
             from .handler import state_int_to_name
             handler = None
             try:
-                # ``from . import __init__`` بيرجّع خاصية الحزمة (method-wrapper)
-                # مش الموديول، فالـhandler كان دايمًا None.
+                # ``from . import __init__`` يعيد خاصية الحزمة (method-wrapper)
+                # وليس الموديول، فكان المعالج دائمًا None.
                 import sys as _sys
                 _gp = _sys.modules[__package__]
                 handler = getattr(_gp.GlobalPlugin, "_instance_handler", None)

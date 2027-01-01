@@ -362,8 +362,8 @@ jupyterUpdateInProgress = False
 originalExecuteGesture: Any = None
 blockBeeper = Beeper()
 
-# دالة NVDA الأصلية قبل الترقيع. لازم تتعرف على مستوى الموديول: فيه دالة
-# تانية بتقراها، ولو التهيئة ما اشتغلتش كانت هتطلع NameError.
+# دالة NVDA الأصلية قبل الترقيع. يجب تعريفها على مستوى الموديول: هناك دالة
+# أخرى تقرأها، ولو لم تعمل التهيئة لظهر NameError.
 _original_editInBrowserNav: Any = None
 blockKeysUntil: float = 0
 _post_startup_handler: Any = None

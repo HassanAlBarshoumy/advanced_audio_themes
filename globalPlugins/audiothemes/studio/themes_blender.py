@@ -184,7 +184,7 @@ class ThemeBlenderDialog(BaseDialog):
         self.editing = editing
         self.player: UnspokenPlayer | None = None
         try:
-            # ``from .. import __init__`` بيرجّع خاصية الحزمة مش الموديول.
+            # ``from .. import __init__`` يعيد خاصية الحزمة وليس الموديول.
             import sys as _sys
             main_init = _sys.modules[__package__.rpartition('.')[0]]
             self.player = main_init.GlobalPlugin._instance_handler.player
