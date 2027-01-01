@@ -6647,7 +6647,10 @@ msgid ""
 "files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
 "Themes settings."
 msgstr ""
+"Звуковая тема {name}: декодер для {formats} недоступен, поэтому эти файлы "
+"пропускаются. Переустановите дополнение или включите FFmpeg в настройках "
+"звуковых тем."
 
 #: globalPlugins/audiothemes/handler.py
 msgid "{count} {format} files"
-msgstr ""
+msgstr "Файлы {format}: {count}"

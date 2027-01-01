@@ -272,7 +272,7 @@ class SynthChangeTests(PlaybackCase):
         slow = FakePlayer(feed_seconds=0.03, record=record)
         player.wave_player = slow
         player._audio_queue.put_nowait(
-            (slow, b"\x00\x00" * 10, player._generation, None, 0.0)
+            (slow, b"\x00\x00" * 10, player._generation, None, 0.0, None)
         )
         deadline = time.time() + 3.0
         while not record.get("feed_entered") and time.time() < deadline:
@@ -300,13 +300,13 @@ class ShutdownTests(PlaybackCase):
         stuck = FakePlayer(gate=gate, record=record)
         player.wave_player = stuck
         queue = player._audio_queue
-        queue.put_nowait((stuck, b"\x00\x00" * 10, player._generation, None, 0.0))
+        queue.put_nowait((stuck, b"\x00\x00" * 10, player._generation, None, 0.0, None))
         deadline = time.time() + 3.0
         while not record.get("feed_entered") and time.time() < deadline:
             time.sleep(0.001)
         self.assertTrue(record.get("feed_entered"))
         while not queue.full():
-            queue.put_nowait((stuck, b"a" * 4, player._generation, None, 0.0))
+            queue.put_nowait((stuck, b"a" * 4, player._generation, None, 0.0, None))
         done = threading.Event()
 
         def run():

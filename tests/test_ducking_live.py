@@ -98,6 +98,7 @@ class DuckingCase(unittest.TestCase):
         }
         player.use_synth_volume = False
         player.volume = 100
+        self._players = getattr(self, "_players", []) + [player]
         return player
 
     def wait_for(self, condition, timeout=2.0):

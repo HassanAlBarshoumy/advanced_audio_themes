@@ -79,6 +79,7 @@ class PlayerDedupCase(unittest.TestCase):
         }
         player.use_synth_volume = False
         player.volume = 100
+        self._players = getattr(self, "_players", []) + [player]
         return player
 
     def feeds(self):

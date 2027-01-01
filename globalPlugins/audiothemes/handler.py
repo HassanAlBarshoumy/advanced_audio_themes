@@ -1493,7 +1493,27 @@ def scan_theme_sounds(
             result["unreadable"].append(used_name)
     result["missing"] = missing_staple_roles(sounds)
     result["missing_core"] = missing_core_roles(sounds)
-    result["missing_decoders"] = missing_decoders_in(result["unreadable"])
+    # Which of the files that failed belong to a format whose native decoder is
+    # not available at all: that is one problem for the theme, not one per file.
+    # The lookups go through globals() because this function is also compiled on
+    # its own by the test harness (support.load_parts), where the module's other
+    # names are not present.
+    formats = globals().get("NATIVE_DECODER_FORMATS") or ()
+    available = globals().get("native_decoder_available")
+    counts: dict[str, int] = {}
+    if available is not None:
+        for entry in result["unreadable"]:
+            name = entry[0] if isinstance(entry, (tuple, list)) else entry
+            ext = os.path.splitext(str(name))[1].lstrip(".").lower()
+            if ext not in formats:
+                continue
+            try:
+                if available(ext):
+                    continue
+            except Exception:
+                continue
+            counts[ext] = counts.get(ext, 0) + 1
+    result["missing_decoders"] = sorted(counts.items())
     return result
 
 
@@ -1505,11 +1525,6 @@ DECODER_DISPLAY_NAMES = {
     "flac": "FLAC",
     "wav": "WAV",
 }
-
-
-def _file_extension(entry: Any) -> str:
-    name = entry[0] if isinstance(entry, (tuple, list)) else entry
-    return os.path.splitext(str(name))[1].lstrip(".").lower()
 
 
 def missing_decoders_in(unreadable: Any) -> list:
@@ -1966,14 +1981,17 @@ class AudioTheme:
         # the optional system sounds, is in the log.
         missing_decoders = result.get("missing_decoders") or []
         # Files whose decoder is missing are one sentence, not one name each.
+        decoder_message = globals().get("missing_decoders_message")
         unreadable = [
             entry
             for entry in (result.get("unreadable") or ())
-            if _file_extension(entry) not in {ext for ext, _count in missing_decoders}
+            if os.path.splitext(
+                str(entry[0] if isinstance(entry, (tuple, list)) else entry)
+            )[1].lstrip(".").lower() not in {ext for ext, _count in missing_decoders}
         ]
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
-            missing_decoders_message(self.name, missing_decoders),
+            decoder_message(self.name, missing_decoders) if decoder_message else "",
             unsupported_formats_message(self.name, result["unsupported"]),
             unreadable_files_message(self.name, unreadable),
         ]
@@ -2012,14 +2030,17 @@ class AudioTheme:
         user hears without repeating any of the logging.
         """
         missing_decoders = result.get("missing_decoders") or []
+        decoder_message = globals().get("missing_decoders_message")
         unreadable = [
             entry
             for entry in (result.get("unreadable") or ())
-            if _file_extension(entry) not in {ext for ext, _count in missing_decoders}
+            if os.path.splitext(
+                str(entry[0] if isinstance(entry, (tuple, list)) else entry)
+            )[1].lstrip(".").lower() not in {ext for ext, _count in missing_decoders}
         ]
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
-            missing_decoders_message(self.name, missing_decoders),
+            decoder_message(self.name, missing_decoders) if decoder_message else "",
             unsupported_formats_message(self.name, result["unsupported"]),
             unreadable_files_message(self.name, unreadable),
         ]

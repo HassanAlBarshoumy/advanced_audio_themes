@@ -70,6 +70,11 @@ class PlayFileCacheCase(unittest.TestCase):
         unspoken.PLAY_FILE_CACHE_MAX_BYTES = 1_500_000
 
     def tearDown(self):
+        for _player in getattr(self, "_players", []):
+            try:
+                _player.terminate()
+            except Exception:
+                pass
         self.unspoken.PLAY_FILE_CACHE_MAX_BYTES = self._saved_bytes
         self.h.__exit__(None, None, None)
         shutil.rmtree(self.tmp, ignore_errors=True)

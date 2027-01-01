@@ -43,6 +43,11 @@ class MissingDecoderCase(unittest.TestCase):
         self.ogg._vorbisfile_lib = None
 
     def tearDown(self):
+        for _player in getattr(self, "_players", []):
+            try:
+                _player.terminate()
+            except Exception:
+                pass
         self.ogg._ogg_lib, self.ogg._vorbis_lib, self.ogg._vorbisfile_lib = self._saved
         self.unspoken._reported_missing_decoders.clear()
         self.h.__exit__(None, None, None)
@@ -57,6 +62,7 @@ class MissingDecoderCase(unittest.TestCase):
         finally:
             unspoken.steam_audio.get_steam_audio = original
         player._cached_config = {"enable_audio_themes": True, "AudioCache": True}
+        self._players = getattr(self, "_players", []) + [player]
         return player
 
     def test_the_decoder_knows_it_is_missing(self):

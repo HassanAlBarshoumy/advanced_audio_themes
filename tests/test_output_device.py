@@ -43,6 +43,7 @@ class OutputDeviceCase(unittest.TestCase):
         player._cached_config = {"enable_audio_themes": True, "AudioCache": True}
         player.use_synth_volume = False
         player.volume = 100
+        self._players = getattr(self, "_players", []) + [player]
         return player
 
     def every_player(self, player):

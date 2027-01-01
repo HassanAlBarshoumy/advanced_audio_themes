@@ -6721,7 +6721,10 @@ msgid ""
 "files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
 "Themes settings."
 msgstr ""
+"Tema audio {name}: il decodificatore per {formats} non è disponibile, quindi"
+" quei file vengono saltati. Reinstalla il componente aggiuntivo o abilita "
+"FFmpeg nelle impostazioni di Audio Themes."
 
 #: globalPlugins/audiothemes/handler.py
 msgid "{count} {format} files"
-msgstr ""
+msgstr "{count} file {format}"
