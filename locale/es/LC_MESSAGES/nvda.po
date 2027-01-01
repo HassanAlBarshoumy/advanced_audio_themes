@@ -1336,6 +1336,9 @@ msgstr "Separadores de frase:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Texto plano no encontrado: se intentó buscar '{text}' en dirección {direction}."
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Reproducir un sonido para cada rol dentro de documentos y páginas web"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "Reproducir campanilla cuando el marcador aparezca en la página"
 

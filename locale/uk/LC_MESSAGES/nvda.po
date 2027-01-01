@@ -1328,6 +1328,9 @@ msgstr "Символи розділення фраз:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Звичайний текст не знайдено: пошук «{text}» {direction}."
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Відтворювати звук для кожної ролі в документах і вебсторінках"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "Відтворювати сигнал, коли закладка з’являється на сторінці"
 

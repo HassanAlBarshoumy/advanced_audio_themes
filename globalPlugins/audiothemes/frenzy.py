@@ -1515,6 +1515,74 @@ def new_getControlFieldSpeech(
             log.debug("AudioThemes: swallowed Exception in frenzy.new_getControlFieldSpeech")
         return ""
 
+# The control-field types NVDA's speech passes for a field being entered
+# (source/speech/speech.py): plain strings, not an enum.  "start_inControlFieldStack"
+# is deliberately absent - that field is an ancestor that was already
+# announced, so playing it again would double every heading in a document.
+_START_FIELD_TYPES = ("start", "start_addedToControlFieldStack", "start_relative")
+
+# The same field can be announced through more than one start type in a single
+# utterance; its role sound plays once.
+_ROLE_SOUND_THROTTLE_S = 0.15
+# (field attrs, role, level, when).  The attrs object is held, not its id: an
+# id can be reused by the next dict and would swallow a real sound.
+_last_role_sound: Any = (None, None, None, 0.0)
+
+
+def _document_role_sounds(plugin: Any) -> bool:
+    """Whether role sounds inside documents were switched on (off by default)."""
+    try:
+        return bool(plugin.handler._cached_config.get("document_role_sounds", False))
+    except Exception:
+        return False
+
+
+def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
+    """One sound per field: the same field announced twice plays once."""
+    global _last_role_sound
+    now = time.monotonic()
+    last_attrs, last_role, last_level, last_time = _last_role_sound
+    if (
+        attrs is last_attrs
+        and role_val == last_role
+        and heading_level == last_level
+        and (now - last_time) < _ROLE_SOUND_THROTTLE_S
+    ):
+        return False
+    _last_role_sound = (attrs, role_val, heading_level, now)
+    return True
+
+
+def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any) -> Any:
+    """(role, heading level) to play for this control field, or None.
+
+    A heading always plays - a heading sound was always meant to play, and its
+    level picks heading1..heading6.  Every other role inside a document is new
+    sound, so it waits for the "document_role_sounds" option (off by default).
+    """
+    if getattr(fieldType, "value", fieldType) not in _START_FIELD_TYPES:
+        return None
+    role = attrs.get("role")
+    if role is None:
+        return None
+    role_val = getattr(role, "value", role)
+    if role_val in _IGNORED_ROLES:
+        return None
+    heading_value = getattr(controlTypes.Role.HEADING, "value", controlTypes.Role.HEADING)
+    is_heading = role == controlTypes.Role.HEADING or role_val == heading_value
+    heading_level = None
+    if is_heading:
+        try:
+            heading_level = int(attrs.get("level", 0) or 0) or None
+        except (ValueError, TypeError):
+            heading_level = None
+    if not is_heading and not _document_role_sounds(plugin):
+        return None
+    if not _role_sound_allowed(attrs, role_val, heading_level):
+        return None
+    return (role_val, heading_level)
+
+
 def _new_getControlFieldSpeech_inner(
     attrs: Any,
     ancestorAttrs: Any,
@@ -1525,22 +1593,14 @@ def _new_getControlFieldSpeech_inner(
 ) -> Any:
     if not isPhoneticPunctuationEnabled():
         try:
-            if fieldType == "start" or getattr(fieldType, "value", fieldType) == "start":
-                for plugin in globalPluginHandler.runningPlugins:
-                    if plugin.__module__ == "globalPlugins.audiothemes":
-                        role = attrs.get('role')
-                        if role is not None:
-                            role_val = getattr(role, "value", role)
-                            if role_val not in _IGNORED_ROLES:
-                                # Play Audio Themes role sound during speech
-                                heading_level = None
-                                if role == controlTypes.Role.HEADING:
-                                    try:
-                                        heading_level = int(attrs.get('level', 0) or 0)
-                                    except (ValueError, TypeError):
-                                        log.debug("AudioThemes: swallowed ValueError|TypeError in frenzy._new_getControlFieldSpeech_inner")
-                                plugin._unspoken_play_role(role_val, attrs.get('states', set()), heading_level=heading_level)
-                        break
+            for plugin in globalPluginHandler.runningPlugins:
+                if plugin.__module__ == "globalPlugins.audiothemes":
+                    decision = _control_field_role_sound(attrs, fieldType, plugin)
+                    if decision is not None:
+                        plugin._unspoken_play_role(
+                            decision[0], attrs.get("states", set()), heading_level=decision[1]
+                        )
+                    break
         except Exception:
             log.debug("AudioThemes: swallowed Exception in frenzy._new_getControlFieldSpeech_inner")
         return original_getControlFieldSpeech(attrs, ancestorAttrs, fieldType, formatConfig, extraDetail, reason)

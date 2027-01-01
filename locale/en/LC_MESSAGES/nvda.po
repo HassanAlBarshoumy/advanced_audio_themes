@@ -1376,6 +1376,9 @@ msgstr ""
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr ""
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Play a sound for every role inside documents and web pages"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr ""
 

@@ -1468,6 +1468,9 @@ msgstr "قواطع العبارات:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "لم يتم العثور على نص عادي: حاول البحث عن '{text}' {direction}."
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "شغّل صوت لكل دور جوه المستندات وصفحات الويب"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "قم بتشغيل الرنين عندما تظهر الإشارة المرجعية على الصفحة"
 

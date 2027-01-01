@@ -1493,6 +1493,9 @@ msgstr "Interruzioni di sintagma:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Testo semplice non trovato: tentata ricerca di '{text}' {direction}."
 
+msgid "Play a sound for every role inside documents and web pages"
+msgstr "Riproduci un suono per ogni ruolo all'interno di documenti e pagine web"
+
 msgid "Play chime when bookmark appears on the page"
 msgstr "Riproduci suono quando il segnalibro appare sulla pagina"
 
