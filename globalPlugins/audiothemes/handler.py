@@ -974,30 +974,77 @@ def role_display_name(role: Any) -> Any:
     return theme_roles.get(role) or role_int_to_name.get(role) or str(role)
 
 
-def theme_file_role(filepath: str, supported: Any = None) -> Any:
-    """The role a theme audio file represents, or None when it is not one.
+# Spellings of official NVDA role and state names that themes in the wild use.
+# A file named after one of these is the sound for the official name, but the
+# official spelling always wins when a theme ships both: the official table is
+# consulted first here, and scan_theme_sounds() keeps an official file over an
+# alias file for the same role.
+_THEME_FILE_ALIASES = {
+    "halfpressed": "half_pressed",
+    "invalidentry": "invalid_entry",
+    "invisibled": "invisible",
+    "expended": "expanded",
+    "tablecoulmnheader": "tablecolumnheader",
+    "tableraw": "tablerow",
+    "edit_text": "editabletext",
+}
 
-    ``supported`` is the set of extensions this build can actually decode, so
-    a file whose format needs FFmpeg is not mistaken for a usable sound.
+# Alias names already reported, so a theme load says it once instead of on
+# every scan (the settings dialog scans too).
+_reported_theme_aliases: set = set()
+
+
+def _theme_file_role_detail(filepath: str, supported: Any = None) -> tuple:
+    """(role, alias) for a theme audio file, or (None, None) when it is not one.
+
+    ``alias`` is the alias-table name the file matched, or None when the file
+    carries an official role or state name. The official name is always tried
+    first, so an alias can never take a role away from its official spelling.
     """
     if supported is None:
         supported = SUPPORTED_FILE_TYPES
     filename = os.path.split(filepath)[-1]
     fnrole, ext = os.path.splitext(filename)
     if not os.path.isfile(filepath) or ext[1:].lower() not in supported:
-        return None
+        return (None, None)
     try:
-        return int(fnrole)
+        return (int(fnrole), None)
     except ValueError:
         log.debug("AudioThemes: swallowed ValueError in handler.theme_file_role")
-    key = role_name_to_int.get(fnrole.lower())
+    name = fnrole.lower()
+    key = role_name_to_int.get(name)
     if key is not None:
-        return key
+        return (key, None)
     # Check if it's a state name
-    state_key = state_name_to_int.get(fnrole.lower())
+    state_key = state_name_to_int.get(name)
     if state_key is not None:
-        return state_key + STATE_OFFSET
-    return None
+        return (state_key + STATE_OFFSET, None)
+    alias = _THEME_FILE_ALIASES.get(name)
+    if alias is not None:
+        key = role_name_to_int.get(alias)
+        if key is None:
+            state_key = state_name_to_int.get(alias)
+            if state_key is not None:
+                key = state_key + STATE_OFFSET
+        if key is not None:
+            if name not in _reported_theme_aliases:
+                _reported_theme_aliases.add(name)
+                log.info(
+                    "AudioThemes: theme file %r matched the official name %r through the alias table",
+                    filename,
+                    alias,
+                )
+            return (key, name)
+    return (None, None)
+
+
+def theme_file_role(filepath: str, supported: Any = None) -> Any:
+    """The role a theme audio file represents, or None when it is not one.
+
+    ``supported`` is the set of extensions this build can actually decode, so
+    a file whose format needs FFmpeg is not mistaken for a usable sound.
+    """
+    return _theme_file_role_detail(filepath, supported)[0]
 
 
 def missing_staple_roles(loaded_roles: Any) -> list[Any]:
@@ -1040,13 +1087,31 @@ def scan_theme_sounds(
     except OSError:
         return result
     sounds = result["sounds"]
+    # Resolve every file name once, before decoding anything: a theme may ship
+    # both editabletext.ogg and edit_text.ogg, and the official spelling must
+    # win whatever the alphabetical order says.
+    resolved: dict[str, Any] = {}
+    official_roles = set()
     for filename in entries:
-        result["available"].add(filename.lower())
         path = os.path.join(directory, filename)
         if not os.path.isfile(path):
             continue
-        rep_role = theme_file_role(path, supported)
+        role, alias = _theme_file_role_detail(path, supported)
+        resolved[filename] = (role, alias)
+        if role is not None and alias is None:
+            official_roles.add(role)
+    for filename in entries:
+        result["available"].add(filename.lower())
+        path = os.path.join(directory, filename)
+        if filename not in resolved:
+            continue
+        rep_role, alias = resolved[filename]
         if rep_role is not None:
+            if alias is not None and rep_role in official_roles:
+                # An official file for this role is in the folder: the alias is
+                # the same sound under a different spelling, so it is not
+                # decoded and does not replace it.
+                continue
             signature = None
             try:
                 stat_result = os.stat(path)
