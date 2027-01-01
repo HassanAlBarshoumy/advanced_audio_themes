@@ -559,6 +559,14 @@ def _preview_seconds(audio_bytes: Any) -> float:
 	return (size / float(_PLAYER_BYTES_PER_SECOND)) + 0.25
 
 
+#: How many theme sounds may sound at the same time.  One player with a stop()
+#: before every play meant a second sound always cut the first: two role sounds
+#: that belong together (a list item and its state, two quick navigations) came
+#: out as one clipped sound, and the user heard it as a stutter.  Two lanes, and
+#: a third sound stops the oldest of them - which is what a listener expects.
+ROLE_SOUND_LANES = 2
+
+
 class UnspokenPlayer:
 	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super(UnspokenPlayer, self).__init__(*args, **kwargs)
@@ -810,6 +818,19 @@ class UnspokenPlayer:
 				outputDevice=outputDevice,
 			) for _ in range(5)
 		]
+		# The extra lanes: same format as the main player, same rule about
+		# leading-silence trimming, created once and reused.
+		self._lane_players = [
+			nvwave.WavePlayer(
+				channels=2,
+				samplesPerSec=44100,
+				bitsPerSample=16,
+				outputDevice=outputDevice,
+			)
+			for _lane in range(max(0, ROLE_SOUND_LANES - 1))
+		]
+		self._lane_busy_until = [0.0] * ROLE_SOUND_LANES
+		self._lane_lock = threading.Lock()
 		self._typing_player_index = 0
 		self._typing_player_lock = threading.Lock()
 		# NVDA's WavePlayer defaults to purpose=SPEECH, which arms
@@ -822,7 +843,9 @@ class UnspokenPlayer:
 		# unaffected).  These are effect players: never trim them.  purpose=SOUNDS
 		# is deliberately NOT used instead, because that would also apply NVDA's
 		# soundVolume (currently 10) to theme sounds.
-		for _p in list(self.typing_players) + [self.wave_player]:
+		for _p in list(self.typing_players) + [self.wave_player] + list(
+			getattr(self, "_lane_players", [])
+		):
 			try:
 				_p.enableTrimmingLeadingSilence(False)
 			except Exception:
@@ -1183,12 +1206,12 @@ class UnspokenPlayer:
 			log.debug("AudioThemes: swallowed Exception in unspoken._compute_volume")
 		return clamp(base_vol, 0.0, 1.5)
 
-	def _play_audio_data(self, audio_bytes: bytes) -> None:
+	def _play_audio_data(self, audio_bytes: bytes, player: Any = None) -> None:
 		"""Queue processed audio data for the persistent worker thread"""
 		with self._generation_lock:
 			gen = self._generation
 		try:
-			self._audio_queue.put_nowait((self.wave_player, audio_bytes, gen))
+			self._audio_queue.put_nowait((player or self.wave_player, audio_bytes, gen))
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
 			# The single audio worker cannot keep up (or playback is stalled): the
@@ -1198,6 +1221,38 @@ class UnspokenPlayer:
 				_at_utils.report_dropped_task("AudioThemes audio queue", None, self._audio_queue)
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_audio_data")
+
+	def _choose_lane(self, audio_bytes: bytes) -> Any:
+		"""Pick the lane this sound plays on, or None to use the old single player.
+
+		A lane is free once the sound it started has finished (estimated from the
+		buffer length).  When both are busy the oldest is stopped and reused, so
+		two sounds overlap and the third replaces the one that started first.
+		"""
+		players = [self.wave_player] + list(getattr(self, "_lane_players", []) or [])
+		busy = getattr(self, "_lane_busy_until", None)
+		lock = getattr(self, "_lane_lock", None)
+		if not players or busy is None or lock is None or len(players) < 2:
+			return None
+		try:
+			# 16-bit stereo at 44.1 kHz: four bytes per frame.
+			duration = max(0.05, len(audio_bytes) / (44100.0 * 4.0))
+			now = time.monotonic()
+			with lock:
+				free = [index for index, until in enumerate(busy) if until <= now]
+				if free:
+					index = free[0]
+				else:
+					index = min(range(len(busy)), key=lambda position: busy[position])
+					try:
+						players[index].stop()
+					except Exception:
+						log.debug("AudioThemes: could not stop the oldest sound lane")
+				busy[index] = now + duration
+			return players[index]
+		except Exception:
+			log.debug("AudioThemes: could not choose a sound lane", exc_info=True)
+			return None
 
 	def play(self, obj_info: dict[str, Any], sound: dict[str, Any]) -> None:
 		"""
@@ -1431,11 +1486,15 @@ class UnspokenPlayer:
 			# Nothing to feed.  check_playback_health() reports the stall.
 			self._last_gate = "no-player"
 			return
-		try:
-			self.wave_player.stop()
-		except Exception:
-			log.debug("AudioThemes: swallowed Exception in unspoken.play")
-		self._play_audio_data(final_audio)
+		lane = self._choose_lane(final_audio)
+		if lane is None:
+			try:
+				self.wave_player.stop()
+			except Exception:
+				log.debug("AudioThemes: swallowed Exception in unspoken.play")
+			self._play_audio_data(final_audio)
+		else:
+			self._play_audio_data(final_audio, player=lane)
 
 
 

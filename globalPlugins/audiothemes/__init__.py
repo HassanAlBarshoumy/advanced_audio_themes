@@ -112,6 +112,20 @@ _role_sound_serial = itertools.count(1)
 # hook) both describe the same element, and each played its role sound, so a
 # focused button sounded twice.  300 ms is longer than the gap between the two
 # calls for one element and shorter than deliberate navigation.
+def _heading_role_values() -> frozenset:
+    """Every integer a heading role can arrive as, whatever the path."""
+    values = set()
+    try:
+        for member in controlTypes.Role:
+            if "heading" in str(getattr(member, "name", member)).lower():
+                values.add(getattr(member, "value", member))
+    except Exception:
+        log.debug("AudioThemes: could not enumerate the heading roles", exc_info=True)
+    return frozenset(values)
+
+
+_HEADING_ROLE_VALUES = _heading_role_values()
+
 _ROLE_SOUND_SHARED_WINDOW_S = 0.3
 _ROLE_SOUND_SHARED_LIMIT = 64
 _role_sound_shared_lock = threading.Lock()
@@ -803,10 +817,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         try:
             # How often configure() ran, and how many of those calls arrived
             # while it was already running: the two numbers that show a loop.
+            sources = dict(getattr(self.handler, "_configure_sources", {}) or {})
             state["configure calls"] = "%d (%d ignored as re-entrant)" % (
                 getattr(self.handler, "_configure_calls", 0),
                 getattr(self.handler, "_configure_reentrant", 0),
             )
+            state["configure sources"] = ", ".join(
+                "%s=%d" % (name, count) for name, count in sorted(sources.items())
+            ) or "none recorded"
         except Exception:
             log.debug("AudioThemes: could not read the configure count", exc_info=True)
         try:
@@ -1726,12 +1744,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._pending_dispatch_obj = None
             if self._is_same_object_duplicate(obj):
                 return
-            if (self.handler._cached_config or {}).get("document_role_sounds", False):
-                # Nothing else plays a role sound when the option is off, so the
-                # marker is only needed (and only paid for) when it is on.
-                obj_info["role_sound_seen"] = self._role_sound_seen(
-                    obj_info.get("role", 0), obj_info.get("name")
-                )
+            # The marker is set whether or not "role sounds in documents" is on:
+            # the second path must know that the first already spoke for this
+            # element, and which option was on when it did is not its business.
+            obj_info["role_sound_seen"] = self._role_sound_seen(
+                obj_info.get("role", 0), obj_info.get("name")
+            )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -1881,12 +1899,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 want_location=self._wants_location(),
             )
             self._pending_dispatch_obj = None
-            if (self.handler._cached_config or {}).get("document_role_sounds", False):
-                # Nothing else plays a role sound when the option is off, so the
-                # marker is only needed (and only paid for) when it is on.
-                obj_info["role_sound_seen"] = self._role_sound_seen(
-                    obj_info.get("role", 0), obj_info.get("name")
-                )
+            # The marker is set whether or not "role sounds in documents" is on:
+            # the second path must know that the first already spoke for this
+            # element, and which option was on when it did is not its business.
+            obj_info["role_sound_seen"] = self._role_sound_seen(
+                obj_info.get("role", 0), obj_info.get("name")
+            )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -2466,18 +2484,38 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         two unnamed elements cannot be told apart, so they keep the previous
         behaviour instead of risking a real sound being swallowed.
         """
-        if not isinstance(name, str) or not name:
-            return False
         now = time.monotonic()
         # The event path carries the role object, the speech path its integer
-        # value; one key for both.
-        key = (getattr(role_val, "value", role_val), name)
+        # value; one key for both.  A heading is one kind of element whatever
+        # its level, so the level is not part of the key: the two paths can
+        # describe the same heading at different levels.
+        role_key = getattr(role_val, "value", role_val)
+        try:
+            # One key for every spelling of a heading: the speech path carries
+            # the integer, the event path the enum member, and the level is not
+            # part of the element.
+            if (
+                "heading" in str(getattr(role_val, "name", "")).lower()
+                or role_key in _HEADING_ROLE_VALUES
+            ):
+                role_key = "heading"
+        except Exception:
+            log.debug("AudioThemes: could not normalise a heading role", exc_info=True)
+        # Only named elements take part.  Two unnamed elements cannot be told
+        # apart, so sharing one key between them would swallow the second
+        # element's sound: a real sound lost is worse than a duplicate heard.
+        if not isinstance(name, str) or not name:
+            return False
+        key = (role_key, name)
         try:
             with _role_sound_shared_lock:
                 seen: dict = getattr(self, "_role_sound_seen_times", None) or {}
                 self._role_sound_seen_times = seen
                 last = seen.get(key)
                 if last is not None and (now - last) < _ROLE_SOUND_SHARED_WINDOW_S:
+                    # Consumed on the match: one duplicate is blocked, not every
+                    # repeat for the rest of the window.
+                    seen.pop(key, None)
                     return True
                 if len(seen) >= _ROLE_SOUND_SHARED_LIMIT:
                     # Constant-time eviction: dicts keep insertion order, so the

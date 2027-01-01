@@ -1381,7 +1381,20 @@ def scan_theme_sounds(
         path = os.path.join(directory, filename)
         if not os.path.isfile(path):
             continue
-        role, alias = _theme_file_role_detail(path, supported)
+        try:
+            role, alias = _theme_file_role_detail(path, supported)
+        except Exception:
+            # A corrupt file can raise while its name is being read (a decoder
+            # sniffing a header it cannot parse).  That file belongs in the
+            # theme's gap report, not in a traceback: the theme would otherwise
+            # play without it and say nothing.
+            log.warning(
+                "AudioThemes: theme audio file could not be read: %s", filename,
+                exc_info=True,
+            )
+            if filename not in result["unreadable"]:
+                result["unreadable"].append(filename)
+            continue
         resolved[filename] = (role, alias)
         if role is not None and alias is None:
             official_roles.add(role)
@@ -2429,6 +2442,7 @@ class AudioThemesHandler:
         # the theme again on the main thread for 357-476 ms.
         self._configuring = False
         self._configure_calls = 0
+        self._configure_sources: dict[str, int] = {}
         self._configure_reentrant = 0
         self._applied_signature: Any = None
         self._gap_fingerprint: Any = None
@@ -2483,14 +2497,24 @@ class AudioThemesHandler:
                 self.configure()
             except Exception as e:
                 log.error(f"AudioThemes: failed to configure: {e}", exc_info=True)
+        # Every caller of configure() is tagged, so the log can name the one
+        # that keeps calling.  A user's report showed the enable flag flipping
+        # ten times in seven seconds, half a second apart, right after the
+        # settings dialog opened: the count alone said "a loop", not "who".
         self._registered_actions = (
             post_configSave,
             post_configReset,
             post_configProfileSwitch,
             audiotheme_changed,
         )
-        for action in self._registered_actions:
-            action.register(self.configure)
+        self._configure_handlers = []
+        for action, label in zip(
+            self._registered_actions,
+            ("config save", "config reset", "profile switch", "theme changed"),
+        ):
+            handler = self._configure_from(label)
+            self._configure_handlers.append(handler)
+            action.register(handler)
         self._NVDA_getPropertiesSpeech: Any = getattr(speech.speech, 'getPropertiesSpeech', None)
         if self._NVDA_getPropertiesSpeech is not None:
             speech.speech.getPropertiesSpeech = self._hook_getSpeechTextForProperties
@@ -2742,9 +2766,12 @@ class AudioThemesHandler:
                 speech.speech.getPropertiesSpeech = self._NVDA_getPropertiesSpeech
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in handler.close")
-        for action in getattr(self, '_registered_actions', ()):
+        for action, handler in zip(
+            getattr(self, '_registered_actions', ()),
+            getattr(self, '_configure_handlers', ()),
+        ):
             try:
-                action.unregister(self.configure)
+                action.unregister(handler)
             except (ValueError, AttributeError):
                 log.debug("AudioThemes: swallowed ValueError|AttributeError in handler.close")
         with self._config_lock:
@@ -2962,12 +2989,25 @@ class AudioThemesHandler:
         """The deferred first configure: measured, and never allowed to raise."""
         self._deferred_configure_timer = None
         try:
-            self.configure()
+            self.configure(source="startup")
         except Exception as e:
             log.error(f"AudioThemes: failed to configure: {e}", exc_info=True)
 
-    def configure(self, *args: Any, **kwargs: Any) -> None:
+    def _configure_from(self, label: str) -> Any:
+        """A registration that remembers which action called configure()."""
+
+        def _run(*args: Any, **kwargs: Any) -> Any:
+            self.configure(source=label)
+
+        return _run
+
+    def configure(self, *args: Any, source: str = "direct", **kwargs: Any) -> None:
         """Apply the configuration, measured so the report can name the cost."""
+        try:
+            sources = self._configure_sources
+            sources[source] = sources.get(source, 0) + 1
+        except Exception:
+            log.debug("AudioThemes: could not count a configure source", exc_info=True)
         with diagnostics.measure("handler.configure"):
             self._configure(*args, **kwargs)
 
