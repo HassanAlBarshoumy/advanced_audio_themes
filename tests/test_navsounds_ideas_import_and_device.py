@@ -88,6 +88,27 @@ class DropCase(JunkCase):
             self.assertEqual([], self.handler.drop_unreadable_audio(folder, decoder=self.decode))
 
 
+class FakePlayer:
+    """A wave player that records how it was retired."""
+
+    def __init__(self, name, journal):
+        self.name = name
+        self.journal = journal
+        self.stopped = 0
+        self.closed = 0
+
+    def stop(self):
+        self.stopped += 1
+        self.journal.append(("stop", self.name))
+
+    def close(self):
+        self.closed += 1
+        self.journal.append(("close", self.name))
+
+    def feed(self, data):
+        pass
+
+
 class DeviceCase(unittest.TestCase):
     def setUp(self):
         self.h = nvda_runtime.harness()
@@ -97,21 +118,45 @@ class DeviceCase(unittest.TestCase):
 
         self.module = sys.modules["globalPlugins.audiothemes.unspoken"]
 
-    def player(self):
+    def player(self, feeding=False):
+        """A stand-in carrying the real playback state and the real methods."""
+        import threading
+
+        journal = []
+        module = self.module
+
         class Stands:
             _output_device = "Speakers"
             _last_device_check = 0.0
+            _last_repair_time = 0.0
+            _feed_failed = False
+            _repairing = False
             rebuilds = 0
+
+            def __init__(self):
+                self.journal = journal
+                self._feeding = feeding
+                self._terminated = False
+                self._playback_guard = threading.Lock()
+                self._generation_lock = threading.Lock()
+                self._generation = 0
+                self.wave_player = FakePlayer("wave", journal)
+                self.typing_players = [FakePlayer("typing", journal)]
+                self._lane_players = [FakePlayer("lane", journal)]
 
             def _configured_output_device(self):
                 return "Headphones"
 
             def create_wave_player(self):
                 Stands.rebuilds += 1
+                self.wave_player = FakePlayer("wave-new", journal)
+                self.typing_players = [FakePlayer("typing-new", journal)]
+                self._lane_players = [FakePlayer("lane-new", journal)]
                 self._output_device = "Headphones"
 
         stands = Stands()
-        stands.check_output_device = self.module.UnspokenPlayer.check_output_device.__get__(stands)
+        for name in ("check_output_device", "_repair_player_if_needed", "_retire_players"):
+            setattr(stands, name, getattr(module.UnspokenPlayer, name).__get__(stands))
         return stands
 
     def test_a_device_change_rebuilds_the_players(self):
@@ -131,6 +176,57 @@ class DeviceCase(unittest.TestCase):
         stands._configured_output_device = lambda: "Headset"
         self.assertFalse(stands.check_output_device(), "rebuilt again inside the same second")
         self.assertEqual(1, stands.rebuilds)
+
+    def test_the_old_players_are_stopped_then_closed_once_each(self):
+        stands = self.player()
+        stands.check_output_device()
+        stops = [n for kind, n in stands.journal if kind == "stop"]
+        closes = [n for kind, n in stands.journal if kind == "close"]
+        self.assertEqual(["wave", "typing", "lane"], stops)
+        self.assertEqual(["wave", "typing", "lane"], closes)
+        self.assertEqual(len(stops), len(set(stops)), "a player was stopped more than once")
+        self.assertEqual(len(closes), len(set(closes)), "a player was closed more than once")
+
+    def test_every_stop_comes_before_every_close(self):
+        stands = self.player()
+        stands.check_output_device()
+        kinds = [kind for kind, _n in stands.journal]
+        last_stop = max(i for i, k in enumerate(kinds) if k == "stop")
+        first_close = min(i for i, k in enumerate(kinds) if k == "close")
+        self.assertLess(
+            last_stop,
+            first_close,
+            "a player was closed while another was still playing",
+        )
+
+    def test_a_change_during_playback_does_not_close_the_player_in_use(self):
+        stands = self.player(feeding=True)
+        old = stands.wave_player
+        self.assertTrue(stands.check_output_device(), "the change is still detected")
+        self.assertEqual(0, stands.rebuilds, "rebuilt while a feed was in flight")
+        self.assertEqual(0, old.stopped)
+        self.assertEqual(0, old.closed)
+
+        # The feed finishes; the next sound performs the deferred rebuild.
+        stands._feeding = False
+        stands._last_repair_time = 0.0
+        stands._repair_player_if_needed()
+        self.assertEqual(1, stands.rebuilds)
+        self.assertEqual(1, old.stopped)
+        self.assertEqual(1, old.closed)
+
+    def test_a_change_during_playback_drops_the_sound_queued_for_the_old_device(self):
+        stands = self.player(feeding=True)
+        # What the audio worker does with an item it dequeued before the change.
+        with stands._playback_guard:
+            generation = stands._generation
+        stands.check_output_device()
+        with stands._playback_guard:
+            still_current = generation == stands._generation
+        self.assertFalse(
+            still_current,
+            "the queued sound would have been fed to the replaced player",
+        )
 
 
 if __name__ == "__main__":
