@@ -44,6 +44,44 @@ except AttributeError:
 _at_utils_cache: Any = None
 
 
+#: The speech reasons during which a sound already carried the role or state,
+#: so suppressing it in speech loses nothing.  Everything else - a query, a
+#: live region, a change - keeps the words.
+SPEECH_SUPPRESSING_REASONS = frozenset({"focus", "caret", "quicknav"})
+
+
+#: Every output reason NVDA has, by name: used to recognise a reason whatever
+#: shape it arrives in (an enum member, its integer, or a stand-in).
+KNOWN_SPEECH_REASONS = frozenset(
+    {
+        "focus", "focusentered", "mouse", "query", "change", "message",
+        "sayall", "caret", "onlycache", "quicknav",
+    }
+)
+
+
+def _reason_name(reason: Any) -> str:
+    """The output reason's name, lower case, whatever form it arrives in."""
+    for candidate in (getattr(reason, "name", None), str(reason), repr(reason)):
+        if not isinstance(candidate, str):
+            continue
+        # "OutputReason.FOCUS", "<stub ... .FOCUS>" and "focus" all end the
+        # same way once the last segment is taken.
+        tail = candidate.rsplit(".", 1)[-1].strip().rstrip(">").strip().lower()
+        if tail in KNOWN_SPEECH_REASONS:
+            return tail
+    return ""
+
+
+def _reason_suppresses_speech(reason: Any) -> bool:
+    """Whether this output reason is one where a sound replaces the words."""
+    try:
+        return _reason_name(reason) in SPEECH_SUPPRESSING_REASONS
+    except Exception:
+        log.debug("AudioThemes: could not read the speech reason", exc_info=True)
+        return False
+
+
 def _say_all_running() -> bool:
     """Say All genuinely running (a crashed/stuck Say All no longer counts).
 
@@ -2563,6 +2601,14 @@ class AudioThemesHandler:
         **kwargs: Any,
     ) -> None:
         try:
+            # Suppressing the role or the state in speech is only right when
+            # the sound already carried it - that is, when the user is moving
+            # around.  On a query the user asked for the description on
+            # purpose ("what is this?"), so a user who turned role sounds off
+            # must still hear the role.  Matched by name, not by value: NVDA
+            # may renumber its enum, and a number would then silently match
+            # the wrong reason.
+            suppress_allowed = _reason_suppresses_speech(reason)
             # Remember Say All driven speech; the theme-sound muting gate uses
             # it to expire instead of staying closed forever after a crash.
             _note_say_all_speech(reason)
@@ -2573,7 +2619,7 @@ class AudioThemesHandler:
             # The default (True) leaves NVDA's speech untouched.  During Say All
             # the use_in_say_all option decides, exactly like role suppression
             # below.
-            if not self._cached_config.get("speak_states", True):
+            if suppress_allowed and not self._cached_config.get("speak_states", True):
                 states = kwargs.get("states", None)
                 if states:
                     player = self.player
@@ -2599,7 +2645,7 @@ class AudioThemesHandler:
                             log.debug(f"AudioThemes: state speech suppression skipped: {e}")
 
             role = kwargs.get("role", None)
-            if role is not None:
+            if role is not None and suppress_allowed:
                 player = self.player
                 cfg = self._cached_config
                 suppress = False
@@ -2768,7 +2814,19 @@ class AudioThemesHandler:
             self.player = None
         if self._NVDA_getPropertiesSpeech is not None:
             try:
-                speech.speech.getPropertiesSpeech = self._NVDA_getPropertiesSpeech
+                current = getattr(speech.speech, "getPropertiesSpeech", None)
+                # Bound methods are created afresh on every access, so the
+                # comparison is on the function behind them.
+                if getattr(current, "__func__", current) is type(self)._hook_getSpeechTextForProperties:
+                    speech.speech.getPropertiesSpeech = self._NVDA_getPropertiesSpeech
+                else:
+                    # Someone wrapped the function after us.  Putting our
+                    # original back would silently drop their wrapper, so the
+                    # chain is left alone and the fact is recorded.
+                    log.warning(
+                        "AudioThemes: getPropertiesSpeech was wrapped by another "
+                        "add-on after this one; leaving the chain in place"
+                    )
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in handler.close")
         for action, handler in zip(
