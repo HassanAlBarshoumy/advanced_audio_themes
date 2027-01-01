@@ -588,10 +588,18 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._config_save_action = None
             log.debug("AudioThemes: could not subscribe to config saves", exc_info=True)
         try:
+            wx.CallAfter(showPendingConflicts)
+        except Exception:
+            log.debug("AudioThemes: could not schedule the conflict notice", exc_info=True)
+        # Last statement of __init__, deliberately: NVDA only tracks a global
+        # plugin that finished constructing (globalPluginHandler.initialize adds
+        # it to runningPlugins after the call returns), so anything raising after
+        # these hooks are installed would leave them in NVDA with no terminate()
+        # to remove them.
+        try:
             self.injectMonkeyPatches()
         except Exception:
             log.error("AudioThemes: Failed to install speech patches", exc_info=True)
-        wx.CallAfter(showPendingConflicts)
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
