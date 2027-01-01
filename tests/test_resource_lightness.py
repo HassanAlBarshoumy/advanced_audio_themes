@@ -26,8 +26,10 @@ import unittest
 
 import nvda_runtime as rt
 
-BUTTON = 10
-LINK = 11
+# Filled from NVDA's own roles when a test starts: the numbers used to be made
+# up (10 and 11), which only worked while the harness invented role values.
+BUTTON = None
+LINK = None
 
 
 class FakePlayer:
@@ -57,6 +59,9 @@ class ThemeCase(unittest.TestCase):
         self.h = rt.harness(build_plugin=False)
         self.h.__enter__()
         self.hm = importlib.import_module("globalPlugins.audiothemes.handler")
+        global BUTTON, LINK
+        BUTTON = self.h.runtime.modules["controlTypes"][0].Role.BUTTON.value
+        LINK = self.h.runtime.modules["controlTypes"][0].Role.LINK.value
         self.hm.role_name_to_int.setdefault("button", BUTTON)
         self.hm.role_name_to_int.setdefault("link", LINK)
         self.hm.role_int_to_name.setdefault(BUTTON, "button")

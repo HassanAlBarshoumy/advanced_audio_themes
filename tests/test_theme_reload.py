@@ -25,8 +25,10 @@ import types
 
 import nvda_runtime as rt
 
-BUTTON = 10
-LINK = 11
+# Filled from NVDA's own roles when a test starts: the numbers used to be made
+# up (10 and 11), which only worked while the harness invented role values.
+BUTTON = None
+LINK = None
 EDITABLETEXT = 15
 # Two fixed timestamps, so "newest" never depends on how fast the test ran.
 OLDER = 1_600_000_000_000_000_000
@@ -58,6 +60,9 @@ class ThemeCase(unittest.TestCase):
         self.handler = self.h.handler
         # The fake controlTypes builds role members on first use, so the
         # add-on's name maps are empty at import while NVDA's are complete.
+        global BUTTON, LINK
+        BUTTON = self.h.runtime.modules["controlTypes"][0].Role.BUTTON.value
+        LINK = self.h.runtime.modules["controlTypes"][0].Role.LINK.value
         self.hm.role_name_to_int.setdefault("button", BUTTON)
         self.hm.role_name_to_int.setdefault("link", LINK)
         self.hm.role_name_to_int.setdefault("editabletext", EDITABLETEXT)

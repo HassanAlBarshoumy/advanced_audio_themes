@@ -44,6 +44,7 @@ import types
 from typing import ClassVar
 
 import entry_point_trace
+import nvda_control_types
 import nvda_stubs
 
 Stub = nvda_stubs.Stub
@@ -256,40 +257,68 @@ class Conf:
 # --------------------------------------------------------------------------
 
 
-class Member:
-    """One ``controlTypes.Role``/``State`` member."""
+class Member(int):
+    """One ``controlTypes.Role``/``State`` member: its value and its label.
 
-    def __init__(self, group, name, value):
+    An int, because NVDA's enums are ``IntEnum``: the add-on does arithmetic on
+    them (``state + STATE_OFFSET``) and uses them as dict keys.
+    """
+
+    def __new__(cls, group, name=None, value=None, label=None):
+        if value is None:
+            # copy.copy and pickle rebuild a member from its value alone; the
+            # copy only has to be the same int, so the name can be the number.
+            value = int(group)
+            group, name = "?", None
+        self = super().__new__(cls, value)
         self.group = group
-        self.name = name
+        self.name = name if name is not None else str(value)
         self.value = value
-        self.displayString = name.lower()
+        self.displayString = label if label is not None else self.name.lower()
+        return self
 
     def __repr__(self):
         return "%s.%s" % (self.group, self.name)
 
 
 class MemberSet:
-    """A ``controlTypes`` enum: stable members, created on first use."""
+    """A ``controlTypes`` enum, from the names NVDA really has.
 
-    def __init__(self, group):
+    It used to invent a member the moment a name was read, so
+    ``controlTypes.Role.BUTTONN`` was a working member with a made-up value and
+    a made-up label: a typo in the add-on could never fail a test. The names now
+    come from ``nvda_control_types``, which is copied from NVDA's source, and a
+    name that is not there raises the way the real enum does.
+    """
+
+    def __init__(self, group, table):
         self.group = group
-        self._members = {}
+        self._table = dict(table)
+        self._members = {
+            name: Member(group, name, value, label)
+            for name, (value, label) in self._table.items()
+        }
 
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
-        member = self._members.get(name)
-        if member is None:
-            member = Member(self.group, name, len(self._members) + 1)
-            self._members[name] = member
-        return member
+        try:
+            return self._members[name]
+        except KeyError:
+            raise AttributeError(
+                "%s has no member %r (NVDA's own names are in nvda_control_types)"
+                % (self.group, name)
+            )
 
     def __iter__(self):
-        return iter(self._members.values())
+        return iter(sorted(self._members.values(), key=lambda member: member.value))
 
     def __contains__(self, member):
         return member in self._members.values()
+
+    def labels(self):
+        """``{member: label}``, the way NVDA publishes ``roleLabels``."""
+        return {member: member.displayString for member in self._members.values()}
 
 
 # --------------------------------------------------------------------------
@@ -1284,10 +1313,26 @@ class Runtime:
 
         # -- controlTypes --------------------------------------------------
         control_types = module("controlTypes")
-        control_types.Role = MemberSet("Role")
-        control_types.State = MemberSet("State")
-        control_types.OutputReason = MemberSet("OutputReason")
-        control_types.DescriptionFrom = MemberSet("DescriptionFrom")
+        control_types.Role = MemberSet("Role", nvda_control_types.ROLES)
+        control_types.State = MemberSet("State", nvda_control_types.STATES)
+        # NVDA publishes both spellings: the labels at the top level and, in the
+        # newer package, on the module that owns the enum.
+        control_types.roleLabels = control_types.Role.labels()
+        control_types.stateLabels = control_types.State.labels()
+        role_module = module("controlTypes.role")
+        role_module.Role = control_types.Role
+        role_module._roleLabels = control_types.roleLabels
+        state_module = module("controlTypes.state")
+        state_module.State = control_types.State
+        state_module._stateLabels = control_types.stateLabels
+        control_types.role = role_module
+        control_types.state = state_module
+        control_types.OutputReason = MemberSet(
+            "OutputReason", nvda_control_types.OUTPUT_REASONS
+        )
+        control_types.DescriptionFrom = MemberSet(
+            "DescriptionFrom", nvda_control_types.DESCRIPTION_FROM
+        )
 
         # -- wx -------------------------------------------------------------
         class WxModule(FakeModule):
@@ -1537,8 +1582,49 @@ class Runtime:
 
         input_core.InputManager = InputManager
 
+        # -- extensionPoints ----------------------------------------------------------------
+        extension_points = module("extensionPoints")
+
+        class Action:
+            """NVDA's extension point: it really keeps and calls its handlers.
+
+            It used to be a stand-in, so ``register`` did nothing and the
+            deferred start-up work the add-on registers there could never run:
+            the handler was never called and no test could tell.
+            """
+
+            def __init__(self):
+                self.handlers = []
+
+            def register(self, handler):
+                if handler not in self.handlers:
+                    self.handlers.append(handler)
+                return handler
+
+            def unregister(self, handler):
+                if handler in self.handlers:
+                    self.handlers.remove(handler)
+
+            def notify(self, *args, **kwargs):
+                for handler in list(self.handlers):
+                    handler(*args, **kwargs)
+
+        class Filter(Action):
+            """An extension point whose handlers pass a value along."""
+
+            def notify(self, value):
+                for handler in list(self.handlers):
+                    value = handler(value)
+                return value
+
+        extension_points.Action = Action
+        extension_points.Filter = Filter
+        extension_points.Decider = Filter
+
         # -- core --------------------------------------------------------------------------
         core = module("core")
+        core.postNvdaStartup = Action()
+        runtime.post_startup = core.postNvdaStartup
         core.callLater = lambda ms, func, *a, **k: runtime.call_laters.append(
             FakeCallLater(runtime, ms, func, *a, **k)
         )
@@ -1630,6 +1716,8 @@ class Runtime:
             plugin_handler,
             config,
             control_types,
+            role_module,
+            state_module,
             wx,
             ui,
             tones,
@@ -1646,6 +1734,7 @@ class Runtime:
             global_commands,
             input_core,
             core,
+            extension_points,
             queue_handler,
             event_handler,
             text_infos,
