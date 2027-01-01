@@ -1,0 +1,198 @@
+# -*- coding: UTF-8 -*-
+"""Two add-ons, one NVDA: what this one leaves behind for the next one.
+
+Every hook in this add-on is a monkey patch on an NVDA function, and the
+damage is asymmetric.  A patch that is never removed slows NVDA down or keeps
+dead code in its speech path; a patch that is removed *wrongly* silently
+switches another add-on's feature off, and nobody sees an error anywhere.
+
+Each case here is a scenario the add-on got wrong before this work, driven
+against a fake NVDA whose patched attributes are real functions, so an
+identity check compares something real.  Bound methods are a fresh object on
+every access, so nothing here compares them with ``is``.
+"""
+
+import importlib
+import sys
+import types
+import unittest
+
+import nvda_runtime as rt
+
+
+def nvda_execute_gesture(self_, gesture, *args, **kwargs):
+    return "nvda-gesture"
+
+
+def nvda_speak_text_info(info, *args, **kwargs):
+    return "nvda-speech"
+
+
+def nvda_set_selection(self_, info):
+    return "nvda-cursor"
+
+
+def nvda_speak(sequence, *args, **kwargs):
+    return "nvda-speak"
+
+
+def nvda_cancel():
+    return "nvda-cancel"
+
+
+def nvda_get_text_info_speech(info, *args, **kwargs):
+    yield "nvda-text"
+
+
+def nvda_get_properties_speech(reason=None, **kwargs):
+    return ["nvda-properties"]
+
+
+def nvda_get_control_field_speech(attrs, ancestorAttrs, fieldType, *args, **kwargs):
+    return "nvda-field"
+
+
+def nvda_get_indentation_speech(indentation, formatConfig):
+    return ["nvda-indent"]
+
+
+def nvda_selection_message(message, text):
+    return ["nvda-selection", message, text]
+
+
+def nvda_process_speech_symbol(locale, symbol):
+    return "nvda-symbol"
+
+
+def nvda_process_speech_symbols(locale, text, level):
+    return "nvda-symbols"
+
+
+def foreign_add_on(*args, **kwargs):
+    """What another add-on's wrapper looks like: an ordinary function."""
+    return "other-add-on"
+
+
+class SpeechFake:
+    """The ``speech.speech`` attributes this add-on patches."""
+
+    def __init__(self):
+        self.speak = nvda_speak
+        self.cancelSpeech = nvda_cancel
+        self.getTextInfoSpeech = nvda_get_text_info_speech
+        self.getPropertiesSpeech = nvda_get_properties_speech
+        self.getControlFieldSpeech = nvda_get_control_field_speech
+        self.getObjectPropertiesSpeech = nvda_get_control_field_speech
+        self.getIndentationSpeech = nvda_get_indentation_speech
+        self._getSelectionMessageSpeech = nvda_selection_message
+        self._getTextInfoSpeech_considerSpelling = None
+
+
+class CoexistenceCase(unittest.TestCase):
+    """A fake NVDA, the add-on imported, and nothing running yet."""
+
+    def setUp(self):
+        self.h = rt.harness(build_plugin=False)
+        self.h.__enter__()
+        self.addCleanup(self.h.__exit__, None, None, None)
+        self.speech = sys.modules["speech"]
+        self.input_core = sys.modules["inputCore"]
+        self.cursor = sys.modules["cursorManager"]
+        self.browse = sys.modules["browseMode"]
+        # Real objects where the add-on looks for NVDA's own functions: an
+        # identity check against a stand-in would pass for the wrong reason.
+        self.input_core.InputManager = types.SimpleNamespace(
+            executeGesture=nvda_execute_gesture
+        )
+        self.cursor.CursorManager = types.SimpleNamespace(
+            _set_selection=nvda_set_selection,
+            _caretMovementScriptHelper=lambda *a, **k: "nvda-caret",
+        )
+        self.speech.speakTextInfo = nvda_speak_text_info
+        self.speech.speech = SpeechFake()
+        self.say_all_instance = types.SimpleNamespace()
+        self.say_all_handler = types.SimpleNamespace(
+            _getTextInfoSpeech=nvda_get_text_info_speech,
+            speechWithoutPausesInstance=self.say_all_instance,
+        )
+        self.speech.sayAll = types.SimpleNamespace(SayAllHandler=self.say_all_handler)
+        self.bne = importlib.import_module("globalPlugins.audiothemes.browserNavEngine")
+        self.frenzy = importlib.import_module("globalPlugins.audiothemes.frenzy")
+        self.pp = importlib.import_module("globalPlugins.audiothemes.phoneticPunctuation")
+        self._resetCaptures()
+
+    def _resetCaptures(self):
+        """Start each case from the state a freshly loaded module would see."""
+        self.bne.originalExecuteGesture = None
+        self.pp.originalSpeechSpeechSpeak = None
+        self.pp.originalSpeechCancel = None
+        self.pp.originalProcessSpeechSymbols = None
+        self.pp.original_processSpeechSymbol = None
+        self.pp.original_getIndentationSpeech = None
+        self.pp.original_getSelectionMessageSpeech = None
+        self.frenzy.original_getTextInfoSpeech = None
+        self.frenzy.original_sayAll_getTextInfoSpeech = None
+
+    def terminateBrowserNav(self):
+        self.bne.BrowserNavMixin.terminateBrowserNav(types.SimpleNamespace())
+
+
+class SayAllObjectCase(CoexistenceCase):
+    """``SayAllHandler.speechWithoutPausesInstance.speak`` has two writers."""
+
+    def test_another_add_ons_say_all_patch_survives_our_restore(self):
+        self.pp.injectMonkeyPatches()
+        self.assertIs(self.say_all_instance.speak, self.pp.preSpeak)
+        self.say_all_instance.speak = foreign_add_on
+        self.pp.restoreMonkeyPatches()
+        self.assertIs(
+            self.say_all_instance.speak,
+            foreign_add_on,
+            "the restore wrote our original over another add-on's Say All wrapper",
+        )
+
+    def test_our_own_say_all_patch_is_still_removed(self):
+        self.pp.injectMonkeyPatches()
+        self.pp.restoreMonkeyPatches()
+        self.assertIs(self.say_all_instance.speak, nvda_speak)
+
+    def test_a_restore_with_nothing_installed_writes_nothing(self):
+        before = getattr(self.say_all_instance, "speak", None)
+        self.pp.originalSpeechSpeechSpeak = nvda_speak
+        self.pp.restoreMonkeyPatches()
+        self.assertIs(getattr(self.say_all_instance, "speak", None), before)
+
+
+class AudioDuckingSpeakCase(CoexistenceCase):
+    """The ducking fallback owns ``speech.speech.speak`` only while it is there."""
+
+    def _fallBackToPatchingSpeak(self):
+        """Make the extension point refuse, so frenzy patches ``speak`` instead."""
+
+        class Refuses:
+            def register(self, handler):
+                raise RuntimeError("no pre_synthSpeak on this NVDA")
+
+        self.speech.manager = types.SimpleNamespace(pre_synthSpeak=Refuses())
+
+    def test_a_later_speak_patch_is_not_overwritten(self):
+        self._fallBackToPatchingSpeak()
+        self.frenzy.monkeyPatch()
+        self.assertIs(self.speech.speech.speak, self.frenzy._tracking_speak)
+        self.speech.speech.speak = foreign_add_on
+        self.frenzy.monkeyUnpatch()
+        self.assertIs(
+            self.speech.speech.speak,
+            foreign_add_on,
+            "the ducking restore wrote our original over another add-on's wrapper",
+        )
+
+    def test_our_own_ducking_patch_is_still_removed(self):
+        self._fallBackToPatchingSpeak()
+        self.frenzy.monkeyPatch()
+        self.frenzy.monkeyUnpatch()
+        self.assertIs(self.speech.speech.speak, nvda_speak)
+
+
+if __name__ == "__main__":
+    unittest.main()

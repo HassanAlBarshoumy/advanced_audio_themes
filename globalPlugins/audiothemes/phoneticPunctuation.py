@@ -1017,6 +1017,38 @@ def _restore_target(owner: Any, name: str, original: Any, patched: Any) -> None:
         log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
 
 
+def _same_function(left: Any, right: Any) -> bool:
+    """Whether two references point at the same function.
+
+    ``is`` on a bound method is always False: Python builds a new one on every
+    access, so the comparison is made on the function behind the method.
+    """
+    return getattr(left, "__func__", left) is getattr(right, "__func__", right)
+
+
+def _restore_instance_attribute(owner: Any, name: str, original: Any, patched: Any) -> None:
+    """Put ``original`` back on an instance, only when ``patched`` is there now.
+
+    The Say All object is shared: NVDA keeps a single ``speechWithoutPausesInstance``
+    and every add-on that wants to see Say All speech wraps the same attribute.
+    Writing our original back over a wrapper another add-on installed after ours
+    switches its feature off until NVDA restarts, with nothing in the log, so the
+    chain is left alone and the fact is recorded instead.
+    """
+    if original is None or patched is None:
+        return
+    try:
+        if not _same_function(getattr(owner, name, None), patched):
+            log.warning(
+                f"AudioThemes: {name} was wrapped by another add-on after this one; "
+                "leaving the chain in place"
+            )
+            return
+        setattr(owner, name, original)
+    except Exception:
+        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
+
+
 def injectMonkeyPatches() -> Any:
     global originalSpeechSpeechSpeak, originalSpeechCancel, originalProcessSpeechSymbols
     global original_processSpeechSymbol, original_getIndentationSpeech, original_getSelectionMessageSpeech
@@ -1025,9 +1057,15 @@ def injectMonkeyPatches() -> Any:
     replaced = _patch_target(speech.speech, "speak", preSpeak)
     if originalSpeechSpeechSpeak is None:
         originalSpeechSpeechSpeak = replaced
-    speech.speak = speech.speech.speak
+    installed_speak = speech.speech.speak
+    speech.speak = installed_speak
+    # Recorded so the restore can tell this patch from one another add-on puts
+    # on the same Say All object later.  It is the function actually installed,
+    # not the one we meant to install: ``_patch_target`` can decline.
+    global _sayAllPatchedSpeak
+    _sayAllPatchedSpeak = installed_speak
     try:
-        speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = speech.speech.speak
+        speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = installed_speak
     except Exception:
         log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.injectMonkeyPatches")
 
@@ -1093,11 +1131,14 @@ def restoreMonkeyPatches() -> None:
         log.error("AudioThemes: frenzy.monkeyUnpatch() failed", exc_info=True)
     _restore_target(speech.speech, "speak", originalSpeechSpeechSpeak, preSpeak)
     _restore_target(speech, "speak", originalSpeechSpeechSpeak, preSpeak)
-    if originalSpeechSpeechSpeak is not None:
-        try:
-            speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = originalSpeechSpeechSpeak
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.restoreMonkeyPatches")
+    global _sayAllPatchedSpeak
+    _restore_instance_attribute(
+        speech.sayAll.SayAllHandler.speechWithoutPausesInstance,
+        "speak",
+        originalSpeechSpeechSpeak,
+        _sayAllPatchedSpeak,
+    )
+    _sayAllPatchedSpeak = None
     _restore_target(speech.speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
     _restore_target(speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
     _restore_target(characterProcessing, "processSpeechSymbols", originalProcessSpeechSymbols, preProcessSpeechSymbols)
@@ -1329,6 +1370,10 @@ _original_ext_speechEx: Any = None
 _original_ext_sayAll: Any = None
 #: The wrapper this module installed on NVDAExtensionGlobalPlugin, if any.
 _ext_patched_myGet: Any = None
+
+#: What ``injectMonkeyPatches`` put on the Say All object, so the restore knows
+#: whether that attribute still holds our patch or another add-on's.
+_sayAllPatchedSpeak: Any = None
 
 @lru_cache(maxsize=256)
 def _cached_native_symbol(locale: Any, symbol: Any, level: Any) -> Any:

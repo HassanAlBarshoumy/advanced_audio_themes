@@ -367,11 +367,24 @@ def _restore_if_ours(owner: Any, name: str, original: Any, patched: Any) -> None
     if original is None:
         return
     try:
-        if getattr(owner, name, None) is not patched:
+        if not _same_function(getattr(owner, name, None), patched):
+            log.warning(
+                f"AudioThemes: {name} was wrapped by another add-on after this one; "
+                "leaving the chain in place"
+            )
             return
         setattr(owner, name, original)
     except Exception:
-        log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
+        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
+
+
+def _same_function(left: Any, right: Any) -> bool:
+    """Whether two references point at the same function.
+
+    ``is`` on a bound method is always False: Python builds a new one on every
+    access, so the comparison is made on the function behind the method.
+    """
+    return getattr(left, "__func__", left) is getattr(right, "__func__", right)
 
 
 def monkeyUnpatch() -> None:
@@ -407,10 +420,12 @@ def monkeyUnpatch() -> None:
             log.debug("AudioThemes: swallowed Exception in frenzy.monkeyUnpatch")
         _speech_time_handler = None
     if _original_speak is not None:
+        # Only when the value in place is still ours: another add-on that wrapped
+        # ``speak`` after this one keeps its wrapper, and the fact is logged.
         try:
-            speech.speech.speak = _original_speak
+            _restore_if_ours(speech.speech, "speak", _original_speak, _tracking_speak)
         except Exception:
-            log.debug("AudioThemes: swallowed Exception in frenzy.monkeyUnpatch")
+            log.warning("AudioThemes: could not restore speak after audio ducking", exc_info=True)
         _original_speak = None
 
 roleRules: dict[Any, Any] = {}
