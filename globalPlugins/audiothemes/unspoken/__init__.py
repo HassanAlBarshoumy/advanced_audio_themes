@@ -716,7 +716,7 @@ class UnspokenPlayer:
 				self._audio_queue.task_done()
 				break
 				
-			player, data, generation = task
+			player, data, generation, lane, duration = task
 			with self._generation_lock:
 				if generation != self._generation:
 					self._audio_queue.task_done()
@@ -730,6 +730,15 @@ class UnspokenPlayer:
 					continue
 				self._feeding = True
 			try:
+				if lane is not None:
+					# The lane is busy from the moment the sound really starts,
+					# not from the moment play() queued it.  The estimate used to
+					# be taken on the main thread, so a worker that was behind by
+					# one sound left every lane marked free while it was still
+					# playing - and the next sound stopped it halfway.
+					with self._lane_lock:
+						if 0 <= lane < len(self._lane_busy_until):
+							self._lane_busy_until[lane] = time.monotonic() + duration
 				player.feed(data)
 				self._last_fed_time = time.monotonic()
 			except Exception as e:
@@ -1225,12 +1234,20 @@ class UnspokenPlayer:
 			log.debug("AudioThemes: swallowed Exception in unspoken._compute_volume")
 		return clamp(base_vol, 0.0, 1.5)
 
-	def _play_audio_data(self, audio_bytes: bytes, player: Any = None) -> None:
-		"""Queue processed audio data for the persistent worker thread"""
+	def _play_audio_data(
+		self,
+		audio_bytes: bytes,
+		player: Any = None,
+		lane: Any = None,
+		duration: float = 0.0,
+	) -> None:
+		"""Queue processed audio data for the persistent worker thread."""
 		with self._generation_lock:
 			gen = self._generation
 		try:
-			self._audio_queue.put_nowait((player or self.wave_player, audio_bytes, gen))
+			self._audio_queue.put_nowait(
+				(player or self.wave_player, audio_bytes, gen, lane, duration)
+			)
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
 			# The single audio worker cannot keep up (or playback is stalled): the
@@ -1242,11 +1259,17 @@ class UnspokenPlayer:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_audio_data")
 
 	def _choose_lane(self, audio_bytes: bytes) -> Any:
-		"""Pick the lane this sound plays on, or None to use the old single player.
+		"""Pick the lane this sound plays on: (index, player, seconds), or None.
 
-		A lane is free once the sound it started has finished (estimated from the
-		buffer length).  When both are busy the oldest is stopped and reused, so
-		two sounds overlap and the third replaces the one that started first.
+		A lane is free once the sound it started has finished.  When both are
+		busy the oldest is stopped and reused, so two sounds overlap and the
+		third replaces the one that started first.
+
+		``seconds`` is measured on the buffer that is actually fed, so it covers
+		the HRTF block padding and any reverb tail the DLL appends to it.  The
+		busy mark set here is provisional - it assumes the sound starts now -
+		and the audio worker replaces it with the real start time when it feeds
+		the buffer (see _audio_worker).
 		"""
 		players = [self.wave_player] + list(getattr(self, "_lane_players", []) or [])
 		busy = getattr(self, "_lane_busy_until", None)
@@ -1268,7 +1291,7 @@ class UnspokenPlayer:
 					except Exception:
 						log.debug("AudioThemes: could not stop the oldest sound lane")
 				busy[index] = now + duration
-			return players[index]
+			return (index, players[index], duration)
 		except Exception:
 			log.debug("AudioThemes: could not choose a sound lane", exc_info=True)
 			return None
@@ -1542,7 +1565,10 @@ class UnspokenPlayer:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play")
 			self._play_audio_data(final_audio)
 		else:
-			self._play_audio_data(final_audio, player=lane)
+			index, lane_player, duration = lane
+			self._play_audio_data(
+				final_audio, player=lane_player, lane=index, duration=duration
+			)
 
 
 
@@ -1782,14 +1808,19 @@ class UnspokenPlayer:
 				self.wave_player.stop()
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play_file")
-		self._play_audio_data(audio_bytes, player=lane)
+			self._play_audio_data(audio_bytes)
+		else:
+			index, lane_player, duration = lane
+			self._play_audio_data(
+				audio_bytes, player=lane_player, lane=index, duration=duration
+			)
 
 	def _play_typing_audio(self, player: Any, audio_bytes: bytes) -> None:
 		"""Queue typing audio data for the persistent worker thread"""
 		with self._generation_lock:
 			gen = self._generation
 		try:
-			self._audio_queue.put_nowait((player, audio_bytes, gen))
+			self._audio_queue.put_nowait((player, audio_bytes, gen, None, 0.0))
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
 			# Same visibility rule as _play_audio_data: a dropped buffer must

@@ -65,17 +65,17 @@ class LaneCase(unittest.TestCase):
 class TestTwoSoundsPlayTogether(LaneCase):
     def test_the_second_sound_does_not_stop_the_first(self):
         lanes = Lanes(self.module)
-        first = lanes._choose_lane(self.audio(400))
-        second = lanes._choose_lane(self.audio(400))
+        first = lanes._choose_lane(self.audio(400))[1]
+        second = lanes._choose_lane(self.audio(400))[1]
         self.assertIsNot(first, second)
         self.assertEqual(0, first.stops, "the first sound was cut by the second")
         self.assertEqual(0, second.stops)
 
     def test_a_third_sound_stops_the_oldest_and_uses_its_lane(self):
         lanes = Lanes(self.module)
-        first = lanes._choose_lane(self.audio(400))
+        first = lanes._choose_lane(self.audio(400))[1]
         lanes._choose_lane(self.audio(400))
-        third = lanes._choose_lane(self.audio(400))
+        third = lanes._choose_lane(self.audio(400))[1]
         self.assertIs(first, third)
         self.assertEqual(1, first.stops, "the oldest sound was not replaced")
 
@@ -83,9 +83,17 @@ class TestTwoSoundsPlayTogether(LaneCase):
         lanes = Lanes(self.module)
         lanes._choose_lane(self.audio(10))
         time.sleep(0.05)
-        again = lanes._choose_lane(self.audio(10))
+        again = lanes._choose_lane(self.audio(10))[1]
         self.assertIs(lanes.players()[0], again)
         self.assertEqual(0, again.stops)
+
+    def test_the_lane_choice_carries_its_index_and_length(self):
+        """The audio worker needs both to mark the lane when the sound starts."""
+        lanes = Lanes(self.module)
+        index, player, seconds = lanes._choose_lane(self.audio(400))
+        self.assertEqual(0, index)
+        self.assertIs(lanes.players()[0], player)
+        self.assertAlmostEqual(0.4, seconds, places=2)
 
     def test_a_single_player_falls_back_to_the_old_behaviour(self):
         lanes = Lanes(self.module)
