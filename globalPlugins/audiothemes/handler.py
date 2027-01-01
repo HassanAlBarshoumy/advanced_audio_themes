@@ -1718,11 +1718,15 @@ _last_theme_folder_stat: Any = None
 _last_theme_full_check = 0.0
 # A file replaced in place does not change the folder's own timestamp, so the
 # full listing still runs this often even when the cheap check says nothing
-# changed.  Adding, deleting and renaming are caught on every call.  Left at 3
-# seconds: a test pins the full check to within five seconds, because a file
-# replaced in place is otherwise invisible.  The listing is one directory read
-# (os.scandir, whose entries carry their own stat on Windows), not one syscall
-# per file.
+# changed.  Adding, deleting and renaming are caught on every call.
+#
+# Left at 3 seconds on purpose, not by oversight: a test pins the full check to
+# within five seconds because a file replaced in place is invisible to the cheap
+# check, and on Windows the listing is one directory read (os.scandir, whose
+# entries carry their own stat) rather than one syscall per file - so the cost
+# that a performance report measures on another platform is not the cost a user
+# pays.  Making the interval longer buys nothing that is worth losing the
+# in-place edit.
 THEME_FOLDER_FULL_CHECK_INTERVAL = 3.0
 
 
