@@ -3619,6 +3619,17 @@ class AudioThemesHandler:
             refreshQjOutputDevice()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in handler.configure")
+        # The theme player holds its own wave players, opened on the device that
+        # was configured when they were created.  They are not NVDA's players, so
+        # nothing else moves them when the user changes the output device; the
+        # beeper and quickJump above already re-read it, and this is the same
+        # rule for the player that carries every role and navigation sound.
+        try:
+            player = self.player
+            if player is not None and hasattr(player, "refresh_output_device"):
+                player.refresh_output_device()
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception refreshing the theme output device")
         try:
             from . import utils
             utils._set_cached_output_mode(self._cached_config.get("output_mode", "stereo"))

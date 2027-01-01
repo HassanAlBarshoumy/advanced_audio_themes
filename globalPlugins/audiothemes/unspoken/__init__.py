@@ -847,6 +847,9 @@ class UnspokenPlayer:
 		]
 		self._lane_busy_until = [0.0] * ROLE_SOUND_LANES
 		self._lane_lock = threading.Lock()
+		# What every one of these players was opened on, so a later change of the
+		# configured device can be noticed (see refresh_output_device).
+		self._output_device = outputDevice
 		self._typing_player_index = 0
 		self._typing_player_lock = threading.Lock()
 		# NVDA's WavePlayer defaults to purpose=SPEECH, which arms
@@ -1820,6 +1823,73 @@ class UnspokenPlayer:
 				self.steam_audio.cleanup()
 			except Exception as e:
 				log.error(f"AudioThemes Error cleaning up Steam Audio: {e}", exc_info=True)
+
+	def _configured_output_device(self) -> Any:
+		"""The output device NVDA is configured to use right now."""
+		try:
+			return config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
+		except Exception:
+			return None
+
+	def refresh_output_device(self) -> bool:
+		"""Reopen the players when the configured output device has changed.
+
+		The players are opened once, on the device that was configured when they
+		were created, and nothing here used to notice a later change: a
+		synthesizer change rebuilds them and a failed feed rebuilds them, but
+		switching from speakers to headphones while both devices exist left the
+		speech on the new device and every theme sound on the old one.  The
+		BrowserNav beeper and quickJump already re-read the device
+		(refreshBeeperOutputDevice, refreshQjOutputDevice); this is the same rule
+		for the theme player.  Returns True when it reopened the players.
+		"""
+		if self._terminated:
+			return False
+		device = self._configured_output_device()
+		if device == getattr(self, "_output_device", None):
+			return False
+		# Wait before claiming the guard: _wait_for_feed_to_finish() takes the
+		# same non-reentrant lock (see on_synthChanged, which orders it the same
+		# way).  A worker inside feed() must finish before a player is closed.
+		fed = self._wait_for_feed_to_finish()
+		with self._playback_guard:
+			if self._repairing:
+				return False
+			self._repairing = True
+		old_device = getattr(self, "_output_device", None)
+		try:
+			for _name in ("wave_player", "typing_players", "_lane_players"):
+				players = getattr(self, _name, None)
+				if not players:
+					continue
+				if not isinstance(players, (list, tuple)):
+					players = [players]
+				for _p in players:
+					try:
+						_p.close()
+					except Exception:
+						log.debug("AudioThemes: swallowed Exception in unspoken.refresh_output_device")
+			self.create_wave_player()
+			log.info(
+				"AudioThemes: output device changed (%r -> %r); the theme sound "
+				"players were reopened" % (old_device, device)
+			)
+			if not fed:
+				log.warning(
+					"AudioThemes: a theme sound was still being written to the audio "
+					"device when the output device changed; the players were rebuilt anyway"
+				)
+			return True
+		except Exception:
+			log.error(
+				"AudioThemes: failed to reopen the theme sound players after an "
+				"output device change; theme sounds will stay silent",
+				exc_info=True,
+			)
+			return False
+		finally:
+			with self._playback_guard:
+				self._repairing = False
 
 	def _wait_for_feed_to_finish(self, timeout: float = 0.05) -> bool:
 		"""Wait (bounded) until the audio worker is out of ``feed()``.
