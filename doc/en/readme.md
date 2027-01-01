@@ -1,4 +1,4 @@
-﻿# Advanced Audio Themes
+# Advanced Audio Themes
 
 This add-on provides an immersive audio experience for NVDA screen reader users by playing sounds for various UI events. It allows for the creation, installation, and customization of audio themes, enhancing the auditory feedback from the user interface.
 
@@ -415,6 +415,22 @@ You can view the source code, report issues, or contribute to the project on Git
 [Advanced Audio Themes Repository](https://github.com/HassanAlBarshoumy/advanced_audio_themes)
 
 ## Change Log
+
+### Version 10.0 to 10.22
+
+- **Version 10.22 to 10.15:** The add-on no longer swallows a key and no longer blocks inside the keyboard hook: NVDA's own verdict passes through, and a dialog's second Tab arrives again. The patch that recovers NVDA's gesture handler is fixed with it.
+- **Version 10.14:** An update no longer deletes your work: the uninstall task that ran on every upgrade removed the whole audio-themes folder, so themes you built or downloaded and packs you imported went with it. Your themes, sound packs and settings now stay where they are.
+- **Version 10.13:** The Basic tab of the settings opens again. The guide and the page kept the value addonHandler.initTranslation() returns, which is None, instead of the translation function it installs, so asking for a string raised TypeError.
+- **Version 10.12:** The setup guide fits on a small screen or at a large text scale: the words of a step scroll and the buttons stay below them, so Done is always reachable.
+- **Version 10.11:** The download is smaller again: the package no longer carries the repository's own tooling scripts, and the installed add-on is unchanged.
+- **Version 10.10:** The setup guide speaks each step after the focus has moved, so the welcome and the summary are no longer cut off after their first line, and a save that fails leaves you on the summary instead of the middle of the questions.
+- **Version 10.9:** A published version is never rebuilt, so the checksum the add-on store verifies always matches the file that was published.
+- **Version 10.8:** The folder watch that reloads a theme when its sounds change now notices a new or removed sound on Windows too.
+- **Version 10.7:** A new setup guide walks the eight controls of the Basic tab one question at a time, in your own words: each answer is applied at once and you hear the sound it produces, the keyboard is enough, Escape puts every setting back, and a summary at the end says what was set.
+- **Version 10.3:** Disabling or reloading the add-on no longer leaves NVDA with a keyboard or speech that stopped responding: each patch is now put back on its own, and a patch that cannot be restored is reported.
+- **Version 10.2:** "Play a sound for every role inside documents and web pages" now works with the Earcons and Speech Rules engine on as well as off, and a change takes effect on the next element without restarting NVDA.
+- **Version 10.1:** Audio conversion is bit-faithful: a FLAC file that peaked above 1.0 is written back inside the valid range, and the one-step loss on every converted file is gone.
+- **Version 10.0:** The audio engine is built from the Steam Audio source with only the functions this add-on uses: phonon.dll drops from 50.50 MiB to 5.56 MiB, and the sound is unchanged.
 
 ### Version 9.49
 - **Speech Compatibility Fix:** Fixed an error that could stop speech when another NVDA component or add-on triggered speech while phonetic punctuation was active. The speech pass-through passed the symbol level in a way that conflicts with NVDA's own function signature, which raised an error instead of speaking. The symbol level is now passed positionally, exactly as NVDA expects.
