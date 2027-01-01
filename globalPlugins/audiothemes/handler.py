@@ -1666,17 +1666,29 @@ def apply_quality_level(level: Any, audio_conf: Any, unspoken_conf: Any) -> list
 
 
 def _theme_folder_stat(directory: Any) -> Any:
-    """``(mtime_ns, size)`` of a folder itself, or None: one stat, no listing.
+    """``(mtime_ns, size, entries)`` of a folder, or None: one stat and one read.
 
-    Adding, deleting or renaming a file inside the folder updates this;
-    replacing a file in place does not, which is why the folder watch still
-    runs the full listing now and then (see theme_folder_changed).
+    Adding, deleting or renaming a file inside the folder changes the entry
+    count, and on most file systems the folder's own timestamp too; replacing a
+    file in place changes neither, which is why the folder watch still runs the
+    full listing now and then (see theme_folder_changed).
+
+    The entry count is part of the signature because the folder's timestamp is
+    not reliable everywhere: on NTFS the directory times are cached by the file
+    system and a file added to a folder can leave them unchanged, so a cheap
+    check built on the stat alone reported "nothing changed" for every addition
+    on Windows and the watch never noticed a new theme sound.
     """
+    try:
+        with os.scandir(directory) as entries:
+            count = sum(1 for _entry in entries)
+    except OSError:
+        return None
     try:
         stat_result = os.stat(directory)
     except OSError:
         return None
-    return (stat_result.st_mtime_ns, stat_result.st_size)
+    return (stat_result.st_mtime_ns, stat_result.st_size, count)
 
 
 # The themes folder's own stat at the last listing: a theme folder copied in by
