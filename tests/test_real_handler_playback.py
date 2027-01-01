@@ -100,7 +100,13 @@ class TestPlayingAThemeSound(RealHandlerCase):
         self.assertEqual(1, len(played), "the real handler never reached the player")
         path, options = played[0]
         self.assertEqual(os.path.join(self.theme_dir, "button.wav"), path)
-        self.assertEqual(20, options["volume"], "the configured volume was not used")
+        # A theme sound asks for the theme path, not for the typing path: the
+        # level comes from the theme volume inside the player (_compute_volume),
+        # and a volume here would have made it a typing sound - angle zeroed,
+        # velocity-modulated, dropped after a keystroke (see
+        # tests/test_theme_sound_playback.py).
+        self.assertTrue(options.get("theme_sound"), "the theme sound asked for the typing path")
+        self.assertNotIn("volume", options)
         self.assertFalse(options["audio3d"])
 
     def test_a_sound_the_theme_does_not_carry_is_not_played(self):
