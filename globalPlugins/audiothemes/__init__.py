@@ -666,18 +666,24 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     }
     _beacon_gesture_bound = None
 
-    def _on_config_saved(self) -> Any:
-        """Re-apply the beacon shortcut and drop cached snapshots.
+    @staticmethod
+    def _drop_all_snapshots() -> Any:
+        """Forget every cached snapshot: what they answer has changed.
 
-        A snapshot records what the configuration asked for at the time (the
-        location only when 3D or a beacon needed it, for example), so a saved
-        configuration must not keep being served from an older snapshot.
+        A snapshot records what the caller asked for at the time (the location
+        only when it asked for it), so anything that changes the answer - a
+        saved configuration, a beacon placed or removed - must not keep being
+        served from an older snapshot.
         """
-        self._apply_beacon_gesture()
         try:
             _snapshot_cache.clear()
         except Exception:
             log.debug("AudioThemes: could not clear the snapshot cache")
+
+    def _on_config_saved(self) -> Any:
+        """Re-apply the beacon shortcut and drop cached snapshots."""
+        self._apply_beacon_gesture()
+        self._drop_all_snapshots()
 
     def _beacon_gesture_identifier(self) -> Any:
         try:
@@ -2329,6 +2335,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         if self._audio_beacon_location:
             self._audio_beacon_location = None
             self._audio_beacon_desktop = None
+            # Snapshots taken while the beacon was placed may carry no
+            # location; with the beacon gone they must not be reused either
+            # way (the next placement would read them back).
+            self._drop_all_snapshots()
             ui.message(_("Audio beacon removed"))
             return
             
@@ -2338,6 +2348,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return
             
         self._audio_beacon_location = tuple(obj.location)
+        # From here on every sound needs the object's location, and the cache
+        # holds snapshots taken without it: drop them, or the beacon reads a
+        # stale snapshot and stays silent.
+        self._drop_all_snapshots()
         desktop = api.getDesktopObject()
         if desktop and desktop.location:
             self._audio_beacon_desktop = tuple(desktop.location)
