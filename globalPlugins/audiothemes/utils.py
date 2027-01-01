@@ -272,18 +272,23 @@ class ThreadPool:
     Pool of threads consuming tasks from a bounded queue.
 
     Key fixes vs. the original:
-    * Queue is **bounded** (maxsize=30) and add_task() drops the task when the
-      queue is full -- a bounded queue with capacity == num_threads would block
-      the NVDA main thread whenever all workers were busy, causing the watchdog
-      freezes observed in the log.
-    * add_task() is non-blocking by design (no timeout on put) and returns a
-      bool: False means the task was refused because the queue was full.
+    * Queue is **bounded** and add_task() never blocks the NVDA main thread.
+    * When the queue is full the **oldest** waiting task is dropped and the new
+      one takes its place: a sound the user has already navigated past is worth
+      less than the one they are on now, and the backlog stays bounded.  The
+      old behaviour refused the newest task, so a fast burst kept the stale
+      sounds and lost the current one.
     * shutdown() sends a stop sentinel to every worker so they exit cleanly
       when the add-on is unloaded.
     """
-    def __init__(self, num_threads: int) -> None:
-        # Professional bounded queue: Drop incoming tasks rather than freezing RAM or Main Thread
-        self.tasks: Queue[Any] = Queue(maxsize=30)
+    # 128 waits for roughly a second of speech at a normal reading speed.  The
+    # queue was 30, which a burst of arrow presses filled in 0.2 ms.
+    QUEUE_SIZE = 128
+
+    def __init__(self, num_threads: int, queue_size: int = 0) -> None:
+        # Professional bounded queue: drop the oldest task rather than freezing
+        # RAM or the main thread.
+        self.tasks: Queue[Any] = Queue(maxsize=queue_size or self.QUEUE_SIZE)
         self._num_threads = num_threads
         self._workers = []
         self._last_watchdog_time = 0.0
@@ -313,16 +318,36 @@ class ThreadPool:
         if now - self._last_watchdog_time > 5.0:
             self._last_watchdog_time = now
             self._check_and_respawn_workers()
-            
+
         try:
             # put_nowait raises queue.Full instantly instead of blocking the main NVDA thread
             self.tasks.put_nowait((func, args, kargs))
             return True
         except queue.Full:
-            # Queue is full (user moved mouse/keyboard too fast) -> drop the task
-            # gracefully, but report it so silent sound loss stays diagnosable.
-            report_dropped_task("AudioThemes ThreadPool", func, self.tasks)
-            return False
+            # Full: the oldest waiting task makes room for this one.  The newest
+            # request is the one the user is listening to now, so it wins.
+            self._drop_oldest()
+            try:
+                self.tasks.put_nowait((func, args, kargs))
+                return True
+            except queue.Full:
+                report_dropped_task("AudioThemes ThreadPool", func, self.tasks)
+                return False
+
+    def _drop_oldest(self) -> Any:
+        """Remove the oldest waiting task, reporting it, and keep the count right."""
+        try:
+            item = self.tasks.get_nowait()
+        except queue.Empty:
+            return None
+        try:
+            if item is not _WORKER_STOP:
+                report_dropped_task("AudioThemes ThreadPool", item[0], self.tasks)
+        finally:
+            # The queue counts this item as unfinished until task_done() runs;
+            # skipping it would make wait_completion() wait forever.
+            self.tasks.task_done()
+        return item
 
     def map(self, func: Any, args_list: Any) -> None:
         """Enqueue one task per element in args_list."""

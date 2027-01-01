@@ -62,7 +62,7 @@ class ThemeScanCase(unittest.TestCase):
                 "role_display_name",
                 "_join_names",
             ),
-            constants=("_THEME_FILE_ALIASES", "_reported_theme_aliases"),
+            constants=("_THEME_FILE_ALIASES", "_reported_theme_aliases", "_UNMATCHED_FILE_ALLOWLIST"),
             extra_globals={
                 "os": os,
                 "log": cls.log,

@@ -987,6 +987,62 @@ def missing_core_roles(loaded_roles: Any) -> list[Any]:
     return [role for role in CORE_ROLES if role not in loaded]
 
 
+# A role with no sound of its own borrows its family's sound, so switching
+# "Play a sound for every role inside documents and web pages" on does not
+# leave 136 of NVDA's roles silent.  Only roles that really are the same kind
+# of control share a family; structure (static text, tables, regions, groups,
+# separators, progress bars) has no family and stays silent, and its count is
+# reported with the other theme gaps.  Values are the role name whose sound is
+# borrowed, and every borrowed name is one the shipped theme provides.
+ROLE_FAMILIES = {
+    "togglebutton": "button",
+    "dropdownbutton": "button",
+    "menubutton": "button",
+    "dropdownbuttongrid": "button",
+    "checkmenuitem": "checkbox",
+    "switch": "checkbox",
+    "radiomenuitem": "radiobutton",
+    "droplist": "combobox",
+    "richedit": "editabletext",
+    "passwordedit": "editabletext",
+    "hotkeyfield": "editabletext",
+    "ipaddress": "editabletext",
+    "dataitem": "listitem",
+    "headeritem": "listitem",
+    "treeviewbutton": "treeviewitem",
+    "spinbutton": "slider",
+    "dial": "slider",
+    "grip": "slider",
+    "scrollbar": "slider",
+    "graphic": "icon",
+    "figure": "icon",
+    "imagemap": "icon",
+    "page": "tab",
+}
+
+
+def role_family_sound(sounds: Any, role: Any) -> Any:
+    """The sound a role borrows from its family, or None.
+
+    ``role`` is the role's integer value.  A theme that ships its own sound for
+    the family member wins; a theme that ships nothing for the family leaves the
+    role silent, exactly as before.
+    """
+    try:
+        name = role_int_to_name.get(role)
+        if not isinstance(name, str):
+            return None
+        family = ROLE_FAMILIES.get(name.lower())
+        if family is None:
+            return None
+        family_role = role_name_to_int.get(family)
+        if family_role is None:
+            return None
+        return sounds.get(family_role)
+    except Exception:
+        return None
+
+
 def role_display_name(role: Any) -> Any:
     """Human name for a role or state key, used in reports."""
     return theme_roles.get(role) or role_int_to_name.get(role) or str(role)
@@ -1010,6 +1066,12 @@ _THEME_FILE_ALIASES = {
 # Alias names already reported, so a theme load says it once instead of on
 # every scan (the settings dialog scans too).
 _reported_theme_aliases: set = set()
+
+# Bundled theme files that are deliberately not role sounds.  "activity" ships
+# in sounds/roles and maps to no NVDA role; it is kept because it may be used
+# again, and excluded from the "file matches no role" report so a clean theme
+# does not look broken.
+_UNMATCHED_FILE_ALLOWLIST = frozenset({"activity"})
 
 
 def _theme_file_role_detail(filepath: str, supported: Any = None) -> tuple:
@@ -1154,7 +1216,16 @@ def scan_theme_sounds(
         if ext in SUPPORTED_FILE_TYPES and ext not in supported:
             result["unsupported"].append((filename, ext))
         elif ext in supported:
-            result["unmatched"].append(filename)
+            if os.path.splitext(filename)[0].lower() in _UNMATCHED_FILE_ALLOWLIST:
+                # Shipped with the theme, deliberately not a role sound.  Kept
+                # (it may come back into use), and never reported as a file
+                # that maps to nothing on every scan.
+                log.debug(
+                    "AudioThemes: %s is a bundled sound with no role; kept and not reported",
+                    filename,
+                )
+            else:
+                result["unmatched"].append(filename)
     for rep_role, files in candidates.items():
         # Newest first; the name breaks a tie so the choice is stable.
         files.sort(key=lambda item: (-item[0], item[1]))
@@ -3118,6 +3189,8 @@ class AudioThemesHandler:
                     target = role_name_to_int.get(name)
                     if target is not None:
                         sound_obj = sounds.get(target)
+        if sound_obj is None and isinstance(sound, int) and sound < STATE_OFFSET:
+            sound_obj = role_family_sound(sounds, sound)
         if sound_obj is None and force_3d:
             sound_obj = sounds.get(controlTypes.Role.BUTTON)
             if sound_obj is None and sounds:

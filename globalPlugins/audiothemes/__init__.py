@@ -25,6 +25,7 @@ if TYPE_CHECKING:  # NVDA is only importable inside NVDA; these names are annota
 	from NVDAObjects import NVDAObject
 from functools import lru_cache, wraps
 import ctypes
+import itertools
 import _ctypes
 import time
 import json
@@ -95,12 +96,15 @@ _HEADING_LEVEL_MAP = {
 # Container roles never produce state sounds nor navigation dispatch
 # (borrowed from NavigationSounds). A document/pane/window is not a
 # navigational target; a "focused"/"checked" sound for it is noise.
-_CONTAINER_ROLES = frozenset(
-    _r for _r in (
-        getattr(controlTypes.Role, _n, None)
-        for _n in ("DOCUMENT", "WINDOW", "PANE", "APPLICATION", "UNKNOWN")
-    ) if _r is not None
-)
+# One list, shared with the role-sound hook: frenzy._CONTAINER_ROLES adds the
+# paragraph/section/text-frame wrappers and covers document/pane/window, so the
+# state-sound path and the role-sound path can never disagree again.
+_CONTAINER_ROLES = frenzy._CONTAINER_ROLES
+
+# Makes every role-sound request a distinct sound for the player's same-name
+# dedupe: a role sound has no object, so without this every one of them looked
+# like the same sound and all but one within 50 ms were dropped.
+_role_sound_serial = itertools.count(1)
 
 import api
 import winUser
@@ -2086,6 +2090,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
         NO COM access occurs here -- everything was pre-extracted.
         """
+        # A task queued before the add-on was unloaded must not play a sound
+        # after it: the hook is restored, but the worker queue still drains.
+        if getattr(self, "_terminated", False):
+            return
         try:
             foreground_app = obj_info.get("foreground_app")
             theme = self.handler.get_theme_for_app(foreground_app)
@@ -2098,6 +2106,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             suppress_role = fl_cfg.get("state_sounds_suppress_role", True)
 
             # --- State-based sound ------------------------------------------
+            state_played = False
             if theme and current_states:
                 # Container roles never produce state sounds (borrowed from
                 # NavigationSounds): a "focused"/"checked" sound for a
@@ -2116,6 +2125,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                             has_state_snd = state_snd in theme_sounds
                             if has_state_snd:
                                 self.handler.play(obj_info, state_snd, _pre_resolved_theme=theme)
+                                state_played = True
                                 break
                     else:
                         # New behavior: play ALL matching state sounds, then role sound
@@ -2126,6 +2136,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                             if has_state_snd:
                                 self.handler.play(obj_info, state_snd, _pre_resolved_theme=theme)
 
+            # The documentation has always said a state sound replaces the role
+            # sound ("State sounds suppress the role sound"); the role sound used
+            # to play on top of it, two sounds for one element.  Honour the option.
+            if state_played and suppress_role:
+                return
+
             # --- Emoji role sound suppression ---
             emoji_suppress = fl_cfg.get("emoji_suppress_role_sound", False)
             if emoji_suppress and (
@@ -2135,7 +2151,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 return
 
             # --- Role-based sound (always played unless suppress_role + a state played) ---
-            order = self.getOrder(obj_info)
+            # A role sound that came from the speech path is a role sound only:
+            # first/last detection must not rewrite it (a solo list item used to
+            # play the "first item" sound instead of its role sound).
+            order = None if obj_info.get("from_role_sound") else self.getOrder(obj_info)
             snd = obj_info.get("snd")
             if snd is None:
                 is_protected = (
@@ -2158,6 +2177,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None) -> Any:
         """Play a sound for a role encountered during speech output."""
+        if getattr(self, "_terminated", False):
+            return
         try:
             # Route heading levels 1-9 to SpecialProps heading1..9
             if heading_level is not None and heading_level >= 1:
@@ -2173,6 +2194,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 "snd": None,
                 "force_3d": False,
                 "suppress_role_sound": suppress_role,
+                # A role sound has no object, so the player's same-name dedupe
+                # treated every one of them as one sound and dropped all but one
+                # within 50 ms.  Each request carries its own name; a repeated
+                # field is the frenzy throttle's job, keyed by the field itself.
+                "name": "role:%s:%d" % (role_val, next(_role_sound_serial)),
+                # This request is a role sound only (see playObject).
+                "from_role_sound": True,
             }
             utils.threadPool.add_task(self.playObject, obj_info)
         except Exception as e:

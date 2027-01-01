@@ -88,7 +88,11 @@ class AliasCase(unittest.TestCase):
                 "missing_core_roles",
                 "scan_theme_sounds",
             ),
-            constants=("_THEME_FILE_ALIASES", "_reported_theme_aliases"),
+            constants=(
+                "_THEME_FILE_ALIASES",
+                "_reported_theme_aliases",
+                "_UNMATCHED_FILE_ALLOWLIST",
+            ),
             extra_globals={
                 "os": os,
                 "log": cls.log,
@@ -228,10 +232,14 @@ class TestNothingElseChanges(AliasCase):
             self.write(name + ".ogg")
         result = self.scan_theme()
         self.assertEqual(result["sounds"], {})
+        # "activity" ships with the theme and is deliberately not a role sound,
+        # so it is kept and excluded from the report (it used to be listed here
+        # on every scan); every other unknown name is still reported.
         self.assertEqual(
             sorted(result["unmatched"]),
-            ["activity.ogg", "complete.ogg", "empty.ogg", "item.ogg", "off.ogg", "silence.ogg"],
+            ["complete.ogg", "empty.ogg", "item.ogg", "off.ogg", "silence.ogg"],
         )
+        self.assertIn("activity.ogg", sorted(os.listdir(self.theme)))
 
     def test_a_numeric_file_name_still_wins_over_every_table(self):
         path = self.write("31.wav")

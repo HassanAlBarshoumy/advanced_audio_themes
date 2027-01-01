@@ -58,14 +58,31 @@ ROLE_TO_FORMAT_KEY = {
     controlTypes.Role.COMMENT: "reportComments",
 }
 
-_IGNORED_ROLES = frozenset({
-    getattr(controlTypes.Role.DOCUMENT, "value", controlTypes.Role.DOCUMENT),
-    getattr(controlTypes.Role.PARAGRAPH, "value", controlTypes.Role.PARAGRAPH),
-    getattr(controlTypes.Role.SECTION, "value", controlTypes.Role.SECTION),
-    getattr(controlTypes.Role.TEXTFRAME, "value", controlTypes.Role.TEXTFRAME),
-    getattr(controlTypes.Role.PANE, "value", controlTypes.Role.PANE),
-    getattr(controlTypes.Role.WINDOW, "value", controlTypes.Role.WINDOW),
-})
+# Roles that are structure, not content: a document, a pane, a window, and the
+# paragraph/section/text-frame wrappers NVDA puts around text.  One list, used
+# here and by the state-sound path in the global plugin (_CONTAINER_ROLES
+# there is imported from this one), so the two can never drift apart again.
+_CONTAINER_ROLE_NAMES = (
+    "DOCUMENT",
+    "PARAGRAPH",
+    "SECTION",
+    "TEXTFRAME",
+    "PANE",
+    "WINDOW",
+    "APPLICATION",
+    "UNKNOWN",
+)
+
+_CONTAINER_ROLES = frozenset(
+    role
+    for role in (getattr(controlTypes.Role, name, None) for name in _CONTAINER_ROLE_NAMES)
+    if role is not None
+)
+
+_CONTAINER_ROLE_VALUES = frozenset(getattr(role, "value", role) for role in _CONTAINER_ROLES)
+
+# Kept under the old name for callers that still import it.
+_IGNORED_ROLES = _CONTAINER_ROLE_VALUES
 
 _DEFAULT_FRENZY_CONFIG = {
     "speak_roles": True,
@@ -1527,6 +1544,10 @@ _ROLE_SOUND_THROTTLE_S = 0.15
 # (field attrs, role, level, when).  The attrs object is held, not its id: an
 # id can be reused by the next dict and would swallow a real sound.
 _last_role_sound: Any = (None, None, None, 0.0)
+# Holds the last field's attrs dict alive.  A field with no name and no
+# position is identified by its dict, and keeping the previous one alive stops
+# Python from reusing its address for the next field's dict.
+_last_role_sound_attrs: Any = None
 
 
 # The plugin that plays role sounds for control fields.  Registered by the
@@ -1549,19 +1570,51 @@ def _document_role_sounds(plugin: Any) -> bool:
         return False
 
 
+def _container_role_sounds_suppressed(plugin: Any) -> bool:
+    """Whether container roles (document, pane, window ...) stay silent.
+
+    This is the "Silence theme sounds for container elements" option, read on
+    the role-sound path too: the two paths share one list of container roles
+    and one switch.
+    """
+    try:
+        return bool(plugin.handler._cached_config.get("suppress_container_role_sounds", True))
+    except Exception:
+        return True
+
+
+def _role_sound_key(attrs: Any, role_val: Any, heading_level: Any) -> tuple:
+    """What makes two role-sound requests the same field.
+
+    NVDA builds a fresh ``attrs`` dict for every control field it speaks, so
+    comparing the dict by identity (the old check) never matched two calls for
+    one field and never blocked a real repeat.  The key is the field's own
+    content instead: its role, its heading level, where it sits in its group
+    and its name.
+    """
+    name = attrs.get("name") if hasattr(attrs, "get") else None
+    if not isinstance(name, str):
+        name = ""
+    index = attrs.get("indexInGroup") if hasattr(attrs, "get") else None
+    total = attrs.get("similarItemsInGroup") if hasattr(attrs, "get") else None
+    if name or index is not None:
+        return (role_val, heading_level, index, total, name)
+    # A field with no name and no position cannot be told apart from the next
+    # one, so fall back to the dict itself (the old behaviour): two different
+    # unnamed fields must both play.
+    return (role_val, heading_level, None, None, id(attrs))
+
+
 def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
     """One sound per field: the same field announced twice plays once."""
-    global _last_role_sound
+    global _last_role_sound, _last_role_sound_attrs
     now = time.monotonic()
-    last_attrs, last_role, last_level, last_time = _last_role_sound
-    if (
-        attrs is last_attrs
-        and role_val == last_role
-        and heading_level == last_level
-        and (now - last_time) < _ROLE_SOUND_THROTTLE_S
-    ):
+    key = _role_sound_key(attrs, role_val, heading_level)
+    last_key, last_role, last_level, last_time = _last_role_sound
+    if key == last_key and (now - last_time) < _ROLE_SOUND_THROTTLE_S:
         return False
-    _last_role_sound = (attrs, role_val, heading_level, now)
+    _last_role_sound = (key, role_val, heading_level, now)
+    _last_role_sound_attrs = attrs
     return True
 
 
@@ -1578,7 +1631,7 @@ def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any) -> Any:
     if role is None:
         return None
     role_val = getattr(role, "value", role)
-    if role_val in _IGNORED_ROLES:
+    if role_val in _IGNORED_ROLES and _container_role_sounds_suppressed(plugin):
         return None
     heading_value = getattr(controlTypes.Role.HEADING, "value", controlTypes.Role.HEADING)
     is_heading = role == controlTypes.Role.HEADING or role_val == heading_value
@@ -1595,6 +1648,34 @@ def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any) -> Any:
     return (role_val, heading_level)
 
 
+def _play_role_sound_for_field(attrs: Any, fieldType: Any) -> None:
+    """Play the role sound for a control field, whatever the rules engine does.
+
+    This used to sit inside the ``not isPhoneticPunctuationEnabled()`` branch
+    below, so switching the "Earcons and Speech Rules" engine on took the
+    whole block with it and the option produced no sound at all - not even a
+    heading.  It now runs first, for both branches, and the engine's own work
+    is untouched.
+    """
+    try:
+        plugin = _role_sound_plugin
+        if plugin is None:
+            # No registration yet (the plugin registers itself in its
+            # constructor): fall back to the plugin list once.
+            for candidate in globalPluginHandler.runningPlugins:
+                if candidate.__module__ == "globalPlugins.audiothemes":
+                    plugin = candidate
+                    break
+        if plugin is not None:
+            decision = _control_field_role_sound(attrs, fieldType, plugin)
+            if decision is not None:
+                plugin._unspoken_play_role(
+                    decision[0], attrs.get("states", set()), heading_level=decision[1]
+                )
+    except Exception:
+        log.debug("AudioThemes: swallowed Exception in frenzy._play_role_sound_for_field")
+
+
 def _new_getControlFieldSpeech_inner(
     attrs: Any,
     ancestorAttrs: Any,
@@ -1603,24 +1684,8 @@ def _new_getControlFieldSpeech_inner(
     extraDetail: Any = False,
     reason: Any = None,
 ) -> Any:
+    _play_role_sound_for_field(attrs, fieldType)
     if not isPhoneticPunctuationEnabled():
-        try:
-            plugin = _role_sound_plugin
-            if plugin is None:
-                # No registration yet (the plugin registers itself in its
-                # constructor): fall back to the plugin list once.
-                for candidate in globalPluginHandler.runningPlugins:
-                    if candidate.__module__ == "globalPlugins.audiothemes":
-                        plugin = candidate
-                        break
-            if plugin is not None:
-                decision = _control_field_role_sound(attrs, fieldType, plugin)
-                if decision is not None:
-                    plugin._unspoken_play_role(
-                        decision[0], attrs.get("states", set()), heading_level=decision[1]
-                    )
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in frenzy._new_getControlFieldSpeech_inner")
         return original_getControlFieldSpeech(attrs, ancestorAttrs, fieldType, formatConfig, extraDetail, reason)
         
     global ignore_get_properties_hook
