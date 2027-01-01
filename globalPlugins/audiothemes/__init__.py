@@ -190,6 +190,18 @@ def _role_name(role: Any) -> Any:
 # Pre-computed earcon angles (main thread) for worker thread access.
 _latest_earcon_angles: tuple[Any, Any] = (0.0, 0.0)
 
+#: Names this module imports on first use: name -> (submodule, attribute).
+#: An empty attribute means the submodule itself is the value.
+_LAZY_ATTRIBUTES: dict[str, tuple[str, str]] = {
+    "AudioThemesSettingsPanel": (".settings", "AudioThemesSettingsPanel"),
+    "AudioThemesStudioStartupDialog": (".studio", "AudioThemesStudioStartupDialog"),
+    "check_for_updates_auto": (".update_checker", "check_for_updates_auto"),
+    "settings": (".settings", ""),
+    "studio": (".studio", ""),
+    "update_checker": (".update_checker", ""),
+}
+
+
 def __getattr__(name: str) -> Any:
     """Import the heavy dialogs on first use, not at NVDA's startup.
 
@@ -198,21 +210,20 @@ def __getattr__(name: str) -> Any:
     start.  They stay reachable as attributes of this module (that is how the
     add-on's own entry points and its tests reach them), but the import only
     happens when something asks for the name.
-    """
-    if name == "AudioThemesSettingsPanel":
-        from .settings import AudioThemesSettingsPanel as value
-    elif name == "AudioThemesStudioStartupDialog":
-        from .studio import AudioThemesStudioStartupDialog as value
-    elif name == "check_for_updates_auto":
-        from .update_checker import check_for_updates_auto as value
-    elif name in ("studio", "settings", "update_checker"):
-        import importlib
 
-        value = importlib.import_module("." + name, __name__)
-    else:
+    One table and one resolved value, so a name's type is not fixed by whichever
+    branch ran first: the three dialogs are a class, a function and a module.
+    """
+    target = _LAZY_ATTRIBUTES.get(name)
+    if target is None:
         raise AttributeError(name)
-    globals()[name] = value
-    return value
+    module_name, attribute = target
+    import importlib
+
+    module = importlib.import_module(module_name, __name__)
+    resolved: Any = getattr(module, attribute) if attribute else module
+    globals()[name] = resolved
+    return resolved
 
 
 class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPluginHandler.GlobalPlugin):
