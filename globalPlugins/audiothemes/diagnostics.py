@@ -61,6 +61,8 @@ _key_trace: deque = deque(maxlen=KEY_TRACE_LIMIT)
 _key_trace_active: list[bool] = [False]
 _key_trace_until: list[float] = [0.0]
 _key_trace_started_at: list[float] = [0.0]
+_last_window: list[Any] = [None, None]
+_last_finished: list[Any] = [None, None]
 _winuser = [None]
 
 
@@ -87,6 +89,8 @@ def record(name, elapsed_ms, warn=True):
     if entry is None:
         entry = _stats[name] = {"count": 0, "max": 0.0, "last": 0.0}
     entry["count"] += 1
+    _last_finished[0] = name
+    _last_finished[1] = elapsed_ms
     entry["last"] = elapsed_ms
     if elapsed_ms > entry["max"]:
         entry["max"] = elapsed_ms
@@ -181,13 +185,24 @@ def record_key(vk_code, verdict, called_original, window=None):
     if not key_trace_active():
         return None
     try:
+        handle = window if window is not None else _foreground_handle()
+        title = None
+        if handle is not None:
+            if _last_window[0] == handle:
+                # Same window as the last key: no lookup at all.
+                title = _last_window[1]
+            else:
+                title = _window_title(handle)
+                _last_window[0] = handle
+                _last_window[1] = title
         _key_trace.append(
             (
                 now_ms(),
                 int(vk_code) if vk_code is not None else -1,
                 bool(verdict),
                 bool(called_original),
-                window if window is not None else _foreground_handle(),
+                handle,
+                title,
             )
         )
     except Exception:
@@ -226,7 +241,13 @@ def record_stall(late_ms, during=None):
     except Exception:
         return None
     _stalls.appendleft(
-        {"ms": late_ms, "during": during or "unknown", "at": _wall()}
+        {
+            "ms": late_ms,
+            "during": during or "unknown",
+            "last": _last_finished[0],
+            "last_ms": _last_finished[1],
+            "at": _wall(),
+        }
     )
     try:
         log.info(
@@ -291,6 +312,10 @@ def reset():
     _current[0] = None
     _last_beat[0] = None
     _key_trace.clear()
+    _last_window[0] = None
+    _last_window[1] = None
+    _last_finished[0] = None
+    _last_finished[1] = None
     _key_trace_active[0] = False
     _key_trace_until[0] = 0.0
 
@@ -411,8 +436,16 @@ def build_report(extra=None, log_lines=LOG_TAIL_LINES):
     if _stalls:
         for entry in _stalls:
             lines.append(
-                "  %s  %8.0f ms late  during %s"
-                % (entry["at"], entry["ms"], entry["during"])
+                "  %s  %8.0f ms late  during %s  (last finished: %s%s)"
+                % (
+                    entry["at"],
+                    entry["ms"],
+                    entry["during"],
+                    entry.get("last") or "nothing measured",
+                    ", %.0f ms" % entry["last_ms"]
+                    if entry.get("last_ms") is not None
+                    else "",
+                )
             )
     else:
         lines.append("  (none)")
@@ -423,10 +456,13 @@ def build_report(extra=None, log_lines=LOG_TAIL_LINES):
         lines.append("  time        vk   verdict  original  window")
         started = _key_trace_started_at[0]
         titles = {}
-        for moment, vk_code, verdict, called_original, window in trace:
-            key = window if window is not None else -1
-            if key not in titles:
-                titles[key] = _window_title(window)
+        for moment, vk_code, verdict, called_original, window, stored_title in trace:
+            title = stored_title
+            if title is None:
+                key = window if window is not None else -1
+                if key not in titles:
+                    titles[key] = _window_title(window)
+                title = titles[key]
             lines.append(
                 "  %s  %4d  %-7s  %-8s  %s"
                 % (
@@ -434,7 +470,7 @@ def build_report(extra=None, log_lines=LOG_TAIL_LINES):
                     vk_code,
                     "pass" if verdict else "BLOCK",
                     "yes" if called_original else "no",
-                    titles[key],
+                    title,
                 )
             )
     lines.append("")

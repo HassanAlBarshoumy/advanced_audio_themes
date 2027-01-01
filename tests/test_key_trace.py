@@ -101,6 +101,38 @@ class TestTheHookRecordsWhatItDid(TraceCase):
         self.assertEqual([], self.trace())
 
 
+class TestTheWindowIsNamedAtRecordTime(TraceCase):
+    def setUp(self):
+        super().setUp()
+        calls = []
+
+        class WinUser:
+            def getForegroundWindow(self):
+                return 4242
+
+            def getWindowText(self, handle):
+                calls.append(handle)
+                return "Add-on Installation"
+
+        self.calls = calls
+        self.diagnostics._winuser[0] = WinUser()
+        self.diagnostics.start_key_trace()
+
+    def test_the_title_is_stored_with_the_key(self):
+        self.diagnostics.record_key(9, True, True)
+        entry = self.trace()[0]
+        self.assertEqual("Add-on Installation", entry[5])
+
+    def test_the_title_is_looked_up_once_per_window(self):
+        for _press in range(10):
+            self.diagnostics.record_key(9, True, True)
+        self.assertEqual(1, len(self.calls), "the title was looked up per key")
+
+    def test_the_report_shows_the_window_name(self):
+        self.diagnostics.record_key(9, True, True)
+        self.assertIn("Add-on Installation", self.diagnostics.build_report())
+
+
 class TestTheReportCarriesTheTrace(TraceCase):
     def test_the_section_appears_only_when_something_was_recorded(self):
         self.assertNotIn("Key trace", self.diagnostics.build_report())

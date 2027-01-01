@@ -1258,3 +1258,13 @@ A Windows CI job failed twice with `_frozen_importlib._DeadlockError: deadlock d
 - **The tests** - 4 cases: every listed thread path is free of relative imports (this fails against the previous sources: checked with the fix stashed), the check catches a planted import, importing the package leaves `unspoken`, `utils`, `phoneticPunctuation` and `emoji_cldr_data` in `sys.modules`, and two threads racing to import the package and `.unspoken` both finish instead of deadlocking.
 - **Also fixed** - the harness-based handler tests now close the handler (and so its prefetch thread) before the harness unloads the package; without that, the test itself produced the deadlock it was checking for.
 - **Verified** - `pytest` -> **1126 passed, 2 skipped, 361 subtests passed**; `ruff` clean; `mypy` clean (48 files); `addon_version check` -> 10.21.
+
+### Round 97 (10.22): a save that changed nothing costs nothing, and the trace names the window
+
+The user's 10.21 report settled two things: the keyboard hook is innocent (every Tab recorded `pass` + `original`, the only BLOCKs were Insert and N for NVDA's own menu), and the main thread stalls (1431 ms and 1520 ms) right after the settings window opens. It also showed the configuration being applied eight times in three seconds, alternating enabled/disabled.
+
+- **The save that re-applied everything** - NVDA calls the panel's `postSave` on every confirmation, and it called `audiotheme_changed.notify()` unconditionally, so confirming the dialog re-applied the whole configuration - including a theme load - each time. `postSave` now compares the stored values against the snapshot taken when the dialog opened and does nothing when they are equal.
+- **A stall names what ran before it** - each stall now records the operation being measured *and* the last operation that finished, with its duration, so a 1500 ms freeze can be tied to something instead of standing alone.
+- **The trace names the window** - the key trace stored the handle and resolved the title at report time, which produced "?" on the user's machine. The title is now captured when the window changes (once per window, cached) and stored with the key.
+- **Tests** - 4 in `tests/test_settings_post_save.py` (eight saves with nothing changed notify zero times; a real change notifies once; the panel remembers the applied values; a missing section still applies) and 3 in `tests/test_key_trace.py` (the title is stored with the key, looked up once per window, and shown in the report).
+- **Verified** - `pytest` -> **1156 passed, 2 skipped, 361 subtests passed**; `ruff` clean; `mypy` clean (48 files); `addon_version check` -> 10.22.

@@ -237,6 +237,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
     title = _("Advanced Audio Themes")
 
     def makeSettings(self, settingsSizer: Any) -> None:
+        # The values the dialog opened with: postSave compares against these.
+        self._settings_signature = None
         self.notebook = wx.Notebook(self)
 
         # Tab 0: Basic — the eight controls most days need, and the page the
@@ -332,6 +334,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
         self._initialize_at_state()
         self._maintain_state()
+        # The values the dialog opened with, taken after every page is built:
+        # postSave compares against these and does nothing when they are the
+        # same, so opening and confirming the dialog no longer re-applies the
+        # whole configuration.
+        self._settings_signature = self._settings_signature_now()
 
     # ── Basic tab ────────────────────────────────────────────────────────
     #
@@ -3917,7 +3924,31 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["convert_target"] = self._selected_convert_target()
 
     def postSave(self) -> None:
+        """Re-apply the settings, but only when something actually changed.
+
+        NVDA calls this every time the settings dialog is confirmed, and a real
+        user's report showed the configuration being re-applied eight times in
+        three seconds, alternating between "enabled" and "disabled" - each
+        re-application rebuilding what the panel had just written.  Comparing
+        the stored values against the ones the panel opened with makes a save
+        that changed nothing cost nothing.
+        """
+        current = self._settings_signature_now()
+        if current is not None and current == getattr(self, "_settings_signature", None):
+            log.debug("AudioThemes: the panel saved nothing new; not re-applying")
+            return
+        self._settings_signature = current
         audiotheme_changed.notify()
+
+    @staticmethod
+    def _settings_signature_now() -> Any:
+        """Every stored value this panel owns, as a comparable snapshot."""
+        try:
+            section = config.conf["audiothemes"]
+            return tuple(sorted((str(key), repr(value)) for key, value in dict(section).items()))
+        except Exception:
+            log.debug("AudioThemes: could not read the settings signature", exc_info=True)
+            return None
 
     def onDiscard(self) -> None:
         if self._rulesLoaded and hasattr(self._rulesPage, "onDiscard"):
