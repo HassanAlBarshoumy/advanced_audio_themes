@@ -1018,6 +1018,14 @@ class SetupGuideDialog(wx.Dialog):
             return
         self.saved = True
         self.outcome = "done"
+        # Said before EndModal, because the window is gone on the next line and
+        # a blind user had no way to tell a saved guide from a cancelled one:
+        # Cancel spoke and Done closed in silence.  The speech queue outlives
+        # the dialog, so the sentence is still heard.
+        ui.message(_(
+            "The settings are saved. You will find the eight controls on the "
+            "Basic tab of NVDA's settings."
+        ))
         self.EndModal(wx.ID_OK)
 
     def onOpenSettings(self, event: Any = None) -> None:
