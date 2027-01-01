@@ -123,6 +123,15 @@ class TestPackageContents(unittest.TestCase):
         ]
         self.assertEqual(offenders, [], "development files in the package:\n%s" % "\n".join(offenders))
 
+    def test_the_package_is_written_in_a_stable_order(self):
+        # os.walk reports whatever order the filesystem gives it. Two checkouts
+        # of the same commit gave the same 422 entries in a different order, so
+        # the package checksum moved while nothing in it had changed, and the
+        # release guard refused a rebuild that should have been identical.
+        source = (support.ROOT / BUILD_ADDON).read_text(encoding="utf-8")
+        self.assertIn("sorted(name for name in sub_folders", source)
+        self.assertIn("for file_name_on_disk in sorted(files)", source)
+
     def test_the_tooling_folders_ship_nothing(self):
         # The user gets the add-on, not the repository: scripts/ is how the work
         # on it is done, and shipping it meant every change to a tool changed

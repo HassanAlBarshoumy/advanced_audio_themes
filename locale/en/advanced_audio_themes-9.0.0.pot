@@ -4915,6 +4915,12 @@ msgstr ""
 msgid "This theme has an invalid download link."
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This theme has no sound for this preview, so you will hear nothing. The "
+"answer is applied all the same."
+msgstr ""
+
 #: globalPlugins/audiothemes/handler.py
 msgid "This theme has no typing sounds. Using {fallback} instead."
 msgstr ""

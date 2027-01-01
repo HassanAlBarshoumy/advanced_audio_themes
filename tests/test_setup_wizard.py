@@ -282,6 +282,33 @@ class TestTheAnswerIsAppliedAndHeard(GuideCase):
             self.module.OFF_NOTES["document_role_sounds"], self.h.runtime.messages[-1]
         )
 
+    def test_a_theme_without_the_sound_says_the_preview_is_silent(self):
+        # play_theme_sound returns False for a sound the theme does not carry
+        # and says nothing, so the answer was applied in silence while the
+        # question promised a sound the user never heard.
+        theme = self.h.handler.themes[0]
+        theme.available_files = {"button.wav", "link.wav", "heading.wav"}
+        self.h.handler.active_theme = theme
+        dialog = self.dialog()
+        self.walk_to(dialog, "arrow_nav_sounds")
+        messages = len(self.h.runtime.messages)
+        self.answer(dialog, 1)  # on -> off, then back on: the second plays
+        self.answer(dialog, 0)
+        spoken = " ".join(str(m) for m in self.h.runtime.messages[messages:])
+        self.assertIn("no sound for this preview", spoken)
+
+    def test_a_theme_that_has_the_sound_says_nothing_about_it(self):
+        theme = self.h.handler.themes[0]
+        theme.available_files = {"button.wav", "link.wav", "heading.wav", "filler.wav"}
+        self.h.handler.active_theme = theme
+        dialog = self.dialog()
+        self.walk_to(dialog, "arrow_nav_sounds")
+        messages = len(self.h.runtime.messages)
+        self.answer(dialog, 1)
+        self.answer(dialog, 0)
+        spoken = " ".join(str(m) for m in self.h.runtime.messages[messages:])
+        self.assertNotIn("no sound for this preview", spoken)
+
     def test_the_typing_answer_plays_a_typing_sound(self):
         dialog = self.dialog()
         self.walk_to(dialog, "typing_sounds")

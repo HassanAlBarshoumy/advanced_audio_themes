@@ -234,8 +234,13 @@ def build() -> str:
 		for folder, sub_folders, files in os.walk(ADDON_DIR):
 			# Prune instead of filtering afterwards: ".git" can hold thousands
 			# of files and we must never even walk into it.
-			sub_folders[:] = [name for name in sub_folders if name not in EXCLUDE_DIRS]
-			for file_name_on_disk in files:
+			sub_folders[:] = sorted(name for name in sub_folders if name not in EXCLUDE_DIRS)
+			# Sorted, because os.walk reports whatever order the filesystem
+			# gives it: two checkouts of the same commit produced the same 422
+			# entries in a different order, which changed the package checksum
+			# and made the release guard refuse a rebuild that should have been
+			# byte for byte identical.
+			for file_name_on_disk in sorted(files):
 				full_path = os.path.join(folder, file_name_on_disk)
 				relative_path = os.path.relpath(full_path, ADDON_DIR)
 				if should_exclude(relative_path):

@@ -6491,3 +6491,11 @@ msgstr ""
 #: globalPlugins/audiothemes/wizard.py
 msgid "{topic}: {value}"
 msgstr "‏{topic}: {value}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This theme has no sound for this preview, so you will hear nothing. The "
+"answer is applied all the same."
+msgstr ""
+"هذا الثيم لا يحتوي على صوت لهذه المعاينة، فلن تسمع شيئًا. سيُطبَّق الجواب "
+"على أي حال."

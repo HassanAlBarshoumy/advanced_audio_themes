@@ -6569,3 +6569,11 @@ msgstr ""
 #: globalPlugins/audiothemes/wizard.py
 msgid "{topic}: {value}"
 msgstr "{topic}: {value}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This theme has no sound for this preview, so you will hear nothing. The "
+"answer is applied all the same."
+msgstr ""
+"У цій темі немає звуку для цього попереднього прослуховування, тож ви нічого"
+" не почуєте. Відповідь усе одно буде застосовано."

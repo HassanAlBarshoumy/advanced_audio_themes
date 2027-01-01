@@ -73,6 +73,7 @@ from .handler import (
     conf_bool,
     conf_int,
     conf_str,
+    resolve_theme_sound_name,
     spec_default_value,
 )
 
@@ -600,6 +601,26 @@ class SetupGuide:
         """What to say when the answer is the one that makes no sound."""
         return OFF_NOTES.get(step, "")
 
+    def missing_preview_sounds(self, step: str) -> tuple:
+        """The preview sounds the theme in use does not carry.
+
+        A theme is a folder of files and a user may have built one with a sound
+        missing. ``play_theme_sound`` returns False for it and says nothing, so
+        the answer was applied in silence while the guide promised a sound the
+        user then never heard. An empty tuple means the theme has them all, or
+        that the theme cannot be inspected, and then nothing is said.
+        """
+        handler = _handler()
+        theme = getattr(handler, "active_theme", None)
+        available = getattr(theme, "available_files", None)
+        if not available:
+            return ()
+        missing = []
+        for name in PREVIEW_SOUNDS.get(step, ()):
+            if resolve_theme_sound_name(available, name) is None:
+                missing.append(name)
+        return tuple(missing)
+
     def preview(self, step: str, value: Any) -> None:
         """Play the sound the answer produces, one sound after another.
 
@@ -900,6 +921,13 @@ class SetupGuideDialog(wx.Dialog):
         note = self.guide.off_note(step) if step in BOOLEAN_KEYS and not value else ""
         if note:
             ui.message(note)
+        if self.guide.missing_preview_sounds(step):
+            ui.message(
+                _(
+                    "This theme has no sound for this preview, so you will hear "
+                    "nothing. The answer is applied all the same."
+                )
+            )
         self.guide.preview(step, value)
 
     def onNext(self, event: Any = None) -> None:
