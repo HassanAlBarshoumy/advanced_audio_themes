@@ -347,15 +347,19 @@ def monkeyPatch() -> None:
 
     # Track speech time for audio ducking
     global _speech_time_handler, _original_speak
-    try:
-        _speech_time_handler = speech.manager.pre_synthSpeak.register(_track_speech_time)
-    except Exception:
+    if _speech_time_handler is None:
+        # Registered once.  A reload re-executes this module, and a second
+        # handler on the same extension point is a handler the single unregister
+        # in monkeyUnpatch can never take back out.
         try:
-            if speech.speech.speak is not _tracking_speak:
-                _original_speak = speech.speech.speak
-                speech.speech.speak = _tracking_speak
+            _speech_time_handler = speech.manager.pre_synthSpeak.register(_track_speech_time)
         except Exception:
-            log.warning("Audio ducking: could not hook speech")
+            try:
+                if _original_speak is None and speech.speech.speak is not _tracking_speak:
+                    _original_speak = speech.speech.speak
+                    speech.speech.speak = _tracking_speak
+            except Exception:
+                log.warning("Audio ducking: could not hook speech")
 
 def _restore_if_ours(owner: Any, name: str, original: Any, patched: Any) -> None:
     """Put ``original`` back on ``owner.name``, but only when it is ours.

@@ -1175,6 +1175,14 @@ def restoreMonkeyPatches() -> None:
         config.post_configProfileSwitch.unregister(reloadRules)
     except (AttributeError, ValueError):
         log.debug("AudioThemes: swallowed AttributeError|ValueError in phoneticPunctuation.restoreMonkeyPatches")
+    try:
+        # The flag lives on NVDA's Action object, which outlives this module: it
+        # is the same object after a disable and a re-enable.  Left set, the
+        # inject above would skip registering the reload again, and the rules
+        # would stop following a profile switch until NVDA restarted.
+        config.post_configProfileSwitch._atm_reload_registered = False
+    except (AttributeError, TypeError):
+        log.debug("AudioThemes: could not clear the profile-switch flag")
     from core import postNvdaStartup
     try:
         postNvdaStartup.unregister(onPostNvdaStartup)

@@ -368,5 +368,69 @@ class QuickNavScriptCase(CoexistenceCase):
             )
 
 
+class DuplicateHookCase(CoexistenceCase):
+    """A second load must not register a second copy of the same hook."""
+
+    class RecordingPoint:
+        def __init__(self):
+            self.handlers = []
+
+        def register(self, handler):
+            self.handlers.append(handler)
+
+            class Token:
+                def unregister(self_):
+                    if handler in self.handlers:
+                        self.handlers.remove(handler)
+
+            return Token()
+
+    def test_the_ducking_handler_is_registered_once(self):
+        point = self.RecordingPoint()
+        self.speech.manager = types.SimpleNamespace(pre_synthSpeak=point)
+        for _ in range(3):
+            self.frenzy.monkeyPatch()
+        self.assertEqual(
+            1,
+            len(point.handlers),
+            "each monkeyPatch registered another ducking handler on NVDA's speech",
+        )
+
+    def test_one_unpatch_unregisters_the_ducking_handler(self):
+        point = self.RecordingPoint()
+        self.speech.manager = types.SimpleNamespace(pre_synthSpeak=point)
+        for _ in range(3):
+            self.frenzy.monkeyPatch()
+        self.frenzy.monkeyUnpatch()
+        self.assertEqual(
+            [],
+            point.handlers,
+            "a ducking handler stayed registered on NVDA's speech after unload",
+        )
+
+    @staticmethod
+    def reloadHandlers(point):
+        """The handlers registered to reload the rules, whatever module they came from."""
+        return [h for h in point.handlers if getattr(h, "__name__", "") == "reloadRules"]
+
+    def test_the_rules_reload_again_after_a_re_enable(self):
+        point = sys.modules["config"].post_configProfileSwitch
+        plugin = self.buildPlugin()
+        self.assertEqual(1, len(self.reloadHandlers(point)))
+        plugin.terminate()
+        self.assertEqual(0, len(self.reloadHandlers(point)))
+        self.h._purge_addon_modules()
+        addon = self.h._import_addon()
+        self.h.addon = addon
+        self.h._wire()
+        second = addon.GlobalPlugin()
+        self.addCleanup(self._quietTerminate, second)
+        self.assertEqual(
+            1,
+            len(self.reloadHandlers(point)),
+            "after one disable and re-enable the rules no longer reload on a profile switch",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
