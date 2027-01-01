@@ -345,12 +345,28 @@ def monkeyPatch() -> None:
         except Exception:
             log.warning("Audio ducking: could not hook speech")
 
+def _restore_if_ours(owner: Any, name: str, original: Any, patched: Any) -> None:
+    """Put ``original`` back on ``owner.name``, but only when it is ours.
+
+    A patch another add-on installed after ours belongs to that add-on: writing
+    our captured original over it would switch its feature off silently until
+    NVDA restarts.  Same rule as phoneticPunctuation._restore_target.
+    """
+    if original is None:
+        return
+    try:
+        if getattr(owner, name, None) is not patched:
+            return
+        setattr(owner, name, original)
+    except Exception:
+        log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
+
+
 def monkeyUnpatch() -> None:
-    if original_getObjectPropertiesSpeech is not None:
-        speech.speech.getObjectPropertiesSpeech = original_getObjectPropertiesSpeech
+    _restore_if_ours(speech.speech, "getObjectPropertiesSpeech", original_getObjectPropertiesSpeech, new_getObjectPropertiesSpeech)
 
     if original_getTextInfoSpeech is not None:
-        speech.speech.getTextInfoSpeech = original_getTextInfoSpeech
+        _restore_if_ours(speech.speech, "getTextInfoSpeech", original_getTextInfoSpeech, new_getTextInfoSpeech)
         global original_sayAll_getTextInfoSpeech
         try:
             sayAllHandler = speech.sayAll.SayAllHandler
@@ -363,20 +379,12 @@ def monkeyUnpatch() -> None:
                 else original_getTextInfoSpeech
             )
         original_sayAll_getTextInfoSpeech = None
-    if original_getPropertiesSpeech is not None:
-        speech.speech.getPropertiesSpeech = original_getPropertiesSpeech
-    if hasattr(speech, 'getPropertiesSpeech') and original_getPropertiesSpeech is not None:
-        speech.getPropertiesSpeech = speech.speech.getPropertiesSpeech
-    if original_getControlFieldSpeech is not None:
-        speech.speech.getControlFieldSpeech = original_getControlFieldSpeech
-    if hasattr(speech, 'getControlFieldSpeech') and original_getControlFieldSpeech is not None:
-        speech.getControlFieldSpeech = speech.speech.getControlFieldSpeech
-    
-    if original_processAndLabelStates is not None:
-        controlTypes.processAndLabelStates = original_processAndLabelStates
-    
-    if original_getTextInfoSpeech_considerSpelling is not None and hasattr(speech.speech, "_getTextInfoSpeech_considerSpelling"):
-        speech.speech._getTextInfoSpeech_considerSpelling = original_getTextInfoSpeech_considerSpelling
+    _restore_if_ours(speech.speech, "getPropertiesSpeech", original_getPropertiesSpeech, new_getPropertiesSpeech)
+    _restore_if_ours(speech, "getPropertiesSpeech", original_getPropertiesSpeech, new_getPropertiesSpeech)
+    _restore_if_ours(speech.speech, "getControlFieldSpeech", original_getControlFieldSpeech, new_getControlFieldSpeech)
+    _restore_if_ours(speech, "getControlFieldSpeech", original_getControlFieldSpeech, new_getControlFieldSpeech)
+    _restore_if_ours(controlTypes, "processAndLabelStates", original_processAndLabelStates, new_processAndLabelStates)
+    _restore_if_ours(speech.speech, "_getTextInfoSpeech_considerSpelling", original_getTextInfoSpeech_considerSpelling, new_getTextInfoSpeech_considerSpelling)
 
     # Restore speech time tracking for audio ducking
     global _speech_time_handler, _original_speak

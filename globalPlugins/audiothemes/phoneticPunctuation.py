@@ -590,8 +590,20 @@ def _call_original_speak(speechSequence: Any, symbolLevel: Any, args: Any, kwarg
     return originalSpeechSpeechSpeak(speechSequence, symbolLevel, *args, **kwargs)
 
 
+#: True while this module's hooks are installed.
+#:
+#: Another add-on can wrap our functions and keep the wrapper installed after
+#: this one is unloaded.  Such a wrapper still calls the function it captured,
+#: so that function has to go quiet by itself instead of keeping the rules
+#: alive for a disabled add-on.
+_patch_active = False
+
+
 def preSpeak(speechSequence: Any, symbolLevel: Any=None, *args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
+    if not _patch_active:
+        level, rest = _absorb_positional_symbolLevel(symbolLevel, args)
+        return _call_original_speak(speechSequence, level, rest, kwargs)
     try:
         _utils_mod._reset_pp_enabled_cache()
     except Exception:
@@ -894,6 +906,10 @@ def is_emoji_suppress_role_flag_set() -> Any:
 
 def preCancelSpeech(*args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
+    if not _patch_active:
+        if originalSpeechCancel is not None:
+            return originalSpeechCancel(*args, **kwargs)
+        return None
     speechCancelledFlag = True
     _utils_mod._reset_pp_enabled_cache()
     try:
@@ -982,6 +998,7 @@ def _restore_target(owner: Any, name: str, original: Any, patched: Any) -> None:
 def injectMonkeyPatches() -> Any:
     global originalSpeechSpeechSpeak, originalSpeechCancel, originalProcessSpeechSymbols
     global original_processSpeechSymbol, original_getIndentationSpeech, original_getSelectionMessageSpeech
+    global _patch_active
 
     replaced = _patch_target(speech.speech, "speak", preSpeak)
     if originalSpeechSpeechSpeak is None:
@@ -1030,6 +1047,7 @@ def injectMonkeyPatches() -> Any:
     # core.postNvdaStartup fires once per NVDA run: when the add-on is enabled
     # without a restart, the handler registered for it never runs and the rules
     # would stay empty.  The deferred call below is a no-op on the normal path.
+    _patch_active = True
     try:
         import wx
         wx.CallAfter(_ensure_startup_work, False)
@@ -1038,6 +1056,10 @@ def injectMonkeyPatches() -> Any:
 
 
 def restoreMonkeyPatches() -> None:
+    global _patch_active
+    # First, so a wrapper another add-on kept cannot run our rules while the
+    # rest of the hooks are being removed.
+    _patch_active = False
     # CRITICAL: frenzy.monkeyUnpatch() must run BEFORE we restore speak,
     # because frenzy.monkeyUnpatch() sets speech.speech.speak = _original_speak,
     # which was captured as preSpeak (our function), not the real NVDA original.

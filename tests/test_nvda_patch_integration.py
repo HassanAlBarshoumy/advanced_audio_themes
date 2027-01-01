@@ -21,6 +21,7 @@ import types
 import unittest
 
 import nvda_runtime as rt
+import support
 
 
 def nvda_execute_gesture(self_, gesture, *args, **kwargs):
@@ -382,6 +383,86 @@ class FullPluginCase(unittest.TestCase):
                     getattr(input_core.InputManager, "executeGesture", None),
                     "cycle %d: terminate() left executeGesture as None" % cycle,
                 )
+
+
+class FrenzyRestoreCase(PatchTestCase):
+    """frenzy must not take another add-on's patch down with its own."""
+
+    def test_a_later_patch_on_properties_speech_survives(self):
+        self.frenzy.monkeyPatch()
+        foreign = lambda reason=None, **kwargs: ["other-add-on"]
+        self.speech.speech.getPropertiesSpeech = foreign
+        self.frenzy.monkeyUnpatch()
+        self.assertIs(self.speech.speech.getPropertiesSpeech, foreign)
+
+    def test_a_later_patch_on_states_survives(self):
+        control = sys.modules["controlTypes"]
+        self.frenzy.monkeyPatch()
+        foreign = lambda *a, **k: ["other-add-on"]
+        control.processAndLabelStates = foreign
+        self.frenzy.monkeyUnpatch()
+        self.assertIs(control.processAndLabelStates, foreign)
+
+    def test_our_own_patch_is_still_removed(self):
+        self.frenzy.monkeyPatch()
+        self.assertIs(self.speech.speech.getPropertiesSpeech, self.frenzy.new_getPropertiesSpeech)
+        self.frenzy.monkeyUnpatch()
+        self.assertIs(self.speech.speech.getPropertiesSpeech, nvda_get_properties_speech)
+
+
+class QuietAfterUnloadCase(PatchTestCase):
+    """A wrapper another add-on kept must not run our rules after unload."""
+
+    def test_the_captured_function_passes_through_once_unloaded(self):
+        heard = []
+        self.speech.speech.speak = lambda seq, *a, **k: heard.append(list(seq))
+        self.pp.injectMonkeyPatches()
+        ours = self.speech.speech.speak
+        self.pp.isPhoneticPunctuationEnabled = lambda: True
+        self.pp.rulesByFrenzy = {}
+        heard.clear()
+        ours(["x"])
+        active = list(heard)
+        self.pp.restoreMonkeyPatches()
+        heard.clear()
+        ours(["x"])
+        self.assertEqual(heard, [["x"]], "the unloaded hook still rewrote the utterance")
+        self.assertNotEqual(active, heard, "the hook does nothing even while loaded")
+
+    def test_cancel_passes_through_once_unloaded(self):
+        calls = []
+        self.speech.speech.cancelSpeech = lambda *a, **k: calls.append(1)
+        self.pp.injectMonkeyPatches()
+        ours = self.speech.speech.cancelSpeech
+        self.pp.restoreMonkeyPatches()
+        ours()
+        self.assertEqual(calls, [1])
+
+
+class InitOrderCase(unittest.TestCase):
+    """The speech hooks are the last thing __init__ does."""
+
+    def test_inject_is_the_last_statement_of_init(self):
+        import ast
+        source = (support.ROOT / "globalPlugins" / "audiothemes" / "__init__.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        init = None
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and node.name == "GlobalPlugin":
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) and item.name == "__init__":
+                        init = item
+        self.assertIsNotNone(init, "GlobalPlugin.__init__ not found")
+        last = init.body[-1]
+        self.assertTrue(
+            any(
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and n.func.attr == "injectMonkeyPatches"
+                for n in ast.walk(last)
+            ),
+            "injectMonkeyPatches must be the last statement of GlobalPlugin.__init__",
+        )
 
 
 if __name__ == "__main__":

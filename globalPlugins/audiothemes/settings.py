@@ -534,6 +534,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressContainerCheckbox = wx.CheckBox(themePanel, -1, _("Silence theme sounds for container elements (documents, panes, windows)"))
         # Translators: checkbox to reload a theme sound when its file changes on disk
         self.themeWatchCheckbox = wx.CheckBox(themePanel, -1, _("Reload a theme sound when its file changes on disk"))
+        # Translators: checkbox to decode a theme's sounds in the background after it loads
+        self.themePrefetchCheckbox = wx.CheckBox(themePanel, -1, _("Prepare theme sounds in the background after a theme is loaded"))
         # Translators: checkbox to play a sound for every role inside documents and web pages
         self.documentRoleSoundsCheckbox = wx.CheckBox(themePanel, -1, _("Play a sound for every role inside documents and web pages"))
         # Translators: checkbox to convert theme sounds that need FFmpeg into WAV or FLAC files on disk
@@ -561,6 +563,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             (self.suppressSelectingCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.suppressContainerCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.themeWatchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
+            (self.themePrefetchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.documentRoleSoundsCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.autoConvertCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
         ])
@@ -1146,6 +1149,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 _("WAV (compatible with everything)"),
                 _("FLAC (lossless, smaller)"),
             ],
+            name=_("Target format:"),
         )
         self.convertTargetChoice.SetSelection(0)
         targetSizer.Add(targetLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
@@ -1446,7 +1450,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._roleFormats: dict[Any, Any] = {}
         self._roleListData: dict[Any, Any] = {}
         
-        self.roleListCtrl = wx.ListCtrl(self.speechOrderPage, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.BORDER_SIMPLE)
+        self.roleListCtrl = wx.ListCtrl(self.speechOrderPage, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.BORDER_SIMPLE, name=_("Roles"))
         self.roleListCtrl.AppendColumn(_("Role"), width=200)
         self.roleListCtrl.AppendColumn(_("Format"), width=200)
         self.roleListCtrl.SetMinSize((-1, 200))
@@ -1454,7 +1458,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer = self.speechOrderPage.GetSizer()
         sizer.Add(self.roleListCtrl, 1, wx.EXPAND | wx.ALL, 5)
         
-        self.roleFormatChoice = wx.Choice(self.speechOrderPage, -1, choices=self._gridFormatNames)
+        self.roleFormatChoice = wx.Choice(self.speechOrderPage, -1, choices=self._gridFormatNames, name=_("Format"))
         self.roleFormatChoice.Enable(False)
         sizer.Add(self.roleFormatChoice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
         sizer.Layout()
@@ -1528,11 +1532,21 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer.Add(self.appProfilesList, 1, wx.EXPAND | wx.ALL, 10)
         overridesLabel = wx.StaticText(page, label=_("Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"))
         sizer.Add(overridesLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.appSoundOverridesEdit = wx.TextCtrl(page, style=wx.TE_MULTILINE, size=(-1, 80))
+        self.appSoundOverridesEdit = wx.TextCtrl(
+            page,
+            style=wx.TE_MULTILINE,
+            size=(-1, 80),
+            name=_("Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"),
+        )
         sizer.Add(self.appSoundOverridesEdit, 0, wx.EXPAND | wx.ALL, 10)
         saveAppsLabel = wx.StaticText(page, label=_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"))
         sizer.Add(saveAppsLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.saveSoundAppsEdit = wx.TextCtrl(page, style=wx.TE_MULTILINE, size=(-1, 60))
+        self.saveSoundAppsEdit = wx.TextCtrl(
+            page,
+            style=wx.TE_MULTILINE,
+            size=(-1, 60),
+            name=_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"),
+        )
         sizer.Add(self.saveSoundAppsEdit, 0, wx.EXPAND | wx.ALL, 10)
         reportBtn = wx.Button(page, label=_("Report roles/states without a sound"))
         sizer.Add(reportBtn, 0, wx.ALL, 10)
@@ -2750,6 +2764,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressSelectingCheckbox.SetValue(_b(conf.get("suppress_sounds_while_selecting", True)))
         self.suppressContainerCheckbox.SetValue(_b(conf.get("suppress_container_role_sounds", True)))
         self.themeWatchCheckbox.SetValue(_b(conf.get("theme_folder_watch", True)))
+        self.themePrefetchCheckbox.SetValue(_b(conf.get("theme_prefetch", True)))
         self.documentRoleSoundsCheckbox.SetValue(_b(conf.get("document_role_sounds", False)))
         self.autoConvertCheckbox.SetValue(_b(conf.get("auto_convert_non_native", False)))
         self._update_mouse_controls()
@@ -3424,6 +3439,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["suppress_sounds_while_selecting"] = self.suppressSelectingCheckbox.GetValue()
         conf["suppress_container_role_sounds"] = self.suppressContainerCheckbox.GetValue()
         conf["theme_folder_watch"] = self.themeWatchCheckbox.GetValue()
+        conf["theme_prefetch"] = self.themePrefetchCheckbox.GetValue()
         conf["document_role_sounds"] = self.documentRoleSoundsCheckbox.GetValue()
         conf["auto_convert_non_native"] = self.autoConvertCheckbox.GetValue()
 
@@ -3518,6 +3534,16 @@ class AudioThemesSettingsPanel(SettingsPanel):
             conf[key] = cb.GetValue()
         conf["emoji_blacklist"] = self.emojiBlacklistCtrl.GetValue()
         conf["emoji_custom_descriptions"] = self.emojiCustomDescCtrl.GetValue()
+
+        # Staged by the optional sounds dialog, so Cancel here drops it.
+        pending_quality = getattr(self, "_pending_optional_quality", None)
+        if pending_quality:
+            from .optional_packs import set_global_quality
+            try:
+                set_global_quality(pending_quality)
+            except ValueError:
+                log.debug("AudioThemes: ignored an unknown optional pack quality")
+            self._pending_optional_quality = None
         pending_categories = getattr(self, "_pending_emoji_per_category", None)
         if pending_categories:
             for _key, _value in pending_categories.items():
@@ -3752,11 +3778,17 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
     def onOptionalPacksClicked(self, event: Any) -> None:
         from .optional_packs_gui import OptionalPacksDialog
-        dlg = OptionalPacksDialog(self)
+        # The quality chosen there is staged, not written: this dialog has a
+        # Cancel button and that one has none, so writing it straight away would
+        # leave Cancel unable to undo it.  onSave writes it.
+        dlg = OptionalPacksDialog(self, defer_quality_save=True)
         try:
             dlg.ShowModal()
         finally:
             dlg.Destroy()
+        chosen = getattr(dlg, "chosen_quality", None)
+        if chosen:
+            self._pending_optional_quality = chosen
 
     def onStoreClicked(self, event: Any) -> None:
         from .studio.themes_store import ThemesStoreDialog

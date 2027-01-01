@@ -318,6 +318,12 @@ msgid ""
 "menu."
 msgstr "音频主题安装成功。您现在可以从主题菜单中选择它。"
 
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr "音频主题 {name} 仍然处于活动状态；已修正保存的名称。"
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr "音频主题 {name} 已不再安装。当前已启用默认主题。"
+
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "音频主题 {name}：有 {count} 个角色没有声音（{roles}）。"
 
@@ -1460,6 +1466,9 @@ msgstr ""
 
 msgid "Please enter website name in order to export it."
 msgstr "请输入网站名称以便导出。"
+
+msgid "Prepare theme sounds in the background after a theme is loaded"
+msgstr "加载主题后在后台准备主题声音"
 
 msgid "Press desired keystroke now"
 msgstr "请立即按下所需的快捷键"

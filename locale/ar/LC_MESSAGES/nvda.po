@@ -318,6 +318,12 @@ msgid ""
 "menu."
 msgstr "تم تثبيت الثيم الصوتي بنجاح. يمكنك اختياره الآن من قائمة الثيمات."
 
+msgid "Audio theme {name} is still active; its stored name was corrected."
+msgstr "الثيم {name} لا يزال نشطًا؛ تم تصحيح الاسم المحفوظ."
+
+msgid "Audio theme {name} is not installed any more. The Default theme is now active."
+msgstr "الثيم {name} لم يبقَ مثبتًا. تم تفعيل الثيم الافتراضي."
+
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "ثيم الصوت {name}: {count} دور بلا صوت ({roles})."
 
@@ -1525,6 +1531,9 @@ msgstr ""
 
 msgid "Please enter website name in order to export it."
 msgstr "الرجاء إدخال اسم الموقع من أجل تصديره."
+
+msgid "Prepare theme sounds in the background after a theme is loaded"
+msgstr "تحضير أصوات الثيم في الخلفية بعد تحميل الثيم"
 
 msgid "Press desired keystroke now"
 msgstr "اضغط على ضغطة المفتاح المطلوبة الآن"

@@ -226,7 +226,7 @@ class ThemesStoreDialog(wx.Dialog):
         stored_url = config.conf.get("audiothemes", {}).get("store_url", STORE_URL)
         if not _is_https_url(stored_url):
             stored_url = STORE_URL
-        self.urlEdit = wx.TextCtrl(self, value=stored_url)
+        self.urlEdit = wx.TextCtrl(self, value=stored_url, name=_("Store URL:"))
         self.refreshBtn = wx.Button(self, label=_("&Refresh"))
         urlSizer.Add(urlLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         urlSizer.Add(self.urlEdit, 1, wx.EXPAND | wx.ALL, 5)
@@ -235,7 +235,7 @@ class ThemesStoreDialog(wx.Dialog):
         
         searchSizer = wx.BoxSizer(wx.HORIZONTAL)
         searchLabel = wx.StaticText(self, label=_("Search:"))
-        self.searchEdit = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
+        self.searchEdit = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER, name=_("Search:"))
         searchSizer.Add(searchLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
         searchSizer.Add(self.searchEdit, 1, wx.EXPAND | wx.ALL, 5)
         sizer.Add(searchSizer, 0, wx.EXPAND | wx.ALL, 10)
@@ -246,10 +246,10 @@ class ThemesStoreDialog(wx.Dialog):
         self.progressBar = wx.Gauge(self, range=100, style=wx.GA_HORIZONTAL)
         sizer.Add(self.progressBar, 0, wx.EXPAND | wx.ALL, 10)
         
-        self.themesList = wx.ListBox(self, choices=[])
+        self.themesList = wx.ListBox(self, choices=[], name=_("Audio themes"))
         sizer.Add(self.themesList, 1, wx.EXPAND | wx.ALL, 10)
         
-        self.descText = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.descText = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, name=_("Theme Description"))
         sizer.Add(self.descText, 1, wx.EXPAND | wx.ALL, 10)
         
         btnSizer = wx.BoxSizer(wx.HORIZONTAL)
@@ -285,9 +285,14 @@ class ThemesStoreDialog(wx.Dialog):
         if not _is_https_url(url):
             self.statusLabel.SetLabel(_("The store address must start with https://"))
             return
-        config.conf["audiothemes"]["store_url"] = url
+        # Remembered only when it is a new address.  This method also runs when
+        # the dialog opens, and writing the unchanged default there put a key in
+        # nvda.ini that the user never asked for.
+        if url != config.conf["audiothemes"].get("store_url", STORE_URL):
+            config.conf["audiothemes"]["store_url"] = url
         self.statusLabel.SetLabel(_("Connecting to store..."))
         self.themesList.Clear()
+        self._update_list_name()
         self.descText.Clear()
         self.downloadBtn.Disable()
         self.previewBtn.Disable()
@@ -330,6 +335,15 @@ class ThemesStoreDialog(wx.Dialog):
         for t in self.filtered_themes:
             size_str = f" ({t['size']})" if "size" in t else ""
             self.themesList.Append(t.get("name", "Unknown") + size_str)
+        self._update_list_name()
+
+    def _update_list_name(self) -> None:
+        """Name the list with what it holds and how many, on every change.
+
+        It is the dialog's main navigation surface, so its name is read on
+        every focus and must not have to be guessed from the items.
+        """
+        self.themesList.SetName("%s (%d)" % (_("Audio themes"), self.themesList.GetCount()))
 
     def OnSearch(self, event: wx.CommandEvent) -> None:
         query = self.searchEdit.GetValue().lower()

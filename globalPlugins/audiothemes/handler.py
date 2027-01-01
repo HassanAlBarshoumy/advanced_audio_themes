@@ -12,6 +12,7 @@ from uuid import uuid4
 import api
 import os
 import random
+import sys
 import shutil
 import copy
 import json
@@ -305,6 +306,10 @@ audiothemes_config_defaults = {
     # Watch the active theme's folder while NVDA runs: a sound deleted or
     # replaced there used to keep playing until the next settings save.
     "theme_folder_watch": "boolean(default=True)",
+    # Decode the active theme's sounds in the background after a load, so the
+    # first sound of a role does not wait for it.  On by default; off keeps
+    # every decode on the thread that plays the sound.
+    "theme_prefetch": "boolean(default=True)",
     # light / medium / full: one switch for the heavy audio processing.
     "quality_level": "string(default='light')",
     # Role sounds inside documents and web pages.  Off by default: it is new
@@ -419,7 +424,7 @@ audiothemes_config_defaults = {
 # Current config schema version.  Increment when making backward-incompatible
 # changes (e.g. renaming or removing a key, changing a default that existing
 # users should not inherit without migration).
-CONFIG_VERSION = 1
+CONFIG_VERSION = 2
 
 
 _blacklisted_roles_cache = None
@@ -941,6 +946,46 @@ def _drop_unspoken_sound_cache_entry(path: str) -> None:
         log.debug("AudioThemes: swallowed Exception dropping the unspoken sound cache entry")
 
 
+# CPython hands the GIL over every sys.getswitchinterval() seconds.  The theme
+# prefetch is pure Python, so a single sound holds it for its whole decode and
+# every other thread waits up to that interval.  The prefetch lowers it for its
+# own run (see _start_theme_prefetch); a counter makes nested or overlapping
+# prefetches safe, so the value is restored exactly once, by the last one out.
+PREFETCH_SWITCH_INTERVAL = 0.001
+_switch_lock = threading.Lock()
+_switch_depth = 0
+_switch_saved: Any = None
+
+
+def _lower_switch_interval() -> None:
+    """Ask CPython to switch threads more often while a prefetch runs."""
+    global _switch_depth, _switch_saved
+    with _switch_lock:
+        if _switch_depth == 0:
+            _switch_saved = None
+            try:
+                current = sys.getswitchinterval()
+                if current > PREFETCH_SWITCH_INTERVAL:
+                    _switch_saved = current
+                    sys.setswitchinterval(PREFETCH_SWITCH_INTERVAL)
+            except Exception:
+                _switch_saved = None
+        _switch_depth += 1
+
+
+def _restore_switch_interval() -> None:
+    """Undo _lower_switch_interval once the last prefetch has finished."""
+    global _switch_depth, _switch_saved
+    with _switch_lock:
+        _switch_depth = max(0, _switch_depth - 1)
+        if _switch_depth == 0 and _switch_saved is not None:
+            try:
+                sys.setswitchinterval(_switch_saved)
+            except Exception:
+                log.debug("AudioThemes: could not restore the thread switch interval")
+            _switch_saved = None
+
+
 # Roles and states a theme is expected to cover.  A theme that has no sound
 # for one of them used to get a copy of an unrelated sound written into its
 # folder; now the gap is only reported.
@@ -999,9 +1044,17 @@ CORE_ROLES = (
 
 
 def missing_core_roles(loaded_roles: Any) -> list[Any]:
-    """Core roles that have no sound in ``loaded_roles``."""
+    """Core roles that have no sound in ``loaded_roles``.
+
+    A role whose file the decoder refused is stored as None (see
+    scan_theme_sounds), and it has no sound just as surely as an absent one.
+    """
     loaded = loaded_roles or ()
-    return [role for role in CORE_ROLES if role not in loaded]
+    getter = getattr(loaded, "get", None)
+    return [
+        role for role in CORE_ROLES
+        if role not in loaded or (getter is not None and getter(role) is None)
+    ]
 
 
 # A role with no sound of its own borrows its family's sound, so switching
@@ -1145,9 +1198,13 @@ def theme_file_role(filepath: str, supported: Any = None) -> Any:
 
 
 def missing_staple_roles(loaded_roles: Any) -> list[Any]:
-    """Staple roles that have no sound in ``loaded_roles``."""
+    """Staple roles that have no sound in ``loaded_roles`` (None counts)."""
     loaded = loaded_roles or ()
-    return [role for role in STAPLE_ROLES if role not in loaded]
+    getter = getattr(loaded, "get", None)
+    return [
+        role for role in STAPLE_ROLES
+        if role not in loaded or (getter is not None and getter(role) is None)
+    ]
 
 
 class _LazySound(dict):
@@ -1160,16 +1217,29 @@ class _LazySound(dict):
     the difference.
     """
 
-    __slots__ = ("_path", "_player", "_role", "_lock", "_ready")
+    __slots__ = ("_path", "_player", "_role", "_lock", "_ready", "_failed", "_on_failure")
 
-    def __init__(self, path: str, player: Any, role: Any = None) -> None:
+    def __init__(
+        self, path: str, player: Any, role: Any = None, on_failure: Any = None
+    ) -> None:
         super().__init__()
         self._path = path
         self._player = player
         self._role = role
+        self._on_failure = on_failure
         self._lock = threading.Lock()
         self._ready = False
+        self._failed = False
         dict.__setitem__(self, "path", path)
+
+    @property
+    def failed(self) -> bool:
+        """True once the file was found undecodable.
+
+        Reading it never decodes: a sound that has not been touched yet is not
+        a failure, it is just not decoded yet.
+        """
+        return self._failed
 
     def materialise(self) -> Any:
         """Decode now (idempotent, thread-safe) and return self."""
@@ -1193,6 +1263,23 @@ class _LazySound(dict):
                 # decoded cache.  This object is what the theme plays from, so
                 # the second reference is dropped: one buffer, not two.
                 _drop_unspoken_sound_cache_entry(self._path)
+            else:
+                # The decoder refused the file.  This stays marked for good: a
+                # corrupt or truncated file would fail identically on every
+                # retry, and retrying on each read would turn one bad file into
+                # a decode attempt per navigation event.  The role is dropped
+                # from the theme's sound map so the fallback chain still works,
+                # and the theme reports the file the way an eager load does.
+                self._failed = True
+                callback = self._on_failure
+                if callback is not None:
+                    try:
+                        callback(self._role, os.path.basename(self._path))
+                    except Exception:
+                        log.debug(
+                            "AudioThemes: swallowed Exception reporting an "
+                            "undecodable theme sound"
+                        )
             self._ready = True
         return self
 
@@ -1265,6 +1352,23 @@ def scan_theme_sounds(
     except OSError:
         return result
     sounds = result["sounds"]
+
+    def _lazy_sound_failed(role: Any, name: Any) -> None:
+        """Record a lazy sound the decoder refused, and report it once.
+
+        The role is set to None rather than deleted: the theme's sound map is
+        read from the main thread while this runs on the prefetch thread, and
+        deleting a key can break an iteration in progress.  None reads as "no
+        sound" everywhere the fallback chain looks, which is what an eager load
+        produced for the same file.
+        """
+        sounds[role] = None
+        if name not in result["unreadable"]:
+            result["unreadable"].append(name)
+        log.warning(
+            "AudioThemes: theme audio file could not be decoded: %s", name
+        )
+
     # Resolve every file name once, before decoding anything: a theme may ship
     # both editabletext.ogg and edit_text.ogg, and the official spelling must
     # win whatever the alphabetical order says.
@@ -1343,7 +1447,9 @@ def scan_theme_sounds(
                 # Nothing is decoded here: the sound decodes on first read (see
                 # _LazySound), which is what keeps a theme load off the decode
                 # path when it runs on NVDA's main thread.
-                sound_obj = _LazySound(path, player, rep_role)
+                sound_obj = _LazySound(
+                    path, player, rep_role, on_failure=_lazy_sound_failed
+                )
             else:
                 try:
                     sound_obj = player.make_sound_object(path)
@@ -1548,13 +1654,16 @@ def _theme_folder_stat(directory: Any) -> Any:
     return (stat_result.st_mtime_ns, stat_result.st_size)
 
 
+# The themes folder's own stat at the last listing: a theme folder copied in by
+# hand (or restored from a backup) invalidates the installed-themes cache.
+_last_themes_dir_stat: Any = None
 # The folder's own stat at the last full listing, and when that listing ran.
 _last_theme_folder_stat: Any = None
 _last_theme_full_check = 0.0
 # A file replaced in place does not change the folder's own timestamp, so the
 # full listing still runs this often even when the cheap check says nothing
 # changed.  Adding, deleting and renaming are caught on every call.
-THEME_FOLDER_FULL_CHECK_INTERVAL = 15.0
+THEME_FOLDER_FULL_CHECK_INTERVAL = 3.0
 
 
 def folder_file_signatures(directory: Any) -> Any:
@@ -2629,10 +2738,63 @@ class AudioThemesHandler:
             return
         if saved < 1:
             pass  # Placeholder for future migrations.
+        if saved < 2:
+            self._migrate_active_theme_name(conf)
         try:
             conf["config_version"] = CONFIG_VERSION
         except Exception:
             log.debug("AudioThemes: swallowed Exception in _migrate_config")
+
+    def _migrate_active_theme_name(self, conf: Any) -> None:
+        """Turn a theme display name stored in active_theme into its folder.
+
+        Version 10.2's NVDA+Alt+T shortcut stored the theme's display name where
+        a folder name belongs, so the theme could not be found and the user
+        silently fell back to the Default theme.  The name is matched once, the
+        folder is stored, and the user is told what happened: either the theme is
+        still active, or it is gone and the Default theme took over.
+        """
+        try:
+            stored = str(conf.get("active_theme", "Default") or "Default").strip()
+        except Exception:
+            return
+        if not stored or stored.lower() == "default":
+            return
+        try:
+            if os.path.isdir(os.path.join(THEMES_DIR, stored)):
+                return
+        except Exception:
+            return
+        AudioThemesHandler._invalidate_themes_cache()
+        folder = None
+        try:
+            wanted = stored.lower()
+            for theme in AudioThemesHandler.get_installed_themes():
+                if str(theme.name).strip().lower() == wanted:
+                    folder = theme.folder
+                    break
+        except Exception:
+            folder = None
+        try:
+            conf["active_theme"] = folder or "Default"
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception in _migrate_active_theme_name")
+            return
+        if folder:
+            message = _(
+                "Audio theme {name} is still active; its stored name was corrected."
+            ).format(name=stored)
+        else:
+            message = _(
+                "Audio theme {name} is not installed any more. The Default theme is now active."
+            ).format(name=stored)
+        try:
+            import ui
+            import wx
+            # configure() also runs from a worker; speaking must be on the main thread.
+            wx.CallAfter(ui.message, message)
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception announcing a theme migration")
 
     def _normalize_config_types(self) -> None:
         """Coerce raw nvda.ini strings back into the types the specs declare.
@@ -2936,7 +3098,7 @@ class AudioThemesHandler:
         self._prefetch_generation = getattr(self, "_prefetch_generation", 0) + 1
         generation = self._prefetch_generation
 
-        def run() -> None:
+        def _prefetch_loop() -> None:
             for _role, sound in sounds:
                 if self._closed or getattr(self, "_prefetch_generation", 0) != generation:
                     return
@@ -2959,6 +3121,19 @@ class AudioThemesHandler:
                         "AudioThemes: swallowed Exception prefetching a theme sound",
                         exc_info=True,
                     )
+
+        def run() -> None:
+            # Pure-Python decoding holds the GIL for a whole sound, so NVDA's
+            # own threads wait up to one switch interval at a time: measured
+            # 5.73 ms worst case at CPython's 5 ms default.  One millisecond
+            # brings that to 1.54 ms for 1.5% more prefetch time (539 -> 547 ms
+            # for 20 half-second sounds), and the old value is put back as soon
+            # as this thread is done.
+            _lower_switch_interval()
+            try:
+                _prefetch_loop()
+            finally:
+                _restore_switch_interval()
 
         try:
             threading.Thread(
@@ -3028,6 +3203,7 @@ class AudioThemesHandler:
             "speak_states": user_config.get("speak_states", True),
             "mouse_sounds_enabled": user_config.get("mouse_sounds_enabled", True),
             "theme_folder_watch": user_config.get("theme_folder_watch", True),
+            "theme_prefetch": user_config.get("theme_prefetch", True),
             "document_role_sounds": user_config.get("document_role_sounds", False),
             "mouse_hover_delay": user_config.get("mouse_hover_delay", 0),
             "arrow_nav_sounds": user_config.get("arrow_nav_sounds", True),
@@ -3438,7 +3614,7 @@ class AudioThemesHandler:
         if sound_obj is None and isinstance(sound, int) and sound == SpecialProps.document_saved:
             sound_obj = sounds.get(SpecialProps.notify)
             if sound_obj is None and sounds:
-                sound_obj = next(iter(sounds.values()))
+                sound_obj = next((s for s in sounds.values() if s is not None), None)
         fl_cfg = self._cached_config
         if sound_obj is None and isinstance(obj_info, dict):
             role = obj_info.get("role", 0)
@@ -3447,7 +3623,7 @@ class AudioThemesHandler:
                 if fb == "role":
                     sound_obj = sounds.get(role)
                 elif fb == "first_available" and sounds:
-                    sound_obj = next(iter(sounds.values()))
+                    sound_obj = next((s for s in sounds.values() if s is not None), None)
                 elif fb == "custom_role":
                     name = fl_cfg["first_fallback_role_name" if sound == SpecialProps.first else "last_fallback_role_name"]
                     target = role_name_to_int.get(name)
@@ -3458,7 +3634,7 @@ class AudioThemesHandler:
         if sound_obj is None and force_3d:
             sound_obj = sounds.get(controlTypes.Role.BUTTON)
             if sound_obj is None and sounds:
-                sound_obj = next(iter(sounds.values()))
+                sound_obj = next((s for s in sounds.values() if s is not None), None)
         if sound_obj is None and sounds:
             fb = fl_cfg["general_fallback"]
             if fb == "role":
@@ -3466,7 +3642,7 @@ class AudioThemesHandler:
                 if snd_role:
                     sound_obj = sounds.get(snd_role)
             if sound_obj is None and fb in ("role", "first_available"):
-                sound_obj = next(iter(sounds.values()))
+                sound_obj = next((s for s in sounds.values() if s is not None), None)
             elif fb == "custom_role":
                 name = fl_cfg["general_fallback_role_name"]
                 target = role_name_to_int.get(name)
@@ -3821,6 +3997,16 @@ class AudioThemesHandler:
 
     @classmethod
     def get_installed_themes(cls) -> list[Any]:
+        global _last_themes_dir_stat
+        # One stat of the themes folder per listing.  A theme folder added by
+        # hand (copied from another machine, restored from a backup) is listed
+        # the next time anything asks for the themes, instead of only after the
+        # next NVDA restart: the cache used to be dropped by the add-on's own
+        # install and remove, and by nothing else.
+        dir_stat = _theme_folder_stat(THEMES_DIR)
+        if cls._installed_themes_cache is not None and dir_stat != _last_themes_dir_stat:
+            cls._installed_themes_cache = None
+        _last_themes_dir_stat = dir_stat
         if cls._installed_themes_cache is not None:
             return list(cls._installed_themes_cache)
         result = []
