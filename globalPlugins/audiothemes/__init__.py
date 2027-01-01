@@ -233,6 +233,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
 
         info: dict[str, Any] = {}
+        # The element's identity, so two different elements that share an
+        # accessible name are not mistaken for one element (see
+        # UnspokenPlayer._dedup_key and _role_sound_seen).
+        try:
+            info["obj_id"] = id(obj)
+        except Exception:
+            info["obj_id"] = None
         try:
             info["name"] = obj.name or ""
         except Exception:
@@ -1797,7 +1804,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             # the second path must know that the first already spoke for this
             # element, and which option was on when it did is not its business.
             obj_info["role_sound_seen"] = self._role_sound_seen(
-                obj_info.get("role", 0), obj_info.get("name")
+                obj_info.get("role", 0), obj_info.get("name"), id(obj)
             )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
@@ -1952,7 +1959,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             # the second path must know that the first already spoke for this
             # element, and which option was on when it did is not its business.
             obj_info["role_sound_seen"] = self._role_sound_seen(
-                obj_info.get("role", 0), obj_info.get("name")
+                obj_info.get("role", 0), obj_info.get("name"), id(obj)
             )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
@@ -2535,15 +2542,20 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.warning(f"playObject failed (theme sound dropped): {e}")
             return
 
-    def _role_sound_seen(self, role_val: Any, name: Any) -> bool:
+    def _role_sound_seen(self, role_val: Any, name: Any, obj_id: Any = None) -> bool:
         """Whether this element's role sound was just played by the other path.
 
         One element is described twice - by the focus or navigator event, and
         by the control field the speech hook sees - and each path played its
         role sound, so a focused button sounded twice.  The first path to ask
-        marks the element; the second sees it.  Only named elements take part:
-        two unnamed elements cannot be told apart, so they keep the previous
-        behaviour instead of risking a real sound being swallowed.
+        marks the element; the second sees it.
+
+        ``obj_id`` is the element's identity (``id(obj)``) when the caller has
+        one.  It is what makes an element with no accessible name matchable
+        across the two paths: without it two unnamed elements cannot be told
+        apart, and they both played.  The identity of the last element a marker
+        was set for is kept in ``_last_role_sound_obj_id`` so the speech path,
+        which never sees an object, can name the element it is describing.
         """
         now = time.monotonic()
         # The event path carries the role object, the speech path its integer
@@ -2562,12 +2574,18 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 role_key = "heading"
         except Exception:
             log.debug("AudioThemes: could not normalise a heading role", exc_info=True)
-        # Only named elements take part.  Two unnamed elements cannot be told
-        # apart, so sharing one key between them would swallow the second
-        # element's sound: a real sound lost is worse than a duplicate heard.
+        # A named element is identified by its role and its name.  An element
+        # with no accessible name is identified by the object it is: the same
+        # element described twice is one sound, and two different unnamed
+        # elements stay two sounds.  Without an identity there is nothing to
+        # match on, and the two paths both play (a lost sound is worse than a
+        # duplicate one).
         if not isinstance(name, str) or not name:
-            return False
-        key = (role_key, name)
+            if obj_id is None:
+                return False
+            key = (role_key, "object", obj_id)
+        else:
+            key = (role_key, name)
         try:
             with _role_sound_shared_lock:
                 seen: dict = getattr(self, "_role_sound_seen_times", None) or {}
@@ -2584,9 +2602,24 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     # cost 80 us per field once the map was full.
                     seen.pop(next(iter(seen)), None)
                 seen[key] = now
+                if obj_id is not None:
+                    # The speech path has no object of its own: remember which
+                    # element this marker belongs to (see _unspoken_play_role).
+                    self._last_role_sound_obj_id = obj_id
         except Exception:
             return False
         return False
+
+    def _current_element_id(self) -> Any:
+        """Identity of the element the speech path is describing, or None.
+
+        The speech hook only sees a control field, never an object.  The field
+        belongs to the element whose marker was set last, which is the same
+        element the event path just played for - that is exactly the duplicate
+        being prevented.  Before any event path has run there is no identity and
+        no marker to match.
+        """
+        return getattr(self, "_last_role_sound_obj_id", None)
 
     def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None, name: Any=None) -> Any:
         """Play a sound for a role encountered during speech output."""
@@ -2598,7 +2631,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 h_key = _HEADING_LEVEL_MAP.get(heading_level)
                 if h_key is not None:
                     role_val = h_key.value
-            if self._role_sound_seen(role_val, name):
+            if self._role_sound_seen(role_val, name, self._current_element_id()):
                 # The focus or navigator event already played this element.
                 return
             foreground_app = utils.getCurrentContext()[0]

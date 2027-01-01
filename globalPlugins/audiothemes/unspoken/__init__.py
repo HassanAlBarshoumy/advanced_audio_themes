@@ -1273,6 +1273,23 @@ class UnspokenPlayer:
 			log.debug("AudioThemes: could not choose a sound lane", exc_info=True)
 			return None
 
+	def _dedup_key(self, obj_info: Any) -> Any:
+		"""What makes two sound requests the same request.
+
+		The element's identity when the caller has one (the snapshot carries
+		``obj_id``), otherwise its name, plus the role: the same element asking
+		for the same role twice within 50 ms is one event, while two different
+		elements are two sounds however they are named.
+		"""
+		if not isinstance(obj_info, dict):
+			return None
+		identity = obj_info.get("obj_id")
+		if identity is None:
+			identity = obj_info.get("name") or None
+		if identity is None:
+			return None
+		return (identity, obj_info.get("role", 0))
+
 	def play(self, obj_info: dict[str, Any], sound: dict[str, Any]) -> None:
 		"""
 		Play a sound with optional 3D positioning.
@@ -1303,12 +1320,24 @@ class UnspokenPlayer:
 			return
 
 		curtime = time.time()
-		# De-duplicate: skip if same name played < 50ms ago, unless it's a progress bar updating
-		obj_name = obj_info.get("name", "") if isinstance(obj_info, dict) else ""
+		# De-duplicate: the same element asking for the same role's sound within
+		# 50 ms is one event that fired twice.  The key is the element's identity
+		# and its role, not its accessible name: two different elements that share
+		# a name (two "OK" buttons, two cells reading "0", a row of identical
+		# links) are two sounds, and the old name key silently swallowed the
+		# second one whenever the user moved faster than 50 ms.
 		is_progress = "progress_angle" in obj_info if isinstance(obj_info, dict) else False
+		dedup_key = self._dedup_key(obj_info)
 		with self._last_played_lock:
-			if not is_progress and self._last_played_object and (curtime - self._last_played_time < 0.05 and obj_name == self._last_played_object.get("name", "")):
+			if (
+				not is_progress
+				and self._last_played_object is not None
+				and dedup_key is not None
+				and dedup_key == getattr(self, "_last_played_key", None)
+				and (curtime - self._last_played_time < 0.05)
+			):
 				return
+			self._last_played_key = dedup_key
 			self._last_played_object = obj_info
 			self._last_played_time = curtime
 		obj_location = obj_info.get("location") if isinstance(obj_info, dict) else None
