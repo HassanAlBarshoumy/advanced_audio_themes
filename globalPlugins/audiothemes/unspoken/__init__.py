@@ -479,6 +479,39 @@ def _downmix_to_mono_bytes(stereo_bytes: bytes) -> bytes:
 		return stereo_bytes
 	return array('h', (int((arr[i * 2] + arr[i * 2 + 1]) * 0.5) for i in range(n) for _ in range(2))).tobytes()
 
+#: How long the ducking gain takes to reach its level at the start of a sound.
+_DUCK_FADE_MS = 5.0
+
+
+def apply_gain_with_fade(pcm_bytes: bytes, gain: float, fade_ms: float = _DUCK_FADE_MS) -> bytes:
+	"""Scale 16-bit stereo PCM by ``gain``, ramping in over ``fade_ms``.
+
+	The ducking level is decided when the buffer is about to be fed, not when the
+	processed buffer was cached, so a sound takes the level of the moment it
+	plays.  The ramp keeps the first samples from starting with a step, which is
+	audible as a click on a short sound.
+	"""
+	if gain >= 1.0 or not pcm_bytes:
+		return pcm_bytes
+	try:
+		samples = array('h')
+		samples.frombytes(pcm_bytes)
+	except Exception:
+		return pcm_bytes
+	if not samples:
+		return pcm_bytes
+	scaled = array('h', (int(sample * gain) for sample in samples))
+	frames = len(samples) // 2
+	fade = min(frames, int(44100 * max(0.0, fade_ms) / 1000.0))
+	if fade > 1:
+		for frame in range(fade):
+			# 1.0 at the first frame, the full gain at the last one.
+			ramp = gain + (1.0 - gain) * (1.0 - frame / float(fade - 1))
+			scaled[frame * 2] = max(-32768, min(32767, int(samples[frame * 2] * ramp)))
+			scaled[frame * 2 + 1] = max(-32768, min(32767, int(samples[frame * 2 + 1] * ramp)))
+	return scaled.tobytes()
+
+
 def _apply_volume(
 	float_samples: array[float], volume: float
 ) -> array[float]:
@@ -748,7 +781,7 @@ class UnspokenPlayer:
 				self._audio_queue.task_done()
 				break
 				
-			player, data, generation, lane, duration = task
+			player, data, generation, lane, duration, duck_category = task
 			with self._generation_lock:
 				if generation != self._generation:
 					self._audio_queue.task_done()
@@ -762,6 +795,12 @@ class UnspokenPlayer:
 					continue
 				self._feeding = True
 			try:
+				if duck_category is not None:
+					# The level is decided here, at the moment the sound plays, and
+					# not when the buffer was cached (see _compute_volume).
+					gain = self._ducking_gain(duck_category)
+					if gain < 1.0:
+						data = apply_gain_with_fade(data, gain)
 				if lane is not None:
 					# The lane is busy from the moment the sound really starts,
 					# not from the moment play() queued it.  The estimate used to
@@ -1276,12 +1315,22 @@ class UnspokenPlayer:
 			if self._cached_config.get("HRTF", True):
 				base_vol += 0.25
 				
-		# Apply Audio Ducking if NVDA recently spoke
-		try:
-			base_vol *= _frenzy.get_ducking_factor("theme_sounds", self._cached_config)
-		except Exception:
-			log.debug("AudioThemes: swallowed Exception in unspoken._compute_volume")
+		# Ducking is deliberately NOT applied here: this value is baked into the
+		# processed buffer and cached, so a sound kept the level it had when it
+		# was first played (a sound started before NVDA spoke was never ducked,
+		# one started during speech stayed at 30% for its whole length, and every
+		# state doubled the cache).  The worker applies the current ducking gain
+		# to the buffer it is about to feed (see _ducking_gain).
 		return clamp(base_vol, 0.0, 1.5)
+
+	def _ducking_gain(self, category: Any) -> float:
+		"""The ducking gain for this category right now (1.0 when not ducking)."""
+		if not category:
+			return 1.0
+		try:
+			return float(_frenzy_module.get_ducking_factor(category, self._cached_config))
+		except Exception:
+			return 1.0
 
 	def _play_audio_data(
 		self,
@@ -1289,13 +1338,21 @@ class UnspokenPlayer:
 		player: Any = None,
 		lane: Any = None,
 		duration: float = 0.0,
+		duck_category: Any = None,
 	) -> None:
 		"""Queue processed audio data for the persistent worker thread."""
 		with self._generation_lock:
 			gen = self._generation
 		try:
 			self._audio_queue.put_nowait(
-				(player or self.wave_player, audio_bytes, gen, lane, duration)
+				(
+					player or self.wave_player,
+					audio_bytes,
+					gen,
+					lane,
+					duration,
+					duck_category,
+				)
 			)
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
@@ -1476,6 +1533,9 @@ class UnspokenPlayer:
 		# Adjust volume
 		volume_override = obj_info.get("volume_override") if isinstance(obj_info, dict) else None
 		volume = self._compute_volume(volume_override=volume_override)
+		# A volume override (system status sounds) was never ducked, and it still
+		# is not: no category means the worker leaves the buffer alone.
+		duck_category = None if volume_override is not None else "theme_sounds"
 		
 		# Pitch shifting based on progress (up to 2x pitch/speed at 100%)
 		pitch_factor: float = 1.0
@@ -1612,11 +1672,15 @@ class UnspokenPlayer:
 				self.wave_player.stop()
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play")
-			self._play_audio_data(final_audio)
+			self._play_audio_data(final_audio, duck_category=duck_category)
 		else:
 			index, lane_player, duration = lane
 			self._play_audio_data(
-				final_audio, player=lane_player, lane=index, duration=duration
+				final_audio,
+				player=lane_player,
+				lane=index,
+				duration=duration,
+				duck_category=duck_category,
 			)
 
 
@@ -1857,11 +1921,15 @@ class UnspokenPlayer:
 				self.wave_player.stop()
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play_file")
-			self._play_audio_data(audio_bytes)
+			self._play_audio_data(audio_bytes, duck_category="theme_sounds")
 		else:
 			index, lane_player, duration = lane
 			self._play_audio_data(
-				audio_bytes, player=lane_player, lane=index, duration=duration
+				audio_bytes,
+				player=lane_player,
+				lane=index,
+				duration=duration,
+				duck_category="theme_sounds",
 			)
 
 	def _play_typing_audio(self, player: Any, audio_bytes: bytes) -> None:
@@ -1869,7 +1937,9 @@ class UnspokenPlayer:
 		with self._generation_lock:
 			gen = self._generation
 		try:
-			self._audio_queue.put_nowait((player, audio_bytes, gen, None, 0.0))
+			self._audio_queue.put_nowait(
+				(player, audio_bytes, gen, None, 0.0, "typing_sounds")
+			)
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
 			# Same visibility rule as _play_audio_data: a dropped buffer must
