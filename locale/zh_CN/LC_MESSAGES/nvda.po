@@ -12,6 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6358,3 +6359,27 @@ msgstr "将此附加组件速度报告复制到剪贴板"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
 msgstr "诊断报告已复制"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr "按键记录已开始"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr "按键记录已停止"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr "为开发者记录接下来五分钟的按键"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr "开始按键记录(&K)"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr "停止按键记录(&T)"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
+msgstr "停止记录按键"

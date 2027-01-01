@@ -751,6 +751,18 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 _("Copy a report about this add-on's speed to the clipboard")
             )
             tray.Bind(wx.EVT_MENU, self.on_diagnostic_report_clicked, self._tray_report_item)
+            self._tray_trace_start_item = menu.Append(
+                wx.ID_ANY,
+                _("Start &key trace"),
+                _("Record the next five minutes of key presses for the developer"),
+            )
+            tray.Bind(wx.EVT_MENU, self.on_start_key_trace, self._tray_trace_start_item)
+            self._tray_trace_stop_item = menu.Append(
+                wx.ID_ANY,
+                _("Stop key &trace"),
+                _("Stop recording key presses"),
+            )
+            tray.Bind(wx.EVT_MENU, self.on_stop_key_trace, self._tray_trace_stop_item)
         except Exception:
             import logHandler
             logHandler.log.error("AudioThemes: Failed to add tray menu items", exc_info=True)
@@ -792,6 +804,24 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.debug("AudioThemes: could not write the diagnostic report", exc_info=True)
         return text
 
+    def on_start_key_trace(self, event: Any = None) -> Any:
+        """Start the optional key trace, and say so once."""
+        try:
+            diagnostics.start_key_trace()
+            ui.message(_("Key trace started"))
+        except Exception:
+            log.error("AudioThemes: could not start the key trace", exc_info=True)
+        return True
+
+    def on_stop_key_trace(self, event: Any = None) -> Any:
+        """Stop the key trace, keeping what was recorded for the report."""
+        try:
+            diagnostics.stop_key_trace()
+            ui.message(_("Key trace stopped"))
+        except Exception:
+            log.error("AudioThemes: could not stop the key trace", exc_info=True)
+        return True
+
     def _diagnostic_state(self) -> Any:
         """The few facts about this run that the report cannot read for itself."""
         state = {}
@@ -810,9 +840,21 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # Seen in a real user's log, next to our own numbers: another add-on
         # importing heavy modules on the main thread while NVDA starts.  It is
         # recorded, never touched - it is not ours to change.
+        try:
+            entries = len(diagnostics.key_trace_entries())
+            state["key trace"] = (
+                "%d events recorded" % entries if entries else "not recorded"
+            )
+        except Exception:
+            log.debug("AudioThemes: could not read the key trace", exc_info=True)
         state["note: other add-ons on the main thread"] = (
             "NVDAExtensionGlobalPlugin imports heavy modules in "
-            "handlePostNVDAStartup (speechEx -> sayError); not this add-on"
+            "handlePostNVDAStartup (speechEx -> sayError, audioCore.initialize); "
+            "NVDA's watchdog logged a 0.93 s freeze there. Not this add-on."
+        )
+        state["note: NVDA's own settings window"] = (
+            "opening NVDA's settings window cost 1441 ms on the main thread; "
+            "this add-on's panel measured 0 ms. Not this add-on."
         )
         try:
             # How often configure() ran, and how many of those calls arrived
@@ -860,7 +902,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             import gui
             tray = gui.mainFrame.sysTrayIcon
             if tray and tray.menu:
-                for attr in ("_tray_studio_item", "_tray_packs_item", "_tray_toggle_item", "_tray_report_item"):
+                for attr in (
+                    "_tray_studio_item",
+                    "_tray_packs_item",
+                    "_tray_toggle_item",
+                    "_tray_report_item",
+                    "_tray_trace_start_item",
+                    "_tray_trace_stop_item",
+                ):
                     item = getattr(self, attr, None)
                     if item:
                         tray.menu.Remove(item)
@@ -2041,13 +2090,25 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._queue_key_work(vkCode, extended, injected)
         except Exception:
             log.debug("AudioThemes: swallowed Exception in the keyboard hook", exc_info=True)
+        verdict = True
+        called_original = False
         try:
             original = self._original_keyDownEvent
             if original is not None:
-                return original(vkCode, scanCode, extended, injected)
+                called_original = True
+                verdict = original(vkCode, scanCode, extended, injected)
         except Exception:
             log.error("AudioThemes: NVDA's key handler failed; passing the key on", exc_info=True)
-        return True
+        finally:
+            # The optional key trace: one append of a plain tuple, no formatting
+            # and no window text here - a low-level hook that runs long is
+            # dropped by Windows.  Off unless the user started it.
+            try:
+                if diagnostics.key_trace_active():
+                    diagnostics.record_key(vkCode, verdict, called_original)
+            except Exception:
+                log.debug("AudioThemes: key trace write failed", exc_info=True)
+        return verdict
 
     def _queue_key_work(self, vkCode: Any, extended: Any, injected: Any) -> None:
         """Queue the optional work of one key press, off the hook thread."""

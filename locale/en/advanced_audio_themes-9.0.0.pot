@@ -2773,6 +2773,14 @@ msgstr ""
 msgid "Keep original text"
 msgstr ""
 
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keystroke reset to default"
 msgstr ""
@@ -3885,6 +3893,10 @@ msgstr ""
 msgid "Reconstruct sentences across paragraphs:"
 msgstr ""
 
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Redo"
 msgstr ""
@@ -4490,6 +4502,10 @@ msgstr ""
 msgid "Spoken &message when bookmark is found:"
 msgstr ""
 
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr ""
+
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Start adjustment in millis - positive to cut off start, negative for extra "
@@ -4530,6 +4546,14 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Step title"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py

@@ -12,6 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6614,3 +6615,28 @@ msgstr "Скопировать в буфер обмена отчёт о скор
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
 msgstr "Отчёт диагностики скопирован"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr "Запись нажатий начата"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr "Запись нажатий остановлена"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr ""
+"Записывать нажатия клавиш в течение следующих пяти минут для разработчика"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr "&Начать запись нажатий"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr "&Остановить запись нажатий"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
+msgstr "Остановить запись нажатий клавиш"

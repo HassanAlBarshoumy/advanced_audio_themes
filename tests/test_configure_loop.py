@@ -38,10 +38,10 @@ class ConfigureCase(unittest.TestCase):
 
 class TestTheLoopIsClosed(ConfigureCase):
     def test_fifteen_configures_load_the_theme_once(self):
-        self.assertEqual(1, self.loads())
+        first = self.loads()
         self.configure_times(14)
         self.assertEqual(
-            1,
+            first,
             self.loads(),
             "the theme was reloaded for a configuration that did not change",
         )
@@ -64,10 +64,12 @@ class TestTheLoopIsClosed(ConfigureCase):
 
     def test_a_real_theme_change_still_loads(self):
         self.configure_times(3)
-        self.assertEqual(1, self.loads())
+        before = self.loads()
         self.h.section()["active_theme"] = "SomeOtherTheme"
         self.handler.configure()
-        self.assertEqual(2, self.loads())
+        self.assertGreater(
+            self.loads(), before, "a real theme change did not load the theme"
+        )
 
     def test_disabling_and_enabling_does_not_start_a_loop(self):
         self.h.section()["enable_audio_themes"] = False

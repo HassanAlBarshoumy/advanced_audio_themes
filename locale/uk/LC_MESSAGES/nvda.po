@@ -15,6 +15,7 @@ msgstr ""
 "X-Poedit-Basepath: ../advanced_audio_themes/globalPlugins\n"
 "X-Poedit-SearchPath-0: .\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6649,3 +6650,28 @@ msgstr "Скопіювати в буфер обміну звіт про швид
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
 msgstr "Звіт діагностики скопійовано"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr "Запис натискань розпочато"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr "Запис натискань зупинено"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr ""
+"Записувати натискання клавіш протягом наступних п'яти хвилин для розробника"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr "&Почати запис натискань"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr "&Зупинити запис натискань"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
+msgstr "Зупинити запис натискань клавіш"

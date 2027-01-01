@@ -12,6 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6550,3 +6551,27 @@ msgstr "نسخ تقرير عن سرعة هذه الإضافة إلى الحاف�
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
 msgstr "تم نسخ تقرير التشخيص"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr "بدأ تسجيل المفاتيح"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr "تم إيقاف تسجيل المفاتيح"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr "تسجيل ضغطات المفاتيح للخمس دقائق القادمة من أجل المطوّر"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr "بدء &تسجيل المفاتيح"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr "إيقاف تسجيل &المفاتيح"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
+msgstr "إيقاف تسجيل ضغطات المفاتيح"

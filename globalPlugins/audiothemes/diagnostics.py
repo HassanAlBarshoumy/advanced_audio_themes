@@ -41,6 +41,12 @@ KEEP = 25
 #: How many lines of NVDA's own log to copy into the report.
 LOG_TAIL_LINES = 200
 
+#: How many key events the optional key trace keeps.
+KEY_TRACE_LIMIT = 200
+
+#: How long the key trace runs before it stops itself, in seconds.
+KEY_TRACE_SECONDS = 300
+
 _slow: deque = deque(maxlen=KEEP)
 _stalls: deque = deque(maxlen=KEEP)
 _stats: dict[str, dict[str, float]] = {}
@@ -49,6 +55,13 @@ _current: list[Any] = [None]
 _last_beat: list[Any] = [None]
 _timer: list[Any] = [None]
 _notes: dict[str, Any] = {}
+# The key trace: off until the user starts it, and a ring of plain tuples so
+# the keyboard hook only ever appends.
+_key_trace: deque = deque(maxlen=KEY_TRACE_LIMIT)
+_key_trace_active: list[bool] = [False]
+_key_trace_until: list[float] = [0.0]
+_key_trace_started_at: list[float] = [0.0]
+_winuser = [None]
 
 
 def now_ms():
@@ -112,6 +125,89 @@ def phase(name, elapsed_ms):
         return None
     _phases.append({"name": name, "ms": elapsed_ms})
     return elapsed_ms
+
+
+def _foreground_handle():
+    """The foreground window, cheaply: one Win32 call, no COM, no text."""
+    module = _winuser[0]
+    if module is None:
+        return None
+    try:
+        return int(module.getForegroundWindow())
+    except Exception:
+        return None
+
+
+def start_key_trace(seconds=None):
+    """Start recording key presses.  Off unless the user asks for it."""
+    try:
+        if _winuser[0] is None:
+            import winUser as _wu
+
+            _winuser[0] = _wu
+    except Exception:
+        log.debug("AudioThemes: winUser is not available for the key trace", exc_info=True)
+        _winuser[0] = None
+    length = KEY_TRACE_SECONDS if seconds is None else float(seconds)
+    now = now_ms()
+    _key_trace.clear()
+    _key_trace_started_at[0] = now
+    _key_trace_until[0] = now + (length * 1000.0)
+    _key_trace_active[0] = True
+    return True
+
+
+def stop_key_trace():
+    """Stop recording, keeping what was recorded for the report."""
+    _key_trace_active[0] = False
+    _key_trace_until[0] = 0.0
+    return True
+
+
+def key_trace_active():
+    """Whether a key press should be recorded.  One comparison on the hot path."""
+    if not _key_trace_active[0]:
+        return False
+    if now_ms() > _key_trace_until[0]:
+        # It stops itself: a trace left running would keep recording every key
+        # the user types, which is exactly what this must never do.
+        _key_trace_active[0] = False
+        return False
+    return True
+
+
+def record_key(vk_code, verdict, called_original, window=None):
+    """Record one key press.  Cheap on purpose: this runs inside the hook."""
+    if not key_trace_active():
+        return None
+    try:
+        _key_trace.append(
+            (
+                now_ms(),
+                int(vk_code) if vk_code is not None else -1,
+                bool(verdict),
+                bool(called_original),
+                window if window is not None else _foreground_handle(),
+            )
+        )
+    except Exception:
+        return None
+    return True
+
+
+def key_trace_entries():
+    """What was recorded, oldest first."""
+    return list(_key_trace)
+
+
+def _window_title(handle):
+    module = _winuser[0]
+    if module is None or handle is None:
+        return "?"
+    try:
+        return module.getWindowText(handle) or "?"
+    except Exception:
+        return "?"
 
 
 def note(key, value):
@@ -194,6 +290,9 @@ def reset():
     _notes.clear()
     _current[0] = None
     _last_beat[0] = None
+    _key_trace.clear()
+    _key_trace_active[0] = False
+    _key_trace_until[0] = 0.0
 
 
 def _log_tail(lines=LOG_TAIL_LINES):
@@ -228,6 +327,14 @@ def _log_tail(lines=LOG_TAIL_LINES):
         return "NVDA log: could not be read (%s)" % error
     tail = text.splitlines()[-lines:]
     return "\n".join(tail)
+
+
+def _trace_clock(moment, started):
+    try:
+        offset = max(0.0, (moment - started) / 1000.0)
+        return "+%07.3f" % offset
+    except Exception:
+        return "?"
 
 
 def _version():
@@ -309,6 +416,27 @@ def build_report(extra=None, log_lines=LOG_TAIL_LINES):
             )
     else:
         lines.append("  (none)")
+    trace = key_trace_entries()
+    if trace:
+        lines.append("")
+        lines.append("Key trace (last %d):" % KEY_TRACE_LIMIT)
+        lines.append("  time        vk   verdict  original  window")
+        started = _key_trace_started_at[0]
+        titles = {}
+        for moment, vk_code, verdict, called_original, window in trace:
+            key = window if window is not None else -1
+            if key not in titles:
+                titles[key] = _window_title(window)
+            lines.append(
+                "  %s  %4d  %-7s  %-8s  %s"
+                % (
+                    _trace_clock(moment, started),
+                    vk_code,
+                    "pass" if verdict else "BLOCK",
+                    "yes" if called_original else "no",
+                    titles[key],
+                )
+            )
     lines.append("")
     lines.append("NVDA log tail (last %d lines):" % log_lines)
     lines.append(_log_tail(log_lines))

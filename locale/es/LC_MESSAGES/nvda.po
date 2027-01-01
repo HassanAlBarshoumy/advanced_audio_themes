@@ -13,6 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6866,3 +6867,29 @@ msgstr ""
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
 msgstr "Informe de diagnóstico copiado"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr "Registro de teclas iniciado"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr "Registro de teclas detenido"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr ""
+"Registrar durante los próximos cinco minutos las pulsaciones para el "
+"desarrollador"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr "&Iniciar registro de teclas"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr "&Detener registro de teclas"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
+msgstr "Detener el registro de las pulsaciones de teclas"

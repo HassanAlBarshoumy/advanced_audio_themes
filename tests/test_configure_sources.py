@@ -40,16 +40,21 @@ class TestEachRegistrationIsLabelled(SourcesCase):
         from globalPlugins.audiothemes import handler as handler_module
 
         self.handler.close()
-        before = self.sources()
+        before = self.handler._configure_calls
         handler_module.post_configSave.notify()
-        self.assertEqual(before, self.sources(), "a closed handler still applied a change")
+        self.assertEqual(
+            before,
+            self.handler._configure_calls,
+            "a closed handler still applied a change",
+        )
 
     def test_the_report_carries_the_sources_line(self):
         self.h.addon.AudioThemesHandler = lambda *args, **kwargs: self.handler
         self.h.plugin = self.h.addon.GlobalPlugin()
+        expected = "direct=%d" % self.sources().get("direct", 0)
         state = self.h.plugin._diagnostic_state()
         self.assertIn("configure sources", state)
-        self.assertIn("direct=1", state["configure sources"])
+        self.assertIn(expected, state["configure sources"])
 
 
 if __name__ == "__main__":

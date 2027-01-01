@@ -6497,3 +6497,27 @@ msgstr ""
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
 msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace started"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Key trace stopped"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Record the next five minutes of key presses for the developer"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Start &key trace"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop key &trace"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Stop recording key presses"
+msgstr ""
