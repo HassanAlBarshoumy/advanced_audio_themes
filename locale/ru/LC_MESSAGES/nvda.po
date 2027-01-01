@@ -1879,7 +1879,7 @@ msgstr "Произносить только измененные слова (dif
 msgid "Speak roles during say all"
 msgstr "Озвучивать роли во время чтения всего"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "Озвучивать роли, такие как кнопка, поле редактирования, ссылка и т.д."
 
 msgid "Speech Action"
@@ -2038,7 +2038,7 @@ msgstr "Сайт с таким именем уже есть. Введите др
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "Это действие нельзя отменить.\n"
 "Вы уверены, что хотите удалить аудио тему {name}?"

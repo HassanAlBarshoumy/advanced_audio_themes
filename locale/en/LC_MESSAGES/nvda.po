@@ -1873,8 +1873,8 @@ msgstr "Speak only changed words (diff)"
 msgid "Speak roles during say all"
 msgstr "Speak roles during say all"
 
-msgid "Speak roles such as button, edit box , link etc. "
-msgstr "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
+msgstr "Speak roles such as button, edit box, link, etc."
 
 msgid "Speech Action"
 msgstr "Speech Action"
@@ -2032,10 +2032,10 @@ msgstr ""
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 
 msgid ""
 "This package contains audio themes.\n"

@@ -1908,7 +1908,7 @@ msgstr "Verbalizar solo las palabras que han cambiado (diferencia)"
 msgid "Speak roles during say all"
 msgstr "Verbalizar roles al leer todo"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "Verbalizar roles como botón, cuadro de edición, enlace, etc. "
 
 msgid "Speech Action"
@@ -2070,7 +2070,7 @@ msgstr ""
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "Esto no se puede deshacer.\n"
 "¿Estás seguro de que deseas eliminar el tema de audio {name}?"

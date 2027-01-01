@@ -1863,7 +1863,7 @@ msgstr "نطق الكلمات التي تم تغييرها فقط (فرق)"
 msgid "Speak roles during say all"
 msgstr "نطق الوظائف أثناء قراءة الكل"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "نطق الوظائف مثل الزر ومربع التحرير والرابط وغيرها"
 
 msgid "Speech Action"
@@ -2019,7 +2019,7 @@ msgstr ""
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "لا يمكن التراجع عن هذا.\n"
 "هل أنت متأكد أنك تريد إزالة الثيم الصوتي {name}؟"

@@ -18,7 +18,11 @@ from typing import ClassVar
 
 import nvda_runtime as rt
 
-HEAVY_KEYS = ("audio3d", "UnspokenReverb", "SmartVolume", "SmoothEnvelope",
+# The preset writes configuration keys, so the reverb switch is "Reverb" - the
+# name the [unspoken] section uses and the one the handler reads.  The player's
+# own cached config calls it UnspokenReverb (handler.py, "UnspokenReverb":
+# unspoken_cfg.get("Reverb", False)), which is a different dict.
+HEAVY_KEYS = ("audio3d", "Reverb", "SmartVolume", "SmoothEnvelope",
               "NoiseGate", "BassBoost", "TrimSilence")
 
 
@@ -94,7 +98,7 @@ class TestQualityPresets(QualityCase):
     def test_3d_belongs_to_the_audio_section_and_the_rest_to_unspoken(self):
         self.apply("full")
         self.assertIs(True, self.audio["audio3d"])
-        self.assertIs(True, self.unspoken["UnspokenReverb"])
+        self.assertIs(True, self.unspoken["Reverb"])
 
     def test_only_the_preset_keys_are_touched(self):
         self.audio["volume"] = 55

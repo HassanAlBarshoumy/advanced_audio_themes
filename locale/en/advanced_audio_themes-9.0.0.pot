@@ -3150,7 +3150,7 @@ msgstr ""
 msgid "Speak roles enabled"
 msgstr ""
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr ""
 
 msgid "Speak states such as checked, expanded, selected etc."
@@ -3467,7 +3467,7 @@ msgstr ""
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 
 msgid "This pack is in use, so it cannot be removed now."

@@ -1911,7 +1911,7 @@ msgstr "Pronuncia solo parole modificate (diff)"
 msgid "Speak roles during say all"
 msgstr "Pronuncia ruoli durante il leggi tutto"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "Pronuncia ruoli come pulsante, casella di testo, link ecc."
 
 msgid "Speech Action"
@@ -2073,7 +2073,7 @@ msgstr "Esiste già un sito web con questo nome. Inserisci un nome diverso."
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "Questa operazione non può essere annullata.\n"
 "Sei sicuro di voler rimuovere il tema audio {name}?"

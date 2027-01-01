@@ -1920,7 +1920,7 @@ msgstr "Spreche nur geänderte Wörter (diff)"
 msgid "Speak roles during say all"
 msgstr "Spreche Rollen beim Alles-Lesen"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "Spreche Rollen wie Schalter, Eingabefeld, Link usw."
 
 msgid "Speech Action"
@@ -2084,7 +2084,7 @@ msgstr ""
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "Dies kann nicht rückgängig gemacht werden.\n"
 "Sind Sie sicher, dass Sie das Audio-Theme {name} entfernen möchten?"

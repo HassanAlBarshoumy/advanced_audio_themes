@@ -34,6 +34,7 @@ from .handler import (
 	normalize_typing_sound_source,
 	resolve_typing_sound_dirs,
 	apply_quality_level,
+	QUALITY_UNSPOKEN_KEYS,
 )
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
@@ -353,7 +354,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         ], name=_("Audio beacon shortcut"))
         # Translators: label for a checkbox to toggle the speaking of object role
         self.speakRoleCheckbox = wx.CheckBox(
-            themePanel, -1, _("Speak roles such as button, edit box , link etc. ")
+            themePanel, -1, _("Speak roles such as button, edit box, link, etc.")
         )
         # Translators: label for a checkbox to toggle the use of audio themes during say all
         self.useInSayAllCheckbox = wx.CheckBox(
@@ -2218,7 +2219,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.clipboardInnerPanel.GetParent().Layout()
 
     def _on_clipboard_per_action(self, event: Any) -> None:
-        conf = config.conf["audiothemes"]
+        # The dialog only stages the choices: writing the configuration here
+        # would survive the settings dialog's Cancel button.  onSave writes
+        # them, like every other option.
         dlg = wx.Dialog(self, title=_("Per-Action Clipboard Settings"))
         mainSizer = wx.BoxSizer(wx.VERTICAL)
         helpText = wx.StaticText(dlg, -1, _("Configure each clipboard action individually:"))
@@ -2231,12 +2234,15 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._clipboard_action_cbs = {}
         for config_key, label, _action_id in self._clipboard_actions:
             action_label = wx.StaticText(dlg, -1, label)
-            enabled_cb = wx.CheckBox(dlg, -1, "")
-            enabled_cb.SetValue(conf.get(config_key, True))
-            sound_cb = wx.CheckBox(dlg, -1, "")
-            sound_cb.SetValue(conf.get(config_key + "_sound", True))
-            speech_cb = wx.CheckBox(dlg, -1, "")
-            speech_cb.SetValue(conf.get(config_key + "_speech", True))
+            # The column headers are separate text, so a box with no label of
+            # its own is announced as nothing but "checkbox".  Each box names
+            # the action and the column it belongs to.
+            enabled_cb = wx.CheckBox(dlg, -1, "", name="%s: %s" % (label, _("Enabled")))
+            enabled_cb.SetValue(self._clipboard_action_setting(config_key, True))
+            sound_cb = wx.CheckBox(dlg, -1, "", name="%s: %s" % (label, _("Play Sound")))
+            sound_cb.SetValue(self._clipboard_action_setting(config_key + "_sound", True))
+            speech_cb = wx.CheckBox(dlg, -1, "", name="%s: %s" % (label, _("Speak Message")))
+            speech_cb.SetValue(self._clipboard_action_setting(config_key + "_speech", True))
             self._clipboard_action_cbs[config_key] = (enabled_cb, sound_cb, speech_cb)
             grid.Add(action_label, 0, wx.ALIGN_CENTER_VERTICAL)
             grid.Add(enabled_cb, 0, wx.ALIGN_CENTER)
@@ -2248,18 +2254,29 @@ class AudioThemesSettingsPanel(SettingsPanel):
         dlg.SetSizer(mainSizer)
         dlg.Fit()
         if dlg.ShowModal() == wx.ID_OK:
+            pending = dict(getattr(self, "_pending_clipboard_actions", {}))
             for config_key, (enabled_cb, sound_cb, speech_cb) in self._clipboard_action_cbs.items():
-                conf[config_key] = enabled_cb.IsChecked()
-                conf[config_key + "_sound"] = sound_cb.IsChecked()
-                conf[config_key + "_speech"] = speech_cb.IsChecked()
+                pending[config_key] = enabled_cb.IsChecked()
+                pending[config_key + "_sound"] = sound_cb.IsChecked()
+                pending[config_key + "_speech"] = speech_cb.IsChecked()
+            self._pending_clipboard_actions = pending
             self._init_clipboard_action_list()
         dlg.Destroy()
+
+    def _clipboard_action_setting(self, key: str, default: bool = True) -> Any:
+        """The staged value for one clipboard option, else the saved one."""
+        pending = getattr(self, "_pending_clipboard_actions", None)
+        if pending is not None and key in pending:
+            return pending[key]
+        return config.conf["audiothemes"].get(key, default)
 
     def _on_clipboard_custom_text(self, event: Any) -> None:
         conf = config.conf["audiothemes"]
         import json
         try:
-            raw = conf.get("clipboard_custom_texts", "{}")
+            raw = getattr(self, "_pending_clipboard_texts", None)
+            if raw is None:
+                raw = conf.get("clipboard_custom_texts", "{}")
             custom_texts = json.loads(raw) if isinstance(raw, str) else raw
         except Exception:
             custom_texts = {}
@@ -2288,17 +2305,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 val = ctrl.GetValue().strip()
                 if val:
                     new_texts[action_id] = val
-            conf["clipboard_custom_texts"] = json.dumps(new_texts)
+            self._pending_clipboard_texts: Any = json.dumps(new_texts)
         dlg.Destroy()
 
     def _init_clipboard_action_list(self) -> None:
-        conf = config.conf["audiothemes"]
         for i, (config_key, _label, _action_id) in enumerate(self._clipboard_actions):
-            enabled = conf.get(config_key, True)
-            sound_key = config_key + "_sound"
-            speech_key = config_key + "_speech"
-            has_sound = conf.get(sound_key, True)
-            has_speech = conf.get(speech_key, True)
+            enabled = self._clipboard_action_setting(config_key, True)
+            has_sound = self._clipboard_action_setting(config_key + "_sound", True)
+            has_speech = self._clipboard_action_setting(config_key + "_speech", True)
             self.clipboardActionList.SetItem(i, 1, _("Yes") if enabled else _("No"))
             self.clipboardActionList.SetItem(i, 2, _("Yes") if has_sound else _("No"))
             self.clipboardActionList.SetItem(i, 3, _("Yes") if has_speech else _("No"))
@@ -2324,6 +2338,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def _onEmojiVolumeChanged(self, event: Any) -> None:
         val = self.emojiVolumeSlider.GetValue()
         self.emojiVolumeValueLabel.SetLabel(_("%d%%") % val)
+
+    def _onEmojiCatVolumeTouched(self, cat_id: Any) -> None:
+        """Remember that the user set this category's volume."""
+        self._emojiCatVolTouched.add(cat_id)
 
     def onEmojiPerCategory(self, event: Any) -> None:
         """Dialog for per-category prefix text, sound position, and volume."""
@@ -2372,6 +2390,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._emojiCatSuffixCtrls = {}
         self._emojiCatSoundPosCtrls = {}
         self._emojiCatVolCtrls = {}
+        # A row nobody touches keeps whatever it had; a row the user changes
+        # stores its number, and 0 is a real number (mute).
+        self._emojiCatVolTouched: set[int] = set()
+        try:
+            global_volume = int(config.conf["audiothemes"].get("emoji_volume", 20))
+        except (TypeError, ValueError):
+            global_volume = 20
         pos_choices = ["", _("Before"), _("After"), _("Before and after"), _("No sound")]
         pos_values = ["", "before", "after", "both", "none"]
 
@@ -2396,7 +2421,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
             grid.Add(posChoice, 1, wx.EXPAND)
 
             cur_vol = vol_per_cat.get(cat_name, "")
-            volCtrl = wx.SpinCtrl(panel, -1, min=0, max=100, initial=int(cur_vol) if cur_vol else 0, name=_("Volume for %s") % cat_name)
+            try:
+                shown_vol = int(cur_vol)
+            except (TypeError, ValueError):
+                # Nothing stored: show the volume this category follows now.
+                shown_vol = global_volume
+            volCtrl = wx.SpinCtrl(panel, -1, min=0, max=100, initial=shown_vol, name=_("Volume for %s") % cat_name)
+            volCtrl.Bind(wx.EVT_SPINCTRL, lambda e, c=cat_id: self._onEmojiCatVolumeTouched(c))
+            volCtrl.Bind(wx.EVT_TEXT, lambda e, c=cat_id: self._onEmojiCatVolumeTouched(c))
             self._emojiCatVolCtrls[cat_id] = volCtrl
             grid.Add(volCtrl, 0, wx.EXPAND)
 
@@ -2415,25 +2447,42 @@ class AudioThemesSettingsPanel(SettingsPanel):
             new_sfx = {}
             new_snd = {}
             new_vol = {}
+            touched: set[int] = getattr(self, "_emojiCatVolTouched", set())
             for cat_id in CATEGORY_NAMES:
                 cat_name = CATEGORY_NAMES[cat_id]
                 pfx_val = self._emojiCatPrefixCtrls[cat_id].GetValue().strip()
                 sfx_val = self._emojiCatSuffixCtrls[cat_id].GetValue().strip()
                 pos_sel = self._emojiCatSoundPosCtrls[cat_id].GetSelection()
                 snd_val = pos_values[pos_sel] if pos_sel != wx.NOT_FOUND and pos_sel > 0 else ""
-                vol_val = self._emojiCatVolCtrls[cat_id].GetValue()
                 if pfx_val:
                     new_pfx[cat_name] = pfx_val
                 if sfx_val:
                     new_sfx[cat_name] = sfx_val
                 if snd_val:
                     new_snd[cat_name] = snd_val
-                if vol_val:
-                    new_vol[cat_name] = str(vol_val)
-            config.conf["audiothemes"]["emoji_prefix_text_per_category"] = json.dumps(new_pfx)
-            config.conf["audiothemes"]["emoji_suffix_text_per_category"] = json.dumps(new_sfx)
-            config.conf["audiothemes"]["emoji_sound_position_per_category"] = json.dumps(new_snd)
-            config.conf["audiothemes"]["emoji_volume_per_category"] = json.dumps(new_vol)
+                if cat_id in touched:
+                    vol_val = int(self._emojiCatVolCtrls[cat_id].GetValue())
+                    # The number the global volume has means "follow it", so a
+                    # category can be given back to the global setting.  Any
+                    # other number, including 0 (mute), is this category's own.
+                    if vol_val != global_volume:
+                        new_vol[cat_name] = vol_val
+                else:
+                    stored = vol_per_cat.get(cat_name)
+                    if stored not in (None, ""):
+                        try:
+                            new_vol[cat_name] = int(stored)
+                        except (TypeError, ValueError):
+                            log.debug("AudioThemes: could not read a stored per-category volume", exc_info=True)
+            # Staged, not saved: Cancel in the settings dialog has to undo this
+            # too.  The volume is stored as a number because the player
+            # divides it by 100.
+            self._pending_emoji_per_category = {
+                "emoji_prefix_text_per_category": json.dumps(new_pfx),
+                "emoji_suffix_text_per_category": json.dumps(new_sfx),
+                "emoji_sound_position_per_category": json.dumps(new_snd),
+                "emoji_volume_per_category": json.dumps(new_vol),
+            }
         dlg.Destroy()
 
     def onEmojiTest(self, event: Any) -> None:
@@ -3376,21 +3425,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["suppress_container_role_sounds"] = self.suppressContainerCheckbox.GetValue()
         conf["theme_folder_watch"] = self.themeWatchCheckbox.GetValue()
         conf["document_role_sounds"] = self.documentRoleSoundsCheckbox.GetValue()
-        # The quality level is applied last, so choosing it wins for this save;
-        # the detailed switches then show what it set the next time the panel
-        # opens.  Picking the same level again changes nothing.
-        _level = ("light", "medium", "full")[
-            max(0, min(2, self.qualityLevelChoice.GetSelection()))
-        ]
-        _previous_level = str(conf.get("quality_level", "light")).strip().lower()
-        conf["quality_level"] = _level
-        if _level != _previous_level:
-            try:
-                from config import conf as _nvda_conf
-                _unspoken = _nvda_conf["unspoken"]
-            except Exception:
-                _unspoken = None
-            apply_quality_level(_level, conf, _unspoken)
         conf["auto_convert_non_native"] = self.autoConvertCheckbox.GetValue()
 
         # First/Last Item tab
@@ -3401,8 +3435,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
         if self.flScopeAll.GetValue():
             conf["fl_enabled_roles"] = "all"
         else:
-            enabled_list = getattr(self, '_fl_enabled_roles_list', [])
-            if not enabled_list:
+            # Only a panel that never loaded the list falls back to the
+            # defaults; a user who unchecked every role keeps it empty.
+            enabled_list = getattr(self, '_fl_enabled_roles_list', None)
+            if enabled_list is None:
                 enabled_list = ["listitem", "treeviewitem", "menuitem", "tab"]
             conf["fl_enabled_roles"] = json.dumps(enabled_list)
         solo_map = {0: "first", 1: "last", 2: "none"}
@@ -3419,8 +3455,20 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["sys_volume_enabled"] = self.sysVolumeEnableCheckbox.GetValue()
         conf["sys_network_enabled"] = self.sysNetworkEnableCheckbox.GetValue()
         conf["sys_wake_enabled"] = self.sysWakeEnableCheckbox.GetValue()
-        conf["sys_battery_low_threshold"] = self.sysBatteryLowSpin.GetValue()
-        conf["sys_battery_critical_threshold"] = self.sysBatteryCriticalSpin.GetValue()
+        _low = self.sysBatteryLowSpin.GetValue()
+        _critical = self.sysBatteryCriticalSpin.GetValue()
+        if _critical >= _low and _low > 0:
+            # The critical alert has to come after the low one; otherwise the
+            # two alerts fire in the wrong order.  Lower the critical value and
+            # say the pair instead of changing a number silently.
+            _critical = _low - 1
+            self.sysBatteryCriticalSpin.SetValue(_critical)
+            ui.message("%s %d, %s %d" % (
+                _("Low battery threshold (%):"), _low,
+                _("Critical battery threshold (%):"), _critical,
+            ))
+        conf["sys_battery_low_threshold"] = _low
+        conf["sys_battery_critical_threshold"] = _critical
         conf["sys_network_check_interval"] = self.sysNetworkIntervalSpin.GetValue()
         conf["sys_battery_check_interval"] = self.sysBatteryIntervalSpin.GetValue()
 
@@ -3431,6 +3479,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["clipboard_announce_mode"] = mode_map_rev.get(sel, "both")
         conf["clipboard_volume"] = self.clipboardVolumeSlider.GetValue()
         conf["clipboard_delay"] = self.clipboardDelaySpin.GetValue()
+
+        # Staged by the per-action and custom-text dialogs, so that Cancel in
+        # this dialog leaves them untouched.
+        pending_texts = getattr(self, "_pending_clipboard_texts", None)
+        if pending_texts is not None:
+            conf["clipboard_custom_texts"] = pending_texts
+            self._pending_clipboard_texts = None
+        pending_actions = getattr(self, "_pending_clipboard_actions", None)
+        if pending_actions:
+            for _key, _value in pending_actions.items():
+                conf[_key] = _value
+            self._pending_clipboard_actions = {}
         # Per-action settings are saved via the edit dialog
 
         # Emoji tab
@@ -3458,6 +3518,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
             conf[key] = cb.GetValue()
         conf["emoji_blacklist"] = self.emojiBlacklistCtrl.GetValue()
         conf["emoji_custom_descriptions"] = self.emojiCustomDescCtrl.GetValue()
+        pending_categories = getattr(self, "_pending_emoji_per_category", None)
+        if pending_categories:
+            for _key, _value in pending_categories.items():
+                conf[_key] = _value
+            self._pending_emoji_per_category = {}
 
         # Speech Order
         if self.announceFormatChoice.GetSelection() != wx.NOT_FOUND:
@@ -3475,17 +3540,25 @@ class AudioThemesSettingsPanel(SettingsPanel):
         # App Profiles
         if hasattr(self, "_app_profiles_cache"):
             conf["app_profiles"] = json.dumps(self._app_profiles_cache)
+        bad_json_fields = []
         try:
             # Validate JSON before saving; keep previous value on parse error.
             json.loads(self.appSoundOverridesEdit.GetValue())
             conf["app_sound_overrides"] = self.appSoundOverridesEdit.GetValue()
         except Exception:
             log.debug("AudioThemes: app_sound_overrides is not valid JSON; keeping the previous value", exc_info=True)
+            # The field's own label, so the user hears which one was refused.
+            bad_json_fields.append(_("Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"))
         try:
             json.loads(self.saveSoundAppsEdit.GetValue())
             conf["save_sound_apps"] = self.saveSoundAppsEdit.GetValue()
         except Exception:
             log.debug("AudioThemes: save_sound_apps is not valid JSON; keeping the previous value", exc_info=True)
+            bad_json_fields.append(_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"))
+        if bad_json_fields:
+            # Kept instead of dropped silently: the previous value stays and the
+            # user is told which field was refused.
+            ui.message("%s: %s" % (_("Error"), ", ".join(bad_json_fields)))
         
         # Write audio-engine options into the BASE config (nvda.ini) directly.
         # NVDA redirects writes for a section missing from nvda.ini into the
@@ -3513,6 +3586,34 @@ class AudioThemesSettingsPanel(SettingsPanel):
         _wcfg("unspoken", "WetLevel", self.wetLevelSlider.GetValue())
         _wcfg("unspoken", "DryLevel", self.dryLevelSlider.GetValue())
         _wcfg("unspoken", "Width", self.widthSlider.GetValue())
+
+        # The quality level runs after every individual switch above, so
+        # choosing a level wins for this save.  The preset writes the same
+        # [unspoken] keys the switches wrote, so they go through
+        # write_config_to_base() too or a profile switch would lose them.
+        _level = ("light", "medium", "full")[
+            max(0, min(2, self.qualityLevelChoice.GetSelection()))
+        ]
+        _previous_level = str(conf.get("quality_level", "light")).strip().lower()
+        conf["quality_level"] = _level
+        if _level != _previous_level:
+            try:
+                from config import conf as _nvda_conf
+                _unspoken_preset = _nvda_conf["unspoken"]
+            except Exception:
+                _unspoken_preset = None
+            _preset_changed = apply_quality_level(_level, conf, _unspoken_preset)
+            if _unspoken_preset is not None:
+                for _key in _preset_changed:
+                    if _key in QUALITY_UNSPOKEN_KEYS:
+                        _wcfg("unspoken", _key, _unspoken_preset.get(_key))
+            if _preset_changed:
+                # The switches on the Audio Engine tab show the preset the
+                # next time the panel opens; say it now so the change is
+                # not silent.
+                ui.message("%s %s" % (
+                    _("Audio quality:"), self.qualityLevelChoice.GetStringSelection(),
+                ))
         if self._rulesLoaded and hasattr(self._rulesPage, 'onSave'):
             self._rulesPage.onSave()
         if self._quickJumpLoaded and hasattr(self._quickJumpPage, 'onSave'):
@@ -3673,7 +3774,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         confirm = wx.MessageBox(
             # Translators: message asking the user to confirm the removal of an audio theme
             _(
-                "This can not be undone.\nAre you sure you  want to remove audio theme {name}?"
+                "This can not be undone.\nAre you sure you want to remove audio theme {name}?"
             ).format(name=theme.name),
             # Translators: title of a message asking the user to confirm the removal of an audio theme
             _("Remove Audio Theme"),

@@ -1781,7 +1781,7 @@ msgstr "仅朗读更改的单词 (diff)"
 msgid "Speak roles during say all"
 msgstr "在全部朗读时朗读角色"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "朗读角色，如按钮、编辑框、链接等。"
 
 msgid "Speech Action"
@@ -1935,7 +1935,7 @@ msgstr "已存在同名网站。请输入其他名称。"
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "此操作无法撤销。\n"
 "确定要删除音频主题 {name} 吗？"

@@ -18,22 +18,12 @@ _DEFAULT_EMOJI_CONFIG = {
     "emoji_volume": 20,
     "emoji_position": "before",
     "emoji_sound_position": "before",
-    "emoji_repeat": "per_emoji",
     "emoji_sound_repeat": "per_emoji",
     "emoji_prefix_repeat": "per_emoji",
     "emoji_delay_before": 0,
     "emoji_delay_after": 0,
     "emoji_suppress_role_sound": False,
     "emoji_blacklist": "",
-    "emoji_sound_cat_smileys": True,
-    "emoji_sound_cat_people": True,
-    "emoji_sound_cat_animals": True,
-    "emoji_sound_cat_food": True,
-    "emoji_sound_cat_travel": True,
-    "emoji_sound_cat_activities": True,
-    "emoji_sound_cat_objects": True,
-    "emoji_sound_cat_symbols": True,
-    "emoji_sound_cat_flags": True,
     "emoji_cat_smileys": True,
     "emoji_cat_people": True,
     "emoji_cat_animals": True,
@@ -405,8 +395,14 @@ def get_emoji_suffix_text_for_category(cat: int) -> Any:
 def get_emoji_volume_for_category(cat: int) -> Any:
     per_cat = _get_json_config("emoji_volume_per_category")
     val = per_cat.get(CATEGORY_NAMES.get(cat))
-    return val if val is not None else get_emoji_volume()
-
+    if val is None:
+        return get_emoji_volume()
+    try:
+        # The player divides this by 100.  Older versions stored it as a
+        # string, which made that division raise and silenced the category.
+        return int(float(val))
+    except (TypeError, ValueError):
+        return get_emoji_volume()
 
 def get_emoji_sound_position_for_category(cat: int) -> Any:
     per_cat = _get_json_config("emoji_sound_position_per_category")

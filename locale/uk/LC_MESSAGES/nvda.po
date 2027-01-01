@@ -1883,7 +1883,7 @@ msgstr "Озвучувати лише змінені слова (різницю)
 msgid "Speak roles during say all"
 msgstr "Озвучувати ролі під час безперервного читання"
 
-msgid "Speak roles such as button, edit box , link etc. "
+msgid "Speak roles such as button, edit box, link, etc."
 msgstr "Озвучувати ролі, наприклад кнопку, поле редагування, посилання тощо. "
 
 msgid "Speech Action"
@@ -2014,7 +2014,7 @@ msgstr "Вебсайт із такою назвою вже існує. Введ�
 
 msgid ""
 "This can not be undone.\n"
-"Are you sure you  want to remove audio theme {name}?"
+"Are you sure you want to remove audio theme {name}?"
 msgstr ""
 "Цю дію не можна скасувати.\n"
 "Ви справді хочете видалити аудіотему {name}?"

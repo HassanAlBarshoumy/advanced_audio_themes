@@ -352,7 +352,6 @@ audiothemes_config_defaults = {
     "emoji_volume": "integer(default=20)",
     "emoji_position": "string(default='before')",
     "emoji_sound_position": "string(default='before')",
-    "emoji_repeat": "string(default='per_emoji')",
     "emoji_cat_smileys": "boolean(default=True)",
     "emoji_cat_people": "boolean(default=True)",
     "emoji_cat_animals": "boolean(default=True)",
@@ -362,16 +361,6 @@ audiothemes_config_defaults = {
     "emoji_cat_objects": "boolean(default=True)",
     "emoji_cat_symbols": "boolean(default=True)",
     "emoji_cat_flags": "boolean(default=True)",
-    # Per-category sound toggles (independent from prefix toggles)
-    "emoji_sound_cat_smileys": "boolean(default=True)",
-    "emoji_sound_cat_people": "boolean(default=True)",
-    "emoji_sound_cat_animals": "boolean(default=True)",
-    "emoji_sound_cat_food": "boolean(default=True)",
-    "emoji_sound_cat_travel": "boolean(default=True)",
-    "emoji_sound_cat_activities": "boolean(default=True)",
-    "emoji_sound_cat_objects": "boolean(default=True)",
-    "emoji_sound_cat_symbols": "boolean(default=True)",
-    "emoji_sound_cat_flags": "boolean(default=True)",
     # Separate repeat modes for sound and prefix
     "emoji_sound_repeat": "string(default='per_emoji')",
     "emoji_prefix_repeat": "string(default='per_emoji')",
@@ -1489,7 +1478,7 @@ QUALITY_LEVELS = ("light", "medium", "full")
 QUALITY_LEVEL_PRESETS: dict[str, dict[str, Any]] = {
     "light": {
         "audio3d": False,
-        "UnspokenReverb": False,
+        "Reverb": False,
         "SmartVolume": False,
         "SmoothEnvelope": False,
         "NoiseGate": False,
@@ -1498,7 +1487,7 @@ QUALITY_LEVEL_PRESETS: dict[str, dict[str, Any]] = {
     },
     "medium": {
         "audio3d": False,
-        "UnspokenReverb": False,
+        "Reverb": False,
         "SmartVolume": True,
         "SmoothEnvelope": True,
         "NoiseGate": False,
@@ -1507,7 +1496,7 @@ QUALITY_LEVEL_PRESETS: dict[str, dict[str, Any]] = {
     },
     "full": {
         "audio3d": True,
-        "UnspokenReverb": True,
+        "Reverb": True,
         "SmartVolume": True,
         "SmoothEnvelope": True,
         "NoiseGate": True,
