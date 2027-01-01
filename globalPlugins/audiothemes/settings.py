@@ -3841,8 +3841,15 @@ class AudioThemesSettingsPanel(SettingsPanel):
             bad_json_fields.append(_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"))
         if bad_json_fields:
             # Kept instead of dropped silently: the previous value stays and the
-            # user is told which field was refused.
-            ui.message("%s: %s" % (_("Error"), ", ".join(bad_json_fields)))
+            # user is told which field was refused, what happened to the rest of
+            # the settings, and what to do about it.  NVDA closes this dialog as
+            # soon as onSave returns, so the sentence has to carry the whole
+            # outcome; the field label alone said nothing about either.
+            ui.message(_(
+                "Error: {fields}. That value is not valid JSON, so the previous "
+                "value was kept and the rest of the settings were saved. Correct "
+                "the field and save again."
+            ).format(fields=", ".join(bad_json_fields)))
         
         # Write audio-engine options into the BASE config (nvda.ini) directly.
         # NVDA redirects writes for a section missing from nvda.ini into the

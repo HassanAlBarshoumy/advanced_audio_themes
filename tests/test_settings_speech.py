@@ -117,3 +117,27 @@ class TestTheFFmpegDownload(PanelCase):
         said = self.said()
         self.assertIn("checksum could not be read", said)
         self.assertIn("failed", said)
+
+
+class TestARefusedJSONField(PanelCase):
+    def test_the_error_says_what_happened_and_what_to_do(self):
+        panel = self.panel()
+        self.clear()
+        panel.appSoundOverridesEdit.SetValue("{not json")
+        panel.saveSoundAppsEdit.SetValue("{also not json")
+        panel.onSave()
+        said = self.said()
+        self.assertIn("not valid JSON", said)
+        self.assertIn("previous value was kept", said)
+        self.assertIn("rest of the settings were saved", said)
+        self.assertIn("save again", said)
+        # both refused fields are named, not just the first
+        self.assertIn("Per-app sound overrides", said)
+        self.assertIn("document-save", said)
+
+    def test_a_valid_field_says_nothing(self):
+        panel = self.panel()
+        self.clear()
+        panel.appSoundOverridesEdit.SetValue('{"notepad.exe": {}}')
+        panel.onSave()
+        self.assertNotIn("not valid JSON", self.said())
