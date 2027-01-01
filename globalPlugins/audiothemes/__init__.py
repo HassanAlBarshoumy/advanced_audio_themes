@@ -142,6 +142,22 @@ def _text_contains_emoji(text: Any) -> Any:
 
 import weakref
 _snapshot_cache: Any = weakref.WeakKeyDictionary()
+
+
+def _role_name(role: Any) -> Any:
+    """The add-on's name for a role, whether it arrives as int or as a member.
+
+    ``role_int_to_name`` is keyed by the role's integer value, and NVDA returns
+    the property as an int; a controlTypes enum member is looked up by its value
+    instead of silently missing.
+    """
+    try:
+        name = role_int_to_name.get(role)
+    except TypeError:
+        name = None
+    if name is None:
+        name = role_int_to_name.get(getattr(role, "value", None))
+    return name
 # Pre-computed earcon angles (main thread) for worker thread access.
 _latest_earcon_angles: tuple[Any, Any] = (0.0, 0.0)
 
@@ -151,12 +167,33 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     scriptCategory = "Advanced Audio Themes"
 
     # -- COM-safety: extract everything on the main thread ---------------
-    @staticmethod
-    def _snapshot_obj(obj: Any, extra_snd: Any=None, foreground_app: Any=None) -> Any:
-        """Build a plain dict from a live NVDAObject."""
+    def _snapshot_obj(self, obj: Any, extra_snd: Any=None, foreground_app: Any=None, need_location: bool=False) -> Any:
+        """Build a plain dict from a live NVDAObject.
+
+        Every property read here is a COM call on Windows, and a focus event
+        pays for all of them, so the snapshot reads only what the current
+        configuration and the sound path actually use:
+
+        * role, states and name are always read (the player's 50 ms duplicate
+          guard compares names, and state sounds need the states);
+        * the first/last item data (parent, position info, previous and next)
+          is read only for the roles the user enabled first/last detection
+          for, because getOrder() ignores it for every other role;
+        * location is read only when something uses it: 3D audio, a placed
+          beacon, a forced 3D sound, or a progress bar in screen pan mode;
+        * the heading level is read only for headings;
+        * windowClassName was collected but read by nothing, so it is gone.
+        """
+        handler = GlobalPlugin._instance_handler
+        fl_cfg = getattr(handler, "_cached_config", None) or {}
         try:
             cached = _snapshot_cache.get(obj)
-            if cached is not None and cached.get("_extra_snd") == extra_snd and cached.get("_fg") == foreground_app:
+            if (
+                cached is not None
+                and cached.get("_extra_snd") == extra_snd
+                and cached.get("_fg") == foreground_app
+                and cached.get("_loc", False) == bool(need_location)
+            ):
                 return cached.copy()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
@@ -194,21 +231,34 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             info["states"] = frozenset(obj.states)
         except Exception:
             info["states"] = frozenset()
-        try:
-            info["location"] = tuple(obj.location) if obj.location else None
-        except Exception:
+        # Location is a COM read and most sounds never use it: only 3D audio,
+        # a placed beacon, a forced 3D sound and the screen-pan progress bar
+        # read it downstream.
+        want_location = bool(
+            need_location
+            or fl_cfg.get("audio3d", False)
+            or getattr(self, "_audio_beacon_location", None)
+            or (
+                fl_cfg.get("progress_pan_mode", "progress") == "screen"
+                and info.get("role") == controlTypes.Role.PROGRESSBAR
+            )
+        )
+        if want_location:
+            try:
+                loc = obj.location
+                info["location"] = tuple(loc) if loc else None
+            except Exception:
+                info["location"] = None
+        else:
             info["location"] = None
-        try:
-            info["windowClassName"] = obj.windowClassName or ""
-        except Exception:
-            info["windowClassName"] = ""
-        handler = GlobalPlugin._instance_handler
-        fl_cfg = getattr(handler, '_cached_config', None) or {}
         # --- getOrder data (parent / previous / next roles) ---
-        # Only fetch when first/last detection is active (avoids 3 expensive
-        # UIA COM tree walks per snapshot on complex windows).
+        # Only fetched when first/last detection is active AND for the roles
+        # the user enabled it for: getOrder() ignores the data for every other
+        # role, so reading it there is a COM call that changes nothing.
         fl_mode = fl_cfg.get("fl_detection_mode", "strict")
-        if fl_cfg.get("enable_audio_themes", True) and fl_mode != "off":
+        fl_roles = fl_cfg.get("fl_enabled_roles_set")
+        fl_role_wanted = fl_roles is None or _role_name(info.get("role")) in fl_roles
+        if fl_cfg.get("enable_audio_themes", True) and fl_mode != "off" and fl_role_wanted:
             try:
                 info["parent_role"] = obj.parent.role if obj.parent else None
             except Exception:
@@ -314,6 +364,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         try:
             info["_extra_snd"] = extra_snd
             info["_fg"] = foreground_app
+            info["_loc"] = want_location
             _snapshot_cache[obj] = info.copy()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
@@ -486,7 +537,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         try:
             from config import post_configSave
             self._config_save_action = post_configSave
-            post_configSave.register(self._apply_beacon_gesture)
+            post_configSave.register(self._on_config_saved)
         except Exception:
             self._config_save_action = None
             log.debug("AudioThemes: could not subscribe to config saves", exc_info=True)
@@ -587,6 +638,19 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         "none": None,
     }
     _beacon_gesture_bound = None
+
+    def _on_config_saved(self) -> Any:
+        """Re-apply the beacon shortcut and drop cached snapshots.
+
+        A snapshot records what the configuration asked for at the time (the
+        location only when 3D or a beacon needed it, for example), so a saved
+        configuration must not keep being served from an older snapshot.
+        """
+        self._apply_beacon_gesture()
+        try:
+            _snapshot_cache.clear()
+        except Exception:
+            log.debug("AudioThemes: could not clear the snapshot cache")
 
     def _beacon_gesture_identifier(self) -> Any:
         try:
@@ -810,7 +874,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             )
         with suppress(Exception):
             if getattr(self, "_config_save_action", None) is not None:
-                self._config_save_action.unregister(self._apply_beacon_gesture)
+                self._config_save_action.unregister(self._on_config_saved)
         with suppress(Exception):
             self._remove_tray_menu_items()
         with suppress(Exception):
@@ -1222,7 +1286,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     def script_speakObject(self, gesture: Any) -> Any:
         if scriptHandler.getLastScriptRepeatCount() == 0:
             obj = api.getFocusObject()
-            obj_info = self._snapshot_obj(obj)
+            obj_info = self._snapshot_obj(obj, need_location=True)
             obj_info["force_3d"] = True
             self.playObject(obj_info)
         globalCommands.commands.script_reportCurrentFocus(gesture)
@@ -1432,6 +1496,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.warning(f"event_becomeNavigatorObject snapshot/dispatch (theme sound dropped): {e}")
 
     def event_valueChange(self, obj: "NVDAObject", nextHandler: "Callable[[], None]") -> None:
+        # The value carries the heading level of a heading, so a cached
+        # snapshot of this object is stale from here on.
+        self._drop_snapshot(obj)
         try:
             if obj.role == controlTypes.Role.PROGRESSBAR:
                 now = time.monotonic()
@@ -1603,6 +1670,29 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         if self._original_keyDownEvent:
             return self._original_keyDownEvent(vkCode, scanCode, extended, injected)
         return True
+
+    @staticmethod
+    def _drop_snapshot(obj: Any) -> Any:
+        """Forget a cached snapshot of one object (it changed)."""
+        try:
+            _snapshot_cache.pop(obj, None)
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception in _drop_snapshot")
+
+    def event_stateChange(self, obj: Any, nextHandler: Any, **kwargs: Any) -> Any:
+        """A control changed state: its cached snapshot no longer matches.
+
+        Without this the 50 ms duplicate guard and the state sounds kept
+        playing the state the object had when it was first snapshotted (a
+        checkbox that is ticked kept sounding "unchecked").
+        """
+        self._drop_snapshot(obj)
+        nextHandler()
+
+    def event_nameChange(self, obj: Any, nextHandler: Any, **kwargs: Any) -> Any:
+        """The name changed: the player compares names, so refresh the snapshot."""
+        self._drop_snapshot(obj)
+        nextHandler()
 
     def event_typedCharacter(self, obj: Any, nextHandler: Any, ch: Any) -> Any:
         handler = getattr(self, 'handler', None)
@@ -1954,7 +2044,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # Check role filter – which roles are enabled for FL detection?
         fl_enabled_set = fl_cfg.get("fl_enabled_roles_set")
         if fl_enabled_set is not None:
-            r_name = role_int_to_name.get(role)
+            r_name = _role_name(role)
             if r_name and r_name not in fl_enabled_set:
                 return None
 
@@ -2215,7 +2305,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         snapshots = []
         for child in children:
             try:
-                obj_info = self._snapshot_obj(child)
+                obj_info = self._snapshot_obj(child, need_location=True)
                 obj_info["force_3d"] = True
                 # Force X pan based on screen position
                 desktop = obj_info.get("desktop_location")

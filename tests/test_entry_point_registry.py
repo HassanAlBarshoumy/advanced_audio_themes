@@ -2,7 +2,8 @@
 """Every entry point in the map is still there, and still has a test.
 
 The map counted 81 entry points in v9.53 and the coverage run showed three of
-them executed by the suite. The tests in this group bring that to 81. This
+them executed by the suite. The tests in this group brought that to 81, and the
+two snapshot-cache event handlers added since make 83. This
 module is the guard on that claim: it resolves every entry point against the
 real code, and it cross-checks the claim in each test module's ``COVERS`` list
 in both directions.
@@ -58,7 +59,7 @@ EXPECTED_BY_KIND = {
     "global-plugin": 1,
     "install-task": 2,
     "keyboard-hook-wiring": 2,
-    "nvda-event": 7,
+    "nvda-event": 9,
     "nvda-script": 58,
     "settings-panel": 4,
     "settings-panel-wiring": 2,
@@ -89,7 +90,7 @@ class TestEntryPointRegistry(unittest.TestCase):
     def test_the_inventory_matches_the_documented_distribution(self):
         counts = Counter(kind for kind, _ in entry_point_registry.ENTRY_POINTS.values())
         self.assertEqual(EXPECTED_BY_KIND, dict(counts))
-        self.assertEqual(81, len(entry_point_registry.ENTRY_POINTS))
+        self.assertEqual(83, len(entry_point_registry.ENTRY_POINTS))
 
     def test_every_entry_point_still_exists_in_the_code(self):
         missing = []
