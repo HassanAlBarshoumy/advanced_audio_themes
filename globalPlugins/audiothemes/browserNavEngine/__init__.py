@@ -44,6 +44,7 @@ import time
 import tones
 import ui
 from . import utils
+from ..utils import PATCH_LOAD as _PATCH_LOAD
 from ..utils import is_sound_suppressed as _at_is_sound_suppressed
 from virtualBuffers.gecko_ia2 import Gecko_ia2_TextInfo
 import virtualBuffers
@@ -913,15 +914,27 @@ def _install_patch(module: Any, path: str, patched: Any) -> Any:
         if original is not None:
             _bnOriginals[path] = original
         return original
-    stale = getattr(current, "_aat_replaced", None)
+    stale = None
+    if getattr(current, "_aat_load", None) is not _PATCH_LOAD:
+        stale = getattr(current, "_aat_replaced", None)
     original = stale if stale is not None else current
     try:
         patched._aat_replaced = original  # type: ignore[attr-defined]
+        patched._aat_load = _PATCH_LOAD  # type: ignore[attr-defined]
     except Exception:
         log.debug(f"AudioThemes: could not mark {path}", exc_info=True)
     _bnOriginals[path] = original
     setattr(owner, name, patched)
     return original
+
+
+def _same_function(left: Any, right: Any) -> bool:
+    """Whether two references point at the same function.
+
+    ``is`` on a bound method is always False: Python builds a new one on every
+    access, so the comparison is made on the function behind the method.
+    """
+    return getattr(left, "__func__", left) is getattr(right, "__func__", right)
 
 
 def _restore_patch(module: Any, path: str, original: Any, patched: Any) -> None:
@@ -943,11 +956,22 @@ def _restore_patch(module: Any, path: str, original: Any, patched: Any) -> None:
         for part in parts[:-1]:
             owner = getattr(owner, part)
         name = parts[-1]
-        if getattr(owner, name, None) is not patched:
+        current = getattr(owner, name, None)
+        if _same_function(current, original):
+            # Already restored: a second terminate is not a conflict.
+            return
+        if not _same_function(current, patched):
+            log.warning(
+                f"AudioThemes: {path} was wrapped by another add-on after this one; "
+                "leaving the chain in place"
+            )
             return
         setattr(owner, name, original)
     except Exception:
-        log.debug(f"AudioThemes: could not restore {path}", exc_info=True)
+        # A restore that fails leaves our wrapper in NVDA with the add-on
+        # disabled.  Debug level hid that from every user's log, so it is a
+        # warning: the traceback names the function that stayed patched.
+        log.warning(f"AudioThemes: could not restore {path}", exc_info=True)
 
 
 class BrowserNavMixin:

@@ -617,6 +617,14 @@ def decodeSoundToFloat(path: str) -> tuple[Any, int, int] | None:
         log.debug("AudioThemes: could not decode the sound file %s" % path, exc_info=True)
         return None
 
+#: One per load of this package.  A monkey patch stamped with an older token was
+#: installed by a module that has since been re-executed (the add-on disabled and
+#: enabled again), so the function under it - not the wrapper - is the original.
+#: Two live wrappers installed during the same load carry the same token, which
+#: is what tells "a leftover of ours" from "another instance of ours".
+PATCH_LOAD = object()
+
+
 _cached_blacklist_string = None
 _cached_blacklist_set: set[Any] = set()
 _blacklist_lock = threading.Lock()

@@ -432,5 +432,59 @@ class DuplicateHookCase(CoexistenceCase):
         )
 
 
+class DiagnosticSilenceCase(CoexistenceCase):
+    """A restore that fails has to reach the user's log, not just a debug one."""
+
+    def warnings(self):
+        return [
+            text
+            for level, text in sys.modules["logHandler"].log.messages
+            if level in ("warning", "error")
+        ]
+
+    def test_a_failed_restore_is_reported_as_a_warning(self):
+        patched = object()
+
+        class Refuses:
+            # The value is ours, so the restore gets as far as writing, and the
+            # write is what fails - the shape of a function NVDA moved.
+            something = patched
+
+            def __setattr__(self, name, value):
+                raise RuntimeError("NVDA moved this function")
+
+        owner = Refuses()
+        self.bne._restore_patch(owner, "something", original=object(), patched=patched)
+        self.assertTrue(
+            any("could not restore" in text for text in self.warnings()),
+            "a failed restore was recorded at a level the user never sees: %r" % (self.warnings(),),
+        )
+
+    def test_a_failed_shutdown_step_is_reported(self):
+        plugin = self.buildPlugin()
+
+        class Explodes:
+            def terminate(self):
+                raise RuntimeError("the browserNav cleanup failed")
+
+        plugin.quicknav_interceptor = Explodes()
+        plugin.terminate()
+        self.assertTrue(
+            any("shutdown step failed" in text for text in self.warnings()),
+            "a cleanup that failed during terminate left nothing in the log: %r"
+            % (self.warnings(),),
+        )
+
+    def test_a_repeat_restore_is_not_reported_as_a_conflict(self):
+        plugin = self.buildPlugin()
+        plugin.initBrowserNav()
+        plugin.terminateBrowserNav()
+        plugin.terminateBrowserNav()
+        self.assertFalse(
+            [text for text in self.warnings() if "wrapped by another add-on" in text],
+            "restoring twice was reported as another add-on's wrapper",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

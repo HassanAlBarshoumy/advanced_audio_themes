@@ -996,7 +996,8 @@ def _patch_target(owner: Any, name: str, patched: Any) -> Any:
         patched._aat_replaced = current
         setattr(owner, name, patched)
     except Exception:
-        log.debug(f"AudioThemes: could not patch {name}", exc_info=True)
+        # A patch that did not go in is a feature that is silently missing.
+        log.warning(f"AudioThemes: could not patch {name}", exc_info=True)
         return None
     return current
 
@@ -1005,16 +1006,26 @@ def _restore_target(owner: Any, name: str, original: Any, patched: Any) -> None:
     """Put ``original`` back, only when ``patched`` is what is installed now.
 
     Never writes ``None`` over a live NVDA function, and never overwrites a
-    patch another add-on installed after ours.
+    patch another add-on installed after ours.  A failure here leaves our
+    wrapper in NVDA with the add-on disabled, which is the failure mode nobody
+    ever notices, so it is a warning rather than a debug line.
     """
     if original is None:
         return
     try:
-        if getattr(owner, name, None) is not patched:
+        current = getattr(owner, name, None)
+        if _same_function(current, original):
+            # Already restored: a repeat restore is not a conflict.
+            return
+        if not _same_function(current, patched):
+            log.warning(
+                f"AudioThemes: {name} was wrapped by another add-on after this one; "
+                "leaving the chain in place"
+            )
             return
         setattr(owner, name, original)
     except Exception:
-        log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
+        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
 
 
 def _same_function(left: Any, right: Any) -> bool:

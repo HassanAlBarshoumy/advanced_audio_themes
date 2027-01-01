@@ -150,7 +150,9 @@ class BrowseModeQuickNavInterceptor:
         # still on NVDA's class, so the value that wrapper replaced is the one
         # to keep: capturing the wrapper itself would add a link to the chain
         # on every enable, and NVDA's own function would fall out of reach.
-        stale = getattr(current, "_aat_replaced", None)
+        stale = None
+        if getattr(current, "_aat_load", None) is not utils.PATCH_LOAD:
+            stale = getattr(current, "_aat_replaced", None)
         self.orig_quick_nav_script = stale if stale is not None else current
 
         def patched_quick_nav_script(
@@ -223,6 +225,7 @@ class BrowseModeQuickNavInterceptor:
         self._patched_script_ref = patched_quick_nav_script
         try:
             patched_quick_nav_script._aat_replaced = self.orig_quick_nav_script  # type: ignore[attr-defined]
+            patched_quick_nav_script._aat_load = utils.PATCH_LOAD  # type: ignore[attr-defined]
         except Exception:
             log.debug("AudioThemes: could not mark the quick-nav wrapper", exc_info=True)
         BrowseModeTreeInterceptor._quickNavScript = patched_quick_nav_script
@@ -241,7 +244,11 @@ class BrowseModeQuickNavInterceptor:
         # Anything of ours left underneath by an earlier load is stepped over,
         # so the class ends at the function NVDA shipped.
         guard = 0
-        while getattr(original, "_aat_replaced", None) is not None and guard < 10:
+        while (
+            getattr(original, "_aat_load", None) is not utils.PATCH_LOAD
+            and getattr(original, "_aat_replaced", None) is not None
+            and guard < 10
+        ):
             original = original._aat_replaced
             guard += 1
         current_function = getattr(current_script, "__func__", current_script)
