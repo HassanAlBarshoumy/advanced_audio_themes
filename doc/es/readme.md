@@ -70,6 +70,64 @@ Puede activar o desactivar la función de temas de audio en la configuración de
 
 El panel de configuración de Temas de Audio Avanzados contiene varias pestañas para personalizar cada aspecto de la experiencia de audio. A continuación, se detalla cada opción disponible:
 
+#### La pestaña Básico: la primera pestaña
+
+Esta es la pestaña con la que se abre el diálogo de configuración. Contiene las ocho opciones que hacen falta en el día a día, y nada más; las otras trece pestañas siguen igual y guardan todo lo demás. Cada opción lleva una línea que dice lo que va a oír, y las opciones están agrupadas por cuándo las oye, no por el nombre de la función que hay detrás.
+
+- **El sonido en conjunto**
+  - **Activar temas de audio:** sin la marca, el complemento se calla y NVDA habla solo con su propia voz.
+  - **Seleccionar tema:** el conjunto de sonidos que da a cada elemento su propia voz.
+  - **Volumen de los temas de audio:** lo fuerte que suenan los sonidos del complemento, aparte del habla; no hace nada mientras los sonidos siguen el volumen del habla.
+- **Lo que oye al moverse**
+  - **Reproducir un sonido para cada rol dentro de documentos y páginas web:** un sonido distinto para cada elemento: botón, enlace, casilla de verificación, encabezado.
+  - **Reproducir sonidos del tema al navegar con las flechas:** un tono corto con cada línea por la que se mueve con las flechas.
+  - **Reproducir sonidos del tema al pasar el ratón por encima:** un tono cuando el ratón se posa sobre un elemento, en lugar de leer su nombre.
+- **Lo que oye al leer y escribir**
+  - **Verbalizar roles al leer todo:** los sonidos del tema siguen sonando mientras NVDA lee una página de principio a fin.
+  - **Activar sonidos de escritura:** un clic suave con cada letra, y un tono distinto para Espacio e Intro.
+
+En la parte superior de la pestaña hay una línea: «Ocho opciones, con una línea sobre lo que va a oír. Todo lo demás está en las pestañas siguientes.»
+
+La página no añade ninguna opción propia: cada opción de aquí es la misma que la de su pestaña avanzada, con la misma clave de configuración, el mismo valor predeterminado y el mismo comportamiento. Cambiar un valor aquí lo cambia allí, y la pestaña avanzada muestra lo que fijó la página básica.
+
+Al final de la página hay un botón **Guía de configuración sencilla**, y debajo una línea que dice que la guía hace una pregunta sobre cada una de estas ocho opciones y las ajusta según responde.
+
+##### La guía de configuración sencilla
+
+La guía es un diálogo propio, y su título es el nombre del botón. Le pregunta por las ocho opciones una a una, en el orden en que las muestra la pestaña Básico, y con palabras sobre el sonido que va a oír, no sobre el nombre de la opción. Cada respuesta se aplica en el momento en que la elige, y oye el sonido que produce esa respuesta, así que juzga de oído y no por una descripción.
+
+Cómo se abre:
+
+1. Desde el botón **Guía de configuración sencilla**, al final de la pestaña Básico.
+2. Por sí sola, una vez, en el primer arranque después de instalar el complemento, y nunca más por su cuenta. Que se abrió queda guardado en la configuración base de NVDA, así que cambiar de perfil no la trae de vuelta.
+
+Cuántas preguntas hace:
+
+- Ocho, una por cada opción. La pregunta del tema se salta cuando hay un solo tema instalado, así que la guía hace siete.
+- Si responde No a «¿Quiere que el complemento haga sonidos junto a NVDA?», la guía termina en esa pregunta y pasa directo al resumen.
+
+Cómo se mueve por ella:
+
+- El primer paso es una bienvenida que dice cuántas preguntas hay; pulse **Empezar**.
+- Cada pregunta es un grupo de opciones, y la pregunta es la etiqueta del grupo, así que NVDA la lee al llegar el foco al grupo. Las flechas Arriba y Abajo se mueven entre las respuestas, y elegir una la aplica al instante.
+- **Siguiente** es el botón predeterminado del diálogo, así que Intro avanza desde cualquier sitio. **Atrás** vuelve a cualquier pregunta anterior con la respuesta que dio todavía elegida.
+- En el último paso, **Listo** guarda y cierra, y **Abrir configuración** guarda, cierra y abre el diálogo de configuración del complemento.
+
+Cómo se cancela y se devuelve todo:
+
+- Escape, el botón **Cancelar** o cerrar la ventana devuelven los ocho valores a como estaban al abrir la guía, y lo dicen. No se guarda nada hasta pulsar **Listo** o **Abrir configuración**.
+
+Qué dice el resumen:
+
+- Una línea por cada una de las ocho opciones: su nombre corto y el valor en vigor. Después, una línea que dice que estas son las ocho opciones de la pestaña Básico en la configuración de NVDA, y que cualquiera puede cambiarse allí.
+
+Conviene saber:
+
+- La pregunta del volumen ofrece cuatro grados: Muy bajo, Bajo, Media y Fuerte. Si el control está entre dos grados, el paso dice el valor actual de 100 y señala el grado más cercano.
+- Cuando una respuesta apaga un sonido, la guía dice lo que no va a oír.
+- Si el tema activo no tiene archivo para el sonido que debería sonar en una vista previa, la guía lo dice, y la respuesta se aplica igualmente.
+- Si la configuración no se puede guardar, la guía se queda en el resumen y dice que no se cambió nada.
+
 #### 1. Capa de Navegación (Navigation Layer)
 - **Atajo:** `NVDA+Win+N`
 - **Descripción:** Un entorno de navegación altamente optimizado y aislado diseñado para acelerar la lectura de textos y la navegación web. Una vez activado, te liberas de mantener presionadas las teclas modificadoras como `Alt` o `Shift`. Puedes navegar sin esfuerzo utilizando solo las teclas de flecha, reduciendo la fatiga de los dedos.

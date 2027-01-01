@@ -96,6 +96,64 @@ Sie können die Audio-Themes-Funktion in den NVDA-Einstellungen aktivieren oder 
 
 Das Einstellungsfeld "Erweiterte Audio-Themes" enthält mehrere Reiter (Tabs), um jeden Aspekt des Audioerlebnisses anzupassen. Im Folgenden finden Sie einen tiefen Einblick in jede verfügbare Option:
 
+#### Der Tab „Grundlagen“: der erste Tab
+
+Dies ist der Tab, mit dem der Einstellungsdialog öffnet. Er enthält die acht Einstellungen, die man im Alltag braucht, und sonst nichts; die anderen dreizehn Tabs bleiben unverändert und enthalten alles Übrige. Zu jeder Einstellung steht ein Satz dazu, was Sie hören werden, und die Einstellungen sind danach gruppiert, wann Sie sie hören, nicht nach dem Namen der Funktion dahinter.
+
+- **Der Klang als Ganzes**
+  - **Audio-Themes aktivieren:** ohne Häkchen wird das Add-on still, und NVDA spricht nur mit seiner eigenen Stimme.
+  - **Theme auswählen:** der Satz von Klängen, der jedem Element seine eigene Stimme gibt.
+  - **Lautstärke der Audio-Themes:** wie laut die Klänge des Add-ons sind, getrennt von der Sprache; sie wirkt nicht, solange die Klänge der Lautstärke der Sprache folgen.
+- **Was Sie beim Bewegen hören**
+  - **Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen:** ein eigener Klang für jedes Element: Schaltfläche, Link, Kontrollkästchen, Überschrift.
+  - **Theme-Klänge während der Pfeilnavigation abspielen:** ein kurzer Ton mit jeder Zeile, durch die Sie mit den Pfeiltasten gehen.
+  - **Theme-Klänge beim Verweilen mit der Maus abspielen:** ein Ton, wenn die Maus auf einem Element ruht, statt seinen Namen vorzulesen.
+- **Was Sie beim Lesen und Schreiben hören**
+  - **Spreche Rollen beim Alles-Lesen:** die Theme-Klänge laufen weiter, während NVDA eine Seite durchgehend liest.
+  - **Tipp-Sounds aktivieren:** ein leises Klicken mit jedem Buchstaben und ein eigener Ton für Leertaste und Eingabe.
+
+Über dem Tab steht ein Satz: „Acht Einstellungen, zu jeder ein Satz dazu, was Sie hören werden. Alles Weitere steht in den folgenden Tabs.“
+
+Der Tab fügt keine eigene Einstellung hinzu: jede Einstellung hier ist dieselbe wie die auf ihrem fortgeschrittenen Tab, mit demselben Konfigurationsschlüssel, demselben Standardwert und demselben Verhalten. Ändern Sie einen Wert hier, ändert er sich dort, und der fortgeschrittene Tab zeigt, was die Grundlagen-Seite gesetzt hat.
+
+Am Ende des Tabs steht die Schaltfläche **Einfache Einrichtung**, darunter ein Satz: Die einfache Einrichtung stellt zu jedem dieser acht Steuerelemente eine Frage und setzt sie, während Sie antworten.
+
+##### Die einfache Einrichtung
+
+Die Einrichtung ist ein eigener Dialog, und ihr Titel ist der Name der Schaltfläche. Sie fragt Sie zu den acht Einstellungen eine nach der anderen, in der Reihenfolge, in der der Tab „Grundlagen“ sie zeigt, und in Worten über den Klang, den Sie hören werden, nicht über den Namen der Einstellung. Jede Antwort wird in dem Moment übernommen, in dem Sie sie wählen, und Sie hören den Klang, den diese Antwort erzeugt; Sie urteilen also mit dem Ohr statt nach einer Beschreibung.
+
+Wie sie öffnet:
+
+1. Über die Schaltfläche **Einfache Einrichtung** am Ende des Tabs „Grundlagen“.
+2. Von selbst, einmal, beim ersten Start nach der Installation des Add-ons, und danach nie wieder von selbst. Dass sie geöffnet wurde, steht in der Basiskonfiguration von NVDA, daher bringt ein Wechsel des Profils sie nicht zurück.
+
+Wie viele Fragen sie stellt:
+
+- Acht, eine zu jeder Einstellung. Die Frage nach dem Theme entfällt, wenn nur ein Theme installiert ist; dann fragt die Einrichtung sieben.
+- Antworten Sie bei „Soll das Add-on zusammen mit NVDA Klänge abspielen?“ mit Nein, endet die Einrichtung bei dieser Frage und geht gleich zur Zusammenfassung.
+
+Wie Sie sich bewegen:
+
+- Der erste Schritt ist eine Begrüßung, die sagt, wie viele Fragen kommen; drücken Sie **Starten**.
+- Jede Frage ist eine Gruppe von Antworten, und die Frage ist die Beschriftung der Gruppe, also liest NVDA sie, sobald der Fokus auf der Gruppe liegt. Mit den Pfeiltasten oben und unten wechseln Sie zwischen den Antworten; eine Antwort wird beim Wählen sofort übernommen.
+- **Weiter** ist die Standardtaste des Dialogs, Enter geht also von überall weiter. **Zurück** führt zu jeder früheren Frage, die gegebene Antwort bleibt gewählt.
+- Im letzten Schritt speichert **Fertig** und schließt; **Einstellungen öffnen** speichert, schließt und öffnet den Einstellungsdialog des Add-ons.
+
+Wie Sie abbrechen und alles zurückholen:
+
+- Escape, die Schaltfläche **Abbrechen** oder das Schließen des Fensters setzen alle acht Werte auf den Stand beim Öffnen der Einrichtung zurück und sagen das auch. Gespeichert wird erst mit **Fertig** oder **Einstellungen öffnen**.
+
+Was die Zusammenfassung sagt:
+
+- Eine Zeile für jede der acht Einstellungen: ihr kurzer Name und der geltende Wert. Danach ein Satz, dass dies die acht Einstellungen des Tabs „Grundlagen“ in den Einstellungen von NVDA sind und sich dort ändern lassen.
+
+Gut zu wissen:
+
+- Die Frage nach der Lautstärke bietet vier Stufen: Sehr leise, Leise, Mittel und Laut. Liegt der Regler zwischen zwei Stufen, nennt der Schritt den aktuellen Wert von 100 und zeigt auf die nächste Stufe.
+- Schaltet eine Antwort einen Klang ab, sagt die Einrichtung, was Sie nicht hören werden.
+- Hat das aktive Theme keine Datei für den Klang, den eine Vorschau spielen sollte, sagt die Einrichtung das, und die Antwort wird trotzdem übernommen.
+- Lässt sich die Konfiguration nicht speichern, bleibt die Einrichtung bei der Zusammenfassung und sagt, dass nichts geändert wurde.
+
 #### 1. Navigationsschicht (Navigation Layer)
 - **Tastenkürzel:** `NVDA+Win+N`
 - **Beschreibung:** Eine hochoptimierte, isolierte Navigationsumgebung, die das Lesen von Texten und das Surfen im Internet beschleunigt. Sobald Sie sich darin befinden, müssen Sie keine Modifikatortasten wie `Alt` oder `Shift` mehr gedrückt halten. Sie können mühelos nur mit den Pfeiltasten navigieren, was die Finger entlastet.

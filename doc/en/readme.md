@@ -85,9 +85,47 @@ This is the tab the settings dialog opens on. It holds the eight controls most d
   - **Speak roles during say all:** theme sounds keep playing while NVDA reads a page straight through.
   - **Enable typing sounds:** a soft click with every letter, and a different tone for Space and Enter.
 
+At the top of the tab there is one line: "Eight controls, one line each on what you will hear. Everything else is in the tabs that follow."
+
 The page adds no setting of its own: every control here is the same setting as the one on its advanced tab, with the same configuration key, the same default and the same behaviour. Changing a value here changes it there, and the advanced tab shows what the basic page set.
 
-At the end of the page there is a **Run the voice guide** button. The voice guide is not part of this version yet, so the button is present and unavailable; when the guide ships it will ask three questions and set these eight controls for you.
+At the end of the page there is a **Simple setup guide** button, and under it one line saying that the guide asks one question about each of these eight controls and sets them as you answer.
+
+##### The simple setup guide
+
+The guide is a dialog of its own, and its title is the button's name. It asks you about the eight controls one at a time, in the order the Basic tab shows them, and in words about the sound you will hear rather than the name of the setting. Each answer is applied the moment you choose it, and you hear the sound that answer produces, so you judge it by ear instead of by description.
+
+How it opens:
+
+1. From the **Simple setup guide** button at the end of the Basic tab.
+2. By itself, once, on the first start after the add-on is installed, and never again on its own. The fact that it opened is stored in NVDA's base configuration, so switching to another profile does not bring it back.
+
+How many questions it asks:
+
+- Eight, one for each control. The theme question is skipped when only one theme is installed, so the guide asks seven.
+- If you answer No to "Do you want the add-on to make sounds alongside NVDA?", the guide stops at that question and goes straight to the summary.
+
+How you move through it:
+
+- The first step is a welcome that says how many questions there are; press **Start**.
+- Every question is a group of choices, and the question is the group's label, so NVDA reads it when the focus lands on the group. The Up and Down arrows move between the answers, and choosing one applies it at once.
+- **Next** is the dialog's default button, so Enter moves on from anywhere. **Back** returns to any earlier question with the answer you gave still chosen.
+- On the last step **Done** saves and closes, and **Open settings** saves, closes and opens the add-on's settings dialog.
+
+How you cancel and put everything back:
+
+- Escape, the **Cancel** button, or closing the window puts all eight values back to what they were when the guide opened, and says so. Nothing is saved until you press **Done** or **Open settings**.
+
+What the summary says:
+
+- One line for each of the eight controls: its short name and the value in effect. Then a line saying that these are the eight controls of the Basic tab in NVDA's settings, and that any of them can be changed there.
+
+Worth knowing:
+
+- The volume question offers four degrees: Very quiet, Quiet, Medium and Loud. If the slider sits between two of them, the step tells you the current value out of 100 and points at the nearest degree.
+- When an answer turns a sound off, the guide says what you will not hear.
+- If the active theme has no file for the sound a preview should play, the guide says so, and the answer is applied all the same.
+- If the settings cannot be saved, the guide stays on the summary and says that nothing was changed.
 
 #### 1. General Tab
 - **Enable audio themes:** Master toggle to turn the audio themes engine on or off.

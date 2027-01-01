@@ -63,6 +63,67 @@ Este complemento se ha beneficiado enormemente de la fusión y el desarrollo de 
 </ul>
 <h3>Descripción general de las pestañas de configuración</h3>
 <p>El panel de configuración de Temas de Audio Avanzados contiene varias pestañas para personalizar cada aspecto de la experiencia de audio. A continuación, se detalla cada opción disponible:</p>
+<h4>La pestaña Básico: la primera pestaña</h4>
+<p>Esta es la pestaña con la que se abre el diálogo de configuración. Contiene las ocho opciones que hacen falta en el día a día, y nada más; las otras trece pestañas siguen igual y guardan todo lo demás. Cada opción lleva una línea que dice lo que va a oír, y las opciones están agrupadas por cuándo las oye, no por el nombre de la función que hay detrás.</p>
+<ul>
+<li><strong>El sonido en conjunto</strong>
+<ul>
+<li><strong>Activar temas de audio:</strong> sin la marca, el complemento se calla y NVDA habla solo con su propia voz.</li>
+<li><strong>Seleccionar tema:</strong> el conjunto de sonidos que da a cada elemento su propia voz.</li>
+<li><strong>Volumen de los temas de audio:</strong> lo fuerte que suenan los sonidos del complemento, aparte del habla; no hace nada mientras los sonidos siguen el volumen del habla.</li>
+</ul>
+</li>
+<li><strong>Lo que oye al moverse</strong>
+<ul>
+<li><strong>Reproducir un sonido para cada rol dentro de documentos y páginas web:</strong> un sonido distinto para cada elemento: botón, enlace, casilla de verificación, encabezado.</li>
+<li><strong>Reproducir sonidos del tema al navegar con las flechas:</strong> un tono corto con cada línea por la que se mueve con las flechas.</li>
+<li><strong>Reproducir sonidos del tema al pasar el ratón por encima:</strong> un tono cuando el ratón se posa sobre un elemento, en lugar de leer su nombre.</li>
+</ul>
+</li>
+<li><strong>Lo que oye al leer y escribir</strong>
+<ul>
+<li><strong>Verbalizar roles al leer todo:</strong> los sonidos del tema siguen sonando mientras NVDA lee una página de principio a fin.</li>
+<li><strong>Activar sonidos de escritura:</strong> un clic suave con cada letra, y un tono distinto para Espacio e Intro.</li>
+</ul>
+</li>
+</ul>
+<p>En la parte superior de la pestaña hay una línea: «Ocho opciones, con una línea sobre lo que va a oír. Todo lo demás está en las pestañas siguientes.»</p>
+<p>La página no añade ninguna opción propia: cada opción de aquí es la misma que la de su pestaña avanzada, con la misma clave de configuración, el mismo valor predeterminado y el mismo comportamiento. Cambiar un valor aquí lo cambia allí, y la pestaña avanzada muestra lo que fijó la página básica.</p>
+<p>Al final de la página hay un botón <strong>Guía de configuración sencilla</strong>, y debajo una línea que dice que la guía hace una pregunta sobre cada una de estas ocho opciones y las ajusta según responde.</p>
+<h5>La guía de configuración sencilla</h5>
+<p>La guía es un diálogo propio, y su título es el nombre del botón. Le pregunta por las ocho opciones una a una, en el orden en que las muestra la pestaña Básico, y con palabras sobre el sonido que va a oír, no sobre el nombre de la opción. Cada respuesta se aplica en el momento en que la elige, y oye el sonido que produce esa respuesta, así que juzga de oído y no por una descripción.</p>
+<p>Cómo se abre:</p>
+<ol>
+<li>Desde el botón <strong>Guía de configuración sencilla</strong>, al final de la pestaña Básico.</li>
+<li>Por sí sola, una vez, en el primer arranque después de instalar el complemento, y nunca más por su cuenta. Que se abrió queda guardado en la configuración base de NVDA, así que cambiar de perfil no la trae de vuelta.</li>
+</ol>
+<p>Cuántas preguntas hace:</p>
+<ul>
+<li>Ocho, una por cada opción. La pregunta del tema se salta cuando hay un solo tema instalado, así que la guía hace siete.</li>
+<li>Si responde No a «¿Quiere que el complemento haga sonidos junto a NVDA?», la guía termina en esa pregunta y pasa directo al resumen.</li>
+</ul>
+<p>Cómo se mueve por ella:</p>
+<ul>
+<li>El primer paso es una bienvenida que dice cuántas preguntas hay; pulse <strong>Empezar</strong>.</li>
+<li>Cada pregunta es un grupo de opciones, y la pregunta es la etiqueta del grupo, así que NVDA la lee al llegar el foco al grupo. Las flechas Arriba y Abajo se mueven entre las respuestas, y elegir una la aplica al instante.</li>
+<li><strong>Siguiente</strong> es el botón predeterminado del diálogo, así que Intro avanza desde cualquier sitio. <strong>Atrás</strong> vuelve a cualquier pregunta anterior con la respuesta que dio todavía elegida.</li>
+<li>En el último paso, <strong>Listo</strong> guarda y cierra, y <strong>Abrir configuración</strong> guarda, cierra y abre el diálogo de configuración del complemento.</li>
+</ul>
+<p>Cómo se cancela y se devuelve todo:</p>
+<ul>
+<li>Escape, el botón <strong>Cancelar</strong> o cerrar la ventana devuelven los ocho valores a como estaban al abrir la guía, y lo dicen. No se guarda nada hasta pulsar <strong>Listo</strong> o <strong>Abrir configuración</strong>.</li>
+</ul>
+<p>Qué dice el resumen:</p>
+<ul>
+<li>Una línea por cada una de las ocho opciones: su nombre corto y el valor en vigor. Después, una línea que dice que estas son las ocho opciones de la pestaña Básico en la configuración de NVDA, y que cualquiera puede cambiarse allí.</li>
+</ul>
+<p>Conviene saber:</p>
+<ul>
+<li>La pregunta del volumen ofrece cuatro grados: Muy bajo, Bajo, Media y Fuerte. Si el control está entre dos grados, el paso dice el valor actual de 100 y señala el grado más cercano.</li>
+<li>Cuando una respuesta apaga un sonido, la guía dice lo que no va a oír.</li>
+<li>Si el tema activo no tiene archivo para el sonido que debería sonar en una vista previa, la guía lo dice, y la respuesta se aplica igualmente.</li>
+<li>Si la configuración no se puede guardar, la guía se queda en el resumen y dice que no se cambió nada.</li>
+</ul>
 <h4>1. Capa de Navegación (Navigation Layer)</h4>
 <ul>
 <li><strong>Atajo:</strong> <code>NVDA+Win+N</code></li>

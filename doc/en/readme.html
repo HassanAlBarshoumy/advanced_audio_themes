@@ -117,8 +117,43 @@ This add-on heavily benefited from the merging and development of previous open-
 </ul>
 </li>
 </ul>
+<p>At the top of the tab there is one line: &quot;Eight controls, one line each on what you will hear. Everything else is in the tabs that follow.&quot;</p>
 <p>The page adds no setting of its own: every control here is the same setting as the one on its advanced tab, with the same configuration key, the same default and the same behaviour. Changing a value here changes it there, and the advanced tab shows what the basic page set.</p>
-<p>At the end of the page there is a <strong>Run the voice guide</strong> button. The voice guide is not part of this version yet, so the button is present and unavailable; when the guide ships it will ask three questions and set these eight controls for you.</p>
+<p>At the end of the page there is a <strong>Simple setup guide</strong> button, and under it one line saying that the guide asks one question about each of these eight controls and sets them as you answer.</p>
+<h5>The simple setup guide</h5>
+<p>The guide is a dialog of its own, and its title is the button's name. It asks you about the eight controls one at a time, in the order the Basic tab shows them, and in words about the sound you will hear rather than the name of the setting. Each answer is applied the moment you choose it, and you hear the sound that answer produces, so you judge it by ear instead of by description.</p>
+<p>How it opens:</p>
+<ol>
+<li>From the <strong>Simple setup guide</strong> button at the end of the Basic tab.</li>
+<li>By itself, once, on the first start after the add-on is installed, and never again on its own. The fact that it opened is stored in NVDA's base configuration, so switching to another profile does not bring it back.</li>
+</ol>
+<p>How many questions it asks:</p>
+<ul>
+<li>Eight, one for each control. The theme question is skipped when only one theme is installed, so the guide asks seven.</li>
+<li>If you answer No to &quot;Do you want the add-on to make sounds alongside NVDA?&quot;, the guide stops at that question and goes straight to the summary.</li>
+</ul>
+<p>How you move through it:</p>
+<ul>
+<li>The first step is a welcome that says how many questions there are; press <strong>Start</strong>.</li>
+<li>Every question is a group of choices, and the question is the group's label, so NVDA reads it when the focus lands on the group. The Up and Down arrows move between the answers, and choosing one applies it at once.</li>
+<li><strong>Next</strong> is the dialog's default button, so Enter moves on from anywhere. <strong>Back</strong> returns to any earlier question with the answer you gave still chosen.</li>
+<li>On the last step <strong>Done</strong> saves and closes, and <strong>Open settings</strong> saves, closes and opens the add-on's settings dialog.</li>
+</ul>
+<p>How you cancel and put everything back:</p>
+<ul>
+<li>Escape, the <strong>Cancel</strong> button, or closing the window puts all eight values back to what they were when the guide opened, and says so. Nothing is saved until you press <strong>Done</strong> or <strong>Open settings</strong>.</li>
+</ul>
+<p>What the summary says:</p>
+<ul>
+<li>One line for each of the eight controls: its short name and the value in effect. Then a line saying that these are the eight controls of the Basic tab in NVDA's settings, and that any of them can be changed there.</li>
+</ul>
+<p>Worth knowing:</p>
+<ul>
+<li>The volume question offers four degrees: Very quiet, Quiet, Medium and Loud. If the slider sits between two of them, the step tells you the current value out of 100 and points at the nearest degree.</li>
+<li>When an answer turns a sound off, the guide says what you will not hear.</li>
+<li>If the active theme has no file for the sound a preview should play, the guide says so, and the answer is applied all the same.</li>
+<li>If the settings cannot be saved, the guide stays on the summary and says that nothing was changed.</li>
+</ul>
 <h4>1. General Tab</h4>
 <ul>
 <li><strong>Enable audio themes:</strong> Master toggle to turn the audio themes engine on or off.</li>
