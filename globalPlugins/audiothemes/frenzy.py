@@ -1582,6 +1582,10 @@ _START_FIELD_TYPES = ("start", "start_addedToControlFieldStack", "start_relative
 # The same field can be announced through more than one start type in a single
 # utterance; its role sound plays once.
 _ROLE_SOUND_THROTTLE_S = 0.15
+# The clock the throttle reads. The default is the real one, so nothing changes
+# at runtime; a test replaces it to move time forward instead of sleeping the
+# throttle window and hoping the machine is not loaded.
+_now = time.monotonic
 # (field attrs, role, level, when).  The attrs object is held, not its id: an
 # id can be reused by the next dict and would swallow a real sound.
 _last_role_sound: Any = (None, None, None, 0.0)
@@ -1672,7 +1676,7 @@ def _same_field(key: Any, last_key: Any) -> bool:
 def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
     """One sound per field: the same field announced twice plays once."""
     global _last_role_sound, _last_role_sound_attrs
-    now = time.monotonic()
+    now = _now()
     key = _role_sound_key(attrs, role_val, heading_level)
     last_key, last_role, last_level, last_time = _last_role_sound
     if _same_field(key, last_key) and (now - last_time) < _ROLE_SOUND_THROTTLE_S:

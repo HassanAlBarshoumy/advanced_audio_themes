@@ -258,9 +258,16 @@ class TestThemeEditorWiring(unittest.TestCase):
         self.assertEqual(1, dialog.player.released)
 
     def test_a_player_without_the_holder_does_not_break_closing(self):
+        # The point is that closing still works, so the assertion is on the
+        # close, not on the absence of an exception: a test with no assertion
+        # passes when the method stops doing anything at all.
         dialog = self.dialog()
         dialog.player = object()
-        dialog._release_preview_hold()
+        dialog.is_dirty = lambda: False
+        ended = []
+        dialog.EndModal = ended.append
+        dialog.onClose(None)
+        self.assertEqual(1, len(ended), "the dialog never closed")
 
 
 if __name__ == "__main__":

@@ -115,12 +115,14 @@ class TestPrefetchOption(HandlerCase):
         handler.player = _Player()
         handler.active_theme = theme
         started = []
-        saved = self.handler.threading.Thread
-        self.handler.threading.Thread = _ThreadRecorder(started)
+        # The module creates its thread through one factory, so that is what a
+        # test replaces: patching threading.Thread no longer reaches it.
+        saved = self.handler._new_thread
+        self.handler._new_thread = _ThreadRecorder(started)
         try:
             handler._start_theme_prefetch(theme)
         finally:
-            self.handler.threading.Thread = saved
+            self.handler._new_thread = saved
         return started
 
     def test_the_prefetch_starts_when_the_option_is_on(self):

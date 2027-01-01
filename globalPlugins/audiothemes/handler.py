@@ -956,6 +956,11 @@ def _drop_unspoken_sound_cache_entry(path: str) -> None:
 # prefetches safe, so the value is restored exactly once, by the last one out.
 PREFETCH_SWITCH_INTERVAL = 0.001
 _switch_lock = threading.Lock()
+
+# How a background thread is created. The default is the real one, so nothing
+# changes at runtime; a test replaces it to see whether a thread was asked for
+# at all, which "did the process have one more thread just now" cannot answer.
+_new_thread = threading.Thread
 _switch_depth = 0
 _switch_saved: Any = None
 
@@ -3361,7 +3366,7 @@ class AudioThemesHandler:
                     announce(theme)
 
         try:
-            threading.Thread(
+            _new_thread(
                 target=run, daemon=True, name="AudioThemesPrefetch"
             ).start()
         except Exception:

@@ -3,6 +3,7 @@
 
 import unittest
 
+import nvda_runtime as rt
 import support
 
 
@@ -14,6 +15,24 @@ class TestVersionSync(unittest.TestCase):
 
     def test_version_matches_build_vars(self):
         self.assertEqual(self.manifest["version"], self.build_vars["addon_version"])
+
+    def test_the_version_the_add_on_logs_is_the_one_in_the_manifest(self):
+        # The add-on reads its version from the manifest at start-up, and the
+        # line it writes used to disagree with manifest.ini (9.37 against
+        # 9.43). Nothing caught it: the log was a stand-in that swallowed
+        # every call.
+        with rt.harness() as h:
+            lines = [
+                text
+                for text in h.runtime.log.texts()
+                if "Advanced Audio Themes version" in text
+            ]
+        self.assertEqual(1, len(lines), "the add-on did not say which version it loaded")
+        self.assertIn(
+            "version %s" % self.manifest["version"],
+            lines[0],
+            "the logged version disagrees with manifest.ini",
+        )
 
     def test_version_looks_like_x_y(self):
         self.assertRegex(self.manifest["version"], r"^\d+(\.\d+)+$")

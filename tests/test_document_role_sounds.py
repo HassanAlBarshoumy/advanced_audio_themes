@@ -21,7 +21,6 @@ import importlib
 import os
 import sys
 import threading
-import time
 import unittest
 
 import nvda_runtime as rt
@@ -137,13 +136,42 @@ class TestOneSoundPerField(HookCase):
             )
         self.assertEqual(2, len(plugin.played))
 
-    def test_a_repeat_after_the_window_plays_again(self):
+    def fake_clock(self, start=1000.0):
+        """Move the module's clock by hand instead of sleeping the window.
+
+        The throttle is the only thing this module reads the clock for, and a
+        real sleep made the test depend on how loaded the machine was: it also
+        proved nothing about the boundary, since it never tried the moment just
+        inside the window.
+        """
+        now = [start]
+        real = self.frenzy._now
+        self.frenzy._now = lambda: now[0]
+        self.addCleanup(setattr, self.frenzy, "_now", real)
+        return now
+
+    def test_a_repeat_inside_the_window_plays_once(self):
+        now = self.fake_clock()
         plugin = FakePlugin()
         self.frenzy._role_sound_plugin = plugin
         self.frenzy._play_role_sound_for_field(
             self.attrs(self.control.Role.LINK, name="Home"), "start_relative"
         )
-        time.sleep(self.frenzy._ROLE_SOUND_THROTTLE_S + 0.02)
+        now[0] += 0.10  # inside the window, and a fixed distance so a window of
+        # zero cannot pass this by accident
+        self.frenzy._play_role_sound_for_field(
+            self.attrs(self.control.Role.LINK, name="Home"), "start_relative"
+        )
+        self.assertEqual(1, len(plugin.played))
+
+    def test_a_repeat_after_the_window_plays_again(self):
+        now = self.fake_clock()
+        plugin = FakePlugin()
+        self.frenzy._role_sound_plugin = plugin
+        self.frenzy._play_role_sound_for_field(
+            self.attrs(self.control.Role.LINK, name="Home"), "start_relative"
+        )
+        now[0] += self.frenzy._ROLE_SOUND_THROTTLE_S + 0.001
         self.frenzy._play_role_sound_for_field(
             self.attrs(self.control.Role.LINK, name="Home"), "start_relative"
         )

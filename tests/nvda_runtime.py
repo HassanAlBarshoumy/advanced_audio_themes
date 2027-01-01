@@ -1079,6 +1079,55 @@ class NvdaConfirmDialog(DocumentedDialog):
 # --------------------------------------------------------------------------
 
 
+class RecordedLog:
+    """NVDA's ``log``: it records instead of writing to a file.
+
+    The add-on reports the version it loaded at start-up, and that line used to
+    disagree with manifest.ini (9.37 against 9.43) with nothing to catch it,
+    because the log was a stand-in that swallowed every call.
+    """
+
+    def __init__(self):
+        self.messages = []
+
+    def _record(self, level, message, *args, **kwargs):
+        try:
+            rendered = message % args if args else message
+        except Exception:
+            rendered = str(message)
+        self.messages.append((level, rendered))
+
+    def debug(self, message, *args, **kwargs):
+        self._record("debug", message, *args, **kwargs)
+
+    def debugWarning(self, message, *args, **kwargs):
+        self._record("debugWarning", message, *args, **kwargs)
+
+    def info(self, message, *args, **kwargs):
+        self._record("info", message, *args, **kwargs)
+
+    def warning(self, message, *args, **kwargs):
+        self._record("warning", message, *args, **kwargs)
+
+    def error(self, message, *args, **kwargs):
+        self._record("error", message, *args, **kwargs)
+
+    def critical(self, message, *args, **kwargs):
+        self._record("critical", message, *args, **kwargs)
+
+    def exception(self, message, *args, **kwargs):
+        self._record("error", message, *args, **kwargs)
+
+    def __getattr__(self, name):
+        def _noop(*args, **kwargs):
+            return None
+
+        return _noop
+
+    def texts(self):
+        return [text for _level, text in self.messages]
+
+
 class Runtime:
     """The installed fakes, and the state a test asserts on."""
 
@@ -1118,6 +1167,7 @@ class Runtime:
         self.message_box_answers_with_the_default_button = False
         self.language = "en"
         self.modules = {}
+        self.log = None
         self._installed = None
 
     # -- state -----------------------------------------------------------
@@ -1452,7 +1502,7 @@ class Runtime:
         settings_dialogs.SettingsPanel = SettingsPanel
         settings_dialogs.SettingsDialog = SettingsPanel
         gui.settingsDialogs = settings_dialogs
-        gui.guiHelper = module("gui.guiHelper")
+        gui.guiHelper = _build_gui_helper(wx, module)
         gui.nvdaControls = module("gui.nvdaControls")
 
         # -- languageHandler ---------------------------------------------------------
@@ -1526,7 +1576,24 @@ class Runtime:
 
         # -- addonHandler -----------------------------------------------------------------------
         addon_handler = module("addonHandler")
-        addon_handler.getCodeAddon = lambda: Stub("addonHandler.Addon")
+        class CodeAddon:
+            """What ``addonHandler.getCodeAddon()`` returns: this add-on.
+
+            It used to be a stand-in, so ``.manifest.get("version")`` handed the
+            add-on another stand-in: the version it logged was the stand-in's
+            path, and no test could tell. The manifest is the real one.
+            """
+
+            def __init__(self, path, manifest):
+                self.path = path
+                self.manifest = manifest
+
+        def _real_addon():
+            import support
+
+            return CodeAddon(str(support.ROOT), support.parse_manifest())
+
+        addon_handler.getCodeAddon = _real_addon
         addon_handler.getAvailableAddons = lambda: []
         def _fake_init_translation():
             """What NVDA does: install the catalogue in ``builtins``, return None.
@@ -1554,7 +1621,8 @@ class Runtime:
 
         # -- logHandler --------------------------------------------------------------------------
         log_handler = module("logHandler")
-        log_handler.log = Stub("logHandler.log")
+        self.log = RecordedLog()
+        log_handler.log = self.log
 
         return [
             script_handler,
@@ -1796,6 +1864,79 @@ class FakeHandler:
 
     def ensure_themes_dir(self):
         return None
+
+
+def _build_gui_helper(wx, module):
+    """NVDA's ``gui.guiHelper``: the three helpers the add-on builds controls with.
+
+    These used to be one stand-in module, so every control created through
+    ``BoxSizerHelper.addLabeledControl``, ``LabeledControlHelper(...).control``
+    or ``ButtonHelper.addButton`` was a stand-in too. A dialog built that way
+    could not be checked at all: the control had no type, no value and no name,
+    and a panel that stopped building one still passed "is it there".
+
+    The controls these helpers return are the same fake widgets ``wx`` gives
+    out, so a test can read what the code built and what it did with it. The
+    helper surface is larger than what the add-on uses; an attribute nobody
+    models stays a stand-in, which is honest about the part that is not covered.
+    """
+
+    helper_module = module("gui.guiHelper")
+
+    def make_control(parent, control_class, kwargs):
+        control = control_class(parent, **kwargs)
+        return control
+
+    class _HelperBase:
+        def __init__(self, parent=None, **kwargs):
+            self.parent = parent
+            self.sizer = kwargs.get("sizer") or wx.BoxSizer(kwargs.get("orientation", 0))
+
+        def __getattr__(self, name):
+            if name.startswith("__"):
+                raise AttributeError(name)
+            value = Stub("gui.guiHelper." + name)
+            setattr(self, name, value)
+            return value
+
+    class BoxSizerHelper(_HelperBase):
+        def addItem(self, item, **kwargs):
+            self.sizer.Add(item)
+            return item
+
+        def addLabeledControl(self, label, controlClass, **kwargs):
+            return self.addItem(make_control(self.parent, controlClass, kwargs))
+
+        def addLabel(self, label, **kwargs):
+            control = wx.StaticText(self.parent, -1, label)
+            self.sizer.Add(control)
+            return control
+
+        def addDialogDismissButtons(self, buttons):
+            return buttons
+
+    class LabeledControlHelper(_HelperBase):
+        def __init__(self, parent, label, controlClass, **kwargs):
+            super().__init__(parent)
+            self.label = label
+            self.control = make_control(parent, controlClass, kwargs)
+            self.sizer.Add(self.control)
+
+    class ButtonHelper(_HelperBase):
+        def addButton(self, parent=None, label="", id=-1, callback=None, **kwargs):
+            button = wx.Button(parent or self.parent, id, label)
+            self.sizer.Add(button)
+            return button
+
+        def addToggleButton(self, parent=None, label="", id=-1, callback=None, **kwargs):
+            button = wx.ToggleButton(parent or self.parent, id, label)
+            self.sizer.Add(button)
+            return button
+
+    helper_module.BoxSizerHelper = BoxSizerHelper
+    helper_module.LabeledControlHelper = LabeledControlHelper
+    helper_module.ButtonHelper = ButtonHelper
+    return helper_module
 
 
 class Harness:

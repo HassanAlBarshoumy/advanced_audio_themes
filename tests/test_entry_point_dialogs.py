@@ -150,10 +150,7 @@ class TestBrowserNavSettingsDialog(DialogTestCase):
             "useBackgroundColorCheckBox",
             "useBoldItalicCheckBox",
         ):
-            # Sliders built with wx directly are checked as controls; the two
-            # checkboxes come from guiHelper.addItem, which the harness still
-            # leaves a stand-in (see the review note on guiHelper).
-            self.built(dialog, attribute)
+            self.built(dialog, attribute, rt.FakeWidget)
 
     def test_the_sliders_take_their_initial_value_from_the_config(self):
         module, dialog_class = self.panel("browserNavEngine", "SettingsDialog")
@@ -172,8 +169,10 @@ class TestQuickJumpSettingsDialog(DialogTestCase):
     def test_dialog_builds_its_site_list_and_buttons(self):
         module, dialog_class = self.panel("browserNavEngine.quickJump", "SettingsDialog")
         dialog = dialog_class(None)
+        # The list is NVDA's own control (gui.nvdaControls), which the harness
+        # still leaves a stand-in; the buttons are built here.
+        self.built(dialog, "sitesList")
         for attribute in (
-            "sitesList",
             "addButton",
             "editButton",
             "removeButton",
@@ -181,10 +180,8 @@ class TestQuickJumpSettingsDialog(DialogTestCase):
             "moveDownButton",
             "importButton",
         ):
-            # Built through NVDA's guiHelper, which the harness still leaves a
-            # stand-in: the name is what can be checked here (see the note in
-            # the review about guiHelper hiding the real control).
-            self.built(dialog, attribute)
+            # Built through guiHelper.ButtonHelper: a real fake button now.
+            self.built(dialog, attribute, rt.FakeWidget)
 
 
 class TestRulesDialog(DialogTestCase):
@@ -201,8 +198,21 @@ class TestRulesDialog(DialogTestCase):
     def test_dialog_builds_its_rule_list_and_category_choice(self):
         module, dialog_class = self.panel("phoneticPunctuationGui", "RulesDialog")
         dialog = dialog_class(None)
-        for attribute in ("frenzyCategory", "ruleSearchEdit", "rulesList", "statsLabel"):
-            self.built(dialog, attribute)
+        # frenzyCategory is the helper that holds the control; rulesList is
+        # NVDA's own list control, which the harness still leaves a stand-in.
+        self.built(dialog, "frenzyCategory")
+        self.built(dialog, "rulesList")
+        for attribute in ("ruleSearchEdit", "statsLabel"):
+            self.built(dialog, attribute, rt.FakeWidget)
+        # The category choice is built through LabeledControlHelper, so it is a
+        # real control now: the categories the dialog offers are readable.
+        category = self.built(dialog, "frenzyCategory")
+        self.assertIsInstance(category.control, rt.FakeWidget)
+        self.assertEqual(
+            [module.FRENZY_NAMES[frenzy] for frenzy in module.FrenzyType],
+            category.control.kwargs["choices"],
+        )
+        self.assertEqual(0, category.control.GetSelection())
         # The dialog opens on the text-rules category, so the visible list is
         # the text rules; the search box starts empty.
         self.assertIsInstance(dialog.frenzyRules, list)
