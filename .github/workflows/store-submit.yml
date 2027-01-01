@@ -1,0 +1,130 @@
+# Offer a published release to NVDA's add-on store.
+#
+# This runs after a release is published, and it starts in dry-run mode on
+# purpose: the submission document is built and printed, and nothing is sent
+# anywhere until a person has read it once.  Turn the dry run off for the real
+# submission.
+#
+# What a real submission needs, and this repository does not have it here:
+#   * a token that may open a pull request in the datastore repository, kept as
+#     the secret ADDON_DATASTORE_TOKEN (the default GITHUB_TOKEN cannot write
+#     to another repository);
+#   * the document shape to match the datastore's own schema.  It has not been
+#     checked against that schema from this machine, so the first real run has
+#     to be watched by a person.
+name: Submit to the add-on store
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to submit, for example v9.52 (empty: the latest release)"
+        required: false
+        type: string
+      dry_run:
+        description: "Build and print the submission without opening a pull request"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-submit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Build the submission and (when asked) open the pull request
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Work out which release to submit
+        id: release
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="$(gh release view --json tagName -q .tagName)"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Submitting $TAG (version $VERSION)."
+
+      - name: Download the published package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download "${{ steps.release.outputs.tag }}" \
+            --pattern '*.nvda-addon' --dir dist
+          ls -l dist
+
+      - name: Build the submission document
+        id: document
+        run: |
+          set -euo pipefail
+          ASSET="$(ls dist/*.nvda-addon | head -1)"
+          python scripts/store_submission.py --asset "$ASSET" --output dist/submission.json
+          echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+
+      - name: Show the submission
+        run: cat dist/submission.json
+
+      - name: Stop here unless the dry run is off
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false }}
+        run: |
+          echo "Dry run is off: the next step opens a pull request."
+
+      - name: Open the pull request against the datastore
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false }}
+        env:
+          DATASTORE_TOKEN: ${{ secrets.ADDON_DATASTORE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATASTORE_TOKEN:-}" ]; then
+            echo "::error::ADDON_DATASTORE_TOKEN is not set, so no pull request can be opened."
+            exit 1
+          fi
+          NAME="$(python -c 'import json;print(json.load(open("dist/submission.json"))["addonId"])')"
+          VERSION="${{ steps.release.outputs.version }}"
+          git clone --depth 1 "https://x-access-token:${DATASTORE_TOKEN}@github.com/nvaccess/addon-datastore.git" datastore
+          cd datastore
+          git checkout -b "aat-${VERSION}"
+          mkdir -p addons
+          cp ../dist/submission.json "addons/${NAME}.json"
+          git add "addons/${NAME}.json"
+          git -c user.name="advanced_audio_themes" -c user.email="actions@users.noreply.github.com" \
+            commit -m "Update ${NAME} to ${VERSION}"
+          git push origin "aat-${VERSION}"
+          GH_TOKEN="$DATASTORE_TOKEN" gh pr create \
+            --repo nvaccess/addon-datastore \
+            --title "Update ${NAME} to ${VERSION}" \
+            --body "Automated submission for ${NAME} ${VERSION}." \
+            --head "aat-${VERSION}"
+
+      - name: Keep the document for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-submission-${{ steps.release.outputs.version }}
+          path: dist/submission.json
+          if-no-files-found: error
+          retention-days: 30

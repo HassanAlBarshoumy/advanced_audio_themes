@@ -15,251 +15,338 @@ msgstr ""
 "X-Poedit-Basepath: ../advanced_audio_themes/globalPlugins\n"
 "X-Poedit-SearchPath-0: .\n"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " — копія"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&About"
 msgstr "&Про тему"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Add"
 msgstr "&Додати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Add Profile"
 msgstr "&Додати профіль"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Add..."
 msgstr "&Додати..."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Attributes (space separated list):"
 msgstr "&Атрибути (список через пробіл):"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "&Audio Themes Studio"
 msgstr "&Студія аудіотем"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Beep"
 msgstr "Звуковий &сигнал"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "&Bookmark"
 msgstr "&Закладка"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Bookmarks"
 msgstr "&Закладки"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Browse"
 msgstr "&Вибрати файл"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Browse..."
 msgstr "Ви&брати файл..."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Built in wave"
 msgstr "&Вбудований звук"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Category:"
 msgstr "&Категорія:"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Change..."
 msgstr "&Змінити..."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
+#: globalPlugins/audiothemes/studio/__init__.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Close"
 msgstr "&Закрити"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Comment"
 msgstr "&Коментар"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Display name (optional)"
 msgstr "&Назва для показу (необов’язково)"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Download & Install"
 msgstr "&Завантажити та встановити"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Edit"
 msgstr "&Редагувати"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Edit site"
 msgstr "&Редагувати сайт"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Focus mode"
 msgstr "Режим &фокуса"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Import website from file"
 msgstr "&Імпортувати вебсайт із файла"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Keep original"
 msgstr "Зберегти &оригінал"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Live Preview"
 msgstr "&Прослухати онлайн"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Live region mode"
 msgstr "Режим &динамічних областей"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Match type"
 msgstr "&Тип збігу"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Pattern"
 msgstr "&Шаблон"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Preview"
 msgstr "&Прослухати"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Prosody"
 msgstr "&Просодія"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Prosody name:"
 msgstr "&Назва параметра просодії:"
 
 msgid "&Record from Microphone"
 msgstr "&Записати з мікрофона"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Refresh"
 msgstr "&Оновити"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
+#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Remove"
 msgstr "&Видалити"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Remove Profile"
 msgstr "&Видалити профіль"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Remove bookmark"
 msgstr "&Видалити закладку"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Remove site"
 msgstr "&Видалити сайт"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Replacement pattern"
 msgstr "&Шаблон заміни"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Rules"
 msgstr "&Правила"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Save"
 msgstr "&Зберегти"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Search rules:"
 msgstr "&Пошук правил:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Site this bookmark belongs to:"
 msgstr "&Сайт, до якого належить закладка:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Sites"
 msgstr "&Сайти"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Sort"
 msgstr "&Сортувати"
 
 msgid "&Stop Recording"
 msgstr "&Зупинити запис"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Test, press twice for repeated sound"
 msgstr "&Перевірити, натисніть двічі для повторюваного звуку"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Text"
 msgstr "&Текст"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Tone"
 msgstr "&Висота тону"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Type"
 msgstr "&Тип"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&URL"
 msgstr "&URL"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Version (optional for exported bookmarks)"
 msgstr "&Версія (необов’язково для експортованих закладок)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Wave file"
 msgstr "&Файл WAV"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Wave:"
 msgstr "&Звук:"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "&Website"
 msgstr "&Вебсайт"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Website name"
 msgstr "&Назва вебсайту"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Websites"
 msgstr "&Вебсайти"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "3D Spatial (Stereo)"
 msgstr "Просторовий 3D-звук (стерео)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "A pattern is required."
 msgstr "Потрібно вказати шаблон."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "About Audio Theme"
 msgstr "Про аудіотему"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Add &New..."
 msgstr "Додати &нову..."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Add &audio rule"
 msgstr "Додати &звукове правило"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Add App Profile"
 msgstr "Додати профіль програми"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Add Sound"
 msgstr "Додати звук"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Add audio rule"
 msgstr "Додати звукове правило"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Added '{item} to matched attributes edit box.'"
 msgstr "«{item}» додано до поля редагування відповідних атрибутів."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Adjusts BrowserNav rotor"
 msgstr "Змінює режим навігації BrowserNav"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Advanced Audio Themes"
 msgstr "Розширені аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Advanced Browser Navigation (BrowserNav)"
 msgstr "Розширена навігація в браузері (BrowserNav)"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "All Supported Audio Formats"
 msgstr "Усі підтримувані аудіоформати"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "All of the fields are required. Exiting..."
 msgstr "Усі поля обов’язкові. Вихід..."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "All rules disabled"
 msgstr "Усі правила вимкнено"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "All rules enabled"
 msgstr "Усі правила ввімкнено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Always"
 msgstr "Завжди"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Another website with this name already exists. Please choose a different "
 "name."
 msgstr "Вебсайт із такою назвою вже існує. Виберіть іншу назву."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "App Profiles"
 msgstr "Профілі програм"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Application (e.g. chrome.exe)"
 msgstr "Програма (наприклад, chrome.exe)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Application executable name (e.g. notepad.exe):"
 msgstr "Назва виконуваного файла програми (наприклад, notepad.exe):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Ducking (lower volume when NVDA speaks)"
 msgstr "Приглушення звуку (зменшувати гучність під час мовлення NVDA)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Engine"
 msgstr "Звуковий рушій"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Output Mode:"
 msgstr "Режим виведення звуку:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio Sonar"
 msgstr "Звуковий сонар"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Audio Sonar: Sweeps the active window to create an audio map of its "
 "elements."
@@ -267,86 +354,111 @@ msgstr ""
 "Звуковий сонар: сканує активне вікно, створюючи звукову карту його "
 "елементів."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme"
 msgstr "Аудіотема"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Audio Theme Package (*.atp)|*.atp"
 msgstr "Пакет аудіотеми (*.atp)|*.atp"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme Packages"
 msgstr "Пакети аудіотем"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme:"
 msgstr "Аудіотема:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio Themes Commands"
 msgstr "Команди аудіотем"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Themes Configuration (*.atcfg)|*.atcfg"
 msgstr "Конфігурація аудіотем (*.atcfg)|*.atcfg"
 
 msgid "Audio Themes NG"
 msgstr "Аудіотеми NG"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio Themes Studio"
 msgstr "Студія аудіотем"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio Themes: Earcons & Speech Rules"
 msgstr "Аудіотеми: звукові сигнали та правила мовлення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio beacon dropped at current location"
 msgstr "Звуковий маяк встановлено в поточному місці"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio beacon removed"
 msgstr "Звуковий маяк прибрано"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio beacon shortcut"
 msgstr "Комбінація клавіш для звукового маяка"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio beacon shortcut:"
 msgstr "Комбінація клавіш для звукового маяка:"
 
 msgid "Audio preview failed."
 msgstr "Не вдалося прослухати зразок звуку."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio quality"
 msgstr "Якість звуку"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio quality:"
 msgstr "Якість звуку:"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio rule Error"
 msgstr "Помилка звукового правила"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "Audio theme successfully installed. You can now select it from the themes "
 "menu."
 msgstr "Аудіотему успішно встановлено. Тепер її можна вибрати в меню тем."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio theme: {theme}"
 msgstr "Аудіотема: {theme}"
 
+#: globalPlugins/audiothemes/studio/__init__.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Audio themes"
 msgstr "Аудіотеми"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Audio themes command layer. Press this then a command key (e.g. h for help)."
 msgstr ""
 "Командний шар аудіотем. Натисніть цю комбінацію, а потім клавішу команди "
 "(наприклад, h для довідки)."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio themes disabled"
 msgstr "Аудіотеми вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio themes enabled"
 msgstr "Аудіотеми ввімкнено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume"
 msgstr "Гучність аудіотем"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume:"
 msgstr "Гучність аудіотем:"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "AutoClick  according to BrowserNav AutoClick bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
@@ -354,6 +466,7 @@ msgstr ""
 "Автоматичний клік за закладкою «Швидкий клік» у BrowserNav. Список закладок "
 "доступний у налаштуваннях BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "AutoClick  according to BrowserNav AutoClick2 bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
@@ -361,6 +474,7 @@ msgstr ""
 "Автоматичний клік за закладкою «Швидкий клік 2» у BrowserNav. Список "
 "закладок доступний у налаштуваннях BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "AutoClick  according to BrowserNav AutoClick3 bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
@@ -368,18 +482,22 @@ msgstr ""
 "Автоматичний клік за закладкою «Швидкий клік 3» у BrowserNav. Список "
 "закладок доступний у налаштуваннях BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "AutoSpeak disabled"
 msgstr "Автоматичне озвучення вимкнено"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "AutoSpeak mode"
 msgstr "Режим автоматичного озвучення"
 
 msgid "Automatically detect and speak changes to this bookmark"
 msgstr "Автоматично виявляти й озвучувати зміни, пов’язані з цією закладкою"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Available BrowserNav websites"
 msgstr "Доступні вебсайти BrowserNav"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Available attributes in current paragraph (press space to add to current "
 "bookmark):"
@@ -387,56 +505,73 @@ msgstr ""
 "Доступні атрибути поточного абзацу (натисніть пробіл, щоб додати до поточної"
 " закладки):"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Beep on every focus event"
 msgstr "Звуковий сигнал під час кожної події фокуса"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Beep on every successful autoClick"
 msgstr "Звуковий сигнал після кожного успішного автоматичного кліку"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Beep on every update from live region"
 msgstr "Сигнал за кожного оновлення динамічної області"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Beeping sound volume:"
 msgstr "Гучність звукових сигналів:"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Beeping volume (Beeping)"
 msgstr "Гучність звукових сигналів (Beeping)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Blacklist applications for sentence navigation (comma separated):"
 msgstr "Чорний список програм для навігації реченнями (через кому):"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Blank announcement"
 msgstr "Повідомлення про порожній рядок"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Bold"
 msgstr "Напівжирний"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Entry Error"
 msgstr "Помилка запису закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Entry error"
 msgstr "Помилка запису закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Entry warning"
 msgstr "Попередження щодо запису закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Error"
 msgstr "Помилка закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark enabled"
 msgstr "Закладку ввімкнено"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark entry error"
 msgstr "Помилка запису закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark points to non-focusable NVDA object, cannot click it."
 msgstr ""
 "Закладка вказує на об’єкт NVDA, який не може отримати фокус. Клацнути його "
 "неможливо."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark store communication error"
 msgstr "Помилка зв’язку з магазином закладок"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Bookmarks that span across paragraphs is not supported by BrowserNav. Please"
 " clear the selection or select something within a single paragraph."
@@ -444,6 +579,7 @@ msgstr ""
 "BrowserNav не підтримує закладки, що охоплюють кілька абзаців. Зніміть "
 "виділення або виділіть текст у межах одного абзацу."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Both hierarchical and numeric script bookmarks are configured for this "
 "website. This is not supported; please disable either hierarchical or "
@@ -453,10 +589,12 @@ msgstr ""
 "числовим аргументом. Це не підтримується; вимкніть один із цих типів "
 "закладок."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Browser state has changed. Different element on the page is now focused."
 msgstr "Стан браузера змінився. У фокусі тепер інший елемент сторінки."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Browser state has changed. Focused element is not an edit box. Role: %d."
 msgstr ""
@@ -465,12 +603,15 @@ msgstr ""
 msgid "BrowserNav"
 msgstr "BrowserNav"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "BrowserNav QuickSearch websites and bookmarks"
 msgstr "Вебсайти й закладки швидкого пошуку в BrowserNav"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "BrowserNav Settings"
 msgstr "Налаштування BrowserNav"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "BrowserNav error: inconsistent indents in the document. Recomputing indents,"
 " please try again."
@@ -478,12 +619,15 @@ msgstr ""
 "Помилка BrowserNav: неузгоджені відступи в документі. Відступи обчислюються "
 "повторно, спробуйте ще раз."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "BrowserNav navigates by "
 msgstr "BrowserNav переміщується за: "
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "BrowserNav temporary action configured only for this website."
 msgstr "Тимчасову дію BrowserNav налаштовано лише для цього вебсайту."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "BrowserNav warning: Two or more sites matching this URL are configured to "
 "perform autoClick on load. This is not supported."
@@ -492,19 +636,24 @@ msgstr ""
 "URL-адресі, налаштовано автоматичний клік під час завантаження. Це не "
 "підтримується."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "BrowserNav website import conflict"
 msgstr "Конфлікт імпорту вебсайту BrowserNav"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "C&hime:"
 msgstr "&Звуковий сигнал:"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Cancel"
 msgstr "Скасувати"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Cannot combine tilde with digits for numeric script!"
 msgstr ""
 "Не можна поєднувати тильду з цифрами для скрипта з числовим аргументом!"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Cannot copy text out of edit box. Please make sure edit box is not empty and"
 " not read-only!"
@@ -512,39 +661,52 @@ msgstr ""
 "Не вдалося скопіювати текст із поля редагування. Переконайтеся, що поле не "
 "порожнє й доступне для редагування!"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Cannot edit in this window."
 msgstr "У цьому вікні редагування неможливе."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Cannot go back any more"
 msgstr "Більше не можна повернутися назад"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Capital letters (no spaces):"
 msgstr "Великі літери (без пробілів):"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Category"
 msgstr "Категорія"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Centered (Mono)"
 msgstr "По центру (моно)"
 
+#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/navLayer.py
 msgid "Character"
 msgstr "Символ"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Characters"
 msgstr "Символи"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Chime &category:"
 msgstr "&Категорія звукового сигналу:"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Choose an audio file"
 msgstr "Виберіть аудіофайл"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Choose an audio theme package"
 msgstr "Виберіть пакет аудіотеми"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Clicked {n} objects."
 msgstr "Клацнуто об’єктів: {n}."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Comprehensive export completed successfully!\n"
 "Includes: settings, rules, themes, typing sounds, and earcon sounds."
@@ -552,12 +714,15 @@ msgstr ""
 "Повний експорт успішно завершено!\n"
 "Включено налаштування, правила, теми, звуки введення та звукові сигнали."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Comprehensive import completed successfully!"
 msgstr "Повний імпорт успішно завершено!"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Concise state reporting"
 msgstr "Стислі повідомлення про стан"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Configure specific audio themes to automatically activate when certain "
 "applications are focused."
@@ -565,221 +730,293 @@ msgstr ""
 "Налаштуйте аудіотеми, які автоматично активуватимуться, коли відповідні "
 "програми отримають фокус."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Confirm Quit"
 msgstr "Підтвердження виходу"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Connecting to store..."
 msgstr "Підключення до магазину..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
 msgstr ""
 "Перетворювати звуки теми, яким потрібен FFmpeg, у файли WAV або FLAC на "
 "диску"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Copied to clipboard: {}"
 msgstr "Скопійовано до буфера обміну: {}"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Copy the last text from semi-accessible edit box to clipboard."
 msgstr ""
 "Копіювати останній текст із частково доступного поля редагування до буфера "
 "обміну."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Could not copy file {src} to directory {dst}."
 msgstr "Не вдалося скопіювати файл {src} до папки {dst}."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Could not load website from {}: {}"
 msgstr "Не вдалося завантажити вебсайт із {}: {}"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Could not save website to {}: {}"
 msgstr "Не вдалося зберегти вебсайт у {}: {}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Crackling sound volume (during navigation):"
 msgstr "Гучність потріскування (під час навігації):"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Crackling volume"
 msgstr "Гучність потріскування"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Create &New Audio Theme"
 msgstr "Створити &нову аудіотему"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Create a new audio theme package from scratch"
 msgstr "Створити новий пакет аудіотеми з нуля"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Create new bookmark from current paragraph for site {site}"
 msgstr "Створити нову закладку з поточного абзацу для сайту {site}"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Create new website for domain %s"
 msgstr "Створити новий вебсайт для домену %s"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Create new website with custom URL matching options"
 msgstr "Створити новий вебсайт із власними параметрами збігу URL-адреси"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Creating New Theme - {name}"
 msgstr "Створення нової теми — {name}"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Current object has no location"
 msgstr "Поточний об’єкт не має координат"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Current selection spans across multiple paragraphs."
 msgstr "Поточне виділення охоплює кілька абзаців."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Custom &Keystroke"
 msgstr "Власна &комбінація клавіш"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Custom &Keystroke: %s"
 msgstr "Власна &комбінація клавіш: %s"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Custom Display Name (optional)"
 msgstr "Власна назва (необов’язково)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Custom Text"
 msgstr "Власний текст"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Customize &Existing Audio Theme"
 msgstr "Налаштувати &наявну аудіотему"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Customize an installed audio theme with your prefered  sounds."
 msgstr "Налаштувати встановлену аудіотему з бажаними звуками."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Customize announcement format per role:"
 msgstr "Налаштувати формат повідомлення для кожної ролі:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Cycle Audio Themes"
 msgstr "Послідовно перемикати аудіотеми"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Cycle Typing Sounds"
 msgstr "Послідовно перемикати пакети звуків введення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Cycles through available audio themes."
 msgstr "Послідовно перемикає доступні аудіотеми."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Cycles through available typing sound packs."
 msgstr "Послідовно перемикає доступні пакети звуків введення."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "D&uplicate"
 msgstr "&Дублювати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Damping"
 msgstr "Загасання високих частот"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Damping:"
 msgstr "Загасання високих частот:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Debug &beep mode"
 msgstr "Режим налагоджувальних &сигналів"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Decrease Audio Themes Volume"
 msgstr "Зменшити гучність аудіотем"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Decreases the audio themes volume by 5 percent."
 msgstr "Зменшує гучність аудіотем на 5 відсотків."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Default &Keystroke: %s"
 msgstr "Початкова &комбінація клавіш: %s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Default (name, role then state)"
 msgstr "Початково (назва, роль, потім стан)"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Delay before initial autoClick in milliseconds:"
 msgstr "Затримка перед першим автоматичним кліком у мілісекундах:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Delay between recurring autoClicks  in milliseconds:"
 msgstr "Інтервал між повторними автоматичними кліками в мілісекундах:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Deselect All"
 msgstr "Зняти все виділення"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Dictionary Entry Error"
 msgstr "Помилка запису словника"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disable (&toggle)"
 msgstr "Вимкнути (&перемкнути)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disable A&ll"
 msgstr "Вимкнути в&сі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Disable Audio Themes in these applications (comma separated):"
 msgstr "Вимкнути аудіотеми в цих програмах (через кому):"
 
 msgid "Disable PhoneticPuntuation in applications (comma-separated list)"
 msgstr "Вимкнути фонетичну пунктуацію в програмах (список через кому)"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Disable audio themes"
 msgstr "Вимкнути аудіотеми"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Disable typing sounds"
 msgstr "Вимкнути звуки введення"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disabled"
 msgstr "Вимкнено"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Do not speak anything"
 msgstr "Нічого не озвучувати"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Domain"
 msgstr "Домен"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Done."
 msgstr "Готово."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Download failed."
 msgstr "Не вдалося завантажити."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading audio preview..."
 msgstr "Завантаження зразка звуку..."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading... Please wait"
 msgstr "Завантаження... Зачекайте"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Dry Level"
 msgstr "Рівень необробленого сигналу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Dry Level:"
 msgstr "Рівень необробленого сигналу:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Ducked Volume (%):"
 msgstr "Гучність після приглушення (%):"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Duration in milliseconds:"
 msgstr "Тривалість у мілісекундах:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "E&xport Configuration..."
 msgstr "&Експортувати конфігурацію..."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "E&xport as .atp..."
 msgstr "&Експортувати як .atp..."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "E&xport site and all bookmarks"
 msgstr "&Експортувати сайт і всі закладки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Earcons & Speech Rules"
 msgstr "Звукові сигнали та правила мовлення"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "Earcons and Speech Rules add-on"
 msgstr "Додаток «Звукові сигнали та правила мовлення»"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Earcons and Speech Rules off"
 msgstr "Звукові сигнали та правила мовлення вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Earcons and Speech Rules on"
 msgstr "Звукові сигнали та правила мовлення ввімкнено"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Earcons and speech rules add-on Error"
 msgstr "Помилка додатка «Звукові сигнали та правила мовлення»"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &Description"
 msgstr "Редагувати &опис"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &bookmarks"
 msgstr "Редагувати &закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &script in new window; press Control+Enter when Done."
 msgstr ""
 "Редагувати &скрипт у новому вікні; після завершення натисніть Control+Enter."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Edit audio rule"
 msgstr "Редагувати звукове правило"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Edit bookmark {bookmark} of category {category} that doesn't match "
 "formatting for current paragraph from site {site}"
@@ -787,15 +1024,19 @@ msgstr ""
 "Редагувати закладку {bookmark} категорії {category} із сайту {site}, яка не "
 "відповідає форматуванню поточного абзацу"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit bookmarks for %s"
 msgstr "Редагувати закладки для %s"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit browserNav bookmark"
 msgstr "Редагувати закладку BrowserNav"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit existing website %s"
 msgstr "Редагувати наявний вебсайт %s"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Edit perfect match bookmark {bookmark} of category {category} from site "
 "{site}"
@@ -803,68 +1044,90 @@ msgstr ""
 "Редагувати закладку {bookmark} категорії {category} із точним збігом із "
 "сайту {site}"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Edit semi-accessible edit box."
 msgstr "Редагувати частково доступне поле редагування."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit site configuration"
 msgstr "Редагувати конфігурацію сайту"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit site description"
 msgstr "Редагувати опис сайту"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Edit spoken text"
 msgstr "Змінити озвучуваний текст"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Edit text"
 msgstr "Редагувати текст"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Editing Audio Theme: {name}"
 msgstr "Редагування аудіотеми: {name}"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Editing script for %s"
 msgstr "Редагування скрипта для %s"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Effect"
 msgstr "Ефект"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Enable (&toggle)"
 msgstr "Увімкнути (&перемкнути)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Enable A&ll"
 msgstr "Увімкнути &всі"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Enable Audio Themes"
 msgstr "Увімкнути аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable RAM Caching (Improves performance and latency)"
 msgstr ""
 "Увімкнути кешування в оперативній пам’яті (покращує швидкодію та зменшує "
 "затримку)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable Reverb"
 msgstr "Увімкнути реверберацію"
 
+#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
 msgid "Enable audio themes"
 msgstr "Увімкнути аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable experimental support for Word and WordPad"
 msgstr "Увімкнути експериментальну підтримку Word і WordPad"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Enable recurrent auto click"
 msgstr "Увімкнути повторюваний автоматичний клік"
 
 msgid "Enable recurrent auto speak of "
 msgstr "Увімкнути повторюване автоматичне озвучення "
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
 msgstr "Увімкнути просторові звуки введення (імітує фізичну клавіатуру)"
 
+#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
 msgid "Enable typing sounds"
 msgstr "Увімкнути звуки введення"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enabled"
 msgstr "Увімкнено"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "End adjustment in millis - positive for early cut off, negative for extra "
 "pause in the end"
@@ -872,21 +1135,30 @@ msgstr ""
 "Коригування кінця в мілісекундах: додатне значення обрізає кінець, від’ємне "
 "додає паузу в кінці."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "End adjustment must be a number."
 msgstr "Коригування кінця має бути числом."
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Enter Theme Information"
 msgstr "Введіть відомості про тему"
 
+#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/studio/__init__.py
+#: globalPlugins/audiothemes/studio/themes_blender.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Error"
 msgstr "Помилка"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Error during installation."
 msgstr "Помилка під час встановлення."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Error during switch to window stage, focused element role is %d"
 msgstr "Помилка під час перемикання до вікна, роль елемента у фокусі: %d"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error exporting configuration:\n"
 "{}"
@@ -894,6 +1166,7 @@ msgstr ""
 "Помилка експорту конфігурації:\n"
 "{}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error importing configuration:\n"
 "{}"
@@ -901,6 +1174,7 @@ msgstr ""
 "Помилка імпорту конфігурації:\n"
 "{}"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
 "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
@@ -914,6 +1188,7 @@ msgstr ""
 "Встановіть останню версію BrowserNav із магазину додатків і перезапустіть NVDA.\n"
 "До цього часу всі текстові правила з фільтром URL буде вимкнено.\n"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 "Please check your Internet connectivity and try again.\n"
@@ -921,6 +1196,7 @@ msgstr ""
 "Помилка отримання вмісту магазину закладок BrowserNav: {}.\n"
 "Перевірте підключення до Інтернету й спробуйте ще раз.\n"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Error! Focused element on the page has changed while pasting updated text. "
 "Possibly content of a different edit box has changed. Please inspect edit "
@@ -930,12 +1206,14 @@ msgstr ""
 "Можливо, змінився вміст іншого поля редагування. Перевірте поля вручну та за"
 " потреби скасуйте дію."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Error! When switching back to browser window, a different edit box is "
 "focused."
 msgstr ""
 "Помилка! Після повернення до вікна браузера у фокусі інше поле редагування."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Error: you have entered URL filter for this rule.\n"
 "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
@@ -949,35 +1227,44 @@ msgstr ""
 "Встановіть останню версію BrowserNav із магазину додатків і перезапустіть NVDA.\n"
 "Або очистьте поле регулярного виразу URL, щоб увімкнути правило на всіх вебсайтах.\n"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Exact URL match"
 msgstr "Точний збіг URL"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Exact paragraph match"
 msgstr "Точний збіг абзацу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Exceptional abbreviations (space separated):"
 msgstr "Виняткові скорочення (розділені пробілами):"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Experimental: go back to the previous location of cursor in current document"
 msgstr ""
 "Експериментально: повернутися до попередньої позиції курсора в поточному "
 "документі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Export Audio Themes Configuration"
 msgstr "Експорт конфігурації аудіотем"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Failed to compile regular expression: %s"
 msgstr "Не вдалося скомпілювати регулярний вираз: %s"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Failed to connect to store. Check your internet connection."
 msgstr ""
 "Не вдалося підключитися до магазину. Перевірте підключення до Інтернету."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Failed to open settings. Please open through NVDA Preferences."
 msgstr ""
 "Не вдалося відкрити налаштування. Відкрийте їх через меню «Параметри» NVDA."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Failed to read clipboard data. Please make sure clipboard is not empty - "
 "copy some text to clipboard."
@@ -985,110 +1272,145 @@ msgstr ""
 "Не вдалося прочитати дані буфера обміну. Переконайтеся, що він не порожній: "
 "скопіюйте до нього текст."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "File exists"
 msgstr "Файл існує"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "File {} already exists. Would you like to replace it?"
 msgstr "Файл {} уже існує. Замінити його?"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Filter URL regex"
 msgstr "Фільтр URL за регулярним виразом"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Filter applications regex"
 msgstr "Фільтр програм за регулярним виразом"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Filter window title regex"
 msgstr "Фільтр заголовків вікон за регулярним виразом"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "First Item"
 msgstr "Перший елемент"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Font size"
 msgstr "Розмір шрифту"
 
+#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Format"
 msgstr "Формат"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Full"
 msgstr "Повна"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Full width phrase breakers:"
 msgstr "Символи повної ширини для розділення фраз:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Full width sentence breakers:"
 msgstr "Символи повної ширини для розділення речень:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "General"
 msgstr "Загальні"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Global announcement format for all elements:"
 msgstr "Загальний формат повідомлень для всіх елементів:"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Go to line"
 msgstr "Перейти до рядка"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Go to line:"
 msgstr "Перейти до рядка:"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading"
 msgstr "Заголовок"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level"
 msgstr "Заголовок рівня"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level 1"
 msgstr "Заголовок рівня 1"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level 2"
 msgstr "Заголовок рівня 2"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level 3"
 msgstr "Заголовок рівня 3"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level 4"
 msgstr "Заголовок рівня 4"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level 5"
 msgstr "Заголовок рівня 5"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Heading level 6"
 msgstr "Заголовок рівня 6"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Hello"
 msgstr "Привіт"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Hierarchical quick jump"
 msgstr "Ієрархічний швидкий перехід"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Highlighted"
 msgstr "Виділений"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "I&mport Configuration..."
 msgstr "&Імпортувати конфігурацію..."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Ignore all focus events - good for websites that misuse focus events"
 msgstr ""
 "Ігнорувати всі події фокуса — корисно для сайтів, які неправильно "
 "використовують події фокуса"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Import Audio Themes Configuration"
 msgstr "Імпорт конфігурації аудіотем"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Import Themes"
 msgstr "Імпорт тем"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Import website from bookmar&k store"
 msgstr "Імпортувати вебсайт із &магазину закладок"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Increase Audio Themes Volume"
 msgstr "Збільшити гучність аудіотем"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Increases the audio themes volume by 5 percent."
 msgstr "Збільшує гучність аудіотем на 5 відсотків."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Installation successful!"
 msgstr "Успішно встановлено!"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Invalid keystroke %s: Cannot use keystrokes with shift modifier for "
 "quickJump bookmarks!"
@@ -1096,17 +1418,21 @@ msgstr ""
 "Неприпустима комбінація клавіш %s: не можна використовувати Shift для "
 "закладок швидкого переходу!"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Invalid keystroke %s: cannot overload essential  NVDA keystrokes!"
 msgstr ""
 "Неприпустима комбінація клавіш %s: не можна перевизначати основні комбінації"
 " NVDA!"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Invalid level for numeric script: '{level}'"
 msgstr "Неприпустимий рівень для скрипта з числовим аргументом: «{level}»"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Invalid regular expression"
 msgstr "Неприпустимий регулярний вираз"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Invalid regular expression."
 msgstr "Неприпустимий регулярний вираз."
 
@@ -1120,9 +1446,11 @@ msgstr ""
 msgid "Invalid wav file."
 msgstr "Неприпустимий файл WAV."
 
+#: globalPlugins/audiothemes/common.py
 msgid "Italic"
 msgstr "Курсив"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Jump to next hierarchical bookmark {levelStr}; please check browserNav "
 "configuration panel for hierarchical bookmark configuration."
@@ -1130,6 +1458,7 @@ msgstr ""
 "Перейти до наступної ієрархічної закладки {levelStr}. Ієрархічні закладки "
 "можна налаштувати в BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Jump to previous hierarchical bookmark {levelStr}; please check browserNav "
 "configuration panel for hierarchical bookmark configuration."
@@ -1137,115 +1466,154 @@ msgstr ""
 "Перейти до попередньої ієрархічної закладки {levelStr}. Ієрархічні закладки "
 "можна налаштувати в BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keep default NVDA focus behavior"
 msgstr "Зберегти початкову поведінку фокуса NVDA"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keep existing website definition, but overwrite all &bookmarks"
 msgstr "Зберегти наявну конфігурацію вебсайту, але перезаписати всі &закладки"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Keep original text"
 msgstr "Зберегти оригінальний текст"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keystroke reset to default"
 msgstr "Відновлено початкову комбінацію клавіш"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Last Item"
 msgstr "Останній елемент"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Last Jupyter text has been copied to clipboard."
 msgstr "Останній текст Jupyter скопійовано до буфера обміну."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Last edited text has been copied to the clipboard."
 msgstr "Останній відредагований текст скопійовано до буфера обміну."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Level {announceLevel}"
 msgstr "Рівень {announceLevel}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Light"
 msgstr "Легка"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Line number must be a positive integer!"
 msgstr "Номер рядка має бути додатним цілим числом!"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Lower case letters (no spaces):"
 msgstr "Малі літери (без пробілів):"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match all sites (domain field ignored) "
 msgstr "Усі сайти (поле домену ігнорується) "
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain and its subdomains"
 msgstr "Збіг домену та його піддоменів"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain name"
 msgstr "Збіг назви домену"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match empty URL only, that is pages without URL"
 msgstr "Лише порожні URL, тобто сторінки без URL"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match substring in URL"
 msgstr "Збіг частини URL"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match type"
 msgstr "Тип збігу"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Maximum font size or heading level"
 msgstr "Максимальний розмір шрифту або рівень заголовка"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Maximum prosody offset"
 msgstr "Максимальне зміщення параметра просодії"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Medium"
 msgstr "Середня"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Minimum font size or heading level"
 msgstr "Мінімальний розмір шрифту або рівень заголовка"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Minimum numeric value must be strictly less than maximum numeric value."
 msgstr "Мінімальне числове значення має бути суворо меншим за максимальне."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Minimum prosody offset"
 msgstr "Мінімальне зміщення параметра просодії"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Miscellaneous"
 msgstr "Різне"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Move &down"
 msgstr "Перемістити в&низ"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Move &up"
 msgstr "Перемістити в&гору"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to next paragraph containing text."
 msgstr "Перейти до наступного абзацу, що містить текст."
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous paragraph containing text."
 msgstr "Перейти до попереднього абзацу, що містить текст."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to next child in browser"
 msgstr "Переміщує до наступного дочірнього елемента в браузері"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to next parent in browser"
 msgstr "Переміщує до наступного батьківського елемента в браузері"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to next sibling in browser"
 msgstr "Переміщує до наступного сусіднього елемента в браузері"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to previous child in browser"
 msgstr "Переміщує до попереднього дочірнього елемента в браузері"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to previous sibling in browser"
 msgstr "Переміщує до попереднього сусіднього елемента в браузері"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Mute live regions"
 msgstr "Не озвучувати динамічні області"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
 msgstr "NVDA+Alt+B (NVDA+Shift+B лишається для звіту про батарею)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "NVDA+Shift+B (replaces NVDA's battery report)"
 msgstr "NVDA+Shift+B (замінює звіт про батарею NVDA)"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Name"
 msgstr "Назва"
 
@@ -1260,49 +1628,64 @@ msgstr ""
 "\n"
 "{summary}"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Navigate to table cells by pressing T and Shift+T"
 msgstr "Переміщуватися між комірками таблиці клавішами T та Shift+T"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Negative state"
 msgstr "Заперечний стан"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Negative states"
 msgstr "Заперечні стани"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Never"
 msgstr "Ніколи"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "New Notification Sound"
 msgstr "Звук нового сповіщення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Next Audio Theme"
 msgstr "Наступна аудіотема"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid ""
 "Next paragraph not found: current position is at the end of the document."
 msgstr "Наступний абзац не знайдено: поточна позиція наприкінці документа."
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "No Audio Themes"
 msgstr "Немає аудіотем"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No URL"
 msgstr "Немає URL-адреси"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "No audio themes available"
 msgstr "Немає доступних аудіотем"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No beeps"
 msgstr "Без звукових сигналів"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No bookmarks matched!"
 msgstr "Немає відповідних закладок!"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No cursor history available"
 msgstr "Історія позицій курсора недоступна"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "No heading level information"
 msgstr "Немає інформації про рівень заголовка"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No hierarchical quickJump bookmarks configured for current website. Please "
 "add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
@@ -1311,6 +1694,7 @@ msgstr ""
 "Додайте закладки швидкого переходу в налаштуваннях BrowserNav у вікні "
 "налаштувань NVDA."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No hierarchical quickJump bookmarks or numeric script bookmarks configured "
 "for current website. Please add QuickJump bookmarks in BrowserNav settings "
@@ -1320,21 +1704,28 @@ msgstr ""
 "або закладок скриптів із числовим аргументом. Додайте закладки швидкого "
 "переходу в налаштуваннях BrowserNav у вікні налаштувань NVDA."
 
+#: globalPlugins/audiothemes/common.py
 msgid "No indent announcement"
 msgstr "Повідомлення про відсутність відступу"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No last Jupyter text., or last Jupyter text is empty."
 msgstr "Останнього тексту Jupyter немає або він порожній."
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "No match!"
 msgstr "Збігів немає!"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No more sentences chime volume:"
 msgstr "Гучність сигналу про відсутність наступних або попередніх речень:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No more text units chime volume:"
 msgstr "Гучність сигналу про відсутність інших одиниць тексту:"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No next QuickJump result. To configure QuickJump rules, please go to "
 "BrowserNav settings in NVDA configuration window."
@@ -1343,47 +1734,61 @@ msgstr ""
 "швидкого переходу, відкрийте налаштування BrowserNav у вікні налаштувань "
 "NVDA."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next format change!"
 msgstr "Немає наступної зміни форматування!"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next hierarchical bookmark {levelStr}"
 msgstr "Немає наступної ієрархічної закладки {levelStr}"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next paragraph  with {qualifier} {mode} in the document"
 msgstr "У документі немає наступного абзацу: {qualifier} {mode}"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No next paragraph with text"
 msgstr "Немає наступного абзацу з текстом"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next paragraph with the same {mode} in the document"
 msgstr ""
 "У документі немає наступного абзацу з тією самою характеристикою: {mode}"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No next phrase"
 msgstr "Немає наступної фрази"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No next sentence"
 msgstr "Немає наступного речення"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No previous hierarchical bookmark {levelStr}"
 msgstr "Немає попередньої ієрархічної закладки {levelStr}"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No previous paragraph  with {qualifier} {mode} in the document"
 msgstr "У документі немає попереднього абзацу: {qualifier} {mode}"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No previous paragraph with text"
 msgstr "Немає попереднього абзацу з текстом"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No previous paragraph with the same {mode} in the document"
 msgstr ""
 "У документі немає попереднього абзацу з тією самою характеристикою: {mode}"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No previous phrase"
 msgstr "Немає попередньої фрази"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No previous sentence"
 msgstr "Немає попереднього речення"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No quickJump bookmarks configured for current website. Please add QuickJump "
 "bookmarks in BrowserNav settings in NVDA settings window."
@@ -1391,15 +1796,19 @@ msgstr ""
 "Для поточного сайту не налаштовано закладок швидкого переходу. Додайте їх у "
 "налаштуваннях BrowserNav у вікні налаштувань NVDA."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
 msgstr "Без комбінації (використовуйте шар команд: NVDA+Shift+A, потім a)"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No sites are configured for current URL."
 msgstr "Для поточної URL-адреси не налаштовано сайтів."
 
+#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/handler.py
 msgid "No typing sound packs available"
 msgstr "Немає доступних пакетів звуків введення"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No {category} bookmarks configured for current website. Please add "
 "{category} bookmarks in BrowserNav settings in NVDA settings window."
@@ -1407,9 +1816,11 @@ msgstr ""
 "Для поточного сайту не налаштовано закладок {category}. Додайте закладки "
 "{category} у налаштуваннях BrowserNav у вікні налаштувань NVDA."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Not editable"
 msgstr "Не редагується"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Note: These settings adjust the audio feedback for SentenceNav, TextNav, and"
 " BrowserNav integrations."
@@ -1417,9 +1828,11 @@ msgstr ""
 "Примітка: ці налаштування регулюють звуковий супровід функцій SentenceNav, "
 "TextNav і BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Numeric Script"
 msgstr "Скрипт із числовим аргументом"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Numeric Script - script that can consume a numeric argument by pressing "
 "Alt+digits"
@@ -1427,15 +1840,20 @@ msgstr ""
 "Скрипт із числовим аргументом — скрипт, якому можна передати числовий "
 "аргумент клавішами Alt+цифри"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Numeric format"
 msgstr "Числовий формат"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Numeric text formatting"
 msgstr "Числові параметри форматування тексту"
 
+#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "OK"
 msgstr "Гаразд"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Offset in paragraphs - select a value to place the cursor on following or "
 "preceding paragraph from the bookmark match:"
@@ -1443,30 +1861,39 @@ msgstr ""
 "Зміщення в абзацах — виберіть значення, щоб установити курсор у наступному "
 "або попередньому абзаці відносно знайденої закладки:"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Ogg audio files"
 msgstr "Аудіофайли OGG"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Other audio rule"
 msgstr "Інше звукове правило"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Other audio rules"
 msgstr "Інші звукові правила"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Out of container"
 msgstr "Вихід з контейнера"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Over&write existing website definition"
 msgstr "&Перезаписати наявну конфігурацію вебсайту"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "P&review"
 msgstr "&Прослухати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph boundary chime volume:"
 msgstr "Гучність сигналу межі абзацу:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph crackle volume:"
 msgstr "Гучність потріскування на межі абзацу:"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Pass raw text through to synth. Typically you want to enable this only for "
 "punctuation marks and disable for all other rules."
@@ -1474,21 +1901,27 @@ msgstr ""
 "Передавати необроблений текст безпосередньо синтезатору. Зазвичай це "
 "потрібно вмикати лише для розділових знаків, а для решти правил — вимикати."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Pattern"
 msgstr "Шаблон"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Pattern &match type:"
 msgstr "&Тип збігу шаблону:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Pattern cannot be empty!"
 msgstr "Шаблон не може бути порожнім!"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Perform autoClick on page load automatically:"
 msgstr "Автоматично клікати під час завантаження сторінки:"
 
 msgid "Perform autoSpeak (live region) for:"
 msgstr "Виконувати автоматичне озвучення (динамічна область) для:"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
 "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
@@ -1498,36 +1931,47 @@ msgstr ""
 "Усі правила фонетичної пунктуації автоматично перенесено до нового додатка. Додаткових дій не потрібно.\n"
 "Перегляньте налаштування додатка, щоб ознайомитися з новими можливостями.\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Phrase breakers:"
 msgstr "Символи розділення фраз:"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Звичайний текст не знайдено: пошук «{text}» {direction}."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play a sound for every role inside documents and web pages"
 msgstr "Відтворювати звук для кожної ролі в документах і вебсторінках"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Play chime when bookmark appears on the page"
 msgstr "Відтворювати сигнал, коли закладка з’являється на сторінці"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Play chime when bookmark disappears from the page"
 msgstr "Відтворювати сигнал, коли закладка зникає зі сторінки"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Play chime when text matched by bookmark changes"
 msgstr "Відтворювати сигнал, коли текст, що відповідає закладці, змінюється"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play sounds in 3D mode"
 msgstr "Відтворювати звуки в режимі 3D"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play typing sounds only in edit boxes"
 msgstr "Відтворювати звуки введення лише в полях редагування"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Please create a new site configuration in site submenu."
 msgstr "Створіть нову конфігурацію сайту в підменю сайтів."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Please enter a single character as pattern."
 msgstr "Введіть один символ як шаблон."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Please enter a version in order to  export this website.\n"
 "We recommend to use date-based versions, like v2025.01.31.\n"
@@ -1535,15 +1979,19 @@ msgstr ""
 "Введіть версію для експорту цього вебсайту.\n"
 "Рекомендуємо використовувати версії на основі дати, наприклад v2025.01.31.\n"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Please enter website name in order to export it."
 msgstr "Введіть назву вебсайту для його експорту."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prepare theme sounds in the background after a theme is loaded"
 msgstr "Готувати звуки теми у фоні після завантаження теми"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Press desired keystroke now"
 msgstr "Натисніть потрібну комбінацію клавіш"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Pressing it once toggles audio themes on and off. Pressing twice toggles "
 "typing sounds."
@@ -1551,47 +1999,61 @@ msgstr ""
 "Одне натискання вмикає або вимикає аудіотеми. Подвійне натискання вмикає або"
 " вимикає звуки введення."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Preview finished."
 msgstr "Прослуховування завершено."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Previous Audio Theme"
 msgstr "Попередня аудіотема"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid ""
 "Previous paragraph not found: current position is at the beginning of the "
 "document."
 msgstr "Попередній абзац не знайдено: поточна позиція на початку документа."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Prosody offset cannot be zero."
 msgstr "Зміщення параметра просодії не може дорівнювати нулю."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Prosody offset:"
 msgstr "Зміщення параметра просодії:"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Protected Edit Field"
 msgstr "Захищене поле редагування"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Quick speak"
 msgstr "Швидке озвучення"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Quick speak 2"
 msgstr "Швидке озвучення 2"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickClick"
 msgstr "Швидкий клік"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickClick2"
 msgstr "Швидкий клік 2"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickClick3"
 msgstr "Швидкий клік 3"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump"
 msgstr "Швидкий перехід"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump - assigned to J by default"
 msgstr "Швидкий перехід — початково призначено клавішу J"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "QuickJump back according to BrowserNav QuickJump bookmarks; please check "
 "browserNav configuration panel for the list of bookmarks."
@@ -1599,6 +2061,7 @@ msgstr ""
 "Швидкий перехід назад за закладками «Швидкий перехід» у BrowserNav. Список "
 "закладок доступний у налаштуваннях BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "QuickJump forward according to BrowserNav QuickJump bookmarks; please check "
 "browserNav configuration panel for the list of bookmarks."
@@ -1606,18 +2069,23 @@ msgstr ""
 "Швидкий перехід уперед за закладками «Швидкий перехід» у BrowserNav. Список "
 "закладок доступний у налаштуваннях BrowserNav."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump2"
 msgstr "Швидкий перехід 2"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump3"
 msgstr "Швидкий перехід 3"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "QuickNav item not found: tried to search for '{text}' {direction}."
 msgstr "Елемент швидкої навігації не знайдено: пошук «{text}» {direction}."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "QuickSearch & Bookmarks"
 msgstr "Швидкий пошук та закладки"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
@@ -1625,30 +2093,39 @@ msgstr ""
 "Швидке озвучення за закладкою «Швидке озвучення» у BrowserNav. Список "
 "закладок доступний у налаштуваннях BrowserNav."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Re&move rule"
 msgstr "&Видалити правило"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "React to focus event, but prevent entering focus mode"
 msgstr "Реагувати на подію фокуса, але не переходити в режим фокуса"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Read an error message instead of playing a chime"
 msgstr "Читати повідомлення про помилку замість звукового сигналу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Reconstruct sentences across paragraphs:"
 msgstr "Відновлювати речення, розділені між абзацами:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Regex match of URL"
 msgstr "Збіг URL за регулярним виразом"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Regex paragraph match"
 msgstr "Збіг абзацу за регулярним виразом"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Regex search"
 msgstr "Пошук за регулярним виразом"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "Regexp text not found: tried to search for '{text}' {direction}."
 msgstr "Текст за регулярним виразом не знайдено: пошук «{text}» {direction}."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Regular expression pattern matches empty string. This is not allowed. Please"
 " change the pattern."
@@ -1656,106 +2133,140 @@ msgstr ""
 "Шаблон регулярного виразу відповідає порожньому рядку. Це неприпустимо. "
 "Змініть шаблон."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Reload a theme sound when its file changes on disk"
 msgstr "Перезавантажувати звук теми, коли змінюється його файл на диску"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Remove Audio Theme"
 msgstr "Видалити аудіотему"
 
+#: globalPlugins/audiothemes/handler.py
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Replace installed item?"
 msgstr "Замінити встановлений елемент?"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr ""
 "Повідомити про об’єкт під курсором із точними просторовими "
 "аудіокоординатами."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Reverb"
 msgstr "Реверберація"
 
+#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Role"
 msgstr "Роль"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Role and state, then name"
 msgstr "Роль і стан, потім назва"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Role and state, then name (Role State Label)"
 msgstr "Роль і стан, потім назва (роль, стан, назва)"
 
+#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Roles"
 msgstr "Ролі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Room Size"
 msgstr "Розмір приміщення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Room Size:"
 msgstr "Розмір приміщення:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Rotate global speech order"
 msgstr "Змінити загальний порядок озвучення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Rotates the global speech order format."
 msgstr "Циклічно змінює загальний формат порядку озвучення."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rule disabled"
 msgstr "Правило вимкнено"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rule enabled"
 msgstr "Правило ввімкнено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Same indent and style"
 msgstr "Однаковий відступ і стиль"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Save Audio Theme Package"
 msgstr "Зберегти пакет аудіотеми"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Save this website under a different &name"
 msgstr "Зберегти вебсайт під іншою &назвою"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script"
 msgstr "Скрипт"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script compilation failed "
 msgstr "Не вдалося скомпілювати скрипт "
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script: runs a custom Python script"
 msgstr "Скрипт: запускає власний скрипт Python"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scroll to all possible elements backward"
 msgstr "Прокрутити назад до всіх доступних елементів"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scroll to all possible elements forward"
 msgstr "Прокрутити вперед до всіх доступних елементів"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scrolling backward. This may load more elements on the page."
 msgstr ""
 "Прокручування назад. Можуть завантажитися додаткові елементи сторінки."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scrolling forward. This may load more elements on the page."
 msgstr ""
 "Прокручування вперед. Можуть завантажитися додаткові елементи сторінки."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Search for a role:"
 msgstr "Пошук ролі:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select All"
 msgstr "Виділити все"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Select An Audio Theme"
 msgstr "Виберіть аудіотему"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select Roles..."
 msgstr "Вибрати ролі..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select Spoken Roles"
 msgstr "Вибрати озвучувані ролі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select a theme to edit or remix:"
 msgstr "Виберіть тему для редагування або створення варіанта:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Select an audio themes command to execute:"
 msgstr "Виберіть команду аудіотем для виконання:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Select the roles you want NVDA to speak (if the global speak roles setting "
 "is enabled):"
@@ -1763,18 +2274,22 @@ msgstr ""
 "Виберіть ролі, які NVDA має озвучувати (якщо загальне налаштування озвучення"
 " ролей увімкнено):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select theme:"
 msgstr "Виберіть тему:"
 
 msgid "Select wav file:"
 msgstr "Виберіть файл WAV:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sentence Navigation (Alt+Arrows)"
 msgstr "Навігація реченнями (Alt+стрілки)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sentence breakers:"
 msgstr "Символи розділення речень:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Sets an audio beacon at the current navigator object. Navigate around to "
 "hear a sonar ping relative to this beacon."
@@ -1782,36 +2297,47 @@ msgstr ""
 "Встановлює звуковий маяк у місці поточного об’єкта навігатора. "
 "Переміщуйтеся, щоб чути сигнал сонара відносно цього маяка."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Show BrowserNav popup menu."
 msgstr "Показати спливне меню BrowserNav."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Shows audio themes commands help."
 msgstr "Показує довідку з команд аудіотем."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Site Entry Error"
 msgstr "Помилка запису сайту"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Skip Clutter chime volume:"
 msgstr "Гучність сигналу пропуску зайвого вмісту:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Skip Wikipedia references in sentence endings"
 msgstr "Пропускати посилання на джерела Вікіпедії в кінці речень"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter off for line navigation"
 msgstr "Пропуск зайвого вмісту під час навігації рядками вимкнено"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter off for paragraph navigation"
 msgstr "Пропуск зайвого вмісту під час навігації абзацами вимкнено"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter on for line navigation"
 msgstr "Пропуск зайвого вмісту під час навігації рядками ввімкнено"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter on for paragraph navigation"
 msgstr "Пропуск зайвого вмісту під час навігації абзацами ввімкнено"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "SkipClutter"
 msgstr "Пропуск зайвого вмісту"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "SkipClutter - will automatically skip this paragraph or line when navigating"
 " via Control+Up/Down or Up/Down keystrokes; must match the whole paragraph. "
@@ -1821,92 +2347,120 @@ msgstr ""
 "навігації клавішами Control+стрілка вгору/вниз або стрілками вгору/вниз; "
 "шаблон має відповідати всьому абзацу. "
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation:"
 msgstr "Розділові знаки, які можна пропускати:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Smart Volume Normalization"
 msgstr "Розумна нормалізація гучності"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Smart spatial positioning (maps characters to their exact physical keys)"
 msgstr ""
 "Розумне просторове позиціювання (зіставляє символи з відповідними фізичними "
 "клавішами)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Smooth 3D Panning (Glide effect for moving objects)"
 msgstr ""
 "Плавне просторове панорамування (плавний перехід під час переміщення "
 "об’єктів)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Smooth Envelope (Fade In/Out to prevent popping)"
 msgstr "Плавна обвідна (наростання та згасання для усунення клацань)"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Sound For:"
 msgstr "Звук для:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speak Object 3D Coordinates"
 msgstr "Повідомити 3D-координати об’єкта"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak background color"
 msgstr "Повідомляти колір тла"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak bold and italic text"
 msgstr "Озвучування жирного та курсивного тексту"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Speak changed paragraphs"
 msgstr "Озвучувати змінені абзаци"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak current URL."
 msgstr "Повідомити поточну URL-адресу."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speak current heading level"
 msgstr "Повідомити поточний рівень заголовка"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speak current heading level."
 msgstr "Повідомити поточний рівень заголовка."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak font color"
 msgstr "Повідомляти колір шрифту"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak font family"
 msgstr "Повідомляти назву шрифту"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak formatted text"
 msgstr "Озвучувати форматований текст"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Speak live regions"
 msgstr "Озвучувати динамічні області"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak message when no more text units found"
 msgstr "Озвучувати повідомлення, якщо інших одиниць тексту не знайдено"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Speak only changed words (diff)"
 msgstr "Озвучувати лише змінені слова (різницю)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
 msgstr "Озвучувати ролі під час безперервного читання"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak roles such as button, edit box, link, etc."
 msgstr "Озвучувати ролі, наприклад кнопку, поле редагування, посилання тощо. "
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Speech Action"
 msgstr "Дія мовлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speech Order"
 msgstr "Порядок озвучення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: Default (Name, Role, State)"
 msgstr "Порядок озвучення: початково (назва, роль, стан)"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: Role, State, Name"
 msgstr "Порядок озвучення: роль, стан, назва"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: State, Name"
 msgstr "Порядок озвучення: стан, назва"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Spoken &message when bookmark is found:"
 msgstr "&Повідомлення, яке озвучується після знаходження закладки:"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Start adjustment in millis - positive to cut off start, negative for extra "
 "pause in the beginning."
@@ -1914,107 +2468,144 @@ msgstr ""
 "Коригування початку в мілісекундах: додатне значення обрізає початок, "
 "від’ємне додає паузу на початку."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Start adjustment must be a number."
 msgstr "Коригування початку має бути числом."
 
+#: globalPlugins/audiothemes/common.py
 msgid "State"
 msgstr "Стан"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "State, then name"
 msgstr "Стан, потім назва"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "State, then name (State Label)"
 msgstr "Стан, потім назва (стан, назва)"
 
+#: globalPlugins/audiothemes/common.py
 msgid "States"
 msgstr "Стани"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Status"
 msgstr "Стан"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Store URL:"
 msgstr "URL магазину:"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Strikethrough"
 msgstr "Закреслений"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Substring paragraph match"
 msgstr "Збіг частини абзацу"
 
+#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Success"
 msgstr "Успішно"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress aria label announcements for landmarks and regions"
 msgstr "Не озвучувати мітки ARIA для орієнтирів та областей"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress aria name announcements for editables and combo boxes"
 msgstr ""
 "Не озвучувати назви ARIA для полів редагування та комбінованих списків"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress aria role text announcements"
 msgstr "Не озвучувати текстові назви ролей ARIA"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress descriptions"
 msgstr "Не озвучувати описи"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Suppress this state in non-verbose mode."
 msgstr "Не повідомляти цей стан у режимі стислих повідомлень."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress tree level announcements"
 msgstr "Не озвучувати рівні дерева"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Switches to the next audio theme."
 msgstr "Перемикає на наступну аудіотему."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Switches to the previous audio theme."
 msgstr "Перемикає на попередню аудіотему."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "T&est rule"
 msgstr "Пере&вірити правило"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Text Navigation (Alt+Shift+Arrows)"
 msgstr "Навігація текстом (Alt+Shift+стрілки)"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Text formatting"
 msgstr "Форматування тексту"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Text regular expression pattern"
 msgstr "Шаблон регулярного виразу тексту"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Text regular expressions"
 msgstr "Регулярні вирази тексту"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "TextNav error: Infinite loop"
 msgstr "Помилка TextNav: нескінченний цикл"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Theme Author"
 msgstr "Автор теми"
 
+#: globalPlugins/audiothemes/studio/__init__.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Theme Description"
 msgstr "Опис теми"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Theme Name"
 msgstr "Назва теми"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Theme Sounds"
 msgstr "Звуки теми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Theme Studio"
 msgstr "Студія аудіотем"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Theme Studio - "
 msgstr "Студія аудіотем — "
 
+#: globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Themes Store"
 msgstr "Магазин тем"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Themes successfully fetched. Select a theme:"
 msgstr "Теми успішно отримано. Виберіть тему:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "There is already a website with this name. Please enter a different name."
 msgstr "Вебсайт із такою назвою вже існує. Введіть іншу назву."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "This can not be undone.\n"
 "Are you sure you want to remove audio theme {name}?"
@@ -2022,6 +2613,7 @@ msgstr ""
 "Цю дію не можна скасувати.\n"
 "Ви справді хочете видалити аудіотему {name}?"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "This package contains audio themes.\n"
 "Do you want to overwrite existing themes with the same name?"
@@ -2029,18 +2621,23 @@ msgstr ""
 "Цей пакет містить аудіотеми.\n"
 "Перезаписати наявні теми з такими самими назвами?"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "This site is a duplicate of another existing site %s"
 msgstr "Цей сайт дублює наявний сайт %s"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "This value is already used in another rule."
 msgstr "Це значення вже використовується в іншому правилі."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "This website doesn't have a name. Cannot import it."
 msgstr "Цей вебсайт не має назви. Імпорт неможливий."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "This website doesn't have a version. Cannot import it."
 msgstr "Цей вебсайт не має версії. Імпорт неможливий."
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timed out during release modifiers stage"
 msgstr "Вичерпано час очікування відпускання клавіш-модифікаторів"
 
@@ -2049,115 +2646,154 @@ msgstr ""
 "Вичерпано час очікування на етапі копіювання одного символу за допомогою "
 "Ctrl+C"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timed out during switch to browser window stage"
 msgstr "Вичерпано час очікування перемикання до вікна браузера"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timed out during switch to window stage"
 msgstr "Вичерпано час очікування перемикання до вікна"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timeout while trying to focus current edit box."
 msgstr ""
 "Вичерпано час очікування встановлення фокуса в поточне поле редагування."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Toggle"
 msgstr "Перемкнути"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Audio Beacon"
 msgstr "Встановити або прибрати звуковий маяк"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Audio Themes"
 msgstr "Увімкнути або вимкнути аудіотеми"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Earcons and Speech Rules"
 msgstr "Увімкнути або вимкнути звукові сигнали та правила мовлення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Earcons and Speech Rules."
 msgstr "Увімкнути або вимкнути звукові сигнали та правила мовлення."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Typing Sounds"
 msgstr "Увімкнути або вимкнути звуки введення"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Toggle skip clutter for line navigation"
 msgstr "Перемкнути пропуск зайвого вмісту під час навігації рядками"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Toggle skip clutter for paragraph navigation"
 msgstr "Перемкнути пропуск зайвого вмісту під час навігації абзацами"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle state verbosity"
 msgstr "Перемкнути деталізацію повідомлень про стан"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle state verbosity reporting."
 msgstr "Перемкнути деталізацію повідомлень про стан."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles typing sounds on and off."
 msgstr "Вмикає або вимикає звуки введення."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Total: {total} | Enabled: {enabled} | Disabled: {disabled}"
 msgstr "Усього: {total} | Увімкнено: {enabled} | Вимкнено: {disabled}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Trim silence from beginning and end of sounds"
 msgstr "Обрізати тишу на початку та в кінці звуків"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Type"
 msgstr "Тип"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing Sound Pack"
 msgstr "Пакет звуків введення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing Sound Pack (optional):"
 msgstr "Пакет звуків введення (необов’язково):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing Sounds"
 msgstr "Звуки введення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound pack:"
 msgstr "Пакет звуків введення:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds disabled"
 msgstr "Звуки введення вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds enabled"
 msgstr "Звуки введення ввімкнено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sounds volume:"
 msgstr "Гучність звуків введення:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds: {pack}"
 msgstr "Звуки введення: {pack}"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "URL"
 msgstr "URL"
 
+#: globalPlugins/audiothemes/common.py
 msgid "Underline"
 msgstr "Підкреслений"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Use global setting"
 msgstr "Використовувати загальне налаштування"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Use speech synthesizer volume"
 msgstr "Використовувати гучність синтезатора мовлення"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Verbose state reporting"
 msgstr "Докладні повідомлення про стан"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Version"
 msgstr "Версія"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Vertical margin between paragraphs"
 msgstr "Вертикальний проміжок між абзацами"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Volume"
 msgstr "Гучність"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Volume of Skip Clutter (skipClutter) chime"
 msgstr "Гучність сигналу пропуску зайвого вмісту (skipClutter)"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Volume of the No Next Text chime"
 msgstr "Гучність сигналу про відсутність наступного тексту"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Volume {vol}"
 msgstr "Гучність {vol}"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Warning! While copying text out of edit box, focused elementon the page has "
 "changed. Please try again."
@@ -2165,6 +2801,7 @@ msgstr ""
 "Увага! Під час копіювання тексту з поля редагування елемент у фокусі "
 "змінився. Спробуйте ще раз."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Warning: you are about to create or update a skip clutter bookmark. If your "
 "pattern is too generic, it might hide significant part of your website. For "
@@ -2179,6 +2816,7 @@ msgstr ""
 " містять хоча б один пробіл. Переконайтеся, що розумієте роботу цієї функції"
 " та знаєте, як скасувати зміну за потреби. Продовжити?"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Warning: you are about to move this bookmark to site %(new_site)s. This "
 "bookmark will disappear from the old site %(old_site)s. Would you like to "
@@ -2187,6 +2825,7 @@ msgstr ""
 "Увага: ви переміщуєте закладку на сайт %(new_site)s. Вона зникне зі старого "
 "сайту %(old_site)s. Продовжити?"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Warning: you are trying to  move this bookmark to site %(new_site)s. However"
 " it already contains a bookmark with the same UUID. This is not supported. "
@@ -2196,21 +2835,26 @@ msgstr ""
 "уже містить закладку з таким самим UUID. Це не підтримується. Створіть нову "
 "закладку."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Wav file"
 msgstr "Файл WAV"
 
 msgid "Wav file not found."
 msgstr "Файл WAV не знайдено."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Wave audio files"
 msgstr "Аудіофайли WAV"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Web Page Loaded"
 msgstr "Вебсторінку завантажено"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Website export Error"
 msgstr "Помилка експорту вебсайту"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid ""
 "Welcome To The Audio Themes Studio:\n"
 "Here you can create new audio themes and package them for sharing with others.\n"
@@ -2220,27 +2864,35 @@ msgstr ""
 "Тут можна створювати нові аудіотеми та упаковувати їх для поширення.\n"
 "Також можна налаштувати будь-яку встановлену аудіотему, використовуючи власні звуки."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Wet Level"
 msgstr "Рівень обробленого сигналу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Wet Level:"
 msgstr "Рівень обробленого сигналу:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Width"
 msgstr "Ширина реверберації"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Width:"
 msgstr "Ширина реверберації:"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Wrong domain format. An example is: en.wikipedia.com "
 msgstr "Неправильний формат домену. Приклад: en.wikipedia.com "
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Wrong line number"
 msgstr "Неправильний номер рядка"
 
+#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Wrong regex"
 msgstr "Неправильний регулярний вираз"
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "You already have website {} in your BrowserNav configuration.\n"
 "Existing site version: {}.\n"
@@ -2252,6 +2904,7 @@ msgstr ""
 "Версія сайту для імпорту: {}.\n"
 "Що ви хочете зробити?"
 
+#: globalPlugins/audiothemes/studio/__init__.py
 msgid ""
 "You do not have any audio themes installed.\n"
 "Please install or create an audio theme first."
@@ -2259,15 +2912,19 @@ msgstr ""
 "У вас немає встановлених аудіотем.\n"
 "Спочатку встановіть або створіть аудіотему."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "You must specify blank domain for this match option."
 msgstr "Для цього типу збігу поле домену має бути порожнім."
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "You must specify non-empty string as domain"
 msgstr "Поле домену не може бути порожнім"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "You must specify prosody offset."
 msgstr "Потрібно вказати зміщення параметра просодії."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "You will lose all of the changes you have made.\n"
 "Are you sure you want to quit this dialog?"
@@ -2275,63 +2932,83 @@ msgstr ""
 "Усі внесені зміни буде втрачено.\n"
 "Ви справді хочете закрити цей діалог?"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "at level {level}"
 msgstr "на рівні {level}"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "backward"
 msgstr "назад"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "duration must be an integer between 0 and 60000"
 msgstr "тривалість має бути цілим числом від 0 до 60000"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "font size"
 msgstr "розмір шрифту"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "font size and same style"
 msgstr "розмір шрифту й однаковий стиль"
 
+#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "forward"
 msgstr "уперед"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "greater"
 msgstr "більший"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "horizontal offset"
 msgstr "горизонтальне зміщення"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "no indent"
 msgstr "без відступу"
 
+#: globalPlugins/audiothemes/frenzy.py
 msgid "out of"
 msgstr "поза"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "prosody offset must be an integer between -100 and 100"
 msgstr "зміщення параметра просодії має бути цілим числом від -100 до 100"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "smaller"
 msgstr "менший"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "tone must be an integer between 0 and 50000"
 msgstr "висота тону має бути цілим числом від 0 до 50000"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "world"
 msgstr "світе"
 
+#: globalPlugins/audiothemes/handler.py
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "{name} is already installed. Replacing it removes the installed copy. "
 "Continue?"
 msgstr ""
 "{name} уже встановлено. Заміна вилучить встановлену копію. Продовжити?"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "{roleText} level {level}"
 msgstr "{roleText}, рівень {level}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Contact on Telegram"
 msgstr "Зв’язатися через Telegram"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Conflicting Add-ons"
 msgstr "Додатки, що конфліктують"
 
+#: globalPlugins/audiothemes/handler.py
 msgid ""
 "The following add-ons are now included in Advanced Audio Themes.\n"
 "Select the ones you want to remove to prevent conflicts:"
@@ -2342,103 +3019,134 @@ msgstr ""
 msgid "Remove checked"
 msgstr "Видалити позначені"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Skip"
 msgstr "Пропустити"
 
 msgid "Do not show this dialog again"
 msgstr "Більше не показувати це діалогове вікно"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "(Plays 3D sound even if 3D mode is disabled)"
 msgstr "(Відтворює просторовий звук, навіть якщо режим 3D вимкнено)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "About Typing Sound Pack"
 msgstr "Про пакет звуків введення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Check for &Updates..."
 msgstr "Перевірити наявність &оновлень..."
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Could not check for updates. Please check your internet connection."
 msgstr ""
 "Не вдалося перевірити наявність оновлень. Перевірте підключення до "
 "Інтернету."
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Download complete. The add-on installation dialog will now open."
 msgstr ""
 "Завантаження завершено. Зараз відкриється діалог встановлення додатка."
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Failed to download the update: {error}"
 msgstr "Не вдалося завантажити оновлення: {error}"
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to next phrase."
 msgstr "Перейти до наступної фрази."
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to next sentence."
 msgstr "Перейти до наступного речення."
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous phrase."
 msgstr "Перейти до попередньої фрази."
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous sentence."
 msgstr "Перейти до попереднього речення."
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Speak current phrase."
 msgstr "Прочитати поточну фразу."
 
+#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Speak current sentence."
 msgstr "Прочитати поточне речення."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Unknown"
 msgstr "Невідомо"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Unknown error"
 msgstr "Невідома помилка"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Update Available"
 msgstr "Доступне оновлення"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Update Check"
 msgstr "Перевірка оновлень"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "You are already running the latest version ({version})."
 msgstr "У вас уже встановлено останню версію ({version})."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "First/Last Item"
 msgstr "Перший/останній елемент"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "When no sound for first/last item:"
 msgstr "Якщо немає звуку першого/останнього елемента:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "First/Last item fallback"
 msgstr "Запасна дія для першого/останнього елемента"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "First item sound:"
 msgstr "Звук першого елемента:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "First item fallback role"
 msgstr "Запасна роль першого елемента"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Last item sound:"
 msgstr "Звук останнього елемента:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Last item fallback role"
 msgstr "Запасна роль останнього елемента"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable first/last item detection"
 msgstr "Увімкнути визначення першого/останнього елемента"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Detect as first item"
 msgstr "Визначати як перший елемент"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Detect as last item"
 msgstr "Визначати як останній елемент"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select the roles that should have first/last item detection:"
 msgstr ""
 "Виберіть ролі, для яких потрібно визначати перший і останній елементи:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Solo item behavior"
 msgstr "Поведінка для поодиноких елементів"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Note: Fallback behavior when no first/last sound exists can be configured in"
 " the General tab under \"When no sound for first/last item\"."
@@ -2447,227 +3155,298 @@ msgstr ""
 " налаштувати на вкладці «Загальні» в пункті «Якщо немає звуку "
 "першого/останнього елемента»."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Detection scope"
 msgstr "Область визначення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Apply to all roles"
 msgstr "Застосовувати до всіх ролей"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Apply to selected roles only"
 msgstr "Застосовувати лише до вибраних ролей"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select roles..."
 msgstr "Вибрати ролі..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Solo items"
 msgstr "Поодинокі елементи"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Solo items are items that have no siblings of the same type."
 msgstr ""
 "Поодинокі елементи — це елементи, які не мають сусідніх елементів того "
 "самого типу."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Behavior:"
 msgstr "Поведінка:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Don't detect solo items"
 msgstr "Не визначати поодинокі елементи"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select roles for first/last detection"
 msgstr "Вибрати ролі для визначення першого/останнього елемента"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "AC Power Connected"
 msgstr "Живлення від мережі підключено"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "AC Power Disconnected"
 msgstr "Живлення від мережі відключено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "AC power connected/disconnected"
 msgstr "Підключення/відключення живлення від мережі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Battery check interval (seconds):"
 msgstr "Інтервал перевірки акумулятора (секунди):"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Battery Critical"
 msgstr "Критичний заряд акумулятора"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Battery Fully Charged"
 msgstr "Акумулятор повністю заряджено"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Battery Low"
 msgstr "Низький заряд акумулятора"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Battery level changes (low, critical, full)"
 msgstr "Зміни заряду акумулятора (низький, критичний, повний)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Battery Thresholds"
 msgstr "Порогові значення заряду акумулятора"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Check Intervals"
 msgstr "Інтервали перевірок"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Critical battery threshold (%):"
 msgstr "Поріг критичного заряду акумулятора (%):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Custom Sound Files"
 msgstr "Власні звукові файли"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable system status sounds"
 msgstr "Увімкнути звуки стану системи"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Events"
 msgstr "Події"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Low battery threshold (%):"
 msgstr "Поріг низького заряду акумулятора (%):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Monitor all USB devices (keyboard, mouse, storage, etc.)"
 msgstr "Відстежувати всі USB-пристрої (клавіатуру, мишу, накопичувачі тощо)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Network check interval (seconds):"
 msgstr "Інтервал перевірки мережі (секунди):"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Network Connected"
 msgstr "Мережу підключено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Network connect/disconnect"
 msgstr "Підключення/відключення мережі"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Network Disconnected"
 msgstr "Мережу відключено"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Storage Volume Mounted"
 msgstr "Том накопичувача підключено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Storage volume mount/unmount"
 msgstr "Підключення/відключення тому накопичувача"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Storage Volume Unmounted"
 msgstr "Том накопичувача відключено"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "System Sleep"
 msgstr "Перехід системи в режим сну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "System Status"
 msgstr "Стан системи"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "System status sounds volume:"
 msgstr "Гучність звуків стану системи:"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "System Wake"
 msgstr "Вихід системи з режиму сну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "System wake/sleep"
 msgstr "Вихід системи з режиму сну/перехід у режим сну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "USB Device Plugged"
 msgstr "USB-пристрій підключено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "USB device plug/unplug"
 msgstr "Підключення/відключення USB-пристрою"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "USB Device Unplugged"
 msgstr "USB-пристрій відключено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "USB Monitoring"
 msgstr "Відстеження USB"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Detection mode"
 msgstr "Режим визначення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Controls how first/last items are identified."
 msgstr "Визначає спосіб розпізнавання першого й останнього елементів."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Smart (Recommended) – ignore separators, fall back to any adjacent item"
 msgstr ""
 "Розумний (рекомендовано) — ігнорувати розділювачі, за потреби враховувати "
 "будь-який сусідній елемент"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Strict – same role only"
 msgstr "Суворий — лише елементи тієї самої ролі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Any adjacent item – standard"
 msgstr "Будь-який сусідній елемент — стандартний"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji"
 msgstr "Емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable emoji sounds and speech prefix"
 msgstr "Увімкнути звуки емодзі та мовленнєві префікси"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play sound when emoji is encountered"
 msgstr "Відтворювати звук при виявленні емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak prefix text before emoji descriptions"
 msgstr "Озвучувати текст префікса перед описами емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prefix text:"
 msgstr "Текст префікса:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji prefix text"
 msgstr "Текст префікса емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prefix position:"
 msgstr "Позиція префікса:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Before emoji"
 msgstr "Перед емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "After emoji"
 msgstr "Після емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Before and after"
 msgstr "Перед і після"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No prefix"
 msgstr "Без префікса"
 
 msgid "Repeat mode:"
 msgstr "Режим повторення:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Once per emoji character"
 msgstr "Один раз для кожного символу емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Once per text block"
 msgstr "Один раз для кожного текстового блоку"
 
 msgid "Emoji sound volume:"
 msgstr "Гучність звуків емодзі:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji sound volume"
 msgstr "Гучність звуків емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji Categories"
 msgstr "Категорії емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Smileys & Emotion"
 msgstr "Обличчя та емоції"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "People & Body"
 msgstr "Люди й тіло"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Animals & Nature"
 msgstr "Тварини та природа"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Food & Drink"
 msgstr "Їжа й напої"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Travel & Places"
 msgstr "Подорожі та місця"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Activities"
 msgstr "Заняття"
 
+#: globalPlugins/audiothemes/navLayer.py globalPlugins/audiothemes/settings.py
 msgid "Objects"
 msgstr "Об’єкти"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Symbols"
 msgstr "Символи"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Flags"
 msgstr "Прапори"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Note"
 msgstr "Примітка"
 
@@ -2682,141 +3461,186 @@ msgstr ""
 "у своїй темі, або налаштувати цю роль у діалогах вибору ролей\n"
 "на вкладках «Перший/останній елемент» і «Порядок озвучення»."
 
+#: globalPlugins/audiothemes/handler.py globalPlugins/audiothemes/settings.py
 msgid "Emoji Sound"
 msgstr "Звук емодзі"
 
 msgid "Emoji repeat mode"
 msgstr "Режим повторення емодзі"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles audio ducking on and off."
 msgstr "Вмикає або вимикає приглушення звуку."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles emoji enhancement sounds on and off."
 msgstr "Вмикає або вимикає звуки емодзі."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles app-specific audio profiles on and off."
 msgstr "Вмикає або вимикає аудіопрофілі окремих програм."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles 3D spatial audio mode on and off."
 msgstr "Вмикає або вимикає режим просторового 3D-звуку."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles clipboard announcement sounds on and off."
 msgstr "Вмикає або вимикає звукові повідомлення про дії з буфером обміну."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles system status monitoring sounds on and off."
 msgstr "Вмикає або вимикає звуки відстеження стану системи."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Opens the Audio Themes Studio to create and edit themes."
 msgstr "Відкриває студію аудіотем для створення та редагування тем."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles speaking of object roles on and off."
 msgstr "Вмикає або вимикає озвучення ролей об’єктів."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Opens the Audio Themes settings panel."
 msgstr "Відкриває панель налаштувань аудіотем."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Cycles the audio output mode between stereo and mono."
 msgstr "Перемикає режим виведення звуку між стерео та моно."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Reports current system power status (battery and AC)."
 msgstr "Повідомляє поточний стан живлення системи (акумулятор і мережа)."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio ducking enabled"
 msgstr "Приглушення звуку ввімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Audio ducking disabled"
 msgstr "Приглушення звуку вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Emoji sounds enabled"
 msgstr "Звуки емодзі ввімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Emoji sounds disabled"
 msgstr "Звуки емодзі вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "App profiles enabled"
 msgstr "Профілі програм увімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "App profiles disabled"
 msgstr "Профілі програм вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "3D audio enabled"
 msgstr "Просторовий звук увімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "3D audio disabled"
 msgstr "Просторовий звук вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Clipboard announcements enabled"
 msgstr "Повідомлення про дії з буфером обміну ввімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Clipboard announcements disabled"
 msgstr "Повідомлення про дії з буфером обміну вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "System status sounds enabled"
 msgstr "Звуки стану системи ввімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "System status sounds disabled"
 msgstr "Звуки стану системи вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speak roles enabled"
 msgstr "Озвучення ролей увімкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speak roles disabled"
 msgstr "Озвучення ролей вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Output mode: {mode}"
 msgstr "Режим виведення: {mode}"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Plugged in"
 msgstr "Живлення від мережі"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "On battery"
 msgstr "Живлення від акумулятора"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "System status: {ac}, battery status unknown"
 msgstr "Стан системи: {ac}, стан акумулятора невідомий"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "System status: {ac}, battery {percent}%"
 msgstr "Стан системи: {ac}, заряд акумулятора {percent}%"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Unable to retrieve system power status"
 msgstr "Не вдалося отримати стан живлення системи"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Audio Ducking"
 msgstr "Увімкнути або вимкнути приглушення звуку"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Emoji Sounds"
 msgstr "Увімкнути або вимкнути звуки емодзі"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle App Profiles"
 msgstr "Увімкнути або вимкнути профілі програм"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle 3D Audio"
 msgstr "Увімкнути або вимкнути просторовий звук"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Speak Current URL"
 msgstr "Повідомити поточний URL"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Clipboard Announcements"
 msgstr "Увімкнути або вимкнути повідомлення про дії з буфером обміну"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle System Status Sounds"
 msgstr "Увімкнути або вимкнути звуки стану системи"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Open Audio Themes Studio"
 msgstr "Відкрити студію аудіотем"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Speak Roles"
 msgstr "Увімкнути або вимкнути озвучення ролей"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Open Audio Themes Settings"
 msgstr "Відкрити налаштування аудіотем"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Output Mode (Stereo/Mono)"
 msgstr "Перемкнути режим виведення звуку (стерео/моно)"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Report System Power Status"
 msgstr "Повідомити стан живлення системи"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
 msgstr ""
 "Навігаційний шар (стрілки, s — по літерах, r — читати все, c — копіювати)"
@@ -2830,65 +3654,85 @@ msgstr "Копіювати поточну одиницю тексту"
 msgid "Read All"
 msgstr "Читати все"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Command layer. Press h for commands list, F1 for help."
 msgstr ""
 "Командний шар. Натисніть h, щоб отримати список команд, або F1, щоб відкрити"
 " довідку."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Opens the add-on help file for your language."
 msgstr "Відкриває файл довідки додатка вашою мовою."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Open Help File"
 msgstr "Відкрити файл довідки"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Help file not found."
 msgstr "Файл довідки не знайдено."
 
+#: globalPlugins/audiothemes/settings.py
 msgid " (and {n} more)"
 msgstr " (і ще {n})"
 
+#: globalPlugins/audiothemes/settings.py
 msgid " (and {n} more; see the NVDA log)"
 msgstr " (та ще {n}; див. журнал NVDA)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "%d dB"
 msgstr "%d дБ"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "%d Hz"
 msgstr "%d Гц"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "%d%%"
 msgstr "%d%%"
 
 msgid "%d°"
 msgstr "%d°"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "&Cancel"
 msgstr "&Скасувати"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Case sensitive pattern matching"
 msgstr "Враховувати &регістр під час пошуку збігів шаблону"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Convert all theme sounds now"
 msgstr "&Перетворити всі звуки теми зараз"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Download and Install FFmpeg"
 msgstr "&Завантажити та встановити FFmpeg"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Export emoji settings..."
 msgstr "&Експортувати налаштування емодзі..."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Export rules"
 msgstr "&Експортувати правила"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Import emoji settings..."
 msgstr "&Імпортувати налаштування емодзі..."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Import rules"
 msgstr "&Імпортувати правила"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "&Test"
 msgstr "&Перевірити"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "\n"
 "Do you want to import them?"
@@ -2896,6 +3740,7 @@ msgstr ""
 "\n"
 "Імпортувати їх?"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "{summary}\n"
 "\n"
@@ -2905,9 +3750,11 @@ msgstr ""
 "\n"
 "{detail}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "0 (off)"
 msgstr "0 (вимкнено)"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "A new version is available: {tag}\n"
 "\n"
@@ -2921,196 +3768,257 @@ msgstr ""
 "\n"
 "Завантажити та встановити оновлення?"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "AAC audio files"
 msgstr "Аудіофайли AAC"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "AAC/M4A audio files"
 msgstr "Аудіофайли AAC/M4A"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "AC3 audio files"
 msgstr "Аудіофайли AC3"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Action"
 msgstr "Дія"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Active Navigation Modes:"
 msgstr "Активні режими навігації:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Add Audio Theme"
 msgstr "Додати аудіотему"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Advanced Settings"
 msgstr "Розширені налаштування"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "After"
 msgstr "Після"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "All files"
 msgstr "Усі файли"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "All roles/states have a sound."
 msgstr "Усі ролі й стани мають звук."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Annotation"
 msgstr "Анотація"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Announcement delay (ms):"
 msgstr "Затримка повідомлення (мс):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Announcement format"
 msgstr "Формат повідомлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Announcement Mode"
 msgstr "Режим повідомлень"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Application Profiles"
 msgstr "Профілі програм"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
 msgstr ""
 "Програми, у яких відтворюється звук збереження документа (Ctrl+S) (JSON: "
 "{app: true/false})"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Articles"
 msgstr "Статті"
 
 msgid "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
 msgstr "Призначайте звуки дій буфера обміну в студії аудіотем.\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Attack (ms):"
 msgstr "Атака (мс):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Ducking Categories"
 msgstr "Категорії приглушення звуку"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio file not found."
 msgstr "Аудіофайл не знайдено."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio files"
 msgstr "Аудіофайли"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Formats"
 msgstr "Аудіоформати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Output Mode"
 msgstr "Режим виведення звуку"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme Conversion"
 msgstr "Перетворення аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Auto-exit layer after 10 seconds of inactivity"
 msgstr "Автоматично виходити з шару після 10 секунд бездіяльності"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Bass Boost"
 msgstr "Підсилення низьких частот"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Bass boost cutoff"
 msgstr "Частота зрізу підсилення низьких частот"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Bass boost gain"
 msgstr "Рівень підсилення низьких частот"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Battery check interval"
 msgstr "Інтервал перевірки акумулятора"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Beeping sound volume"
 msgstr "Гучність звукових сигналів"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Before"
 msgstr "Перед"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Blacklist applications"
 msgstr "Чорний список програм"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Break sentences at element boundaries (links, separators, etc.)"
 msgstr "Розділяти речення на межах елементів (посилань, розділювачів тощо)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Browser navigation engine"
 msgstr "Рушій навігації в браузері"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Browser navigation engine:"
 msgstr "Рушій навігації в браузері:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "BrowserNav sounds (indentation, navigation)"
 msgstr "Звуки BrowserNav (відступи, навігація)"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Buttons"
 msgstr "Кнопки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Capital letters"
 msgstr "Великі літери"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Caret move sounds"
 msgstr "Звуки переміщення курсора"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Categories to Suppress in Disabled Apps"
 msgstr ""
 "Категорії звуків, які не відтворюються у програмах, у яких вимкнено "
 "аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Categories to suppress in disabled apps..."
 msgstr ""
 "Категорії звуків, які не відтворюються у програмах, у яких вимкнено "
 "аудіотеми..."
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Check boxes"
 msgstr "Прапорці"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Check for updates &automatically"
 msgstr "&Автоматично перевіряти наявність оновлень"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Checking for updates..."
 msgstr "Перевірка наявності оновлень..."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Choose a folder containing audio files to import"
 msgstr "Виберіть папку з аудіофайлами для імпорту"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Choose a folder containing audio theme files"
 msgstr "Виберіть папку з файлами аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard"
 msgstr "Буфер обміну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard actions"
 msgstr "Дії буфера обміну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Alternate Redo"
 msgstr "Альтернативне повторення дії"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard announcement delay"
 msgstr "Затримка повідомлень про дії з буфером обміну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard announcement mode"
 msgstr "Режим повідомлень про дії з буфером обміну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Copy"
 msgstr "Копіювання до буфера обміну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Cut"
 msgstr "Вирізання до буфера обміну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Paste"
 msgstr "Вставлення з буфера обміну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Paste Plain Text"
 msgstr "Вставлення звичайного тексту"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Redo"
 msgstr "Повторення дії"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Select All"
 msgstr "Виділення всього"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard sound volume"
 msgstr "Гучність звуків буфера обміну"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Undo"
 msgstr "Скасування дії"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Combo boxes"
 msgstr "Комбіновані списки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Configure each clipboard action individually:"
 msgstr "Налаштуйте кожну дію буфера обміну окремо:"
 
@@ -3119,6 +4027,7 @@ msgstr ""
 "Налаштуйте текст префікса, позицію та гучність звуку для кожної категорії "
 "окремо.\n"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Conflicting add-ons"
 msgstr "Додатки, що конфліктують"
 
@@ -3130,45 +4039,59 @@ msgid "Conversion finished: {converted} converted, {skipped} skipped, "
 msgstr ""
 "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, "
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Convert theme sounds:"
 msgstr "Перетворення звуків теми:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Converting theme sounds to {target}..."
 msgstr "Перетворення звуків теми у формат {target}..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Converting theme sounds..."
 msgstr "Перетворення звуків теми..."
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Copied"
 msgstr "Скопійовано"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Copy"
 msgstr "Копіювати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Crackling sound volume"
 msgstr "Гучність потріскування"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Critical battery threshold"
 msgstr "Поріг критичного заряду акумулятора"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Custom Clipboard Speech Text"
 msgstr "Власний текст повідомлень про дії з буфером обміну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Custom descriptions (JSON format, e.g. {\"😊\": \"face smile\"}):"
 msgstr "Власні описи (формат JSON, наприклад {\"😊\": \"усміхнене обличчя\"}):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Custom emoji descriptions"
 msgstr "Власні описи емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Custom Sounds"
 msgstr "Власні звуки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Custom text for %s"
 msgstr "Власний текст для %s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Customize speech text..."
 msgstr "Налаштувати текст мовленнєвих повідомлень..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Customize what NVDA speaks for each clipboard action.\n"
 "Leave empty to use defaults."
@@ -3176,105 +4099,140 @@ msgstr ""
 "Налаштуйте текст, який NVDA озвучує для кожної дії буфера обміну.\n"
 "Залиште поле порожнім, щоб використовувати початковий текст."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Cut"
 msgstr "Вирізати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Cutoff (Hz):"
 msgstr "Частота зрізу (Гц):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Delay after emoji sound"
 msgstr "Затримка після звуку емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Delay after sound (ms):"
 msgstr "Затримка після звуку (мс):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Delay before emoji sound"
 msgstr "Затримка перед звуком емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Delay before sound (ms):"
 msgstr "Затримка перед звуком (мс):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Disable in applications"
 msgstr "Вимкнути у програмах"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disable PhoneticPunctuation in applications (comma-separated list)"
 msgstr "Вимкнути фонетичну пунктуацію в програмах (список через кому)"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Document Saved"
 msgstr "Документ збережено"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Don't play any sound"
 msgstr "Не відтворювати звук"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Don't show this dialog again"
 msgstr "Більше не показувати цей діалог"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading preview... {}%"
 msgstr "Завантаження зразка... {}%"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Downloading the latest version..."
 msgstr "Завантаження останньої версії..."
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Downloading Update"
 msgstr "Завантаження оновлення"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Downloading..."
 msgstr "Завантаження..."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading... {}%"
 msgstr "Завантаження... {}%"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Ducked Volume"
 msgstr "Гучність після приглушення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Ducking categories..."
 msgstr "Категорії приглушення..."
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "Earcons and Speech Rules"
 msgstr "Звукові сигнали та правила мовлення"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Edit fields"
 msgstr "Поля редагування"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Edit per-action settings..."
 msgstr "Редагувати налаштування окремих дій..."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Activities Sound"
 msgstr "Звук емодзі занять"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji After Sound"
 msgstr "Звук після емодзі"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Animals Sound"
 msgstr "Звук емодзі тварин"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Before Sound"
 msgstr "Звук перед емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji blacklist"
 msgstr "Список виключених емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji blacklist (type or paste emoji characters to exclude):"
 msgstr "Список виключених емодзі (введіть або вставте символи емодзі):"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Flags Sound"
 msgstr "Звук емодзі прапорів"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Food Sound"
 msgstr "Звук емодзі їжі"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Objects Sound"
 msgstr "Звук емодзі предметів"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji People Sound"
 msgstr "Звук емодзі людей"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji prefix repeat"
 msgstr "Повторення префікса емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji settings exported successfully."
 msgstr "Налаштування емодзі успішно експортовано."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Emoji settings imported successfully.\n"
 "Close and reopen settings to see changes."
@@ -3282,41 +4240,52 @@ msgstr ""
 "Налаштування емодзі успішно імпортовано.\n"
 "Закрийте та знову відкрийте налаштування, щоб побачити зміни."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Smileys Sound"
 msgstr "Звук емодзі облич та емоцій"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji sound position"
 msgstr "Позиція звуку емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji sound repeat"
 msgstr "Повторення звуку емодзі"
 
 msgid "Emoji sounds can be assigned in your theme by creating sound files\n"
 msgstr "Звуки емодзі можна призначити в темі, створивши звукові файли\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Emoji suffix text"
 msgstr "Текст суфікса емодзі"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Symbols Sound"
 msgstr "Звук емодзі символів"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Travel Sound"
 msgstr "Звук емодзі подорожей"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable Bass Boost (enhance low frequencies)"
 msgstr "Увімкнути підсилення низьких частот"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable clipboard announcements"
 msgstr "Увімкнути повідомлення про дії з буфером обміну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable Noise Gate (remove quiet background noise)"
 msgstr "Увімкнути шумовий гейт (усуває тихий фоновий шум)"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Enters the navigation layer to move by various text and web units."
 msgstr ""
 "Активує навігаційний шар для переміщення за одиницями тексту та елементами "
 "вебсторінки."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error exporting emoji settings:\n"
 "%s"
@@ -3324,6 +4293,7 @@ msgstr ""
 "Помилка експорту налаштувань емодзі:\n"
 "%s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error importing emoji settings:\n"
 "%s"
@@ -3341,36 +4311,46 @@ msgstr ""
 msgid "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 msgstr "Помилка отримання вмісту магазину закладок BrowserNav: {}.\n"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Error saving rules. Check file permissions."
 msgstr "Помилка збереження правил. Перевірте дозволи на доступ до файла."
 
 msgid "Error: you have entered URL filter for this rule.\n"
 msgstr "Помилка: ви ввели фільтр URL для цього правила.\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Event-driven (recommended)"
 msgstr "На основі подій (рекомендовано)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Exceptional abbreviations"
 msgstr "Виняткові скорочення"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Exited navigation layer"
 msgstr "Вихід із навігаційного шару"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Export Earcons & Speech Rules"
 msgstr "Експорт звукових сигналів та правил мовлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Export Emoji Settings"
 msgstr "Експорт налаштувань емодзі"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Export Error"
 msgstr "Помилка експорту"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Failed to export rules: {}"
 msgstr "Не вдалося експортувати правила: {}"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Failed to import rules: {}"
 msgstr "Не вдалося імпортувати правила: {}"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\n"
 "Check the NVDA log for details."
@@ -3378,18 +4358,23 @@ msgstr ""
 "Не вдалося завантажити звукові правила: {count}. Можливо, вони містять неприпустимі поля або пошкоджені.\n"
 "Докладніше в журналі NVDA."
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Failed to open the update file: {error}"
 msgstr "Не вдалося відкрити файл оновлення: {error}"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Failed to test rule: {}"
 msgstr "Не вдалося перевірити правило: {}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Fallback sound:"
 msgstr "Запасний звук:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg download failed."
 msgstr "Не вдалося завантажити FFmpeg."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "FFmpeg is required to play {ext} files but is not installed.\n"
 "Please install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
@@ -3397,33 +4382,43 @@ msgstr ""
 "Для відтворення файлів {ext} потрібен FFmpeg, але його не встановлено.\n"
 "Встановіть FFmpeg у налаштуваннях аудіотем або перетворіть файл у WAV/MP3/OGG/FLAC."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg status: checking..."
 msgstr "Стан FFmpeg: перевірка..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg: available at {path}"
 msgstr "FFmpeg: доступний за шляхом {path}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg: not available"
 msgstr "FFmpeg: недоступний"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg: not installed"
 msgstr "FFmpeg: не встановлено"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "File does not contain a valid rules list"
 msgstr "Файл не містить дійсного списку правил"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "FLAC (lossless, smaller)"
 msgstr "FLAC (без втрат, менший розмір)"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "FLAC audio files"
 msgstr "Аудіофайли FLAC"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Form fields"
 msgstr "Поля форм"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Format not found."
 msgstr "Формат не знайдено."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "Found {count} matching file(s):\n"
 "\n"
@@ -3431,90 +4426,119 @@ msgstr ""
 "Знайдено відповідних файлів: {count}.\n"
 "\n"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Frames"
 msgstr "Фрейми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Full width phrase breakers"
 msgstr "Символи повної ширини для розділення фраз"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Full width sentence breakers"
 msgstr "Символи повної ширини для розділення речень"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Gain (dB):"
 msgstr "Підсилення (дБ):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "General fallback"
 msgstr "Загальна запасна дія"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "General fallback role"
 msgstr "Загальна запасна роль"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 1"
 msgstr "Заголовок рівня 1"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 2"
 msgstr "Заголовок рівня 2"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 3"
 msgstr "Заголовок рівня 3"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 4"
 msgstr "Заголовок рівня 4"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 5"
 msgstr "Заголовок рівня 5"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 6"
 msgstr "Заголовок рівня 6"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 7"
 msgstr "Заголовок рівня 7"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 8"
 msgstr "Заголовок рівня 8"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 9"
 msgstr "Заголовок рівня 9"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Headings"
 msgstr "Заголовки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Hello 😊 world 🌍!"
 msgstr "Привіт 😊 світе 🌍!"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Images"
 msgstr "Зображення"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Import &Folder..."
 msgstr "Імпортувати &папку..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Import &folder..."
 msgstr "Імпортувати &папку..."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Import &ZIP or .atp file..."
 msgstr "Імпортувати файл &ZIP або .atp..."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Import Earcons & Speech Rules"
 msgstr "Імпорт звукових сигналів та правил мовлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Import Emoji Settings"
 msgstr "Імпорт налаштувань емодзі"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Import Error"
 msgstr "Помилка імпорту"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Import Folder"
 msgstr "Імпорт папки"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Import Rules"
 msgstr "Імпорт правил"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Include &pre-release (beta) versions"
 msgstr "Враховувати &попередні (бета) версії"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Installation failed."
 msgstr "Не вдалося встановити."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Invalid replacement pattern: {}\n"
 "Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
@@ -3522,51 +4546,67 @@ msgstr ""
 "Неприпустимий шаблон заміни: {}\n"
 "Використовуйте фігурні дужки {} як заповнювач формату; не використовуйте інших фігурних дужок у рядку заміни."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Invalid WAV file."
 msgstr "Неприпустимий файл WAV."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "JSON files (*.json)|*.json"
 msgstr "Файли JSON (*.json)|*.json"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Jupyter cell update in progress!"
 msgstr "Триває оновлення комірки Jupyter!"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Landmarks"
 msgstr "Орієнтири"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Lines"
 msgstr "Рядки"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Links"
 msgstr "Посилання"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "List items"
 msgstr "Елементи списків"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Lists"
 msgstr "Списки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Low battery threshold"
 msgstr "Поріг низького заряду акумулятора"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Lower case letters"
 msgstr "Малі літери"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Missing sounds"
 msgstr "Відсутні звуки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Mouse hover delay"
 msgstr "Затримка наведення вказівника миші"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Mouse hover delay (ms):"
 msgstr "Затримка наведення вказівника миші (мс):"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "MP2 audio files"
 msgstr "Аудіофайли MP2"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "MPEG audio files"
 msgstr "Аудіофайли MPEG"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Name: {name}\n"
 "Author: {author}\n"
@@ -3580,6 +4620,7 @@ msgstr ""
 "\n"
 "{summary}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Name: {name}\n"
 "Author: {author}\n"
@@ -3591,109 +4632,143 @@ msgstr ""
 "Кількість звуків: {count}\n"
 "Розташування: {path}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Navigation Layer (NVDA+Windows+N)"
 msgstr "Навігаційний шар (NVDA+Windows+N)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Network check interval"
 msgstr "Інтервал перевірки мережі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No"
 msgstr "Ні"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No focused application."
 msgstr "Немає програми у фокусі."
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "No matching audio files found in the selected folder."
 msgstr "У вибраній папці не знайдено відповідних аудіофайлів."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No more sentences chime volume"
 msgstr "Гучність сигналу про відсутність речень"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No more text units chime volume"
 msgstr "Гучність сигналу про відсутність інших одиниць тексту"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No sound"
 msgstr "Без звуку"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No theme found."
 msgstr "Тему не знайдено."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "No theme selected"
 msgstr "Не вибрано жодної теми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Noise Gate"
 msgstr "Шумовий гейт"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Noise gate attack"
 msgstr "Час атаки шумового гейта"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Noise gate release"
 msgstr "Час спаду шумового гейта"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Noise gate threshold"
 msgstr "Поріг шумового гейта"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Non-Heading Element"
 msgstr "Елемент, що не є заголовком"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Not supported here"
 msgstr "Тут не підтримується"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Off"
 msgstr "Вимкнено"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Open the Audio Theme Studio to create and edit themes"
 msgstr "Відкрити студію аудіотем для створення та редагування тем"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Opus audio files"
 msgstr "Аудіофайли Opus"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Pan Mode:"
 msgstr "Режим панорамування:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Pan Range:"
 msgstr "Діапазон панорамування:"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Paragraph"
 msgstr "Абзац"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph boundary chime volume"
 msgstr "Гучність сигналу межі абзацу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph crackle volume"
 msgstr "Гучність потріскування на межі абзацу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Pass-through unknown keys (Auto-exit on typing)"
 msgstr ""
 "Передавати непризначені клавіші системі (автоматичний вихід під час "
 "введення)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Paste"
 msgstr "Вставити"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Paste Plain"
 msgstr "Вставити звичайний текст"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per field"
 msgstr "Для кожного поля"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per field and line"
 msgstr "Для кожного поля й рядка"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per-Action Clipboard Settings"
 msgstr "Налаштування окремих дій буфера обміну"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per-Action Settings"
 msgstr "Налаштування окремих дій"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
 msgstr ""
 "Заміна звуків для окремих програм (JSON: {app: {sound_key: "
 "target_key_or_name}})"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per-Category Emoji Settings"
 msgstr "Налаштування окремих категорій емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Per-category prefix text, sound position, and volume..."
 msgstr "Текст префікса, позиція та гучність звуку для окремих категорій..."
 
@@ -3703,12 +4778,15 @@ msgstr ""
 "Додаток Phonetic Punctuation перейменовано на Earcons and Speech Rules "
 "(Звукові сигнали та правила мовлення).\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Phonetic punctuation earcons (Alt+P)"
 msgstr "Звукові сигнали фонетичної пунктуації (Alt+P)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Phrase breakers"
 msgstr "Символи розділення фраз"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Pitch shift with progress (higher pitch = more progress)"
 msgstr ""
 "Змінювати висоту тону залежно від перебігу (вищий тон — більший відсоток "
@@ -3717,128 +4795,168 @@ msgstr ""
 msgid "Place .wav files in your theme folder with these names:\n"
 msgstr "Помістіть файли .wav з такими назвами в папку теми:\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play Sound"
 msgstr "Відтворювати звук"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play sounds for layer actions"
 msgstr "Відтворювати звуки дій шару"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play the first available sound"
 msgstr "Відтворити перший доступний звук"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play the item's role sound"
 msgstr "Відтворити звук ролі елемента"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play the object's role sound"
 msgstr "Відтворити звук ролі об’єкта"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds during arrow navigation"
 msgstr "Відтворювати звуки теми під час навігації стрілками"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
 msgstr "Відтворювати звуки теми під час наведення вказівника миші"
 
 msgid "Please enter a version in order to  export this website.\n"
 msgstr "Введіть версію вебсайту для його експорту.\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Polling timer (legacy)"
 msgstr "Таймер опитування (застарілий)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prefix position"
 msgstr "Позиція префікса"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prefix repeat:"
 msgstr "Повторення префікса:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prefix Text"
 msgstr "Текст префікса"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Prefix text for %s"
 msgstr "Текст префікса для %s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Progress Bar Spatial Audio"
 msgstr "Просторовий звук індикаторів перебігу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Progress Pan Mode"
 msgstr "Режим панорамування індикатора перебігу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Progress pan range"
 msgstr "Діапазон панорамування індикатора перебігу"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Progress-based (left to right)"
 msgstr "За відсотком виконання (зліва направо)"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Quotation"
 msgstr "Цитата"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Quotes"
 msgstr "Цитати"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Radio buttons"
 msgstr "Радіокнопки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Reconstruct sentences across paragraphs"
 msgstr "Відновлювати речення, розділені між абзацами"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Redo"
 msgstr "Повторити дію"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Redo (Alt)"
 msgstr "Повторити дію (альтернативна команда)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Release (ms):"
 msgstr "Спад (мс):"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Remove selected"
 msgstr "Видалити вибрані"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Report"
 msgstr "Звіт"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Report roles/states without a sound"
 msgstr "Повідомити про ролі та стани без звуку"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Restart Required"
 msgstr "Потрібен перезапуск"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Role not found."
 msgstr "Роль не знайдено."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rule not found."
 msgstr "Правило не знайдено."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rules exported to {}"
 msgstr "Правила експортовано до {}"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rules imported successfully"
 msgstr "Правила успішно імпортовано"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Same-element sound suppression"
 msgstr "Приглушення повторних звуків елемента"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Screen position (bar location on screen)"
 msgstr "За розташуванням індикатора на екрані"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Search for a role"
 msgstr "Пошук ролі"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Search:"
 msgstr "Пошук:"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Searches"
 msgstr "Поля пошуку"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Select audio file:"
 msgstr "Виберіть аудіофайл:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select theme"
 msgstr "Вибір теми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Select which sound categories should be ducked when NVDA speaks:"
 msgstr ""
 "Виберіть категорії звуків, гучність яких потрібно зменшувати під час "
 "мовлення NVDA:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Select which sound categories to suppress when the foreground app is in the "
 "disabled list:"
@@ -3846,127 +4964,166 @@ msgstr ""
 "Виберіть категорії звуків, які не потрібно відтворювати, коли активна "
 "програма є у списку програм, у яких вимкнено аудіотеми:"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Sentence"
 msgstr "Речення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sentence breakers"
 msgstr "Символи розділення речень"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "SentenceNav sounds (Alt+Up/Down)"
 msgstr "Звуки SentenceNav (Alt+стрілка вгору/вниз)"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Separators"
 msgstr "Розділювачі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Silence theme sounds for container elements (documents, panes, windows)"
 msgstr ""
 "Не відтворювати звуки теми для елементів-контейнерів (документів, панелей, "
 "вікон)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
 msgstr ""
 "Не відтворювати звуки теми під час виділення тексту (Shift + клавіші зі "
 "стрілками)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Skip Clutter chime volume"
 msgstr "Гучність сигналу пропуску зайвого вмісту"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation"
 msgstr "Розділові знаки, які можна пропускати"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound"
 msgstr "Звук"
 
+#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Sound For"
 msgstr "Звук для"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound only"
 msgstr "Лише звук"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound Position"
 msgstr "Позиція звуку"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound position for %s"
 msgstr "Позиція звуку для %s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound position:"
 msgstr "Позиція звуку:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound repeat:"
 msgstr "Повторення звуку:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound Settings"
 msgstr "Налаштування звуку"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sound volume:"
 msgstr "Гучність звуку:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Sounds when the caret moves in text fields:"
 msgstr "Звуки під час переміщення курсора в текстових полях:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak Message"
 msgstr "Озвучувати повідомлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speak states such as checked, expanded, selected etc."
 msgstr "Озвучувати стани, наприклад позначено, розгорнуто, вибрано тощо."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speech"
 msgstr "Мовлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speech and Sound"
 msgstr "Мовлення та звук"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speech only"
 msgstr "Лише мовлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Speech Prefix Settings"
 msgstr "Налаштування мовленнєвих префіксів"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "State sounds suppress the role sound"
 msgstr "Звуки станів замінюють звуки ролей"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Suffix Text"
 msgstr "Текст суфікса"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Suffix text for %s"
 msgstr "Текст суфікса для %s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Suffix text:"
 msgstr "Текст суфікса:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Suppress repeated sounds for the same element (ms, 0 = off):"
 msgstr ""
 "Не відтворювати повторні звуки того самого елемента (мс, 0 — вимкнено):"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Suppress role sound (e.g. \"list item\") when emoji is present"
 msgstr ""
 "Не відтворювати звук ролі (наприклад, «елемент списку»), якщо є емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "System status sounds volume"
 msgstr "Гучність звуків стану системи"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Tables"
 msgstr "Таблиці"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Target format:"
 msgstr "Цільовий формат:"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Test Emoji Processing"
 msgstr "Перевірка обробки емодзі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Test emoji text"
 msgstr "Тестовий текст з емодзі"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Test Rule"
 msgstr "Перевірка правила"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "text blocks"
 msgstr "текстові блоки"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "TextNav sounds (Alt+Shift+Up/Down)"
 msgstr "Звуки TextNav (Alt+Shift+стрілка вгору/вниз)"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "The downloaded audio theme could not be installed.\n"
 "It may be corrupted, unsafe, or not a valid theme package."
@@ -3974,6 +5131,7 @@ msgstr ""
 "Не вдалося встановити завантажену аудіотему.\n"
 "Можливо, пакет пошкоджений, небезпечний або не є дійсним пакетом теми."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "The downloaded typing sound pack could not be installed.\n"
 "It may be corrupted, unsafe, or not a valid typing pack."
@@ -3981,6 +5139,7 @@ msgstr ""
 "Не вдалося встановити завантажений пакет звуків введення.\n"
 "Можливо, пакет пошкоджений, небезпечний або не є дійсним пакетом звуків введення."
 
+#: globalPlugins/audiothemes/handler.py
 msgid ""
 "The following add-ons are now included in Advanced Audio Themes. Select the "
 "ones you want to remove to prevent conflicts:"
@@ -3991,14 +5150,17 @@ msgstr ""
 msgid "The following add-ons are now included in Advanced Audio Themes.\n"
 msgstr "Наведені нижче додатки тепер входять до Advanced Audio Themes.\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "The following roles/states have no sound in theme '{name}':"
 msgstr "У темі «{name}» немає звуків для таких ролей і станів:"
 
+#: globalPlugins/audiothemes/handler.py
 msgid ""
 "The selected conflicting add-ons will be removed after you restart NVDA."
 msgstr ""
 "Вибрані додатки, що конфліктують, буде видалено після перезапуску NVDA."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "The selected file could not be installed as an audio theme.\n"
 "It may be corrupted, unsafe, or not a valid theme package."
@@ -4006,15 +5168,19 @@ msgstr ""
 "Не вдалося встановити вибраний файл як аудіотему.\n"
 "Можливо, файл пошкоджений, небезпечний або не є дійсним пакетом теми."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Theme folder missing."
 msgstr "Папка теми відсутня."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Theme sounds (roles, states, focus)"
 msgstr "Звуки теми (ролі, стани, фокус)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "This rule type cannot be tested in isolation."
 msgstr "Цей тип правила неможливо перевірити окремо."
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "This will replace ALL current rules with the imported rules.\n"
 "A backup of your current rules will be saved.\n"
@@ -4026,69 +5192,90 @@ msgstr ""
 "\n"
 "Продовжити?"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Threshold:"
 msgstr "Поріг:"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle audio themes on or off"
 msgstr "Увімкнути або вимкнути аудіотеми"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Trim silence threshold"
 msgstr "Поріг обрізання тиші"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Type text with emoji to preview:"
 msgstr "Введіть текст з емодзі для перевірки:"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Typing pack installation successful!"
 msgstr "Пакет звуків введення успішно встановлено!"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound pack"
 msgstr "Пакет звуків введення"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Typing sound pack successfully installed."
 msgstr "Пакет звуків введення успішно встановлено."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sounds"
 msgstr "Звуки введення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sounds volume"
 msgstr "Гучність звуків введення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "UI feedback beeps (layer, error, beacon)"
 msgstr "Звукові сигнали інтерфейсу (шар, помилка, маяк)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Undo"
 msgstr "Скасувати дію"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Unvisited Link"
 msgstr "Невідвідане посилання"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Unvisited links"
 msgstr "Невідвідані посилання"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid "Update Error"
 msgstr "Помилка оновлення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Use custom role sound"
 msgstr "Використовувати власний звук ролі"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Use custom role sounds"
 msgstr "Використовувати власні звуки ролей"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
 msgstr ""
 "Використовувати FFmpeg для відтворення додаткових аудіоформатів (M4A, AAC, "
 "OPUS, WMA, MP2, AC3)"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Visited links"
 msgstr "Відвідані посилання"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Volume (0-100)"
 msgstr "Гучність (0–100)"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Volume for %s"
 msgstr "Гучність для %s"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Volume:"
 msgstr "Гучність:"
 
@@ -4098,9 +5285,11 @@ msgstr "Увага: ви збираєтеся перемістити закла�
 msgid "Warning: you are trying to  move this bookmark to site %(new_site)s. "
 msgstr "Увага: ви намагаєтеся перемістити закладку на сайт %(new_site)s. "
 
+#: globalPlugins/audiothemes/settings.py
 msgid "WAV (compatible with everything)"
 msgstr "WAV (сумісний з усім)"
 
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "WAV files"
 msgstr "Файли WAV"
 
@@ -4110,21 +5299,26 @@ msgstr "WAV, OGG, MP3 та FLAC підтримуються без додатко
 msgid "Welcome To The Audio Themes Studio:\n"
 msgstr "Вітаємо у студії аудіотем!\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "When no sound is found for a role or state:"
 msgstr "Якщо не знайдено звуку ролі або стану:"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "WMA audio files"
 msgstr "Аудіофайли WMA"
 
+#: globalPlugins/audiothemes/navLayer.py
 msgid "Word"
 msgstr "Слово"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Yes"
 msgstr "Так"
 
 msgid "You already have website {} in your BrowserNav configuration.\n"
 msgstr "Вебсайт {} уже є у вашій конфігурації BrowserNav.\n"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
 "Place sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\n"
@@ -4134,6 +5328,7 @@ msgstr ""
 "Помістіть звукові файли з назвами clipboard_copy.wav, clipboard_cut.wav тощо\n"
 "у папку теми або скористайтеся студією, щоб призначити будь-який аудіофайл."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Configure per-category prefix text, sound position, and volume.\n"
 "Leave a field empty to use the global setting."
@@ -4141,12 +5336,14 @@ msgstr ""
 "Налаштуйте текст префікса, позицію та гучність звуку для окремих категорій.\n"
 "Залиште поле порожнім, щоб використовувати загальне налаштування."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
 msgstr ""
 "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, "
 "помилок — {failed}."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Conversion done: {converted} converted, {skipped} skipped, {failed} failed. "
 "Details in the NVDA log."
@@ -4154,6 +5351,7 @@ msgstr ""
 "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, "
 "помилок — {failed}. Докладніше в журналі NVDA."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Conversion finished: {converted} converted, {skipped} skipped, {failed} "
 "failed."
@@ -4161,6 +5359,7 @@ msgstr ""
 "Перетворення завершено: перетворено — {converted}, пропущено — {skipped}, "
 "помилок — {failed}."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Emoji sounds can be assigned in your theme by creating sound files\n"
 "named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
@@ -4170,6 +5369,7 @@ msgstr ""
 "з назвами emoji.wav, emoji_smileys.wav, emoji_people.wav тощо.\n"
 "Файли окремих категорій мають пріоритет над загальним файлом emoji.wav."
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Place .wav files in your theme folder with these names:\n"
 "sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
@@ -4214,9 +5414,12 @@ msgstr ""
 "\n"
 "Вийдіть за межі звичайної роботи з читачем екрана й відкрийте новий звуковий вимір повсякденних завдань!\n"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
+#: globalPlugins/audiothemes/update_checker.py
 msgid "The downloaded file failed its integrity check."
 msgstr "Завантажений файл не пройшов перевірку цілісності."
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "The installed version could not be determined.\n"
 "The latest published version is {tag}."
@@ -4227,9 +5430,11 @@ msgstr ""
 msgid "The published checksum could not be read."
 msgstr "Не вдалося прочитати опубліковану контрольну суму."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "The store address must start with https://"
 msgstr "Адреса магазину має починатися з https://"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "This theme has an invalid download link."
 msgstr "Ця тема має недійсне посилання для завантаження."
 
@@ -4248,24 +5453,38 @@ msgstr ""
 "Для декодування вихідних файлів під час перетворення FFmpeg усе ще потрібен.\n"
 "Розмір завантаження: близько 50 МБ, після розпакування: близько 12 МБ."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Audio theme {name} is still active; its stored name was corrected."
 msgstr "Звукова тема {name} досі активна; збережену назву виправлено."
 
-msgid "Audio theme {name} is not installed any more. The Default theme is now active."
-msgstr "Звукова тема {name} більше не встановлена. Зараз активна тема за замовчуванням."
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Audio theme {name} is not installed any more. The Default theme is now "
+"active."
+msgstr ""
+"Звукова тема {name} більше не встановлена. Зараз активна тема за "
+"замовчуванням."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "Аудіотема {name}: для {count} ролей немає звуків ({roles})."
 
+#: globalPlugins/audiothemes/handler.py
 msgid ""
-"Audio theme {name}: {count} sound files could not be decoded and are skipped "
-"({files})."
+"Audio theme {name}: {count} sound files could not be decoded and are skipped"
+" ({files})."
 msgstr ""
 "Аудіотема {name}: не вдалося декодувати звукові файли: {count} ({files})."
 
-msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
-msgstr "Аудіотема {name}: не вдалося видалити теку. Можливо, файли використовуються або у вас немає дозволу на їх видалення."
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Audio theme {name}: the folder could not be deleted. Its files may be in "
+"use, or you may not have permission to delete them."
+msgstr ""
+"Аудіотема {name}: не вдалося видалити теку. Можливо, файли використовуються "
+"або у вас немає дозволу на їх видалення."
 
+#: globalPlugins/audiothemes/handler.py
 msgid ""
 "Audio theme {name}: {count} sound files use a format this build cannot play "
 "({files}). Enable FFmpeg in the Audio Themes settings or convert them."
@@ -4274,6 +5493,7 @@ msgstr ""
 "відтворити: {count} ({files}). Увімкніть FFmpeg у налаштуваннях аудіотем або"
 " перетворіть ці файли."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "Check your internet connection and try again, or download the theme from the"
 " store and try its sounds after installing it."
@@ -4281,6 +5501,7 @@ msgstr ""
 "Перевірте підключення до Інтернету й повторіть спробу або завантажте тему з "
 "магазину та прослухайте її звуки після встановлення."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "Check your internet connection and try again. If the problem continues, "
 "download the file from the store page in your browser and install it from "
@@ -4290,21 +5511,28 @@ msgstr ""
 "зникне, завантажте файл зі сторінки магазину в браузері та встановіть його "
 "за допомогою кнопки «Додати аудіотему»."
 
+#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The FFmpeg archive is larger than the allowed size."
 msgstr "Розмір архіву FFmpeg перевищує дозволений."
 
+#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The FFmpeg download address is not HTTPS."
 msgstr "Адреса завантаження FFmpeg не використовує HTTPS."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "The download failed for an unexpected reason."
 msgstr "Не вдалося завантажити через непередбачену помилку."
 
+#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The downloaded FFmpeg archive failed its integrity check."
 msgstr "Завантажений архів FFmpeg не пройшов перевірку цілісності."
 
+#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The extracted ffmpeg.exe is not a valid Windows program."
 msgstr "Видобутий файл ffmpeg.exe не є дійсною програмою Windows."
 
+#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid ""
 "The published FFmpeg checksum could not be read, so the download was "
 "refused."
@@ -4312,18 +5540,23 @@ msgstr ""
 "Не вдалося прочитати опубліковану контрольну суму FFmpeg, тому завантаження "
 "відхилено."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "The selected typing sound pack"
 msgstr "Вибраний пакет звуків введення"
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "The theme package is larger than the allowed size."
 msgstr "Розмір пакета теми перевищує дозволений."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "The theme's own typing sounds"
 msgstr "Власні звуки введення теми"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Theme sounds first, then the pack"
 msgstr "Спочатку звуки теми, потім пакета"
 
+#: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n"
 "\n"
@@ -4333,16 +5566,20 @@ msgstr ""
 "\n"
 "Завантажте його вручну зі сторінки випуску, якщо довіряєте джерелу."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "This theme has no typing sounds. Using {fallback} instead."
 msgstr ""
 "У цій темі немає звуків введення. Натомість використовується {fallback}."
 
+#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "This theme is no longer available in the store."
 msgstr "Ця тема більше не доступна в магазині."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "This typing sound pack is not installed."
 msgstr "Цей пакет звуків введення не встановлено."
 
+#: globalPlugins/audiothemes/handler.py
 msgid ""
 "Typing sound pack {pack} is not installed. Using the theme's typing sounds "
 "instead."
@@ -4350,20 +5587,25 @@ msgstr ""
 "Пакет звуків введення {pack} не встановлено. Натомість використовуються "
 "звуки введення теми."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
 msgstr ""
 "Пакет звуків введення {pack} не встановлено. Натомість використовується "
 "{fallback}."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound source"
 msgstr "Джерело звуків введення"
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound source:"
 msgstr "Джерело звуків введення:"
 
+#: globalPlugins/audiothemes/handler.py
 msgid "Typing sound source: {source}"
 msgstr "Джерело звуків введення: {source}"
 
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "WAV, OGG, MP3, and FLAC are supported natively.\n"
 "M4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\n"
@@ -4379,9 +5621,11 @@ msgstr ""
 "Для декодування вихідних файлів під час перетворення FFmpeg усе ще потрібен.\n"
 "Розмір завантаження: близько 110 МБ; зберігається лише ffmpeg.exe."
 
+#: globalPlugins/audiothemes/handler.py
 msgid "and {count} more"
 msgstr "і ще {count}"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. "
 "Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
@@ -4390,45 +5634,59 @@ msgstr ""
 "диску. Завантаження з якістю «%(new)s» замінить його; новий пакет займатиме "
 "%(newsize)s на диску. Продовжити?"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
 msgstr "Пакет %(name)s встановлено, якість: %(quality)s, на диску: %(size)s."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%(quality)s: %(size)s on disk for every pack."
 msgstr "%(quality)s: кожен пакет займає %(size)s на диску."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%s percent"
 msgstr "%s відсотків"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%s was removed."
 msgstr "%s видалено."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Download"
 msgstr "&Завантажити"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Quality:"
 msgstr "&Якість:"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Reinstall"
 msgstr "&Перевстановити"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Replace with this quality"
 msgstr "&Замінити версією з цією якістю"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "A second audio theme, by Hamza Abou Sleema."
 msgstr "Друга аудіотема від Hamza Abou Sleema."
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "A second set of browser navigation sounds."
 msgstr "Другий набір звуків навігації в браузері."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Cancelled. Nothing was changed."
 msgstr "Скасовано. Нічого не змінено."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Cancelling the download."
 msgstr "Скасування завантаження."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Change the quality"
 msgstr "Змінити якість"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "Could not reach the download server. Check your internet connection and try "
 "again."
@@ -4436,39 +5694,51 @@ msgstr ""
 "Не вдалося підключитися до сервера завантажень. Перевірте підключення до "
 "Інтернету й повторіть спробу."
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Download extra themes and sound packs"
 msgstr "Завантажити додаткові теми й пакети звуків"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Downloading %s."
 msgstr "Завантаження %s."
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "HAS Future theme"
 msgstr "Тема HAS Future"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "High quality"
 msgstr "Висока якість"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Installed."
 msgstr "Встановлено."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Installing..."
 msgstr "Встановлення..."
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "Lossless, the same as the original"
 msgstr "Без втрат, як в оригіналі"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "No optional sounds are available."
 msgstr "Немає доступних додаткових звуків."
 
+#: globalPlugins/audiothemes/settings.py
 msgid "Optional &sounds"
 msgstr "Додаткові &звуки"
 
+#: globalPlugins/audiothemes/__init__.py
 msgid "Optional &sounds..."
 msgstr "Додаткові &звуки..."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Optional sounds"
 msgstr "Додаткові звуки"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are "
 "not downloaded yet. Selected quality: %(quality)s."
@@ -4476,53 +5746,74 @@ msgstr ""
 "Додаткові звуки. Доступно пакетів для завантаження: %(count)s, із них ще не "
 "завантажено: %(missing)s. Вибрана якість: %(quality)s."
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "Pan Chimes sounds"
 msgstr "Звуки Pan Chimes"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Quality"
 msgstr "Якість"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "Ringtones"
 msgstr "Мелодії виклику"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "Space saving"
 msgstr "Економія місця"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The download address is not valid."
 msgstr "Недійсна адреса завантаження."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The download is larger than the allowed size."
 msgstr "Розмір завантаження перевищує дозволений."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The downloaded file is damaged. Nothing was changed; try again."
 msgstr "Завантажений файл пошкоджено. Нічого не змінено; повторіть спробу."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The downloaded pack could not be unpacked. Nothing was changed."
 msgstr "Не вдалося розпакувати завантажений пакет. Нічого не змінено."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "This pack is in use, so it cannot be removed now."
 msgstr "Цей пакет використовується, тому зараз його неможливо видалити."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "This pack is not available for download yet."
 msgstr "Цей пакет іще не доступний для завантаження."
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "Two ringtone sounds for the built-in sound picker."
 msgstr "Дві мелодії виклику для вбудованого засобу вибору звуку."
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "installed, %s, %s on disk"
 msgstr "встановлено, %s, %s на диску"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "not downloaded, %s on disk when installed"
 msgstr "не завантажено, після встановлення займатиме %s на диску"
 
+#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "unknown quality"
 msgstr "невідома якість"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "unknown size"
 msgstr "невідомий розмір"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "{size} kilobytes"
 msgstr "{size} кілобайтів"
 
+#: globalPlugins/audiothemes/optional_packs.py
 msgid "{size} megabytes"
 msgstr "{size} мегабайтів"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
