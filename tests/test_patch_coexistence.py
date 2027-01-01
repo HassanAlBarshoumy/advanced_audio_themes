@@ -136,6 +136,18 @@ class CoexistenceCase(unittest.TestCase):
     def terminateBrowserNav(self):
         self.bne.BrowserNavMixin.terminateBrowserNav(types.SimpleNamespace())
 
+    def buildPlugin(self):
+        """The real GlobalPlugin, built by its own __init__ against the fakes."""
+        plugin = self.h.addon.GlobalPlugin()
+        self.addCleanup(self._quietTerminate, plugin)
+        return plugin
+
+    def _quietTerminate(self, plugin):
+        try:
+            plugin.terminate()
+        except Exception:
+            pass
+
 
 class SayAllObjectCase(CoexistenceCase):
     """``SayAllHandler.speechWithoutPausesInstance.speak`` has two writers."""
@@ -192,6 +204,63 @@ class AudioDuckingSpeakCase(CoexistenceCase):
         self.frenzy.monkeyPatch()
         self.frenzy.monkeyUnpatch()
         self.assertIs(self.speech.speech.speak, nvda_speak)
+
+
+class InitBrowserNavCase(CoexistenceCase):
+    """``initBrowserNav`` runs from a timer and must be safe to run twice."""
+
+    def _nvdaOriginals(self):
+        return {
+            "caret": self.cursor.CursorManager._caretMovementScriptHelper,
+            "speakTextInfo": self.speech.speakTextInfo,
+            "selection": self.cursor.CursorManager._set_selection,
+            "table": sys.modules["documentBase"].DocumentWithTableNavigation._tableMovementScriptHelper,
+        }
+
+    def test_a_second_run_keeps_nvdas_own_functions_captured(self):
+        plugin = self.buildPlugin()
+        nvda = self._nvdaOriginals()
+        plugin.initBrowserNav()
+        plugin.initBrowserNav()
+        self.assertIs(self.bne.originalCaretMovementScriptHelper, nvda["caret"])
+        self.assertIs(self.bne.originalSpeakTextInfo, nvda["speakTextInfo"])
+        self.assertIs(self.bne.original_set_selection, nvda["selection"])
+        self.assertIs(self.bne.originalTableScriptHelper, nvda["table"])
+
+    def test_a_second_run_still_restores_every_function(self):
+        plugin = self.buildPlugin()
+        nvda = self._nvdaOriginals()
+        plugin.initBrowserNav()
+        plugin.initBrowserNav()
+        plugin.terminateBrowserNav()
+        self.assertIs(
+            self.cursor.CursorManager._caretMovementScriptHelper,
+            nvda["caret"],
+            "a second initBrowserNav left our caret wrapper on NVDA for good",
+        )
+        self.assertIs(self.speech.speakTextInfo, nvda["speakTextInfo"])
+        self.assertIs(self.cursor.CursorManager._set_selection, nvda["selection"])
+        self.assertIs(
+            sys.modules["documentBase"].DocumentWithTableNavigation._tableMovementScriptHelper,
+            nvda["table"],
+        )
+
+    def test_a_failure_rolls_back_instead_of_leaving_half_a_patch(self):
+        plugin = self.buildPlugin()
+        nvda = self._nvdaOriginals()
+
+        class Refuses:
+            def __setattr__(self, name, value):
+                raise RuntimeError("this NVDA moved the function")
+
+        document_base = sys.modules["documentBase"]
+        document_base.DocumentWithTableNavigation = Refuses()
+        plugin.initBrowserNav()
+        self.assertIs(
+            self.cursor.CursorManager._caretMovementScriptHelper,
+            nvda["caret"],
+            "a failure halfway through left the earlier patches installed",
+        )
 
 
 if __name__ == "__main__":
