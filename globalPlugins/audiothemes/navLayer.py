@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import wx
 import ui
 import keyboardHandler
@@ -21,6 +22,17 @@ try:
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in navLayer")
 
+# ``initTranslation`` installs the catalogue function in ``builtins``, not in this
+# module, so a module-level ``_`` is bound here once: the class body below and
+# every function then resolve the same catalogue, and another add-on replacing
+# the builtin later cannot take these strings away. Without a catalogue (a test
+# harness with a stub ``addonHandler``) the fallback returns the message as is.
+if not hasattr(builtins, "_"):
+    def _(message: str) -> str:
+        return message
+else:
+    _ = getattr(builtins, "_")
+
 class NavLayerMixin:
     """
     Mixin to provide a navigation layer for cycling through various modes.
@@ -35,33 +47,33 @@ class NavLayerMixin:
             tones.beep(pitch, duration)
 
     _ALL_MODES: ClassVar[list] = [
-        {"id": "character", "name": _("Character") if "_" in globals() else "Character", "type": "key", "prev": "leftArrow", "next": "rightArrow"},
-        {"id": "word", "name": _("Word") if "_" in globals() else "Word", "type": "key", "prev": "control+leftArrow", "next": "control+rightArrow"},
-        {"id": "line", "name": _("Lines") if "_" in globals() else "Lines", "type": "key", "prev": "upArrow", "next": "downArrow"},
-        {"id": "sentence", "name": _("Sentence") if "_" in globals() else "Sentence", "type": "key", "prev": "alt+upArrow", "next": "alt+downArrow"},
-        {"id": "paragraph", "name": _("Paragraph") if "_" in globals() else "Paragraph", "type": "key", "prev": "control+upArrow", "next": "control+downArrow"},
-        {"id": "heading", "name": _("Headings") if "_" in globals() else "Headings", "type": "vk", "vk": ord('H')},
-        {"id": "link", "name": _("Links") if "_" in globals() else "Links", "type": "vk", "vk": ord('K')},
-        {"id": "unvisitedLink", "name": _("Unvisited links") if "_" in globals() else "Unvisited links", "type": "vk", "vk": ord('U')},
-        {"id": "visitedLink", "name": _("Visited links") if "_" in globals() else "Visited links", "type": "vk", "vk": ord('V')},
-        {"id": "formField", "name": _("Form fields") if "_" in globals() else "Form fields", "type": "vk", "vk": ord('F')},
-        {"id": "button", "name": _("Buttons") if "_" in globals() else "Buttons", "type": "vk", "vk": ord('B')},
-        {"id": "editField", "name": _("Edit fields") if "_" in globals() else "Edit fields", "type": "vk", "vk": ord('E')},
-        {"id": "checkBox", "name": _("Check boxes") if "_" in globals() else "Check boxes", "type": "vk", "vk": ord('X')},
-        {"id": "comboBox", "name": _("Combo boxes") if "_" in globals() else "Combo boxes", "type": "vk", "vk": ord('C')},
-        {"id": "radioButton", "name": _("Radio buttons") if "_" in globals() else "Radio buttons", "type": "vk", "vk": ord('R')},
-        {"id": "graphic", "name": _("Images") if "_" in globals() else "Images", "type": "vk", "vk": ord('G')},
-        {"id": "list", "name": _("Lists") if "_" in globals() else "Lists", "type": "vk", "vk": ord('L')},
-        {"id": "listItem", "name": _("List items") if "_" in globals() else "List items", "type": "vk", "vk": ord('I')},
-        {"id": "table", "name": _("Tables") if "_" in globals() else "Tables", "type": "vk", "vk": ord('T')},
-        {"id": "frame", "name": _("Frames") if "_" in globals() else "Frames", "type": "vk", "vk": ord('M')},
-        {"id": "article", "name": _("Articles") if "_" in globals() else "Articles", "type": "vk", "vk": ord('A')},
-        {"id": "landmark", "name": _("Landmarks") if "_" in globals() else "Landmarks", "type": "vk", "vk": ord('D')},
-        {"id": "separator", "name": _("Separators") if "_" in globals() else "Separators", "type": "vk", "vk": ord('S')},
-        {"id": "quote", "name": _("Quotes") if "_" in globals() else "Quotes", "type": "vk", "vk": ord('Q')},
-        {"id": "object", "name": _("Objects") if "_" in globals() else "Objects", "type": "vk", "vk": ord('O')},
-        {"id": "textBlock", "name": _("text blocks") if "_" in globals() else "text blocks", "type": "vk", "vk": ord('N')},
-        {"id": "search", "name": _("Searches") if "_" in globals() else "Searches", "type": "vk", "vk": 114}, # VK_F3
+        {"id": "character", "name": _("Character"), "type": "key", "prev": "leftArrow", "next": "rightArrow"},
+        {"id": "word", "name": _("Word"), "type": "key", "prev": "control+leftArrow", "next": "control+rightArrow"},
+        {"id": "line", "name": _("Lines"), "type": "key", "prev": "upArrow", "next": "downArrow"},
+        {"id": "sentence", "name": _("Sentence"), "type": "key", "prev": "alt+upArrow", "next": "alt+downArrow"},
+        {"id": "paragraph", "name": _("Paragraph"), "type": "key", "prev": "control+upArrow", "next": "control+downArrow"},
+        {"id": "heading", "name": _("Headings"), "type": "vk", "vk": ord('H')},
+        {"id": "link", "name": _("Links"), "type": "vk", "vk": ord('K')},
+        {"id": "unvisitedLink", "name": _("Unvisited links"), "type": "vk", "vk": ord('U')},
+        {"id": "visitedLink", "name": _("Visited links"), "type": "vk", "vk": ord('V')},
+        {"id": "formField", "name": _("Form fields"), "type": "vk", "vk": ord('F')},
+        {"id": "button", "name": _("Buttons"), "type": "vk", "vk": ord('B')},
+        {"id": "editField", "name": _("Edit fields"), "type": "vk", "vk": ord('E')},
+        {"id": "checkBox", "name": _("Check boxes"), "type": "vk", "vk": ord('X')},
+        {"id": "comboBox", "name": _("Combo boxes"), "type": "vk", "vk": ord('C')},
+        {"id": "radioButton", "name": _("Radio buttons"), "type": "vk", "vk": ord('R')},
+        {"id": "graphic", "name": _("Images"), "type": "vk", "vk": ord('G')},
+        {"id": "list", "name": _("Lists"), "type": "vk", "vk": ord('L')},
+        {"id": "listItem", "name": _("List items"), "type": "vk", "vk": ord('I')},
+        {"id": "table", "name": _("Tables"), "type": "vk", "vk": ord('T')},
+        {"id": "frame", "name": _("Frames"), "type": "vk", "vk": ord('M')},
+        {"id": "article", "name": _("Articles"), "type": "vk", "vk": ord('A')},
+        {"id": "landmark", "name": _("Landmarks"), "type": "vk", "vk": ord('D')},
+        {"id": "separator", "name": _("Separators"), "type": "vk", "vk": ord('S')},
+        {"id": "quote", "name": _("Quotes"), "type": "vk", "vk": ord('Q')},
+        {"id": "object", "name": _("Objects"), "type": "vk", "vk": ord('O')},
+        {"id": "textBlock", "name": _("text blocks"), "type": "vk", "vk": ord('N')},
+        {"id": "search", "name": _("Searches"), "type": "vk", "vk": 114}, # VK_F3
     ]
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -150,7 +162,7 @@ class NavLayerMixin:
         if self._navLayerActive:
             self._doNavLayerExit()
 
-    @script(description=_("Enters the navigation layer to move by various text and web units.") if "_" in globals() else "Enters the navigation layer.", gestures=["kb:NVDA+windows+n"])
+    @script(description=_("Enters the navigation layer to move by various text and web units."), gestures=["kb:NVDA+windows+n"])
     def script_navigationLayer(self, gesture: Any) -> None:
         if self._navLayerActive:
             self._doNavLayerExit()
@@ -174,29 +186,29 @@ class NavLayerMixin:
         ui.message(mode["name"])
         self._resetNavLayerTimer()
 
-    @script(description="Next navigation mode.")
+    @script(description=_("Next navigation mode."))
     def script_navLayerNextMode(self, gesture: Any) -> None:
         if not self._activeModes: return
         self._navLayerModeIndex = (self._navLayerModeIndex + 1) % len(self._activeModes)
         self._playNavTone(1200, 30)
         ui.message(self._activeModes[self._navLayerModeIndex]["name"])
 
-    @script(description="Previous navigation mode.")
+    @script(description=_("Previous navigation mode."))
     def script_navLayerPreviousMode(self, gesture: Any) -> None:
         if not self._activeModes: return
         self._navLayerModeIndex = (self._navLayerModeIndex - 1) % len(self._activeModes)
         self._playNavTone(1000, 30)
         ui.message(self._activeModes[self._navLayerModeIndex]["name"])
 
-    @script(description="Move to previous unit in navigation layer.")
+    @script(description=_("Move to previous unit in navigation layer."))
     def script_navLayerMovePrevious(self, gesture: Any) -> None:
         self._performNavAction(direction=-1)
 
-    @script(description="Move to next unit in navigation layer.")
+    @script(description=_("Move to next unit in navigation layer."))
     def script_navLayerMoveNext(self, gesture: Any) -> None:
         self._performNavAction(direction=1)
 
-    @script(description="Copy current unit.")
+    @script(description=_("Copy current unit."))
     def script_navLayerCopy(self, gesture: Any) -> None:
         self._playNavTone(1500, 40)
         text = self._getCurrentUnitText()
@@ -204,7 +216,7 @@ class NavLayerMixin:
             if wx.TheClipboard.Open():
                 wx.TheClipboard.SetData(wx.TextDataObject(text))
                 wx.TheClipboard.Close()
-            ui.message(_("Copied") if "_" in globals() else "Copied")
+            ui.message(_("Copied"))
 
     def _getCurrentUnitText(self) -> Any:
         try:
@@ -242,7 +254,7 @@ class NavLayerMixin:
         except Exception:
             return None
 
-    @script(description="Spell current unit.")
+    @script(description=_("Spell current unit."))
     def script_navLayerSpell(self, gesture: Any) -> None:
         self._playNavTone(1500, 40)
         text = self._getCurrentUnitText()
@@ -251,7 +263,7 @@ class NavLayerMixin:
             speech.speakText(text)
             speech.speakSpelling(text)
 
-    @script(description="Exit navigation layer.")
+    @script(description=_("Exit navigation layer."))
     def script_navLayerExit(self, gesture: Any) -> None:
         self._doNavLayerExit()
 
@@ -269,7 +281,7 @@ class NavLayerMixin:
         SayAllHandler.stop()
         self._playNavTone(800, 50)
         wx.CallAfter(wx.CallLater, 60, lambda: self._playNavTone(600, 50))
-        ui.message(_("Exited navigation layer") if "_" in globals() else "Exited navigation layer")
+        ui.message(_("Exited navigation layer"))
 
     def _dispatchGesture(self, gest: Any) -> None:
         """Run a gesture through NVDA as if the user had pressed it.
@@ -336,7 +348,7 @@ class NavLayerMixin:
             # If we are not inside a valid treeInterceptor or passThrough is True (Browse Mode is OFF)
             if not ti or getattr(ti, "passThrough", True):
                 self._playNavTone(300, 100) # Error beep
-                ui.message(_("Not supported here") if "_" in globals() else "Not supported here")
+                ui.message(_("Not supported here"))
                 return
                 
             self._playNavTone(400, 20)

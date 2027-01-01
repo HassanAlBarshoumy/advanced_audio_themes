@@ -1076,7 +1076,7 @@ msgid ""
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
-msgid "BrowserNav navigates by "
+msgid "BrowserNav navigates by {mode}"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -1135,6 +1135,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Cannot go back any more"
+msgstr ""
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -1420,6 +1424,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr ""
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
@@ -1796,6 +1804,10 @@ msgstr ""
 msgid "Downloading... Please wait"
 msgstr ""
 
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr ""
+
 #: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading... {}%"
 msgstr ""
@@ -2154,6 +2166,10 @@ msgstr ""
 msgid "End adjustment must be a number."
 msgstr ""
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr ""
+
 #: globalPlugins/audiothemes/studio/__init__.py
 msgid "Enter Theme Information"
 msgstr ""
@@ -2167,6 +2183,10 @@ msgstr ""
 #: globalPlugins/audiothemes/studio/themes_blender.py
 #: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Error"
+msgstr ""
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_store.py
@@ -2264,6 +2284,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Exceptional abbreviations (space separated):"
+msgstr ""
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
 msgstr ""
 
 #: globalPlugins/audiothemes/navLayer.py
@@ -2969,6 +2993,10 @@ msgstr ""
 msgid "Move to next sentence."
 msgstr ""
 
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr ""
+
 #: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous paragraph containing text."
 msgstr ""
@@ -2979,6 +3007,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous sentence."
+msgstr ""
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
@@ -3088,6 +3120,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Next Audio Theme"
+msgstr ""
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/paragraph.py
@@ -3685,6 +3721,10 @@ msgstr ""
 msgid "Please create a new site configuration in site submenu."
 msgstr ""
 
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr ""
+
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Please enter a single character as pattern."
 msgstr ""
@@ -3751,6 +3791,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Previous Audio Theme"
+msgstr ""
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/paragraph.py
@@ -4122,6 +4166,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Select Spoken Roles"
+msgstr ""
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -4496,6 +4544,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: State, Name"
+msgstr ""
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py

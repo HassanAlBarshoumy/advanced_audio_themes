@@ -1,6 +1,9 @@
 #
 msgid ""
 msgstr ""
+
+msgid ""
+msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -12,10 +15,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -2412,7 +2411,7 @@ msgid ""
 "or "
 msgstr ""
 "OmitirDesorden - omitirá automáticamente este párrafo o línea al navegar con"
-" Control+Arriba/Abajo o Arriba/Abajo; debe coincidir con todo el párrafo."
+" Control+Arriba/Abajo o Arriba/Abajo; debe coincidir con todo el párrafo. "
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation:"
@@ -4829,6 +4828,7 @@ msgstr ""
 " comas)"
 
 # 2026-10-14: nuevos mensajes propuestos
+#: globalPlugins/audiothemes/settings.py
 msgid "Downloading... {progress}%"
 msgstr "Descargando... {progress}%"
 
@@ -6893,3 +6893,55 @@ msgstr "&Detener registro de teclas"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Detener el registro de las pulsaciones de teclas"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "BrowserNav navega por {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "No se pudo analizar el atributo: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "Copiar la unidad actual."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "Introducir nombre nuevo"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "Error al crear una regla de audio: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "Salir de la capa de navegación."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "Ir a la unidad siguiente de la capa de navegación."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "Ir a la unidad anterior de la capa de navegación."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "Modo de navegación siguiente."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "Introduzca un nombre nuevo:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "Modo de navegación anterior."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "Seleccione una carpeta e introduzca un nombre de archivo"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "Deletrear la unidad actual."

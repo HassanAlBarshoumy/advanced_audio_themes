@@ -4,6 +4,7 @@
 # This file is covered by the GNU General Public License.
 
 from __future__ import annotations
+import builtins
 import wx
 import os
 import json
@@ -45,6 +46,16 @@ try:
     addonHandler.initTranslation()
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in settings")
+
+# ``initTranslation`` installs the catalogue function in ``builtins``, not in this
+# module, so a module-level ``_`` is bound here once.  The settings labels are
+# built when the panel opens, but the same name must also resolve inside every
+# method, and a later add-on replacing the builtin must not take them away.
+if not hasattr(builtins, "_"):
+    def _(message: str) -> str:
+        return message
+else:
+    _ = getattr(builtins, "_")
 from gui.settingsDialogs import SettingsPanel
 
 # One label for "the theme's own typing sounds", shared by the global mode
@@ -1984,22 +1995,22 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer.Add(bnBox, 0, wx.EXPAND | wx.ALL, 10)
 
         # --- Navigation Layer group ---
-        navLayerBox = wx.StaticBoxSizer(wx.VERTICAL, page, _("Navigation Layer (NVDA+Windows+N)") if "_" in globals() else "Navigation Layer (NVDA+Windows+N)")
+        navLayerBox = wx.StaticBoxSizer(wx.VERTICAL, page, _("Navigation Layer (NVDA+Windows+N)"))
 
         # Pass-through Unknown Keys
-        self.navLayerPassThroughCheckbox = wx.CheckBox(page, -1, _("Pass-through unknown keys (Auto-exit on typing)") if "_" in globals() else "Pass-through unknown keys (Auto-exit on typing)")
+        self.navLayerPassThroughCheckbox = wx.CheckBox(page, -1, _("Pass-through unknown keys (Auto-exit on typing)"))
         navLayerBox.Add(self.navLayerPassThroughCheckbox, 0, wx.ALL, 5)
 
         # Auto-Exit Timeout
-        self.navLayerTimeoutCheckbox = wx.CheckBox(page, -1, _("Auto-exit layer after 10 seconds of inactivity") if "_" in globals() else "Auto-exit layer after 10 seconds of inactivity")
+        self.navLayerTimeoutCheckbox = wx.CheckBox(page, -1, _("Auto-exit layer after 10 seconds of inactivity"))
         navLayerBox.Add(self.navLayerTimeoutCheckbox, 0, wx.ALL, 5)
 
         # Play Sounds
-        self.navLayerPlaySoundsCheckbox = wx.CheckBox(page, -1, _("Play sounds for layer actions") if "_" in globals() else "Play sounds for layer actions")
+        self.navLayerPlaySoundsCheckbox = wx.CheckBox(page, -1, _("Play sounds for layer actions"))
         navLayerBox.Add(self.navLayerPlaySoundsCheckbox, 0, wx.ALL, 5)
 
         # Available Modes
-        modeLabel = wx.StaticText(page, -1, _("Active Navigation Modes:") if "_" in globals() else "Active Navigation Modes:")
+        modeLabel = wx.StaticText(page, -1, _("Active Navigation Modes:"))
         navLayerBox.Add(modeLabel, 0, wx.TOP | wx.LEFT | wx.RIGHT, 5)
         
         from .navLayer import NavLayerMixin
@@ -3202,7 +3213,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(msg))
             if progress >= 0:
                 wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                    _(f"Downloading... {progress}%")))
+                    _("Downloading... {progress}%").format(progress=progress)))
             else:
                 wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
                 wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(

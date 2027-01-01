@@ -1,6 +1,9 @@
 #
 msgid ""
 msgstr ""
+
+msgid ""
+msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -11,10 +14,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -1582,7 +1581,7 @@ msgstr "Kleinbuchstaben (ohne Leerzeichen):"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match all sites (domain field ignored) "
-msgstr "Stimmt mit allen Sites überein (Domain-Feld ignoriert)"
+msgstr "Stimmt mit allen Sites überein (Domain-Feld ignoriert) "
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain and its subdomains"
@@ -2296,7 +2295,7 @@ msgstr "Skript"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script compilation failed "
-msgstr "Skript-Kompilierung fehlgeschlagen"
+msgstr "Skript-Kompilierung fehlgeschlagen "
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script: runs a custom Python script"
@@ -2426,7 +2425,7 @@ msgid ""
 msgstr ""
 "SkipClutter - überspringt automatisch diesen Absatz oder diese Zeile beim "
 "Navigieren mit Strg+Auf/Ab oder Auf/Ab-Tasten; muss den gesamten Absatz oder"
-" Bereich abdecken"
+" Bereich abdecken "
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation:"
@@ -6750,3 +6749,59 @@ msgstr "Tastenaufzeichnung &beenden"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Die Aufzeichnung der Tastenanschläge beenden"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "BrowserNav navigiert nach {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "Attribut kann nicht ausgewertet werden: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "Aktuelle Einheit kopieren."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr "Wird heruntergeladen... {progress}%"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "Neuen Namen eingeben"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "Fehler beim Erstellen einer Audioregel: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "Navigationsebene verlassen."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "Zur nächsten Einheit in der Navigationsebene wechseln."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "Zur vorherigen Einheit in der Navigationsebene wechseln."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "Nächster Navigationsmodus."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "Bitte geben Sie einen neuen Namen ein:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "Vorheriger Navigationsmodus."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "Wählen Sie einen Ordner und geben Sie einen Dateinamen ein"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "Aktuelle Einheit buchstabieren."

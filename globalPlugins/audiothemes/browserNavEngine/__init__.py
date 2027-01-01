@@ -1100,7 +1100,7 @@ class BrowserNavMixin:
         mode = getMode()
         mode = (mode + 1) % len(BROWSE_MODES)
         setConfig("browserMode", mode)
-        ui.message(_("BrowserNav navigates by ") + BROWSE_MODES[mode])
+        ui.message(_("BrowserNav navigates by {mode}").format(mode=BROWSE_MODES[mode]))
 
     def generateBrowseModeExtractors(self, selfself: Any) -> tuple[Any, ...]:
         textInfo = selfself.selection

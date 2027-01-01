@@ -52,6 +52,8 @@ ATTRIBUTE_STRINGS = frozenset(
         "&Attributes (space separated list):",
         "Added '{item} to matched attributes edit box.'",
         "Available attributes in current paragraph (press space to add to current bookmark):",
+        # A bookmark's attribute, not a theme: "السمة" is the right word here.
+        "Cannot parse attribute: {error}",
     }
 )
 

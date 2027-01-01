@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -1538,7 +1537,7 @@ msgstr "الحروف الصغيرة (بدون مسافات):"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match all sites (domain field ignored) "
-msgstr "مطابقة جميع المواقع (تم تجاهل حقل المجال)"
+msgstr "مطابقة جميع المواقع (تم تجاهل حقل المجال) "
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain and its subdomains"
@@ -2237,7 +2236,7 @@ msgstr "البرنامج النصي"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script compilation failed "
-msgstr "فشل تجميع البرنامج النصي"
+msgstr "فشل تجميع البرنامج النصي "
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script: runs a custom Python script"
@@ -2366,7 +2365,7 @@ msgid ""
 "or "
 msgstr ""
 "SkipClutter - سيتم تخطي هذه الفقرة أو السطر تلقائيًا عند التنقل عبر ضغطات "
-"المفاتيح Control+Up/Down أو Up/Down؛ يجب أن تتطابق مع الفقرة بأكملها. أو"
+"المفاتيح Control+Up/Down أو Up/Down؛ يجب أن تتطابق مع الفقرة بأكملها. أو "
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation:"
@@ -2976,7 +2975,7 @@ msgstr "العرض:"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Wrong domain format. An example is: en.wikipedia.com "
-msgstr "تنسيق المجال خاطئ. مثال على ذلك: en.wikipedia.com"
+msgstr "تنسيق المجال خاطئ. مثال على ذلك: en.wikipedia.com "
 
 #: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Wrong line number"
@@ -6575,3 +6574,59 @@ msgstr "إيقاف تسجيل &المفاتيح"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "إيقاف تسجيل ضغطات المفاتيح"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "يتنقل BrowserNav بواسطة {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "تعذّر تحليل السمة: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "نسخ الوحدة الحالية."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr "جارٍ التنزيل... {progress}%"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "إدخال اسم جديد"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "خطأ في إنشاء قاعدة صوتية: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "الخروج من طبقة التنقل."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "الانتقال إلى الوحدة التالية في طبقة التنقل."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "الانتقال إلى الوحدة السابقة في طبقة التنقل."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "الوضع التالي في التنقل."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "يرجى إدخال اسم جديد:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "الوضع السابق في التنقل."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "اختر مجلدًا وأدخل اسم ملف"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "تهجئة الوحدة الحالية."
