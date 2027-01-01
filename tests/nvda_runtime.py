@@ -40,11 +40,13 @@ import contextlib
 import os
 import re
 import sys
+import threading
 import types
 from typing import ClassVar
 
 import entry_point_trace
 import nvda_control_types
+import nvda_wx_constants
 import nvda_stubs
 
 Stub = nvda_stubs.Stub
@@ -1336,22 +1338,27 @@ class Runtime:
 
         # -- wx -------------------------------------------------------------
         class WxModule(FakeModule):
-            """Unknown ALL_CAPS names are style constants (ints), not stubs.
+            """Style constants are ints, but only the ones wx really defines.
 
-            ``wx.LC_REPORT | wx.LC_SINGLE_SEL`` has to evaluate; a stand-in
-            cannot be or-ed. Any other unknown name stays a stand-in, which is
-            what a widget or a helper needs to be.
+            ``wx.LC_REPORT | wx.LC_SINGLE_SEL`` has to evaluate, so a constant
+            cannot be a stand-in. It used to be invented on demand, which made
+            a misspelt name a working constant with a made-up value. The names
+            now come from ``nvda_wx_constants``, checked against wxWidgets'
+            headers; anything else raises. Any other unknown attribute stays a
+            stand-in, which is what a widget or a helper needs to be.
             """
 
-            _constants: ClassVar[dict] = {}
+            _constants: ClassVar[dict] = dict(nvda_wx_constants.CONSTANTS)
 
             def __getattr__(self, name):
                 if re.fullmatch(r"[A-Z][A-Z0-9_]*", name):
-                    value = self._constants.get(name)
-                    if value is None:
-                        value = 1 << (len(self._constants) + 8)
-                        self._constants[name] = value
-                    return value
+                    try:
+                        return self._constants[name]
+                    except KeyError:
+                        raise AttributeError(
+                            "wx has no constant %r (the real ones are in "
+                            "nvda_wx_constants)" % name
+                        )
                 return super().__getattr__(name)
 
         wx = WxModule("wx")
@@ -1421,14 +1428,8 @@ class Runtime:
         # presses is a user-visible decision: the replace confirmation defaults
         # to No so that one stray Enter cannot delete an installed theme.
         wx.YES_DEFAULT = 0
-        wx.NO_DEFAULT = 0x0010
         wx.CANCEL_DEFAULT = 0x0020
         wx.OK_DEFAULT = 0
-        # The two radio-box layout flags. The code picks between them, and the
-        # pick decides whether Up and Down reach the other answers at all, so
-        # they have to be distinct here instead of being invented per name.
-        wx.RA_SPECIFY_ROWS = 0x0200
-        wx.RA_SPECIFY_COLS = 0x0400
         wx.PD_APP_MODAL = 1
         wx.GetActiveWindow = lambda: None
 
@@ -1621,6 +1622,27 @@ class Runtime:
         extension_points.Filter = Filter
         extension_points.Decider = Filter
 
+        # -- vision -------------------------------------------------------------------------
+        # NVDA's vision handler publishes the extension points the add-on hooks
+        # to hear about browse-mode and caret moves. They used to be stand-ins,
+        # so the registration did nothing and 302 tests never saw the path run.
+        vision_module = module("vision")
+
+        class VisionExtensionPoints:
+            def __init__(self):
+                self.post_browseModeMove = Action()
+                self.post_caretMove = Action()
+                self.pre_visionProviderChange = Action()
+
+        class VisionHandler:
+            """The single vision handler NVDA rebuilds when a provider changes."""
+
+            def __init__(self):
+                self.extensionPoints = VisionExtensionPoints()
+
+        vision_module.handler = VisionHandler()
+        vision_module.extensionPoints = vision_module.handler.extensionPoints
+
         # -- core --------------------------------------------------------------------------
         core = module("core")
         core.postNvdaStartup = Action()
@@ -1639,6 +1661,92 @@ class Runtime:
         event_handler.requestEvents = lambda *a, **k: None
         event_handler.executeEvent = lambda *a, **k: None
         event_handler.isPendingEvents = lambda *a, **k: False
+
+        # -- browseMode ---------------------------------------------------------------------
+        browse_mode = module("browseMode")
+
+        class BrowseModeTreeInterceptor:
+            """NVDA's browse mode, with the quick-nav script the add-on wraps.
+
+            It was a stand-in, so ``_quickNavScript`` was a stand-in too: the
+            add-on's patch could be installed, called or lost and no test could
+            tell. This one records the calls and moves its caret, which is what
+            the wrapper looks at.
+            """
+
+            # NVDA keeps its browse-mode gesture table here, and the add-on
+            # adds and removes its own scripts from it.
+            __gestures = {}
+
+            def __init__(self):
+                self.quick_nav_calls = []
+                self.selection = FakeTextInfo("first line")
+                self.focused = 0
+
+            def _quickNavScript(self, gesture, *args, **kwargs):
+                self.quick_nav_calls.append((gesture, args, kwargs))
+                self.selection = FakeTextInfo("second line")
+                return True
+
+            def getAlternativeScript(self, gesture, scriptName):
+                return None
+
+            def shouldPassThrough(self, obj=None):
+                return False
+
+            def makeTextInfo(self, position):
+                return self.selection
+
+            def event_gainFocus(self):
+                self.focused += 1
+
+            def event_treeInterceptor_gainFocus(self):
+                self.focused += 1
+
+        browse_mode.BrowseModeTreeInterceptor = BrowseModeTreeInterceptor
+        browse_mode.BrowseModeDocumentTreeInterceptor = BrowseModeTreeInterceptor
+
+        # The other three classes the BrowserNav patch touches.
+        cursor_manager = module("cursorManager")
+
+        class CursorManager:
+            def __init__(self):
+                self.caret_moves = []
+                self.selections = []
+
+            def _caretMovementScriptHelper(self, gesture, unit=None, direction=None, *args, **kwargs):
+                self.caret_moves.append((unit, direction))
+                return True
+
+            def _set_selection(self, info):
+                self.selections.append(info)
+
+        cursor_manager.CursorManager = CursorManager
+
+        document_base = module("documentBase")
+
+        class DocumentWithTableNavigation:
+            def __init__(self):
+                self.table_moves = []
+
+            def _tableMovementScriptHelper(self, gesture, *args, **kwargs):
+                self.table_moves.append((gesture, args))
+                return True
+
+        document_base.DocumentWithTableNavigation = DocumentWithTableNavigation
+
+        editable_text = module("editableText")
+
+        class EditableText:
+            __gestures = {}
+
+            def __init__(self):
+                self.edited = 0
+
+            def script_editInBrowserNav(self, gesture):
+                self.edited += 1
+
+        editable_text.EditableText = EditableText
 
         # -- textInfos -------------------------------------------------------------------------
         text_infos = module("textInfos")
@@ -1735,6 +1843,11 @@ class Runtime:
             input_core,
             core,
             extension_points,
+            vision_module,
+            browse_mode,
+            cursor_manager,
+            document_base,
+            editable_text,
             queue_handler,
             event_handler,
             text_infos,
@@ -1822,6 +1935,9 @@ class FakeTheme:
         self.folder = folder
         self.name = name
         self.sounds = {}
+        self.available_files = set()
+        # The quick-nav path reads the theme's lock while it plays.
+        self._lock = threading.Lock()
 
     def __repr__(self):
         return "<theme %s>" % self.folder
@@ -1910,6 +2026,14 @@ class FakeTextInfo:
 
     def getTextWithFields(self, *args, **kwargs):
         return list(self.fields)
+
+    def compareEndPoints(self, other, which=None):
+        """0 when both point at the same text, like NVDA's text infos."""
+        return 0 if getattr(other, "text", None) == self.text else -1
+
+    @property
+    def isCollapsed(self):
+        return True
 
 
 class FakeHandler:

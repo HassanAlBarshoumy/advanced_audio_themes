@@ -158,13 +158,18 @@ class TestEmojiDataIsLazy(NoWriteCase):
 
 
 class TestThemeFileMigration(NoWriteCase):
+    def button(self):
+        """NVDA's value for BUTTON; the file used to be called 10.ogg, a number
+        nothing chose."""
+        return self.h.runtime.modules["controlTypes"][0].Role.BUTTON.value
+
     def test_an_existing_target_is_never_overwritten(self):
-        numeric = os.path.join(self.tmp.name, "10.ogg")
+        numeric = os.path.join(self.tmp.name, "%d.ogg" % self.button())
         named = os.path.join(self.tmp.name, "button.ogg")
         for path in (numeric, named):
             with open(path, "wb") as handle:
                 handle.write(b"sound")
-        self.handler_module.role_int_to_name[10] = "button"
+        self.handler_module.role_int_to_name[self.button()] = "button"
         self.handler_module.migrate_theme_to_named_files(self.tmp.name)
         self.assertTrue(os.path.isfile(numeric))
         self.assertTrue(os.path.isfile(named))
@@ -172,10 +177,10 @@ class TestThemeFileMigration(NoWriteCase):
             self.assertEqual(b"sound", handle.read())
 
     def test_a_free_target_is_renamed(self):
-        numeric = os.path.join(self.tmp.name, "10.ogg")
+        numeric = os.path.join(self.tmp.name, "%d.ogg" % self.button())
         with open(numeric, "wb") as handle:
             handle.write(b"sound")
-        self.handler_module.role_int_to_name[10] = "button"
+        self.handler_module.role_int_to_name[self.button()] = "button"
         self.handler_module.migrate_theme_to_named_files(self.tmp.name)
         self.assertFalse(os.path.exists(numeric))
         self.assertTrue(os.path.isfile(os.path.join(self.tmp.name, "button.ogg")))

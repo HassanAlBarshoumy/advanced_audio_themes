@@ -43,8 +43,10 @@ class HandlerCase(unittest.TestCase):
         cls.handler = importlib.import_module("globalPlugins.audiothemes.handler")
         # One real role, so a theme file in these tests is a sound the add-on
         # would actually load (the stand-in controlTypes has no roles).
-        cls.handler.role_name_to_int["button"] = 10
-        cls.handler.role_int_to_name[10] = "button"
+        # NVDA's own value for BUTTON; 10 was a number nobody chose.
+        button = cls.h.runtime.modules["controlTypes"][0].Role.BUTTON.value
+        cls.handler.role_name_to_int["button"] = button
+        cls.handler.role_int_to_name[button] = "button"
         cls.handler.theme_roles[10] = "Button"
 
     @classmethod
