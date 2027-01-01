@@ -1651,6 +1651,9 @@ msgstr "Перезагружать звук темы при изменении �
 msgid "Remove Audio Theme"
 msgstr "Удалить аудио тему"
 
+msgid "Replace installed item?"
+msgstr "Заменить установленный элемент?"
+
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr "Сообщить об объекте под курсором с полными 3D-аудио координатами."
 
@@ -2346,6 +2349,9 @@ msgstr "тон должен быть целым числом от 0 до 50000"
 
 msgid "world"
 msgstr "мир"
+
+msgid "{name} is already installed. Replacing it removes the installed copy. Continue?"
+msgstr "{name} уже установлен. Замена удалит установленную копию. Продолжить?"
 
 msgid "{roleText} level {level}"
 msgstr "{roleText} уровень {level}"

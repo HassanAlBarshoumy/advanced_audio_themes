@@ -1479,6 +1479,9 @@ msgstr "Перезавантажувати звук теми, коли змін�
 msgid "Remove Audio Theme"
 msgstr "Видалити аудіотему"
 
+msgid "Replace installed item?"
+msgstr "Замінити встановлений елемент?"
+
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr "Повідомити про об’єкт під курсором із точними просторовими аудіокоординатами."
 
@@ -2074,6 +2077,9 @@ msgstr "висота тону має бути цілим числом від 0 �
 
 msgid "world"
 msgstr "світе"
+
+msgid "{name} is already installed. Replacing it removes the installed copy. Continue?"
+msgstr "{name} уже встановлено. Заміна вилучить встановлену копію. Продовжити?"
 
 msgid "{roleText} level {level}"
 msgstr "{roleText}, рівень {level}"

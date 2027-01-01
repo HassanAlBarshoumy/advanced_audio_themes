@@ -1637,6 +1637,9 @@ msgstr "当磁盘上的文件更改时重新加载主题声音"
 msgid "Remove Audio Theme"
 msgstr "移除音效主题"
 
+msgid "Replace installed item?"
+msgstr "替换已安装的项目？"
+
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr "报告光标下对象的完整 3D 音频坐标。"
 
@@ -2331,6 +2334,9 @@ msgstr "音调必须是 0 到 50000 之间的整数"
 
 msgid "world"
 msgstr "世界"
+
+msgid "{name} is already installed. Replacing it removes the installed copy. Continue?"
+msgstr "{name} 已安装。替换将移除已安装的副本。是否继续？"
 
 msgid "{roleText} level {level}"
 msgstr "{roleText} 级别 {level}"
