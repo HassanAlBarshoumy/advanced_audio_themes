@@ -221,6 +221,24 @@ class TextPositionCase(unittest.TestCase):
         self.assertEqual("last", self.text_infos.POSITION_LAST)
         self.assertEqual("selection", self.text_infos.POSITION_SELECTION)
 
+    def test_the_indent_tone_pitch_is_nvdas(self):
+        # 220, from NVDA's speech/speech.py. The harness carried 440, which is
+        # an octave above what NVDA plays.
+        self.assertEqual(220, self.text_infos.__class__ and nvda_constants.IDT_BASE_FREQUENCY)
+        speech = self.h.runtime.modules["speech"][0]
+        self.assertEqual(220, speech.IDT_BASE_FREQUENCY)
+
+    def test_the_units_are_nvdas_and_nothing_else(self):
+        self.assertEqual("line", self.text_infos.UNIT_LINE)
+        self.assertEqual("paragraph", self.text_infos.UNIT_PARAGRAPH)
+        self.assertEqual(
+            {"UNIT_CHARACTER", "UNIT_WORD", "UNIT_LINE", "UNIT_SENTENCE", "UNIT_PARAGRAPH"},
+            set(nvda_constants.UNITS),
+        )
+        # the module answers any name (it is a stand-in), so look at what the
+        # harness actually set rather than at hasattr
+        self.assertNotIn("UNIT_ALL", vars(self.text_infos))
+
     def test_the_positions_are_nvdas_strings(self):
         self.assertEqual("caret", nvda_constants.POSITIONS["POSITION_CARET"])
         self.assertEqual("first", nvda_constants.POSITIONS["POSITION_FIRST"])

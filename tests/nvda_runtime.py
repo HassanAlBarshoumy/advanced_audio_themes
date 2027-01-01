@@ -1967,7 +1967,9 @@ class Runtime:
         speech.speakTextInfo = lambda info, *a, **k: runtime.spoken.append(info)
         speech.cancelSpeech = lambda *a, **k: None
         # NVDA's base pitch: Beeper derives every beep frequency from it.
-        speech.IDT_BASE_FREQUENCY = 440.0
+        # 220, from NVDA's own speech/speech.py, not the 440 this harness used
+        # to carry.
+        speech.IDT_BASE_FREQUENCY = nvda_constants.IDT_BASE_FREQUENCY
         say_all = module("speech.sayAll")
         say_all.SayAllHandler = Stub("speech.sayAll.SayAllHandler")
         speech.sayAll = say_all
@@ -2233,17 +2235,15 @@ class Runtime:
 
         # -- textInfos -------------------------------------------------------------------------
         text_infos = module("textInfos")
-        text_infos.UNIT_CHARACTER = "character"
-        text_infos.UNIT_WORD = "word"
-        text_infos.UNIT_LINE = "line"
-        text_infos.UNIT_SENTENCE = "sentence"
-        text_infos.UNIT_PARAGRAPH = "paragraph"
+        # NVDA's own units (textInfos/__init__.py). UNIT_ALL used to be set
+        # here too; NVDA has no such name and nothing read it.
+        for name, value in nvda_constants.UNITS.items():
+            setattr(text_infos, name, value)
         # NVDA's own values: these are strings ("caret", "first", ...), not
         # numbers. The harness used to number them 1 to 4, so a test asking
         # which position the code requested read a value NVDA never passes.
         for name, value in nvda_constants.POSITIONS.items():
             setattr(text_infos, name, value)
-        text_infos.UNIT_ALL = "all"
 
         class FieldCommand:
             def __init__(self, command="", field=None):
