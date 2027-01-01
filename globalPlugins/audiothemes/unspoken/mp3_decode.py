@@ -3,6 +3,7 @@ from __future__ import annotations
 import array
 import ctypes
 import os
+import time
 
 from logHandler import log
 
@@ -18,6 +19,17 @@ except Exception as e:
 MPG123_OK = 0
 MPG123_DONE = -11
 MPG123_NEW_FORMAT = -12
+
+# Bounds for the read loop.  mpg123 returns MPG123_DONE with no bytes at the end
+# of the stream, and the old loop answered that with ``continue``: on a stream
+# that ends before a single sample came out (a truncated file whose ID3v2 tag
+# declares more bytes than the file holds) it never made progress again and
+# spun forever on whatever thread called the decoder - the NVDA main thread for
+# a theme sound.  A read that produces nothing is therefore counted, and the
+# loop also has a total read ceiling and a wall-clock ceiling as backstops.
+MPG123_MAX_IDLE_READS = 64
+MPG123_MAX_READS = 200000
+MPG123_MAX_SECONDS = 60.0
 
 if _mpg123 is not None:
     _mpg123.mpg123_new.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_int)]
@@ -72,14 +84,30 @@ def decode_mp3_to_float(path: str) -> tuple[array.array[float], int, int] | None
         done = ctypes.c_size_t(0)
         all_pcm = bytearray()
         new_fmt_idle = 0
+        idle_reads = 0
+        reads = 0
+        deadline = time.monotonic() + MPG123_MAX_SECONDS
 
         while True:
+            if reads >= MPG123_MAX_READS or time.monotonic() > deadline:
+                log.error(
+                    f"MP3 decode stopped after {reads} reads without finishing: {path}"
+                )
+                break
+            reads += 1
             ret = _mpg123.mpg123_read(mh, buf, buf_size, ctypes.byref(done))
             if done.value > 0:
                 all_pcm.extend(buf.raw[:done.value])
+                idle_reads = 0
+            else:
+                idle_reads += 1
+                if idle_reads > MPG123_MAX_IDLE_READS:
+                    log.error(
+                        f"MP3 decode stopped: {idle_reads} reads in a row produced no "
+                        f"audio (truncated or corrupt stream): {path}"
+                    )
+                    break
             if ret == MPG123_DONE:
-                if done.value > 0:
-                    continue
                 if all_pcm:
                     break
                 continue

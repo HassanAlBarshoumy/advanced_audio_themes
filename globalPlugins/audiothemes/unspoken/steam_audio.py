@@ -232,24 +232,26 @@ class SteamAudio:
 			return None
 
 		try:
-			# Convert output to bytes
+			# Convert output to bytes.  The buffer is freed on both branches: the
+			# old code returned b"" for a zero-length output without calling
+			# free_output_sound(), leaking whatever the DLL had allocated.
 			output_samples = output_length.value
 			if output_samples > 0:
 				# Get raw bytes directly
 				result = ctypes.string_at(output_buffer_ptr, output_samples * 2)
-
-				# Free the output buffer
-				if not _steam_audio_mutex.acquire(timeout=2):
-					log.error("Steam Audio mutex timeout (free_output_sound)")
-				else:
-					try:
-						self.dll.free_output_sound(output_buffer_ptr)
-					finally:
-						_steam_audio_mutex.release()
-
-				return result
 			else:
-				return b""
+				result = b""
+
+			# Free the output buffer
+			if not _steam_audio_mutex.acquire(timeout=2):
+				log.error("Steam Audio mutex timeout (free_output_sound)")
+			else:
+				try:
+					self.dll.free_output_sound(output_buffer_ptr)
+				finally:
+					_steam_audio_mutex.release()
+
+			return result
 
 		except (OSError, MemoryError, ValueError) as e:
 			log.error(f"Error processing output buffer: {e}")
@@ -301,24 +303,26 @@ class SteamAudio:
 			return None
 
 		try:
-			# Convert output to bytes
+			# Convert output to bytes.  The buffer is freed on both branches: the
+			# old code returned b"" for a zero-length output without calling
+			# free_output_sound(), leaking whatever the DLL had allocated.
 			output_samples = output_length.value
 			if output_samples > 0:
 				# Get raw bytes directly
 				result = ctypes.string_at(output_buffer_ptr, output_samples * 2)
-
-				# Free the output buffer
-				if not _steam_audio_mutex.acquire(timeout=2):
-					log.error("Steam Audio mutex timeout (free_output_sound reverb)")
-				else:
-					try:
-						self.dll.free_output_sound(output_buffer_ptr)
-					finally:
-						_steam_audio_mutex.release()
-
-				return result
 			else:
-				return b""
+				result = b""
+
+			# Free the output buffer
+			if not _steam_audio_mutex.acquire(timeout=2):
+				log.error("Steam Audio mutex timeout (free_output_sound reverb)")
+			else:
+				try:
+					self.dll.free_output_sound(output_buffer_ptr)
+				finally:
+					_steam_audio_mutex.release()
+
+			return result
 
 		except (OSError, MemoryError, ValueError) as e:
 			log.error(f"Error processing reverb output buffer: {e}")

@@ -563,10 +563,19 @@ class UnspokenPlayer:
 		# working even if something replaced the spec in the meantime.
 		registerUnspokenConfigSpec()
 		log.debug("Initializing Steam Audio")
-		self.steam_audio = steam_audio.get_steam_audio()
-		self.steam_audio_active = True
+		# A missing or unusable steam_audio.dll must cost the 3D features only, not
+		# every theme sound.  get_steam_audio() raises when no candidate path could
+		# be loaded (no x86 build ships, an antivirus may quarantine the DLL, an
+		# interrupted extraction leaves it truncated), and that used to escape the
+		# fallback below and kill the whole player.
 		try:
-			if not self.steam_audio.initialize():
+			self.steam_audio = steam_audio.get_steam_audio()
+		except Exception as e:
+			log.warning(f"Steam Audio unavailable ({e}). Theme sounds will play in plain stereo.")
+			self.steam_audio = None
+		self.steam_audio_active = self.steam_audio is not None
+		try:
+			if self.steam_audio_active and not self.steam_audio.initialize():
 				log.warning("Steam Audio initialization returned False. Falling back to simple stereo.")
 				self.steam_audio_active = False
 		except Exception as e:
@@ -1256,7 +1265,7 @@ class UnspokenPlayer:
 			# Reverb alone never forces repositioning, so stereo separation is preserved.
 			channels = sound_data.get("channels", 1)
 			is_centered = (angle_x == 0 and angle_y == 0)
-			needs_hrtf = (self.audio3d or force_3d) and not is_centered
+			needs_hrtf = (self.audio3d or force_3d) and not is_centered and self.steam_audio_active
 			reverb_ok = bool(reverb_on) and self.steam_audio_active
 
 			# Downmix stereo to mono only for HRTF positioning or mono output mode
@@ -1266,21 +1275,33 @@ class UnspokenPlayer:
 				channels = 1
 
 			if needs_hrtf:
+				# The DLL converts to 16 bit itself, and the non-HRTF paths below all
+				# go through _limit_peak first.  Doing it here too stops a boosted
+				# sound (volume above 100%, plus the 0.25 the HRTF option adds) from
+				# being clipped sample by sample inside the DLL.
+				adjusted_audio = _limit_peak(adjusted_audio)
 				# Steam Audio works in 1024-sample blocks.
 				padding = (-len(adjusted_audio)) % 1024
+				padded_audio = adjusted_audio
 				if padding:
-					adjusted_audio = adjusted_audio + array('f', [0.0]) * padding
+					padded_audio = adjusted_audio + array('f', [0.0]) * padding
 				# Reposition the sound at the given angle, then add reverb if enabled
 				processed_audio = self.steam_audio.process_sound(
-					adjusted_audio, angle_x, angle_y
+					padded_audio, angle_x, angle_y
 				)
 				if not processed_audio:
-					return
-				final_audio = processed_audio
-				if reverb_ok:
-					reverb_audio = self.steam_audio.apply_reverb(processed_audio)
-					if reverb_audio:
-						final_audio = reverb_audio
+					# The DLL refused this buffer (a mutex timeout, a device error,
+					# an instance another player cleaned up).  Play the sound in plain
+					# stereo: a navigation sound that vanishes is worse than one that
+					# is not positioned.
+					log.debug("AudioThemes: Steam Audio refused the sound; playing it in stereo")
+					final_audio = _mono_to_stereo_bytes(adjusted_audio)
+				else:
+					final_audio = processed_audio
+					if reverb_ok:
+						reverb_audio = self.steam_audio.apply_reverb(processed_audio)
+						if reverb_audio:
+							final_audio = reverb_audio
 			elif reverb_ok:
 				# Centered sound with reverb: add reverb directly to the stereo PCM,
 				# preserving the original channel separation.
@@ -1444,7 +1465,7 @@ class UnspokenPlayer:
 		# Reverb alone never forces repositioning, so stereo separation is preserved.
 		channels = sound.get("channels", 1)
 		is_centered = (angle_x == 0 and angle_y == 0)
-		needs_hrtf = (audio3d or (is_typing_sound and not is_mono)) and not is_centered
+		needs_hrtf = (audio3d or (is_typing_sound and not is_mono)) and not is_centered and self.steam_audio_active
 		reverb_ok = bool(reverb_enabled) and self.steam_audio_active
 
 		# Downmix stereo to mono only for HRTF positioning or mono output mode
@@ -1454,15 +1475,27 @@ class UnspokenPlayer:
 			channels = 1
 
 		if needs_hrtf:
+			# Same two rules as play(): peak-limit before the DLL sees the buffer,
+			# and pad to the 1024-sample blocks the DLL is initialized with.  The
+			# theme path always did both; this one did neither, so a short typing
+			# sound handed the DLL a partial block.
+			adjusted_audio = _limit_peak(adjusted_audio)
+			padding = (-len(adjusted_audio)) % 1024
+			padded_audio = adjusted_audio
+			if padding:
+				padded_audio = adjusted_audio + array('f', [0.0]) * padding
 			# Reposition the sound at the given angle, then add reverb if enabled
-			processed_audio = self.steam_audio.process_sound(adjusted_audio, angle_x, angle_y)
+			processed_audio = self.steam_audio.process_sound(padded_audio, angle_x, angle_y)
 			if not processed_audio:
-				return
-			final_audio = processed_audio
-			if reverb_ok:
-				reverb_audio = self.steam_audio.apply_reverb(processed_audio)
-				if reverb_audio:
-					final_audio = reverb_audio
+				# Same stereo fallback as play(): never drop the sound outright.
+				log.debug("AudioThemes: Steam Audio refused the sound; playing it in stereo")
+				final_audio = _mono_to_stereo_bytes(adjusted_audio)
+			else:
+				final_audio = processed_audio
+				if reverb_ok:
+					reverb_audio = self.steam_audio.apply_reverb(processed_audio)
+					if reverb_audio:
+						final_audio = reverb_audio
 		elif reverb_ok:
 			# Centered sound with reverb: add reverb directly to the stereo PCM,
 			# preserving the original channel separation.
@@ -1543,7 +1576,16 @@ class UnspokenPlayer:
 			log.debug("AudioThemes: swallowed Exception in unspoken.terminate")
 		# Stop worker thread
 		if hasattr(self, "_audio_queue"):
-			self._audio_queue.put(None)
+			# Bounded: a worker stalled inside feed() leaves the queue full, and a
+			# blocking put() would then hold NVDA's shutdown open forever.  Losing
+			# the sentinel only costs the worker's own exit; the thread is a daemon.
+			try:
+				self._audio_queue.put(None, timeout=0.1)
+			except queue.Full:
+				log.warning(
+					"AudioThemes: audio worker did not drain its queue before shutdown; "
+					"closing the players without it"
+				)
 			if hasattr(self, "_audio_worker_thread"):
 				self._audio_worker_thread.join(timeout=1.0)
 				
@@ -1560,11 +1602,28 @@ class UnspokenPlayer:
 				except Exception as e:
 				    log.error(f"AudioThemes Error: {e}", exc_info=True)
 		# Cleanup Steam Audio
-		if hasattr(self, "steam_audio"):
+		if getattr(self, "steam_audio", None) is not None:
 			try:
 				self.steam_audio.cleanup()
 			except Exception as e:
 				log.error(f"AudioThemes Error cleaning up Steam Audio: {e}", exc_info=True)
+
+	def _wait_for_feed_to_finish(self, timeout: float = 0.05) -> bool:
+		"""Wait (bounded) until the audio worker is out of ``feed()``.
+
+		The main thread may only close or rebuild a wave player while no thread is
+		inside ``feed()`` - that is the invariant ``_repair_player_if_needed``
+		relies on.  A feed call is a short buffer write, so this normally returns
+		on the first check; the timeout only bounds a device that has stalled.
+		"""
+		deadline = time.monotonic() + max(0.0, timeout)
+		while True:
+			with self._playback_guard:
+				if not self._feeding:
+					return True
+			if time.monotonic() >= deadline:
+				return False
+			time.sleep(0.001)
 
 	def on_synthChanged(self, **kwargs: Any) -> None:
 		if self._terminated:
@@ -1577,15 +1636,31 @@ class UnspokenPlayer:
 				self._audio_queue.task_done()
 		except queue.Empty:
 			log.debug("AudioThemes: swallowed Exception in unspoken.on_synthChanged")
+		# Closing a WavePlayer while the worker is inside feed() is exactly the
+		# hazard _repair_player_if_needed avoids by setting _repairing; a synth
+		# change closed the same players with no guard at all, so switching voice
+		# during a theme sound could close a native player underneath feed().
+		fed = self._wait_for_feed_to_finish()
+		with self._playback_guard:
+			self._repairing = True
 		try:
-			self.wave_player.close()
-		except Exception as e:
-			log.error(f"AudioThemes Error closing wave player: {e}", exc_info=True)
-		if getattr(self, "typing_players", None):
-			for p in self.typing_players:
-				try: p.close()
-				except Exception as e:
-				    log.error(f"AudioThemes Error: {e}", exc_info=True)
+			try:
+				self.wave_player.close()
+			except Exception as e:
+				log.error(f"AudioThemes Error closing wave player: {e}", exc_info=True)
+			if getattr(self, "typing_players", None):
+				for p in self.typing_players:
+					try: p.close()
+					except Exception as e:
+					    log.error(f"AudioThemes Error: {e}", exc_info=True)
+		finally:
+			with self._playback_guard:
+				self._repairing = False
+		if not fed:
+			log.warning(
+				"AudioThemes: a theme sound was still being written to the audio "
+				"device when the synthesizer changed; the players were rebuilt anyway"
+			)
 		if self._terminated:
 			return
 		try:
