@@ -1260,8 +1260,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._stopNavLayerTimer()
         with suppress(Exception):
             self._clipboard_mgr.terminate()
-        with suppress(Exception):
-            self.quicknav_interceptor.terminate()
         try:
             self.handler.close()
         except Exception:
@@ -1277,6 +1275,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self.removeBrowseModeKeystrokes()
         with suppress(Exception):
             self.terminateBrowserNav()
+        # Last: the BrowserNav layer wraps this wrapper, so it has to be off
+        # NVDA's class before this one can be recognised and taken back.
+        with suppress(Exception):
+            self.quicknav_interceptor.terminate()
         # Ensure mixin classes (SentenceNavMixin, BrowserNavMixin) clean up properly.
         with suppress(Exception):
             super().terminate()

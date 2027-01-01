@@ -119,6 +119,8 @@ class CoexistenceCase(unittest.TestCase):
         self.bne = importlib.import_module("globalPlugins.audiothemes.browserNavEngine")
         self.frenzy = importlib.import_module("globalPlugins.audiothemes.frenzy")
         self.pp = importlib.import_module("globalPlugins.audiothemes.phoneticPunctuation")
+        # NVDA's own quick-nav script, before this add-on has touched anything.
+        self.nvda_quick_nav = self.browse.BrowseModeTreeInterceptor.__dict__["_quickNavScript"]
         self._resetCaptures()
 
     def _resetCaptures(self):
@@ -319,6 +321,51 @@ class BrowseModeKeystrokeCase(CoexistenceCase):
         plugin.terminate()
         after, _ = self._snapshot()
         self.assertEqual(scripts_before, after)
+
+
+class QuickNavScriptCase(CoexistenceCase):
+    """``_quickNavScript`` has two wrappers of ours and must end at NVDA's own."""
+
+    def nvdaQuickNav(self):
+        return self.nvda_quick_nav
+
+    def current(self):
+        return self.browse.BrowseModeTreeInterceptor.__dict__.get("_quickNavScript")
+
+    def test_the_wrapper_is_gone_after_a_full_terminate(self):
+        nvda = self.nvdaQuickNav()
+        plugin = self.buildPlugin()
+        plugin.initBrowserNav()
+        self.assertIsNot(self.current(), nvda)
+        plugin.terminate()
+        self.assertIs(
+            self.current(),
+            nvda,
+            "the add-on left its quick-nav wrapper on NVDA's browse mode",
+        )
+
+    def test_the_wrapper_is_gone_even_when_the_timer_never_fired(self):
+        plugin = self.buildPlugin()
+        nvda = self.nvdaQuickNav()
+        plugin.terminate()
+        self.assertIs(self.current(), nvda)
+
+    def test_a_reload_does_not_stack_another_wrapper(self):
+        nvda = self.nvdaQuickNav()
+        for cycle in (1, 2, 3):
+            self.h._purge_addon_modules()
+            addon = self.h._import_addon()
+            self.h.addon = addon
+            self.h._wire()
+            plugin = addon.GlobalPlugin()
+            importlib.import_module("globalPlugins.audiothemes.browserNavEngine")
+            plugin.initBrowserNav()
+            plugin.terminate()
+            self.assertIs(
+                self.current(),
+                nvda,
+                "cycle %d left a wrapper on NVDA's browse mode" % cycle,
+            )
 
 
 if __name__ == "__main__":

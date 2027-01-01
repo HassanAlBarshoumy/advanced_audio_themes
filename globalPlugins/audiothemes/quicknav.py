@@ -145,7 +145,13 @@ class BrowseModeQuickNavInterceptor:
         self._patched_script_ref: Optional[Callable] = None
 
     def patch(self) -> None:
-        self.orig_quick_nav_script = getattr(BrowseModeTreeInterceptor, "_quickNavScript", None)
+        current = getattr(BrowseModeTreeInterceptor, "_quickNavScript", None)
+        # A reload re-executes this module while the wrapper it installed is
+        # still on NVDA's class, so the value that wrapper replaced is the one
+        # to keep: capturing the wrapper itself would add a link to the chain
+        # on every enable, and NVDA's own function would fall out of reach.
+        stale = getattr(current, "_aat_replaced", None)
+        self.orig_quick_nav_script = stale if stale is not None else current
 
         def patched_quick_nav_script(
                 instance: BrowseModeTreeInterceptor,
@@ -215,13 +221,40 @@ class BrowseModeQuickNavInterceptor:
                     self._check_and_play_nav(itemType, new_selection)
 
         self._patched_script_ref = patched_quick_nav_script
+        try:
+            patched_quick_nav_script._aat_replaced = self.orig_quick_nav_script  # type: ignore[attr-defined]
+        except Exception:
+            log.debug("AudioThemes: could not mark the quick-nav wrapper", exc_info=True)
         BrowseModeTreeInterceptor._quickNavScript = patched_quick_nav_script
 
     def terminate(self) -> None:
-        if self.orig_quick_nav_script and self._patched_script_ref:
-            current_script = getattr(BrowseModeTreeInterceptor, "_quickNavScript", None)
-            if current_script == self._patched_script_ref:
-                BrowseModeTreeInterceptor._quickNavScript = self.orig_quick_nav_script
+        """Put NVDA's own quick-nav script back, and only when ours is on top.
+
+        Called after the BrowserNav layer has been taken down: that layer wraps
+        this wrapper, so while it is installed the value on NVDA's class is not
+        ours and there is nothing for this method to do.
+        """
+        if self.orig_quick_nav_script is None or self._patched_script_ref is None:
+            return
+        current_script = getattr(BrowseModeTreeInterceptor, "_quickNavScript", None)
+        original = self.orig_quick_nav_script
+        # Anything of ours left underneath by an earlier load is stepped over,
+        # so the class ends at the function NVDA shipped.
+        guard = 0
+        while getattr(original, "_aat_replaced", None) is not None and guard < 10:
+            original = original._aat_replaced
+            guard += 1
+        current_function = getattr(current_script, "__func__", current_script)
+        if current_function is original:
+            # Already restored: a repeat terminate is not a conflict.
+            return
+        if current_function is not self._patched_script_ref:
+            log.warning(
+                "AudioThemes: _quickNavScript was wrapped by another add-on after this "
+                "one; leaving the chain in place"
+            )
+            return
+        BrowseModeTreeInterceptor._quickNavScript = original
 
     def _check_and_play_nav(self, itemType: str, new_selection: Any = None) -> bool:
         played = False
