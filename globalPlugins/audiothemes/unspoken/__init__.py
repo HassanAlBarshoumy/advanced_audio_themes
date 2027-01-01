@@ -514,6 +514,15 @@ def apply_gain_with_fade(pcm_bytes: bytes, gain: float, fade_ms: float = _DUCK_F
 	"""
 	if gain >= 1.0 or not pcm_bytes:
 		return pcm_bytes
+	# The ramp is counted in frames of the playback format (PLAYER_CHANNELS
+	# samples each), so a mono or a 3-channel buffer is never treated as stereo
+	# and the fade lasts fade_ms whatever the rate is.  A buffer that is not a
+	# whole number of frames of this width is not the format the players were
+	# opened with: leave it alone rather than scale it wrongly.
+	if PLAYER_BYTES_PER_SAMPLE != 2:
+		return pcm_bytes
+	if len(pcm_bytes) % _PLAYER_BYTES_PER_FRAME:
+		return pcm_bytes
 	try:
 		samples = array('h')
 		samples.frombytes(pcm_bytes)
@@ -522,14 +531,17 @@ def apply_gain_with_fade(pcm_bytes: bytes, gain: float, fade_ms: float = _DUCK_F
 	if not samples:
 		return pcm_bytes
 	scaled = array('h', (int(sample * gain) for sample in samples))
-	frames = len(samples) // 2
-	fade = min(frames, int(44100 * max(0.0, fade_ms) / 1000.0))
+	frames = len(samples) // PLAYER_CHANNELS
+	fade = min(frames, int(PLAYER_SAMPLE_RATE * max(0.0, fade_ms) / 1000.0))
 	if fade > 1:
 		for frame in range(fade):
 			# 1.0 at the first frame, the full gain at the last one.
 			ramp = gain + (1.0 - gain) * (1.0 - frame / float(fade - 1))
-			scaled[frame * 2] = max(-32768, min(32767, int(samples[frame * 2] * ramp)))
-			scaled[frame * 2 + 1] = max(-32768, min(32767, int(samples[frame * 2 + 1] * ramp)))
+			base = frame * PLAYER_CHANNELS
+			for channel in range(PLAYER_CHANNELS):
+				scaled[base + channel] = max(
+					-32768, min(32767, int(samples[base + channel] * ramp))
+				)
 	return scaled.tobytes()
 
 
@@ -648,8 +660,18 @@ class PreviewHold:
 		return True
 
 
-#: The wave players are 44100 Hz, stereo, 16 bit: 176400 bytes per second.
-_PLAYER_BYTES_PER_SECOND = 44100 * 2 * 2
+#: The playback format, in one place.  Every wave player is opened with these
+#: three values, every decoder is resampled to this rate (_process_sound_locked)
+#: and every buffer handed to a player is 16-bit interleaved PCM in this format
+#: (floats_to_pcm_bytes, _mono_to_stereo_bytes, _downmix_to_mono_bytes and the
+#: Steam Audio DLL all produce it).  Anything that needs to know the frame size
+#: reads these, so a future change of format is one edit and not a silent
+#: mis-scaling in the ducking ramp.
+PLAYER_SAMPLE_RATE = 44100
+PLAYER_CHANNELS = 2
+PLAYER_BYTES_PER_SAMPLE = 2
+_PLAYER_BYTES_PER_FRAME = PLAYER_CHANNELS * PLAYER_BYTES_PER_SAMPLE
+_PLAYER_BYTES_PER_SECOND = PLAYER_SAMPLE_RATE * _PLAYER_BYTES_PER_FRAME
 
 
 def _preview_seconds(audio_bytes: Any) -> float:
@@ -922,16 +944,16 @@ class UnspokenPlayer:
 	def create_wave_player(self) -> None:
 		outputDevice = config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
 		self.wave_player = nvwave.WavePlayer(
-			channels=2,
-			samplesPerSec=44100,
-			bitsPerSample=16,
+			channels=PLAYER_CHANNELS,
+			samplesPerSec=PLAYER_SAMPLE_RATE,
+			bitsPerSample=PLAYER_BYTES_PER_SAMPLE * 8,
 			outputDevice=outputDevice,
 		)
 		self.typing_players = [
 			nvwave.WavePlayer(
-				channels=2,
-				samplesPerSec=44100,
-				bitsPerSample=16,
+				channels=PLAYER_CHANNELS,
+				samplesPerSec=PLAYER_SAMPLE_RATE,
+				bitsPerSample=PLAYER_BYTES_PER_SAMPLE * 8,
 				outputDevice=outputDevice,
 			) for _ in range(5)
 		]
@@ -939,9 +961,9 @@ class UnspokenPlayer:
 		# leading-silence trimming, created once and reused.
 		self._lane_players = [
 			nvwave.WavePlayer(
-				channels=2,
-				samplesPerSec=44100,
-				bitsPerSample=16,
+				channels=PLAYER_CHANNELS,
+				samplesPerSec=PLAYER_SAMPLE_RATE,
+				bitsPerSample=PLAYER_BYTES_PER_SAMPLE * 8,
 				outputDevice=outputDevice,
 			)
 			for _lane in range(max(0, ROLE_SOUND_LANES - 1))
@@ -1153,9 +1175,11 @@ class UnspokenPlayer:
 		sample_rate = sound_data["sample_rate"]
 		channels = sound_data.get("channels", 1)
 		# Convert to the fixed 44100 Hz playback rate once (cached afterwards).
-		if sample_rate != 44100:
-			float_samples = resample_audio(float_samples, sample_rate, 44100, channels)
-			sample_rate = 44100
+		if sample_rate != PLAYER_SAMPLE_RATE:
+			float_samples = resample_audio(
+				float_samples, sample_rate, PLAYER_SAMPLE_RATE, channels
+			)
+			sample_rate = PLAYER_SAMPLE_RATE
 			sound_data["sample_rate"] = 44100
 		if self._trim_silence:
 			float_samples = trim_silence_array(float_samples, threshold=self._trim_silence_threshold)
@@ -1404,8 +1428,8 @@ class UnspokenPlayer:
 		if not players or busy is None or lock is None or len(players) < 2:
 			return None
 		try:
-			# 16-bit stereo at 44.1 kHz: four bytes per frame.
-			duration = max(0.05, len(audio_bytes) / (44100.0 * 4.0))
+			# The playback format: _PLAYER_BYTES_PER_FRAME bytes per frame.
+			duration = max(0.05, len(audio_bytes) / float(_PLAYER_BYTES_PER_SECOND))
 			now = time.monotonic()
 			with lock:
 				free = [index for index, until in enumerate(busy) if until <= now]
