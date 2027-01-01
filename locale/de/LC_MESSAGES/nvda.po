@@ -299,6 +299,12 @@ msgstr "Audiosignal am aktuellen Ort platziert"
 msgid "Audio beacon removed"
 msgstr "Audiosignal entfernt"
 
+msgid "Audio beacon shortcut"
+msgstr ""
+
+msgid "Audio beacon shortcut:"
+msgstr ""
+
 msgid "Audio preview failed."
 msgstr "Audio-Vorschau fehlgeschlagen."
 
@@ -1229,6 +1235,12 @@ msgstr "Zum vorherigen Geschwisterelement im Browser springen"
 msgid "Mute live regions"
 msgstr "Live-Regionen stummschalten"
 
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr ""
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr ""
+
 msgid "Name"
 msgstr "Name"
 
@@ -1374,6 +1386,9 @@ msgstr ""
 "Keine QuickJump-Lesezeichen für die aktuelle Website konfiguriert. Bitte "
 "fügen Sie QuickJump-Lesezeichen in den BrowserNav-Einstellungen im NVDA-"
 "Einstellungsfenster hinzu."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr ""
 
 msgid "No sites are configured for current URL."
 msgstr "Für die aktuelle URL sind keine Sites konfiguriert."
@@ -4275,4 +4290,3 @@ msgstr ""
 
 msgid "{size} megabytes"
 msgstr ""
-

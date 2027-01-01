@@ -19,7 +19,7 @@
 
 from __future__ import annotations
 from contextlib import suppress
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, ClassVar
 
 if TYPE_CHECKING:  # NVDA is only importable inside NVDA; these names are annotations only.
 	from NVDAObjects import NVDAObject
@@ -481,6 +481,15 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._studioDialog = None
         self._clipboard_mgr = ClipboardManager(self.handler)
         self._rebindInstanceGestures()
+        # The beacon shortcut is a setting: re-apply it whenever the user saves
+        # the configuration, so no NVDA restart is needed.
+        try:
+            from config import post_configSave
+            self._config_save_action = post_configSave
+            post_configSave.register(self._apply_beacon_gesture)
+        except Exception:
+            self._config_save_action = None
+            log.debug("AudioThemes: could not subscribe to config saves", exc_info=True)
         wx.CallAfter(showPendingConflicts)
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
@@ -565,6 +574,51 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         
         # Navigation Layer
         self.bindGesture("kb:NVDA+windows+n", "navigationLayer")
+        # Audio beacon: bound from config so it never shadows a built-in NVDA
+        # command by default (NVDA+Shift+B is "report battery status").
+        self._apply_beacon_gesture()
+
+    # Gesture identifier for each accepted beacon_gesture value. A global
+    # plugin's script is consulted before NVDA's own global commands, so any
+    # identifier listed here shadows a built-in command while it is bound.
+    BEACON_GESTURES: ClassVar[dict] = {
+        "nvda+alt+b": "kb:NVDA+Alt+B",
+        "nvda+shift+b": "kb:NVDA+Shift+B",
+        "none": None,
+    }
+    _beacon_gesture_bound = None
+
+    def _beacon_gesture_identifier(self) -> Any:
+        try:
+            value = str(config.conf["audiothemes"].get("beacon_gesture", "nvda+alt+b")).strip().lower()
+        except Exception:
+            value = "nvda+alt+b"
+        if value in ("", "off", "disabled", "no", "false"):
+            value = "none"
+        return self.BEACON_GESTURES.get(value, self.BEACON_GESTURES["nvda+alt+b"])
+
+    def _apply_beacon_gesture(self) -> Any:
+        """(Re)bind the beacon shortcut to the one the user chose.
+
+        Called at start up and again after the settings are saved, so changing
+        the option does not need an NVDA restart. The previous binding is
+        always removed first, so the shortcut can never be left bound twice.
+        """
+        previous = getattr(self, "_beacon_gesture_bound", None)
+        if previous:
+            try:
+                self.removeGestureBinding(previous)
+            except Exception:
+                log.debug("AudioThemes: swallowed Exception removing the beacon gesture")
+        identifier = self._beacon_gesture_identifier()
+        if identifier:
+            try:
+                self.bindGesture(identifier, "toggleAudioBeacon")
+            except Exception:
+                log.warning("AudioThemes: could not bind the audio beacon shortcut", exc_info=True)
+                identifier = None
+        self._beacon_gesture_bound = identifier
+        return identifier
 
     @script(description=_("Audio themes command layer. Press this then a command key (e.g. h for help)."), gestures=['kb:NVDA+shift+a'])
     def script_audioThemesLayer(self, gesture: Any) -> Any:
@@ -754,6 +808,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
                 AudioThemesSettingsPanel
             )
+        with suppress(Exception):
+            if getattr(self, "_config_save_action", None) is not None:
+                self._config_save_action.unregister(self._apply_beacon_gesture)
         with suppress(Exception):
             self._remove_tray_menu_items()
         with suppress(Exception):
@@ -2092,7 +2149,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         else:
             ui.message(_("Typing sounds disabled"))
 
-    @script(description=_("Sets an audio beacon at the current navigator object. Navigate around to hear a sonar ping relative to this beacon."), gestures=['kb:NVDA+shift+b'])
+    @script(description=_("Sets an audio beacon at the current navigator object. Navigate around to hear a sonar ping relative to this beacon."), gestures=[])
     def script_toggleAudioBeacon(self, gesture: Any) -> Any:
         if self._audio_beacon_location:
             self._audio_beacon_location = None

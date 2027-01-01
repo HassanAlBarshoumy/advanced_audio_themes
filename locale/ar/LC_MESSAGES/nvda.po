@@ -295,6 +295,12 @@ msgstr "تم إسقاط الإشارة الصوتية في الموقع الحا
 msgid "Audio beacon removed"
 msgstr "تمت إزالة الإشارة الصوتية"
 
+msgid "Audio beacon shortcut"
+msgstr "اختصار منارة الصوت"
+
+msgid "Audio beacon shortcut:"
+msgstr "اختصار منارة الصوت:"
+
 msgid "Audio preview failed."
 msgstr "فشلت المعاينة الصوتية."
 
@@ -1201,6 +1207,12 @@ msgstr "ينتقل إلى الأخوة السابقين في المتصفح"
 msgid "Mute live regions"
 msgstr "كتم المناطق الحية"
 
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr "NVDA+Alt+B (يُبقي NVDA+Shift+B لتقرير البطارية)"
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr "NVDA+Shift+B (يستبدل تقرير البطارية في NVDA)"
+
 msgid "Name"
 msgstr "اسم"
 
@@ -1342,6 +1354,9 @@ msgid ""
 msgstr ""
 "لم يتم تكوين أي إشارات مرجعية لـ QuickJump لموقع الويب الحالي. الرجاء إضافة "
 "إشارات QuickJump في إعدادات BrowserNav في نافذة إعدادات NVDA."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr "بدون اختصار (استخدم طبقة الأوامر: NVDA+Shift+A ثم a)"
 
 msgid "No sites are configured for current URL."
 msgstr "لم يتم تكوين أي مواقع لعنوان URL الحالي."
@@ -4264,4 +4279,3 @@ msgstr "{size} كيلوبايت"
 
 msgid "{size} megabytes"
 msgstr "{size} ميجابايت"
-

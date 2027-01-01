@@ -239,6 +239,12 @@ audiothemes_config_defaults = {
     "enable_audio_themes": "boolean(default=True)",
     "active_theme": 'string(default="Default")',
     "audio3d": "boolean(default=False)",
+    # The audio beacon must not sit on NVDA+Shift+B: that is NVDA's own
+    # "report battery status" command, and a global plugin's script wins over
+    # a built-in one, so the user lost the battery report. "nvda+shift+b"
+    # keeps the old shortcut for anyone who asks for it; "none" leaves the
+    # beacon on the command layer only (NVDA+Shift+A, then a).
+    "beacon_gesture": "string(default='nvda+alt+b')",
     "use_in_say_all": "boolean(default=True)",
     "speak_roles": "boolean(default=True)",
     # Borrowed from NavigationSounds ("sayStates"): when off, a control state
