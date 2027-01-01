@@ -901,7 +901,7 @@ class UnspokenPlayer:
 				self._feed_failed = False
 				self._repairing = True
 			try:
-				for _name in ("wave_player", "typing_players"):
+				for _name in ("wave_player", "typing_players", "_lane_players"):
 					players = getattr(self, _name, None)
 					if not players:
 						continue
@@ -1805,6 +1805,15 @@ class UnspokenPlayer:
 					p.close()
 				except Exception as e:
 				    log.error(f"AudioThemes Error: {e}", exc_info=True)
+		# The extra role-sound lanes hold their own native stream and thread:
+		# they were never closed here, so every unload, every synth change and
+		# every repair leaked one player for the life of the NVDA process.
+		if getattr(self, "_lane_players", None):
+			for p in self._lane_players:
+				try:
+					p.close()
+				except Exception as e:
+				    log.error(f"AudioThemes Error: {e}", exc_info=True)
 		# Cleanup Steam Audio
 		if getattr(self, "steam_audio", None) is not None:
 			try:
@@ -1854,6 +1863,14 @@ class UnspokenPlayer:
 				log.error(f"AudioThemes Error closing wave player: {e}", exc_info=True)
 			if getattr(self, "typing_players", None):
 				for p in self.typing_players:
+					try: p.close()
+					except Exception as e:
+					    log.error(f"AudioThemes Error: {e}", exc_info=True)
+			# Same leak as terminate(): create_wave_player() builds a fresh lane
+			# list below, so the old lanes must be closed here or their streams
+			# outlive the change.
+			if getattr(self, "_lane_players", None):
+				for p in self._lane_players:
 					try: p.close()
 					except Exception as e:
 					    log.error(f"AudioThemes Error: {e}", exc_info=True)
