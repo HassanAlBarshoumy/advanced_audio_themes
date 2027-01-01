@@ -1506,6 +1506,23 @@ def unsupported_formats_message(theme_name: str, unsupported: Any, limit: int = 
     )
 
 
+def unreadable_files_message(theme_name: str, unreadable: Any, limit: int = 5) -> str:
+    """User-facing sentence about sound files this build could not decode, or ''."""
+    if not unreadable:
+        return ""
+    names = [
+        entry[0] if isinstance(entry, (tuple, list)) else entry
+        for entry in unreadable
+    ]
+    return _(
+        "Audio theme {name}: {count} sound files could not be decoded and are skipped ({files})."
+    ).format(
+        name=theme_name,
+        count=len(names),
+        files=_join_names(names, limit),
+    )
+
+
 def pick_typing_sound(sources: Any, vk_code: Any = None) -> str | None:
     """Pick the typing sound file to play from ordered (folder, cache) pairs.
 
@@ -1556,6 +1573,12 @@ def announce_theme_sound_gaps(theme: Any) -> None:
     load() also runs from worker threads (the deferred migration), where
     speaking directly is unsafe, so the report is posted through wx.
     """
+    result = getattr(theme, "_scan_result", None)
+    if result is not None:
+        try:
+            theme.refresh_gap_message(result)
+        except Exception:
+            log.debug("AudioThemes: could not rebuild the theme gap report")
     message = getattr(theme, "gap_message", "")
     if not message:
         return
@@ -1799,6 +1822,9 @@ class AudioTheme:
             self.missing_roles = result["missing"]
             self.unsupported_files = result["unsupported"]
             self.unreadable_files = result["unreadable"]
+            # Kept so a sound that fails to decode later can still be spoken
+            # about (see refresh_gap_message and announce_theme_sound_gaps).
+            self._scan_result = result
             self.folder_signature = folder_now
             self.last_load_changed = new_signatures != old_signatures
 
@@ -1830,12 +1856,13 @@ class AudioTheme:
                     ", ".join("%s (using %s)" % (ignored, used) for ignored, used in result["shadowed"]),
                 )
             )
-        # Spoken: the roles that shape navigation (plus any file this build
-        # cannot play).  Every gap, including the optional system sounds, is
-        # in the log.
+        # Spoken: the roles that shape navigation, plus any file this build
+        # cannot play and any file it could not decode.  Every gap, including
+        # the optional system sounds, is in the log.
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
             unsupported_formats_message(self.name, result["unsupported"]),
+            unreadable_files_message(self.name, result["unreadable"]),
         ]
         if result["missing"]:
             log.warning(
@@ -1856,6 +1883,20 @@ class AudioTheme:
                     ", ".join(name for name, _ext in result["unsupported"]),
                 )
             )
+        self.gap_message = " ".join(message for message in messages if message)
+
+    def refresh_gap_message(self, result: Any) -> None:
+        """Rebuild the spoken report from a scan that has since changed.
+
+        A lazily loaded sound is decoded long after load() returned, so a file
+        it cannot read is discovered late.  This rebuilds the sentence the
+        user hears without repeating any of the logging.
+        """
+        messages = [
+            missing_roles_message(self.name, result["missing_core"]),
+            unsupported_formats_message(self.name, result["unsupported"]),
+            unreadable_files_message(self.name, result["unreadable"]),
+        ]
         self.gap_message = " ".join(message for message in messages if message)
 
     def unload(self) -> None:
@@ -3134,6 +3175,11 @@ class AudioThemesHandler:
                 _prefetch_loop()
             finally:
                 _restore_switch_interval()
+                # A file this theme cannot decode is only discovered here.
+                # Speak it once, now that the whole theme has been tried.
+                announce = getattr(self, "_announce_gaps_after_prefetch", None)
+                if announce is not None:
+                    announce(theme)
 
         try:
             threading.Thread(
@@ -3141,6 +3187,23 @@ class AudioThemesHandler:
             ).start()
         except Exception:
             log.debug("AudioThemes: could not start the theme prefetch thread")
+
+    def _announce_gaps_after_prefetch(self, theme: Any) -> None:
+        """Speak the gap report once the background decode has finished.
+
+        One sentence for the whole theme, however many of its files turned out
+        to be unreadable - not one per file and not one per keypress.
+        """
+        try:
+            if getattr(theme, "_scan_result", None) is None:
+                return
+            if self._closed or self.active_theme is not theme:
+                return
+            announce_theme_sound_gaps(theme)
+        except Exception:
+            log.debug(
+                "AudioThemes: could not report the theme gaps after the prefetch"
+            )
 
     def reload_active_theme(self, reuse: bool = True) -> bool:
         """Rescan the active theme folder; drop stale audio when it changed.

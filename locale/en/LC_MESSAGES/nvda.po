@@ -333,6 +333,13 @@ msgstr "Audio theme {name} is not installed any more. The Default theme is now a
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "Audio theme {name}: {count} roles have no sound ({roles})."
 
+msgid ""
+"Audio theme {name}: {count} sound files could not be decoded and are skipped "
+"({files})."
+msgstr ""
+"Audio theme {name}: {count} sound files could not be decoded and are skipped "
+"({files})."
+
 msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
 msgstr "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
 

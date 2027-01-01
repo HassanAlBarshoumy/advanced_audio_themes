@@ -4003,3 +4003,8 @@ msgid ""
 "\n"
 "{detail}"
 msgstr ""
+
+msgid ""
+"Audio theme {name}: {count} sound files could not be decoded and are skipped "
+"({files})."
+msgstr ""

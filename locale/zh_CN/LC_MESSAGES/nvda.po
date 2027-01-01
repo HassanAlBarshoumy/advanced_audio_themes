@@ -327,6 +327,12 @@ msgstr "音频主题 {name} 已不再安装。当前已启用默认主题。"
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "音频主题 {name}：有 {count} 个角色没有声音（{roles}）。"
 
+msgid ""
+"Audio theme {name}: {count} sound files could not be decoded and are skipped "
+"({files})."
+msgstr ""
+"音频主题 {name}：有 {count} 个声音文件无法解码，已跳过（{files}）。"
+
 msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
 msgstr "音频主题 {name}：无法删除文件夹。文件可能正在使用中，或者您没有删除权限。"
 

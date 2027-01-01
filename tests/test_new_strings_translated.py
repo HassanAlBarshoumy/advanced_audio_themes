@@ -42,6 +42,9 @@ NEW_STRINGS = (
     "Its files may be in use, or you may not have permission to delete them.",
     # themes/files round two - the background prefetch option
     "Prepare theme sounds in the background after a theme is loaded",
+    # playback round two - a theme sound the decoder refused, spoken once
+    "Audio theme {name}: {count} sound files could not be decoded and are "
+    "skipped ({files}).",
     # themes/files round two - a theme name left in active_theme by 10.2
     "Audio theme {name} is still active; its stored name was corrected.",
     "Audio theme {name} is not installed any more. The Default theme is now active.",

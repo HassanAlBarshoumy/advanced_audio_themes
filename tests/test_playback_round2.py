@@ -173,6 +173,67 @@ class CorruptThemeSoundTests(Base):
         self.assertEqual([], result["unreadable"])
 
 
+class SpokenGapReportTests(Base):
+    """The blind user has to hear that a theme sound could not be decoded."""
+
+    def theme_with(self, files):
+        from globalPlugins.audiothemes import handler as hm
+        folder = os.path.join(self.tmp, "spoken")
+        os.makedirs(folder, exist_ok=True)
+        for name, payload in files.items():
+            target = os.path.join(folder, name)
+            if payload is None:
+                frames = bytearray()
+                for i in range(441):
+                    frames += struct.pack("<h", int(0.5 * 32767) * (1 if i % 2 == 0 else -1))
+                write_wav(target, bytes(frames))
+            else:
+                with open(target, "wb") as handle:
+                    handle.write(payload)
+        player = self.make_player()
+        theme = hm.AudioTheme(name="Forest", directory=folder, author="", summary="")
+        theme.load(player, lazy=True)
+        return hm, theme, player
+
+    def test_a_clean_theme_says_nothing_about_unreadable_files(self):
+        hm, theme, player = self.theme_with({"11.wav": None})
+        self.assertEqual([], theme.unreadable_files)
+        self.assertNotIn("could not be decoded", theme.gap_message)
+
+    def test_the_existing_message_is_unchanged_without_unreadable_files(self):
+        hm, theme, player = self.theme_with({"11.wav": None})
+        # With no unreadable file the new sentence contributes nothing, so the
+        # spoken report is exactly what it was before.
+        self.assertEqual("", hm.unreadable_files_message("Forest", []))
+        self.assertNotIn("could not be decoded", theme.gap_message)
+        self.assertIn("roles have no sound", theme.gap_message)
+
+    def test_an_undecodable_file_is_spoken_once(self):
+        hm, theme, player = self.theme_with({"10.wav": b"not a wav at all" * 40})
+        # Nothing is decoded at load time, so the report is silent so far.
+        self.assertEqual([], self.h.messages())
+        theme.sounds[BUTTON].materialise()
+        hm.announce_theme_sound_gaps(theme)
+        self.h.runtime.flush_call_afters()
+        spoken = self.h.messages()
+        self.assertEqual(1, len(spoken), spoken)
+        self.assertIn("10.wav", spoken[0])
+        self.assertIn("Forest", spoken[0])
+        # A second announce does not repeat it.
+        hm.announce_theme_sound_gaps(theme)
+        self.h.runtime.flush_call_afters()
+        self.assertEqual(1, len(self.h.messages()))
+
+    def test_the_missing_roles_sentence_survives(self):
+        hm, theme, player = self.theme_with({"10.wav": b"not a wav at all" * 40})
+        theme.sounds[BUTTON].materialise()
+        message = hm.unreadable_files_message("Forest", theme.unreadable_files)
+        self.assertIn("10.wav", message)
+        self.assertIn("1", message)
+        roles = hm.missing_roles_message("Forest", [1, 2])
+        self.assertIn("roles have no sound", roles)
+
+
 class ProcessingLockTests(Base):
     def test_the_lock_exists_before_anyone_needs_it(self):
         player = self.make_player()
