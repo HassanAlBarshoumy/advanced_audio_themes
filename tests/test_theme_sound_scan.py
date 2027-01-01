@@ -53,6 +53,7 @@ class ThemeScanCase(unittest.TestCase):
             HANDLER,
             functions=(
                 "theme_file_role",
+                "_theme_file_role_detail",
                 "missing_staple_roles",
                 "missing_core_roles",
                 "scan_theme_sounds",
@@ -61,6 +62,7 @@ class ThemeScanCase(unittest.TestCase):
                 "role_display_name",
                 "_join_names",
             ),
+            constants=("_THEME_FILE_ALIASES", "_reported_theme_aliases"),
             extra_globals={
                 "os": os,
                 "log": cls.log,

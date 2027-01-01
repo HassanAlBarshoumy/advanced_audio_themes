@@ -342,6 +342,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.previewThemeButton = wx.Button(themePanel, -1, _("P&review"))
         # Translators: label for a checkbox to toggle the 3D mode
         self.play3dCheckbox = wx.CheckBox(themePanel, -1, _("Play sounds in 3D mode"))
+        # Translators: label for the combo box that chooses the audio beacon shortcut
+        beaconGestureLabel = wx.StaticText(themePanel, -1, _("Audio beacon shortcut:"))
+        self.beaconGestureChoice = wx.Choice(themePanel, -1, choices=[
+            _("NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"),
+            _("NVDA+Shift+B (replaces NVDA's battery report)"),
+            _("No shortcut (use the command layer, NVDA+Shift+A then a)"),
+        ], name=_("Audio beacon shortcut"))
         # Translators: label for a checkbox to toggle the speaking of object role
         self.speakRoleCheckbox = wx.CheckBox(
             themePanel, -1, _("Speak roles such as button, edit box , link etc. ")
@@ -401,6 +408,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
         themeSizer.AddMany(
             [
                 (self.play3dCheckbox, 0, wx.ALL, 5),
+                (beaconGestureLabel, 0, wx.TOP | wx.LEFT | wx.RIGHT, 10),
+                (self.beaconGestureChoice, 0, wx.EXPAND | wx.BOTTOM | wx.LEFT | wx.RIGHT, 5),
                 (self.speakRoleCheckbox, 0, wx.ALL, 5),
                 (sayAllRolesSizer, 0, wx.ALL, 5),
                 (self.useSynthVolumeCheckbox, 0, wx.ALL, 5),
@@ -2471,6 +2480,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf = config.conf["audiothemes"]
         self.enableThemesCheckbox.SetValue(_b(conf.get("enable_audio_themes", True)))
         self.play3dCheckbox.SetValue(_b(conf.get("audio3d", False)))
+        _beacon = str(conf.get("beacon_gesture", "nvda+alt+b")).strip().lower()
+        self.beaconGestureChoice.SetSelection(
+            {"nvda+shift+b": 1, "none": 2}.get(_beacon, 0)
+        )
         self.speakRoleCheckbox.SetValue(_b(conf.get("speak_roles", True)))
         self.useInSayAllCheckbox.SetValue(_b(conf.get("use_in_say_all", True)))
         self.useSynthVolumeCheckbox.SetValue(_b(conf.get("use_synth_volume", False)))
@@ -3254,6 +3267,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
         if self.selected_theme is not None:
             conf["active_theme"] = self.selected_theme.folder
         conf["audio3d"] = self.play3dCheckbox.IsChecked()
+        conf["beacon_gesture"] = ("nvda+alt+b", "nvda+shift+b", "none")[
+            max(0, min(2, self.beaconGestureChoice.GetSelection()))
+        ]
         conf["speak_roles"] = self.speakRoleCheckbox.IsChecked()
         conf["use_in_say_all"] = self.useInSayAllCheckbox.IsChecked()
         conf["use_synth_volume"] = self.useSynthVolumeCheckbox.IsChecked()

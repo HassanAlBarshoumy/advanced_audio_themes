@@ -292,6 +292,12 @@ msgstr "Baliza de audio colocada en la ubicación actual"
 msgid "Audio beacon removed"
 msgstr "Baliza de audio eliminada"
 
+msgid "Audio beacon shortcut"
+msgstr ""
+
+msgid "Audio beacon shortcut:"
+msgstr ""
+
 msgid "Audio preview failed."
 msgstr "La vista previa de audio falló."
 
@@ -1109,6 +1115,12 @@ msgstr "Mueve al hermano anterior en el navegador"
 msgid "Mute live regions"
 msgstr "Silenciar regiones activas"
 
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr ""
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr ""
+
 msgid "Name"
 msgstr "Nombre"
 
@@ -1230,6 +1242,9 @@ msgstr "No hay oración anterior"
 
 msgid "No quickJump bookmarks configured for current website. Please add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
 msgstr "No hay marcadores quickJump configurados. Añádelos en la configuración de BrowserNav."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr ""
 
 msgid "No sites are configured for current URL."
 msgstr "No hay sitios configurados para la URL actual."
@@ -4250,4 +4265,3 @@ msgstr ""
 
 msgid "{size} megabytes"
 msgstr ""
-

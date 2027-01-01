@@ -293,6 +293,12 @@ msgstr "Звуковий маяк встановлено в поточному �
 msgid "Audio beacon removed"
 msgstr "Звуковий маяк прибрано"
 
+msgid "Audio beacon shortcut"
+msgstr ""
+
+msgid "Audio beacon shortcut:"
+msgstr ""
+
 msgid "Audio preview failed."
 msgstr "Не вдалося прослухати зразок звуку."
 
@@ -1101,6 +1107,12 @@ msgstr "Переміщує до попереднього сусіднього е
 msgid "Mute live regions"
 msgstr "Не озвучувати динамічні області"
 
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr ""
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr ""
+
 msgid "Name"
 msgstr "Назва"
 
@@ -1222,6 +1234,9 @@ msgstr "Немає попереднього речення"
 
 msgid "No quickJump bookmarks configured for current website. Please add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
 msgstr "Для поточного сайту не налаштовано закладок швидкого переходу. Додайте їх у налаштуваннях BrowserNav у вікні налаштувань NVDA."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr ""
 
 msgid "No sites are configured for current URL."
 msgstr "Для поточної URL-адреси не налаштовано сайтів."

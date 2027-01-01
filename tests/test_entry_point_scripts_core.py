@@ -157,6 +157,7 @@ class TestAudioThemesLayer(ScriptTestCase):
                 "kb:alt+shift+downarrow",
                 "kb:alt+shift+uparrow",
                 "kb:nvda+windows+n",
+                "kb:nvda+alt+b",
             }
         ))
         self.assertIn("Command layer", self.message())

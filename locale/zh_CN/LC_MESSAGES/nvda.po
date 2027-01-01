@@ -299,6 +299,12 @@ msgstr "已在当前位置放置音频信标"
 msgid "Audio beacon removed"
 msgstr "已移除音频信标"
 
+msgid "Audio beacon shortcut"
+msgstr ""
+
+msgid "Audio beacon shortcut:"
+msgstr ""
+
 msgid "Audio preview failed."
 msgstr "音频预览失败。"
 
@@ -1197,6 +1203,12 @@ msgstr "在浏览器中移至上一个同级元素"
 msgid "Mute live regions"
 msgstr "静音动态区域"
 
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr ""
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr ""
+
 msgid "Name"
 msgstr "名称"
 
@@ -1338,6 +1350,9 @@ msgid ""
 msgstr ""
 "No quickJump bookmarks configured for current website. Please add QuickJump "
 "bookmarks in BrowserNav settings in NVDA settings window."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr ""
 
 msgid "No sites are configured for current URL."
 msgstr "当前 URL 未配置任何网站。"
@@ -4194,4 +4209,3 @@ msgstr ""
 
 msgid "{size} megabytes"
 msgstr ""
-

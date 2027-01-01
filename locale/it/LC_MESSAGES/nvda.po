@@ -297,6 +297,12 @@ msgstr "Faro audio rilasciato nella posizione corrente"
 msgid "Audio beacon removed"
 msgstr "Faro audio rimosso"
 
+msgid "Audio beacon shortcut"
+msgstr ""
+
+msgid "Audio beacon shortcut:"
+msgstr ""
+
 msgid "Audio preview failed."
 msgstr "Anteprima audio non riuscita."
 
@@ -1220,6 +1226,12 @@ msgstr "Sposta al fratello precedente nel browser"
 msgid "Mute live regions"
 msgstr "Silenzia live regions"
 
+msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
+msgstr ""
+
+msgid "NVDA+Shift+B (replaces NVDA's battery report)"
+msgstr ""
+
 msgid "Name"
 msgstr "Nome"
 
@@ -1365,6 +1377,9 @@ msgstr ""
 "Nessun segnalibro quickJump configurato per il sito web corrente. Aggiungi "
 "segnalibri QuickJump nelle impostazioni di BrowserNav nella finestra delle "
 "impostazioni di NVDA."
+
+msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
+msgstr ""
 
 msgid "No sites are configured for current URL."
 msgstr "Nessun sito configurato per l'URL corrente."
@@ -4266,4 +4281,3 @@ msgstr ""
 
 msgid "{size} megabytes"
 msgstr ""
-
