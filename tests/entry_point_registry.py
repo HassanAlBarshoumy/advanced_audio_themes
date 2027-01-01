@@ -1,8 +1,8 @@
 # -*- coding: UTF-8 -*-
 """The inventory of entry points, and the test that covers each one.
 
-The list is the map's entry-point inventory for v9.53 (81 entry points:
-58 NVDA scripts, 7 event handlers, 5 update-checker functions, 4 settings
+The list is the map's entry-point inventory (83 entry points:
+58 NVDA scripts, 9 event handlers, 5 update-checker functions, 4 settings
 panels, 2 keyboard-hook wiring methods, 2 settings-panel wiring methods,
 1 global plugin, 2 install tasks). It is written out here on purpose: a
 renamed or deleted script must fail this test instead of quietly leaving the
@@ -26,6 +26,8 @@ ENTRY_POINTS = {
     'globalPlugins.audiothemes:GlobalPlugin.event_show'                   : ('nvda-event', 'test_entry_point_events'),
     'globalPlugins.audiothemes:GlobalPlugin.event_typedCharacter'         : ('nvda-event', 'test_entry_point_events'),
     'globalPlugins.audiothemes:GlobalPlugin.event_valueChange'            : ('nvda-event', 'test_entry_point_events'),
+    'globalPlugins.audiothemes:GlobalPlugin.event_stateChange'            : ('nvda-event', 'test_entry_point_events'),
+    'globalPlugins.audiothemes:GlobalPlugin.event_nameChange'             : ('nvda-event', 'test_entry_point_events'),
     'globalPlugins.audiothemes.browserNavEngine:BrowserNavMixin.script_copyJupyterText': ('nvda-script', 'test_entry_point_scripts_engines'),
     'globalPlugins.audiothemes.browserNavEngine:BrowserNavMixin.script_editJupyter': ('nvda-script', 'test_entry_point_scripts_engines'),
     'globalPlugins.audiothemes.browserNavEngine:BrowserNavMixin.script_goBack': ('nvda-script', 'test_entry_point_scripts_engines'),

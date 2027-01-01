@@ -1,5 +1,5 @@
 # -*- coding: UTF-8 -*-
-"""The seven NVDA event handlers.
+"""The nine NVDA event handlers.
 
 NVDA calls these on every focus change, every caret move, every progress-bar
 tick and every typed character. They are the add-on's hot path: a wrong branch
@@ -25,6 +25,8 @@ COVERS = [
     "globalPlugins.audiothemes:GlobalPlugin.event_show",
     "globalPlugins.audiothemes:GlobalPlugin.event_typedCharacter",
     "globalPlugins.audiothemes:GlobalPlugin.event_valueChange",
+    "globalPlugins.audiothemes:GlobalPlugin.event_stateChange",
+    "globalPlugins.audiothemes:GlobalPlugin.event_nameChange",
 ]
 
 
@@ -81,7 +83,12 @@ class TestGainFocus(EventTestCase):
         info = self.assert_plays_one_sound()
         self.assertEqual("OK", info["name"])
         self.assertEqual("firefox", info["foreground_app"])
-        self.assertEqual((10, 20, 30, 40), info["location"])
+        # The location is only read when something consumes it (3D audio, a
+        # placed beacon, screen pan). Nothing does in this configuration, so
+        # the key is present but empty; tests/test_snapshot_reads.py covers
+        # every caller that does need it.
+        self.assertIn("location", info)
+        self.assertIsNone(info["location"])
 
     def test_focus_caches_the_app_name_for_the_keyboard_hook(self):
         self.plugin.event_gainFocus(self.object(app="notepad"), NextHandler())
@@ -312,6 +319,43 @@ class TestTypedCharacter(EventTestCase):
         next_handler = NextHandler()
         self.plugin.event_typedCharacter(self.object(), next_handler, "a")
         self.assertEqual(1, next_handler.calls)
+
+
+class TestStateAndNameChange(EventTestCase):
+    """The two handlers that keep the snapshot cache honest.
+
+    NVDA runs a plugin's handler before the object's own, so a handler that
+    forgot ``nextHandler`` would silence everything downstream for that event.
+    The cache work is invisible to the user; the forwarded event is not.
+    """
+
+    def test_state_change_forwards_to_the_next_handler(self):
+        next_handler = NextHandler()
+        self.plugin.event_stateChange(self.object(), next_handler)
+        self.assertEqual(1, next_handler.calls)
+
+    def test_name_change_forwards_to_the_next_handler(self):
+        next_handler = NextHandler()
+        self.plugin.event_nameChange(self.object(), next_handler)
+        self.assertEqual(1, next_handler.calls)
+
+    def test_state_change_forgets_the_cached_snapshot(self):
+        # A checkbox the user ticks must sound its new state, not the state it
+        # had the first time the add-on looked at it.
+        obj = self.object(name="Subscribe", role=self.control.Role.CHECKBOX)
+        self.plugin._snapshot_obj(obj, foreground_app="app")
+        obj.states.add(self.control.State.CHECKED)
+        self.plugin.event_stateChange(obj, NextHandler())
+        info = self.plugin._snapshot_obj(obj, foreground_app="app")
+        self.assertIn(self.control.State.CHECKED, info["states"])
+
+    def test_name_change_forgets_the_cached_snapshot(self):
+        obj = self.object(name="Loading")
+        self.plugin._snapshot_obj(obj, foreground_app="app")
+        obj.name = "Done"
+        self.plugin.event_nameChange(obj, NextHandler())
+        info = self.plugin._snapshot_obj(obj, foreground_app="app")
+        self.assertEqual("Done", info["name"])
 
 
 class TestValueChange(EventTestCase):
