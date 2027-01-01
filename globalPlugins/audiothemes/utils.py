@@ -24,6 +24,18 @@ import speech.commands
 import threading
 from threading import Thread
 
+# The decoders are imported here, once, at package import.  Importing a
+# submodule from a worker thread can deadlock against the thread that is still
+# importing the package: the worker holds the submodule's lock and waits for the
+# parent's, while the parent holds its own and waits for the submodule's.  A
+# real run hit exactly that with this function on the prefetch thread, and NVDA
+# does not slow down when it happens - it stops.
+try:
+    from .unspoken import flac_decode, mp3_decode, ogg_vorbis, wav_decode
+except Exception:  # pragma: no cover - only if the package is half imported
+    flac_decode = mp3_decode = ogg_vorbis = wav_decode = None  # type: ignore[assignment]
+    log.debug("AudioThemes: the sound decoders are not available", exc_info=True)
+
 debug = False
 # Debug logging removed: no hardcoded paths in production builds.
 def mylog(s: str) -> None:
@@ -590,16 +602,16 @@ def decodeSoundToFloat(path: str) -> tuple[Any, int, int] | None:
     """
     ext = os.path.splitext(path)[1].lower()
     try:
+        if ogg_vorbis is None:
+            # The decoders could not be imported at package load (see the top of
+            # this module): decode nothing rather than import from a thread.
+            return None
         if ext == ".ogg":
-            from .unspoken import ogg_vorbis
             return ogg_vorbis.decode_ogg_to_float(path)
         if ext == ".flac":
-            from .unspoken import flac_decode
             return flac_decode.decode_flac_to_float(path)
         if ext == ".mp3":
-            from .unspoken import mp3_decode
             return mp3_decode.decode_mp3_to_float(path)
-        from .unspoken import wav_decode
         return wav_decode.decode_wav_to_float(path)
     except Exception:
         log.debug("AudioThemes: could not decode the sound file %s" % path, exc_info=True)

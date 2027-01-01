@@ -552,9 +552,19 @@ def _emoji_feature_enabled() -> bool:
         return False
 
 
-def _load_cldr_emoji_data() -> Any:
+# Imported once, at package import: this runs on a background thread, and a
+# thread must never be the first importer of a submodule (that deadlocks
+# against the thread still importing the package).
+try:
     from . import emoji_cldr_data
-    emoji_cldr_data.load()
+except Exception:  # pragma: no cover
+    emoji_cldr_data = None  # type: ignore[assignment]
+
+
+def _load_cldr_emoji_data() -> Any:
+    if emoji_cldr_data is None:
+        return None
+    return emoji_cldr_data.load()
 
 _pp_post_startup_handler = core.postNvdaStartup.register(onPostNvdaStartup)
 

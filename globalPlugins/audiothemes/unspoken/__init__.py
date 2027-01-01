@@ -22,6 +22,22 @@ import config
 import speech
 from logHandler import log
 import nvwave
+
+# Imported once, at package import.  The audio worker thread, the decode path
+# and the sound-cache refresh all run on their own threads, and a thread that
+# imports a submodule while another thread is still importing the package
+# deadlocks on the module lock: NVDA stops, it does not slow down.
+try:
+	from . import audio_filters, ffmpeg_utils, flac_decode, mp3_decode, ogg_vorbis, wav_decode
+except Exception:  # pragma: no cover - only if the package is half imported
+	audio_filters = ffmpeg_utils = flac_decode = mp3_decode = ogg_vorbis = wav_decode = None  # type: ignore[assignment]
+	log.debug("AudioThemes: the audio decoders are not available", exc_info=True)
+try:
+	from .. import frenzy as _frenzy_module
+	from .. import utils as _utils_module
+except Exception:  # pragma: no cover
+	_frenzy_module = _utils_module = None  # type: ignore[assignment]
+
 from synthDriverHandler import synthChanged
 
 # Import Steam Audio
@@ -499,7 +515,7 @@ registerUnspokenConfigSpec()
 def _say_all_is_running() -> bool:
     """Say All really running (a crashed Say All no longer counts)."""
     try:
-        from .. import utils as _at_utils
+        _at_utils = _utils_module
         return _at_utils.say_all_running()
     except Exception:
         try:
@@ -1024,7 +1040,7 @@ class UnspokenPlayer:
 			return self._process_sound_locked(sound_data)
 
 	def _process_sound_locked(self, sound_data: dict[str, Any]) -> dict[str, Any]:
-		from . import audio_filters as _audio_filters
+		_audio_filters = audio_filters
 		float_samples = sound_data.get("raw_data")
 		if float_samples is None:
 			# Nothing was decoded for this sound (play() refuses those), so
@@ -1103,25 +1119,25 @@ class UnspokenPlayer:
 		# Try native decoders first
 		if ext == 'ogg':
 			try:
-				from . import ogg_vorbis
+				_ogg_vorbis = ogg_vorbis
 				loaded = ogg_vorbis.decode_ogg_to_float(path)
 			except Exception as e:
 				log.error(f"OGG decode failed for {path}: {e}")
 		elif ext == 'flac':
 			try:
-				from . import flac_decode
+				_flac_decode = flac_decode
 				loaded = flac_decode.decode_flac_to_float(path)
 			except Exception as e:
 				log.error(f"FLAC decode failed for {path}: {e}")
 		elif ext == 'mp3':
 			try:
-				from . import mp3_decode
+				_mp3_decode = mp3_decode
 				loaded = mp3_decode.decode_mp3_to_float(path)
 			except Exception as e:
 				log.error(f"MP3 decode failed for {path}: {e}")
 		elif ext == 'wav':
 			try:
-				from . import wav_decode
+				_wav_decode = wav_decode
 				loaded = wav_decode.decode_wav_to_float(path)
 				if loaded is None:
 					raise wave.Error("unsupported WAV format")
@@ -1133,7 +1149,7 @@ class UnspokenPlayer:
 		# Fall back to FFmpeg if native decode failed (only if enabled)
 		if loaded is None and self._cached_config.get("enable_ffmpeg", False):
 			try:
-				from . import ffmpeg_utils
+				_ffmpeg_utils = ffmpeg_utils
 				loaded = ffmpeg_utils.decode_with_ffmpeg(path)
 			except Exception as e:
 				log.error(f"FFmpeg fallback decode failed for {path}: {e}")
@@ -1146,7 +1162,7 @@ class UnspokenPlayer:
 
 		# Normalize channel count: downstream assumes mono (1) or stereo (2).
 		if channels > 2:
-			from . import audio_filters as _audio_filters
+			_audio_filters = audio_filters
 			float_samples, channels = _audio_filters.fold_down_to_mono(float_samples, channels)
 
 		# Store raw float data; optional processing (trim, normalize, etc.)
@@ -1189,7 +1205,7 @@ class UnspokenPlayer:
 	def _compute_volume(self, volume_override: float | None = None) -> float:
 		if volume_override is not None:
 			return clamp(volume_override, 0.0, 1.5)
-		from .. import frenzy as _frenzy
+		_frenzy = _frenzy_module
 		if not self.use_synth_volume:
 			base_vol = self.volume / 100.0
 		else:
@@ -1217,7 +1233,7 @@ class UnspokenPlayer:
 			# The single audio worker cannot keep up (or playback is stalled): the
 			# buffer is dropped.  Report it at WARNING so this never stays invisible.
 			try:
-				from .. import utils as _at_utils
+				_at_utils = _utils_module
 				_at_utils.report_dropped_task("AudioThemes audio queue", None, self._audio_queue)
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_audio_data")
@@ -1516,7 +1532,7 @@ class UnspokenPlayer:
 		if not preview and self._preview_hold_active():
 			self._last_gate = "preview"
 			return
-		from .. import frenzy as _frenzy
+		_frenzy = _frenzy_module
 		if volume is not None:
 			# Typing sounds use absolute volume
 			base_vol = clamp(volume / 100.0, 0.0, 1.0)
@@ -1719,7 +1735,7 @@ class UnspokenPlayer:
 			# Same visibility rule as _play_audio_data: a dropped buffer must
 			# never be invisible at NVDA's default INFO log level.
 			try:
-				from .. import utils as _at_utils
+				_at_utils = _utils_module
 				_at_utils.report_dropped_task("AudioThemes audio queue", None, self._audio_queue)
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_typing_audio")

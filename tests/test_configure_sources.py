@@ -20,6 +20,10 @@ class SourcesCase(unittest.TestCase):
         from globalPlugins.audiothemes.handler import AudioThemesHandler
 
         self.handler = AudioThemesHandler()
+        # Its prefetch thread must be stopped before the harness unloads the
+        # package: a thread importing a submodule while the package is being
+        # reloaded is exactly the deadlock this round is about.
+        self.addCleanup(self.handler.close)
 
     def sources(self):
         return dict(self.handler._configure_sources)

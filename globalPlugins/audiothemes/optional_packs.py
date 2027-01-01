@@ -45,6 +45,16 @@ from .handler import (
     safe_extract_archive,
 )
 
+# Imported once, at package import: this runs after an install, on a worker
+# thread, and a thread must never be the first importer of a submodule.
+try:
+    from .browserNavEngine import quickJump
+    from .unspoken import sounds as _sounds
+except Exception:  # pragma: no cover
+    quickJump = None  # type: ignore[assignment]
+    _sounds = None  # type: ignore[assignment]
+
+
 try:
     addonHandler.initTranslation()
 except AttributeError:
@@ -594,12 +604,10 @@ def remove(pack_id: str) -> None:
 def refresh_sound_caches() -> None:
     """Drop every decoded-sound cache so a new pack is heard immediately."""
     try:
-        from .unspoken import sounds as _sounds
         _sounds.clear()
     except Exception:
         log.debug("AudioThemes: no decoded sound cache to clear")
     try:
-        from .browserNavEngine import quickJump
         quickJump._biw_wave_cache.clear()
     except Exception:
         log.debug("AudioThemes: no browser navigation cache to clear")
