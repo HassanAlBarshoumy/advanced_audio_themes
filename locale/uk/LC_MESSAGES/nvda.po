@@ -302,6 +302,12 @@ msgstr ""
 msgid "Audio preview failed."
 msgstr "Не вдалося прослухати зразок звуку."
 
+msgid "Audio quality"
+msgstr "Якість звуку"
+
+msgid "Audio quality:"
+msgstr "Якість звуку:"
+
 msgid "Audio rule Error"
 msgstr "Помилка звукового правила"
 
@@ -905,6 +911,9 @@ msgstr "Розмір шрифту"
 msgid "Format"
 msgstr "Формат"
 
+msgid "Full"
+msgstr "Повна"
+
 msgid "Full width phrase breakers:"
 msgstr "Символи повної ширини для розділення фраз:"
 
@@ -1038,6 +1047,9 @@ msgstr "Останній відредагований текст скопійо�
 msgid "Level {announceLevel}"
 msgstr "Рівень {announceLevel}"
 
+msgid "Light"
+msgstr "Легка"
+
 msgid "Line number must be a positive integer!"
 msgstr "Номер рядка має бути додатним цілим числом!"
 
@@ -1067,6 +1079,9 @@ msgstr "Максимальний розмір шрифту або рівень �
 
 msgid "Maximum prosody offset"
 msgstr "Максимальне зміщення параметра просодії"
+
+msgid "Medium"
+msgstr "Середня"
 
 msgid "Minimum font size or heading level"
 msgstr "Мінімальний розмір шрифту або рівень заголовка"

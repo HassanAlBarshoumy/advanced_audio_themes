@@ -308,6 +308,12 @@ msgstr ""
 msgid "Audio preview failed."
 msgstr "Audio-Vorschau fehlgeschlagen."
 
+msgid "Audio quality"
+msgstr "Audioqualität"
+
+msgid "Audio quality:"
+msgstr "Audioqualität:"
+
 msgid "Audio rule Error"
 msgstr "Fehler bei Audioregel"
 
@@ -1010,6 +1016,9 @@ msgstr "Schriftgröße"
 msgid "Format"
 msgstr "Format"
 
+msgid "Full"
+msgstr "Voll"
+
 msgid "Full width phrase breakers:"
 msgstr "Phrasentrenner voller Breite:"
 
@@ -1163,6 +1172,9 @@ msgstr "Letzter bearbeiteter Text wurde in die Zwischenablage kopiert."
 msgid "Level {announceLevel}"
 msgstr "Ebene {announceLevel}"
 
+msgid "Light"
+msgstr "Leicht"
+
 msgid "Line number must be a positive integer!"
 msgstr "Zeilennummer muss eine positive Ganzzahl sein!"
 
@@ -1192,6 +1204,9 @@ msgstr "Maximale Schriftgröße oder Überschriftenebene"
 
 msgid "Maximum prosody offset"
 msgstr "Maximaler Prosodie-Offset"
+
+msgid "Medium"
+msgstr "Mittel"
 
 msgid "Minimum font size or heading level"
 msgstr "Minimale Schriftgröße oder Überschriftenebene"

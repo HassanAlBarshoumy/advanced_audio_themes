@@ -304,6 +304,12 @@ msgstr "اختصار منارة الصوت:"
 msgid "Audio preview failed."
 msgstr "فشلت المعاينة الصوتية."
 
+msgid "Audio quality"
+msgstr "جودة الصوت"
+
+msgid "Audio quality:"
+msgstr "جودة الصوت:"
+
 msgid "Audio rule Error"
 msgstr "خطأ في القاعدة الصوتية"
 
@@ -990,6 +996,9 @@ msgstr "حجم الخط"
 msgid "Format"
 msgstr "شكل"
 
+msgid "Full"
+msgstr "كامل"
+
 msgid "Full width phrase breakers:"
 msgstr "قواطع العبارة ذات العرض الكامل:"
 
@@ -1137,6 +1146,9 @@ msgstr "تم نسخ آخر نص تم تحريره إلى الحافظة."
 msgid "Level {announceLevel}"
 msgstr "المستوى {announceLevel}"
 
+msgid "Light"
+msgstr "خفيف"
+
 msgid "Line number must be a positive integer!"
 msgstr "يجب أن يكون رقم السطر عددًا صحيحًا موجبًا!"
 
@@ -1166,6 +1178,9 @@ msgstr "الحد الأعلى لحجم الخط أو مستوى العنوان"
 
 msgid "Maximum prosody offset"
 msgstr "الحد الأعلى لإزاحة النبرة"
+
+msgid "Medium"
+msgstr "متوسط"
 
 msgid "Minimum font size or heading level"
 msgstr "الحد الأدنى لحجم الخط أو مستوى العنوان"
