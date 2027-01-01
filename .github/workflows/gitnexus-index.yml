@@ -8,13 +8,13 @@ name: GitNexus index
 # add-on, and never runs build_addon.py.
 
 on:
+  # No path filter: the index describes the whole tree, so any commit on the
+  # branch makes it older than the code. A filtered trigger left it stale after
+  # a commit that touched only the manifest or the documentation, and every
+  # query then answered about a tree that no longer existed. The build costs a
+  # few minutes on a public repository; a stale index costs a wrong answer.
   push:
     branches: [main, master]
-    paths:
-      - 'globalPlugins/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - '.github/workflows/gitnexus-index.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * 1'   # weekly rebuild, Monday 03:00 UTC
@@ -74,15 +74,7 @@ jobs:
           sha256sum gitnexus-index.tar.gz
 
       - name: Verify the artifact is built on HEAD
-        run: |
-          head="$(git rev-parse HEAD)"
-          built="$(python3 -c "import json;print(json.load(open('gitnexus-index.json'))['commit'])")"
-          echo "manifest commit: $built"
-          echo "HEAD commit    : $head"
-          if [ "$built" != "$head" ]; then
-            echo "::error::the index artifact was built on $built but the checkout is at $head"
-            exit 1
-          fi
+        run: python3 scripts/check_index_freshness.py --manifest gitnexus-index.json
 
       - name: Publish to the rolling tag
         env:
@@ -109,12 +101,8 @@ jobs:
           TAG: codemap-index
         run: |
           set -euo pipefail
-          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
-          built="$(gh release download "$TAG" -p gitnexus-index.json -O - | python3 -c "import json,sys;print(json.load(sys.stdin)['commit'])")"
-          echo "index commit: ${built:0:8}"
-          echo "main commit : ${head:0:8}"
-          if [ "$built" != "$head" ]; then
-            echo "::error::GitNexus index is stale: built on ${built:0:8}, main is at ${head:0:8}"
-            exit 1
-          fi
-          echo "index is current"
+          branch="$(gh repo view "$GITHUB_REPOSITORY" --json defaultBranchRef --jq .defaultBranchRef.name)"
+          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .sha)"
+          echo "default branch: $branch"
+          gh release download "$TAG" -p gitnexus-index.json --clobber
+          python3 scripts/check_index_freshness.py --manifest gitnexus-index.json --head "$head"

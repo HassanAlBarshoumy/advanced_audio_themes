@@ -124,7 +124,20 @@ case "$action" in
     exec $(resolve_cli) analyze --skip-agents-md --skip-skills ${GITNEXUS_ARGS:-} "$@" .
     ;;
   *)
+    # A query: make sure the index describes this checkout first. A published
+    # index for another commit is not an error to stop on -- it is a reason to
+    # build one here, because refusing to answer is how the graph stops being
+    # used at all. Either way the commit the index describes is printed.
     check_ignored
+    if ! fetch_index; then
+      say "gitnexus.sh: no published index for $(head_sha | cut -c1-8); building it here (a few minutes)"
+      $(resolve_cli) analyze --skip-agents-md --skip-skills ${GITNEXUS_ARGS:-} . || {
+        say "gitnexus.sh: could not build the index"
+        exit 1
+      }
+      printf '%s\n' "$(head_sha)" > "$STAMP"
+    fi
+    say "gitnexus.sh: index on $(local_sha | cut -c1-8), HEAD is $(head_sha | cut -c1-8)"
     exec $(resolve_cli) "$@"
     ;;
 esac
