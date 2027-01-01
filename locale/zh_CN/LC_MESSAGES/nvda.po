@@ -6296,3 +6296,13 @@ msgstr ""
 "本向导会问你 {number} "
 "个简短问题，都是关于你将听到的声音。每个回答都会立即生效，并马上让你听到结果。你可以用“后退”按钮回到任何问题，也可以随时按 Esc "
 "取消向导，把所有设置恢复原样。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr "当前为 100 中的 {value}，因此下面四档都不是正在生效的数值。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value}"
+msgstr "{topic}：{value}"

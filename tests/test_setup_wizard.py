@@ -341,17 +341,33 @@ class TestTheAnswerIsAppliedAndHeard(GuideCase):
 
 class TestTheSummary(GuideCase):
     def test_the_summary_names_every_control_of_the_basic_tab(self):
+        # By its short name, not by the label of the control: the brackets that
+        # held the label read as an instruction, and the line under the list
+        # says once where all eight controls live.
         dialog = self.dialog()
         self.walk_to(dialog, self.module.SUMMARY)
         body = dialog.guide.step_body()
         for option in self.options:
-            self.assertIn(option.label.strip().rstrip(":."), body)
+            self.assertIn(self.module.TOPICS[option.key], body)
+        self.assertNotIn("(", body)
 
     def test_the_summary_reads_the_value_in_effect(self):
         self.conf["volume"] = 35
         dialog = self.dialog()
         self.walk_to(dialog, self.module.SUMMARY)
         self.assertIn("35 of 100", dialog.guide.step_body())
+
+    def test_the_volume_question_says_the_number_when_it_is_between_degrees(self):
+        self.conf["volume"] = 35
+        dialog = self.dialog()
+        self.walk_to(dialog, "volume")
+        self.assertIn("35", dialog.guide.step_body())
+
+    def test_the_volume_question_says_nothing_extra_on_a_degree(self):
+        self.conf["volume"] = 20
+        dialog = self.dialog()
+        self.walk_to(dialog, "volume")
+        self.assertEqual(self.module.BODIES["volume"], dialog.guide.step_body())
 
     def test_the_summary_says_where_the_settings_live(self):
         dialog = self.dialog()

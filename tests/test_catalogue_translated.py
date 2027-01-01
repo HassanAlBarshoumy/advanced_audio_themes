@@ -37,6 +37,7 @@ NAMES_AND_FORMATS = frozenset(
         "Audio Themes NG",
         "Audio Themes Studio",
         "BrowserNav",
+        "{topic}: {value}",
         "QuickClick",
         "QuickClick2",
         "QuickClick3",

@@ -6650,3 +6650,15 @@ msgstr ""
 "gleich. Mit der Schaltfläche „Zurück“ kommst du zu jeder Frage zurück, und "
 "mit Escape brichst du den Assistenten jederzeit ab und stellst jede "
 "Einstellung wieder her."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr ""
+"Er steht jetzt auf {value} von 100, daher entspricht keine der vier Stufen "
+"unten diesem Wert."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value}"
+msgstr "{topic}: {value}"

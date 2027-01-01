@@ -527,7 +527,27 @@ class SetupGuide:
         return QUESTIONS.get(step, "")
 
     def body(self, step: str) -> str:
+        if step == VOLUME_KEY:
+            return self.volume_body()
         return BODIES.get(step, "")
+
+    def volume_body(self) -> str:
+        """The volume question's line, plus the number when it is not a degree.
+
+        The four degrees are 10, 20, 40 and 60; the slider is 0-100. At 35 the
+        group shows the nearest degree selected, and a user who took that for
+        the value in effect was reading a number the guide never said. Saying
+        it is cheaper than a fifth answer that is not a degree.
+        """
+        text = BODIES[VOLUME_KEY]
+        value = self.current(VOLUME_KEY)
+        degrees = [degree for _label, degree in VOLUME_DEGREES]
+        if value in degrees:
+            return text
+        return text + " " + _(
+            "It is at {value} of 100 now, so none of the four degrees below is the "
+            "value in effect."
+        ).format(value=value)
 
     def answers_for(self, step: str) -> tuple:
         """((label, value), ...) for the step, in the order they are offered."""
@@ -658,17 +678,20 @@ class SetupGuide:
         return str(value)
 
     def summary_lines(self) -> tuple:
-        """One line per control: what it is called, its value, where it lives."""
-        lines = []
-        for option in basic_options():
-            lines.append(
-                _("{topic}: {value} ({setting})").format(
-                    topic=TOPICS.get(option.key, option.key),
-                    value=self.value_word(option.key),
-                    setting=option.label.strip().rstrip(":."),
-                )
+        """One line per control: the short name and the value in effect.
+
+        The control's own label is not repeated here. It was, in brackets, and
+        it read as an instruction ("Sound set: Default (Select theme)") rather
+        than as a place: the line after the list says where the eight controls
+        live, once, which is what the brackets were trying to do eight times.
+        """
+        return tuple(
+            _("{topic}: {value}").format(
+                topic=TOPICS.get(option.key, option.key),
+                value=self.value_word(option.key),
             )
-        return tuple(lines)
+            for option in basic_options()
+        )
 
     def step_title(self, step: Any = None) -> str:
         step = self.current_step() if step is None else step

@@ -6793,3 +6793,15 @@ msgstr ""
 "volver a cualquier pregunta con el botón Atrás, y puedes pulsar Escape en "
 "cualquier momento para cancelar la guía y dejar todos los ajustes como "
 "estaban."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr ""
+"Ahora está en {value} de 100, así que ninguno de los cuatro grados de abajo "
+"coincide con ese valor."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value}"
+msgstr "{topic}: {value}"

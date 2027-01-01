@@ -2692,6 +2692,12 @@ msgid ""
 "Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr ""
+
 #: globalPlugins/audiothemes/common.py
 msgid "Italic"
 msgstr ""
@@ -5657,7 +5663,7 @@ msgid ""
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid "{topic}: {value} ({setting})"
+msgid "{topic}: {value}"
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py

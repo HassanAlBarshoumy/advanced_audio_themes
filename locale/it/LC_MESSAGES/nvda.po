@@ -6614,3 +6614,15 @@ msgstr ""
 "tornare a qualsiasi domanda con il pulsante Indietro e puoi premere Esc in "
 "qualsiasi momento per annullare la guida e ripristinare ogni impostazione "
 "com'era."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr ""
+"Ora è a {value} su 100, quindi nessuno dei quattro gradi qui sotto "
+"corrisponde a quel valore."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value}"
+msgstr "{topic}: {value}"

@@ -6557,3 +6557,15 @@ msgstr ""
 "Кожну відповідь застосовано одразу, і ви відразу чуєте результат. "
 "Повернутися до будь-якого запитання можна кнопкою «Назад», а клавіша Escape "
 "будь-коли скасовує майстер і повертає всі налаштування як були."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr ""
+"Зараз він становить {value} зі 100, тож жоден із чотирьох ступенів нижче не "
+"відповідає цьому значенню."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value}"
+msgstr "{topic}: {value}"

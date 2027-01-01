@@ -6480,3 +6480,14 @@ msgstr ""
 "جواب فور اختياره، وتسمع نتيجته في الحال. يمكنك الرجوع إلى أي سؤال بزر "
 "«رجوع»، ويمكنك الضغط على Escape في أي وقت لإلغاء المرشد وإعادة كل إعداد كما "
 "كان."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"It is at {value} of 100 now, so none of the four degrees below is the value "
+"in effect."
+msgstr ""
+"مستواه الآن {value} من 100، فلا تنطبق عليه أي درجة من الدرجات الأربع أدناه."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "{topic}: {value}"
+msgstr "‏{topic}: {value}"
