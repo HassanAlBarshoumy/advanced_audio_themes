@@ -811,7 +811,7 @@ class RulesDialog(SettingsPanel):
 
     def makeSettings(self, settingsSizer: Any) -> Any:
         pp.reloadRules()
-        self.allRules = [rule for frenzyType, rules in cast(Any, pp.rulesByFrenzy).items() for rule in rules]
+        self.allRules = [rule for frenzyType, rules in cast(Any, pp.rulesByFrenzy or {}).items() for rule in rules]
         self.frenzyRules: list[Any] = []
         self._searchQuery = ""
 
@@ -1029,7 +1029,7 @@ class RulesDialog(SettingsPanel):
                 shutil.copy2(path, rulesFileName)
                 reloadRules()
                 self.allRules = []
-                for _ft, rules in cast(Any, pp.rulesByFrenzy).items():
+                for _ft, rules in cast(Any, pp.rulesByFrenzy or {}).items():
                     self.allRules.extend(rules)
                 self.allRules.sort(key=lambda r: r.getFrenzyType().value)
                 i = self.frenzyCategory.control.GetSelection()
