@@ -61,6 +61,43 @@ _PREVIEW_EXT_PRIORITY = {ext: i for i, ext in enumerate(
 )}
 
 
+def _replace_rules_file_from_package(data: bytes, rules_path: str) -> None:
+    """Put an imported rules file in place without risking the user's own.
+
+    A package that carries a damaged rules file used to overwrite the working
+    rules with it: the bytes went straight over the file, before anything had
+    checked that they were a rules list at all. The content is validated
+    first, the file that is there is kept as <name>.backup, and the new bytes
+    are written beside it and swapped in, so a failed write leaves the
+    original exactly as it was.
+
+    Raises ValueError with a translatable message when the package's rules are
+    not a rules list, and OSError when the file cannot be backed up or written.
+    """
+    try:
+        parsed = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise ValueError(_("File does not contain a valid rules list")) from error
+    if not isinstance(parsed, list):
+        raise ValueError(_("File does not contain a valid rules list"))
+    if os.path.exists(rules_path):
+        with open(rules_path, "rb") as source, open(rules_path + ".backup", "wb") as target:
+            target.write(source.read())
+    temp_path = rules_path + ".tmp-import"
+    try:
+        with open(temp_path, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_path, rules_path)
+    except OSError:
+        try:
+            os.remove(temp_path)
+        except OSError:
+            log.debug("AudioThemes: could not remove %s", temp_path, exc_info=True)
+        raise
+
+
 def _pick_preview_file(theme_dir: str) -> Any:
     """Pick the audio file to preview for a theme directory.
 
@@ -4245,11 +4282,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
                         files = zipf.namelist()
                         # 1. Rules
                         if "earconsAndSpeechRules.json" in files:
-                            # Write through the ZipFile API (no zip-slip, size capped by validate_archive).
-                            _rules_bytes = zipf.read("earconsAndSpeechRules.json")
+                            # Validate, back up and write atomically: a damaged
+                            # rules file inside a package must never replace
+                            # the rules that work.
                             _rules_dest = os.path.join(os.path.dirname(rulesFileName), "earconsAndSpeechRules.json")
-                            with open(_rules_dest, "wb") as _rf:
-                                _rf.write(_rules_bytes)
+                            _replace_rules_file_from_package(
+                                zipf.read("earconsAndSpeechRules.json"), _rules_dest
+                            )
                         # 2. Settings
                         if "audiothemes_settings.json" in files:
                             settings_data = json.loads(zipf.read("audiothemes_settings.json"))
