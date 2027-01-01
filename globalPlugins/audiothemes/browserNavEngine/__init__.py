@@ -326,8 +326,10 @@ def fromNameSmart(name: str) -> Any:
 def getControlKeyGesture(key: str, vkCode: int) -> Any:
     try:
         return keyboardHandler.KeyboardInputGesture.fromName(f"Control+{key}")
-    except LookupError:
+    except (LookupError, ValueError):
         # This happens if vk code  fails to resolve, when current keyboard layout is for example Russian
+        # NVDA 2027.1 raises ValueError from fromName for an unknown key name
+        # where earlier releases raised LookupError, so both are caught here.
         return keyboardHandler.KeyboardInputGesture(modifiers={(winUser.VK_CONTROL, False)}, vkCode=vkCode, scanCode=0, isExtended=False)
 
 kbdControlC = getControlKeyGesture("c", 67)

@@ -274,7 +274,9 @@ class NavLayerMixin:
     def _sendNormalKey(self, keyName: str) -> None:
         try:
             gest = keyboardHandler.KeyboardInputGesture.fromName(keyName)
-        except LookupError:
+        except (LookupError, ValueError):
+            # NVDA 2027.1 raises ValueError from fromName for an unknown key
+            # name where earlier releases raised LookupError, so both are caught.
             self._playNavTone(300, 100)
             return
             
