@@ -431,6 +431,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._mouse_hover_timer = None  # debounce timer for delayed mouse-hover sounds
         self._mouse_hover_obj = None  # the object whose hover sound is pending (for getMouseObject re-check)
         self._last_navigator_object = None
+        # Set while the browse-mode event source owns dispatch: the timer skips
+        # its navigator read and re-seeds the tracker on the first quiet tick.
+        self._nav_timer_resync = False
         self._last_play_time: float = 0  # debounce: monotonic timestamp of last dispatch
         # Same-object dedup: the last element we actually played a sound for
         # and when. Repeats within dedupe_same_object_ms are suppressed
@@ -1353,7 +1356,32 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     return
             except Exception:
                 return
+            # Safety net: when the browse-mode event source is registered and
+            # has fired within the last 3s, the event handler owns dispatch and
+            # the timer stays a fallback (an app whose browse mode does not go
+            # through CursorManager, or the user set browse_nav_engine ==
+            # "timer").  This is checked BEFORE the navigator read: while the
+            # event owns dispatch there is nothing to read and nothing to play,
+            # so the four-times-a-second COM read is skipped entirely.  The
+            # tracker is marked stale instead, and the first tick after the
+            # event goes quiet re-seeds it without playing, so no sound fires
+            # for a position the user has already passed.
+            try:
+                event_owns_dispatch = (
+                    self.handler._cached_config.get("browse_nav_engine", "auto") == "auto"
+                    and self._has_browse_move_ep
+                    and (now - getattr(self, "_last_browse_move_event", 0.0)) < 3.0
+                )
+            except Exception:
+                event_owns_dispatch = False
+            if event_owns_dispatch:
+                self._nav_timer_resync = True
+                return
             current_nav = api.getNavigatorObject()
+            if getattr(self, "_nav_timer_resync", False):
+                self._nav_timer_resync = False
+                self._last_navigator_object = current_nav
+                return
             if current_nav and current_nav != getattr(self, "_last_navigator_object", None):
                 self._last_navigator_object = current_nav
                 # `arrow_nav_sounds` gates all arrow-key navigation dispatch.
@@ -1362,15 +1390,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 # passed. The legacy speech._caretMovementScriptHelper hook no
                 # longer exists in current NVDA, so the gate lives here.
                 if not self.handler._cached_config.get("arrow_nav_sounds", True):
-                    return
-                # Safety net: when the browse-mode event source is registered
-                # and has fired within the last 3s, the event handler owns
-                # dispatch and the timer stays a fallback (an app whose browse
-                # mode does not go through CursorManager, or the user set
-                # browse_nav_engine == "timer").
-                if (self.handler._cached_config.get("browse_nav_engine", "auto") == "auto"
-                        and self._has_browse_move_ep
-                        and (now - getattr(self, "_last_browse_move_event", 0.0)) < 3.0):
                     return
                 ti = None
                 try:

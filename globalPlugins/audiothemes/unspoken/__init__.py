@@ -930,9 +930,36 @@ class UnspokenPlayer:
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken.check_playback_health")
 
+	def prepare_sound(self, sound: Any) -> None:
+		"""Decode and process a sound now, so its first play is cheap.
+
+		Called from the handler's prefetch thread.  The resampler and the optional
+		processing filters are pure Python and cost up to 0.3 s for one sound
+		(48 kHz to 44.1 kHz), which must not happen on the play path or on NVDA's
+		main thread.
+		"""
+		try:
+			if isinstance(sound, dict):
+				self._ensure_processed(sound)
+		except Exception:
+			log.debug("AudioThemes: swallowed Exception in unspoken.prepare_sound")
+
 	def _ensure_processed(self, sound_data: dict[str, Any]) -> dict[str, Any]:
 		if sound_data.get("_processed"):
 			return sound_data
+		# One lock per sound: the prefetch thread may be processing this sound
+		# when a play arrives for it.  The second caller waits for the result
+		# instead of processing (and allocating) the same samples twice.
+		lock = sound_data.get("_lock")
+		if lock is None:
+			lock = threading.Lock()
+			sound_data["_lock"] = lock
+		with lock:
+			if sound_data.get("_processed"):
+				return sound_data
+			return self._process_sound_locked(sound_data)
+
+	def _process_sound_locked(self, sound_data: dict[str, Any]) -> dict[str, Any]:
 		from . import audio_filters as _audio_filters
 		float_samples = sound_data["raw_data"]
 		sample_rate = sound_data["sample_rate"]

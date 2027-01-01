@@ -1133,12 +1133,90 @@ def missing_staple_roles(loaded_roles: Any) -> list[Any]:
     return [role for role in STAPLE_ROLES if role not in loaded]
 
 
+class _LazySound(dict):
+    """A theme sound that is decoded the first time it is read.
+
+    The folder scan already knows every role and its file without opening one,
+    so a theme can be loaded without decoding 86 files on NVDA's main thread.
+    The first read (a play, or the background prefetch) decodes it; after that
+    this is an ordinary sound dict, and the rest of the add-on never has to know
+    the difference.
+    """
+
+    __slots__ = ("_path", "_player", "_role", "_lock", "_ready")
+
+    def __init__(self, path: str, player: Any, role: Any = None) -> None:
+        super().__init__()
+        self._path = path
+        self._player = player
+        self._role = role
+        self._lock = threading.Lock()
+        self._ready = False
+        dict.__setitem__(self, "path", path)
+
+    def materialise(self) -> Any:
+        """Decode now (idempotent, thread-safe) and return self."""
+        if self._ready:
+            return self
+        with self._lock:
+            if self._ready:
+                return self
+            sound = None
+            try:
+                sound = self._player.make_sound_object(self._path)
+            except Exception:
+                log.warning(
+                    "AudioThemes: failed to load sound for role %r: %s",
+                    self._role, self._path, exc_info=True,
+                )
+            if sound:
+                for key, value in sound.items():
+                    dict.__setitem__(self, key, value)
+                # make_sound_object also keeps this same dict in the module-level
+                # decoded cache.  This object is what the theme plays from, so
+                # the second reference is dropped: one buffer, not two.
+                _drop_unspoken_sound_cache_entry(self._path)
+            self._ready = True
+        return self
+
+    # -- dict interface: reading anything means decoding -------------------
+    def get(self, key: Any, default: Any = None) -> Any:
+        self.materialise()
+        return dict.get(self, key, default)
+
+    def __getitem__(self, key: Any) -> Any:
+        self.materialise()
+        return dict.__getitem__(self, key)
+
+    def __setitem__(self, key: Any, value: Any) -> None:
+        self.materialise()
+        dict.__setitem__(self, key, value)
+
+    def values(self) -> Any:
+        self.materialise()
+        return dict.values(self)
+
+    def items(self) -> Any:
+        self.materialise()
+        return dict.items(self)
+
+    def copy(self) -> Any:
+        self.materialise()
+        return dict.copy(self)
+
+    def __repr__(self) -> str:
+        return "<theme sound %r%s>" % (
+            self._path, "" if self._ready else ", not decoded yet",
+        )
+
+
 def scan_theme_sounds(
     directory: str,
     player: Any,
     supported: Any = None,
     previous: Any = None,
     drop_cache: Any = None,
+    lazy: bool = False,
 ) -> Any:
     """Read a theme folder into sound objects without ever writing to it.
 
@@ -1244,13 +1322,19 @@ def scan_theme_sounds(
                     # that entry.
                     drop_cache(path)
         if sound_obj is None:
-            try:
-                sound_obj = player.make_sound_object(path)
-            except Exception:
-                sound_obj = None
-                log.warning(
-                    f"AudioThemes: failed to load sound for role {rep_role}: {path}"
-                )
+            if lazy:
+                # Nothing is decoded here: the sound decodes on first read (see
+                # _LazySound), which is what keeps a theme load off the decode
+                # path when it runs on NVDA's main thread.
+                sound_obj = _LazySound(path, player, rep_role)
+            else:
+                try:
+                    sound_obj = player.make_sound_object(path)
+                except Exception:
+                    sound_obj = None
+                    log.warning(
+                        f"AudioThemes: failed to load sound for role {rep_role}: {path}"
+                    )
         if sound_obj is not None:
             sounds[rep_role] = sound_obj
             if signature is not None:
@@ -1433,6 +1517,29 @@ def apply_quality_level(level: Any, audio_conf: Any, unspoken_conf: Any) -> list
     return changed
 
 
+def _theme_folder_stat(directory: Any) -> Any:
+    """``(mtime_ns, size)`` of a folder itself, or None: one stat, no listing.
+
+    Adding, deleting or renaming a file inside the folder updates this;
+    replacing a file in place does not, which is why the folder watch still
+    runs the full listing now and then (see theme_folder_changed).
+    """
+    try:
+        stat_result = os.stat(directory)
+    except OSError:
+        return None
+    return (stat_result.st_mtime_ns, stat_result.st_size)
+
+
+# The folder's own stat at the last full listing, and when that listing ran.
+_last_theme_folder_stat: Any = None
+_last_theme_full_check = 0.0
+# A file replaced in place does not change the folder's own timestamp, so the
+# full listing still runs this often even when the cheap check says nothing
+# changed.  Adding, deleting and renaming are caught on every call.
+THEME_FOLDER_FULL_CHECK_INTERVAL = 15.0
+
+
 def folder_file_signatures(directory: Any) -> Any:
     """{filename: (mtime_ns, size)} for the files in a folder, in one read.
 
@@ -1507,7 +1614,7 @@ class AudioTheme:
             "summary": self.summary
         }
 
-    def load(self, player: Any, reuse: bool = False, audio_sig: Any = None) -> None:
+    def load(self, player: Any, reuse: bool = False, audio_sig: Any = None, lazy: bool = False) -> None:
         """Scan the theme folder and build ``self.sounds``.
 
         ``reuse=True`` reuses sound objects that were already decoded and whose
@@ -1520,6 +1627,12 @@ class AudioTheme:
         The folder is only read: a role with no sound is reported through
         ``self.missing_roles`` instead of being filled with a copy of another
         sound.
+
+        ``lazy=True`` scans without decoding: every role gets a _LazySound that
+        decodes on first read.  The handler uses it for the theme it loads at
+        startup, so NVDA's main thread never waits for 86 decodes; the prefetch
+        thread then decodes them in the background (see
+        AudioThemesHandler._start_theme_prefetch).
         """
         with self._lock:
             if hasattr(self, 'available_files'):
@@ -1546,6 +1659,7 @@ class AudioTheme:
             supported=get_active_file_types(),
             previous=previous,
             drop_cache=_drop_unspoken_sound_cache_entry,
+            lazy=lazy,
         )
         self.report_theme_sound_gaps(result)
         new_signatures = {path: entry[0] for path, entry in result["loaded"].items()}
@@ -1931,6 +2045,48 @@ def _spec_default(spec_str: str, kind: str) -> Any:
     return None
 
 
+def audio_signatures(user_config: Any, unspoken_cfg: Any) -> tuple:
+    """(decode_signature, play_signature) for the two audio caches.
+
+    * decode_signature covers the values _ensure_processed() bakes into the
+      decoded samples (trim, normalise, envelope, gate, bass boost) plus whether
+      caching is on at all.  Only these may drop the decoded-sound cache and make
+      the theme decode again.
+    * play_signature covers the values that change the processed buffer but not
+      the decoded samples (reverb geometry, output mode, 3D).  A change here
+      clears the player's play caches and nothing else.
+
+    Volume and use_synth_volume appear in neither: play() applies them per call
+    and the play cache is keyed by the computed volume, so a volume step no
+    longer re-decodes the whole theme (86 files, ~6.7 MB) on NVDA's main thread.
+    """
+    decode_signature = (
+        conf_bool(unspoken_cfg, "TrimSilence", False),
+        conf_float(unspoken_cfg, "TrimSilenceThreshold", 0.01),
+        conf_bool(unspoken_cfg, "SmartVolume", False),
+        conf_bool(unspoken_cfg, "SmoothEnvelope", False),
+        conf_bool(unspoken_cfg, "NoiseGate", False),
+        conf_float(unspoken_cfg, "NoiseGateThreshold", 0.02),
+        conf_int(unspoken_cfg, "NoiseGateAttack", 5),
+        conf_int(unspoken_cfg, "NoiseGateRelease", 50),
+        conf_bool(unspoken_cfg, "BassBoost", False),
+        conf_float(unspoken_cfg, "BassBoostGain", 3),
+        conf_float(unspoken_cfg, "BassBoostCutoff", 200),
+        conf_bool(unspoken_cfg, "AudioCache", True),
+    )
+    play_signature = (
+        conf_bool(user_config, "audio3d", False),
+        conf_str(user_config, "output_mode", "stereo"),
+        conf_bool(unspoken_cfg, "Reverb", False),
+        conf_int(unspoken_cfg, "RoomSize", 100),
+        conf_int(unspoken_cfg, "Damping", 0),
+        conf_int(unspoken_cfg, "WetLevel", 0),
+        conf_int(unspoken_cfg, "DryLevel", 30),
+        conf_int(unspoken_cfg, "Width", 100),
+    )
+    return decode_signature, play_signature
+
+
 def normalize_config_section(section: Any, spec: Any) -> None:
     """Coerce the raw strings held by configobj back into the declared types.
 
@@ -1998,6 +2154,16 @@ def normalize_config_section(section: Any, spec: Any) -> None:
             log.debug("AudioThemes: swallowed Exception in normalize_config_section")
 
 
+# Roles a user meets first (focus, navigation, lists, edit fields).  The theme
+# prefetch decodes in this order, so the sounds the first key presses need are
+# ready within milliseconds of the theme loading instead of after all of it.
+_PREFETCH_PRIORITY = (
+    "button", "listitem", "link", "editabletext", "document", "application",
+    "menu", "menuitem", "checkbox", "radiobutton", "combobox", "treeviewitem",
+    "tab", "statictext", "frame", "heading", "list", "treeview", "dialog",
+)
+
+
 class AudioThemesHandler:
     """Query and manage audio themes."""
     _installed_themes_cache = None
@@ -2033,6 +2199,10 @@ class AudioThemesHandler:
         # Tuple of the audio-processing settings; only a real change may
         # invalidate the decoded sound caches (previously every save did).
         self._audio_settings_signature: Any = None
+        # Separate signature for the settings that only change the processed
+        # buffer (reverb geometry, output mode, 3D).  A change here clears the
+        # player's play caches without re-decoding the theme.
+        self._play_settings_signature: Any = None
         # Per-app sound overrides: {app_lower: {sound_key: target_key_or_name}}
         self._app_sound_overrides: dict[str, Any] = {}
         try:
@@ -2288,6 +2458,9 @@ class AudioThemesHandler:
 
     def close(self) -> None:
         self._closed = True
+        # Stop a prefetch thread at its next sound instead of letting it finish
+        # decoding a theme nobody will hear.
+        self._prefetch_generation = getattr(self, "_prefetch_generation", 0) + 1
         if self._system_monitor_timer is not None:
             try:
                 self._system_monitor_timer.Stop()
@@ -2412,9 +2585,19 @@ class AudioThemesHandler:
             log.debug("get_active_theme: no theme found")
             return
         if theme.exists():
-            theme.load(self._ensure_player(), audio_sig=self._audio_settings_signature)
+            # Lazy: this runs on NVDA's main thread at startup (and on a theme
+            # switch), and decoding the whole theme here cost ~0.3-1 s.  The scan
+            # still reports every gap at once; the samples arrive from the
+            # prefetch thread below, and a sound played before it reaches that
+            # role decodes itself on the playing thread.
+            theme.load(
+                self._ensure_player(),
+                audio_sig=self._audio_settings_signature,
+                lazy=True,
+            )
             theme.is_active = True
             announce_theme_sound_gaps(theme)
+            self._start_theme_prefetch(theme)
             return theme
 
     def _migrate_config(self) -> None:
@@ -2503,40 +2686,27 @@ class AudioThemesHandler:
                 log.debugWarning(f"Malformed app_profiles JSON: {e}")
                 self._app_profiles_cache = {}
 
-        # Audio-processing signature: only a real change to these values may
-        # invalidate the decoded-sound caches.  A plain settings save used to
-        # re-decode every file in the theme (91 files for the default theme).
+        # Two signatures, because two different caches are at stake.
+        # * decode_signature: the values _ensure_processed() bakes into the
+        #   decoded samples (trim, normalise, envelope, gate, bass boost) plus
+        #   whether caching is on at all.  Only these may drop the decoded-sound
+        #   cache and make the theme decode again.
+        # * play_signature: the values that change the processed buffer but not
+        #   the decoded samples (reverb geometry, output mode, 3D).  They clear
+        #   the player's processed-audio caches and nothing else.
+        # Volume and use_synth_volume appear in neither: play() applies them per
+        # call and the play cache is keyed by the computed volume, so a volume
+        # step no longer re-decodes the whole theme (86 files, ~6.7 MB).
         try:
             unspoken_cfg = config.conf["unspoken"]
         except Exception:
             unspoken_cfg = {}
-        audio_signature = (
-            conf_bool(user_config, "audio3d", False),
-            conf_bool(user_config, "use_synth_volume", False),
-            conf_int(user_config, "volume", 20),
-            conf_str(user_config, "output_mode", "stereo"),
-            conf_bool(unspoken_cfg, "Reverb", False),
-            conf_int(unspoken_cfg, "RoomSize", 100),
-            conf_int(unspoken_cfg, "Damping", 0),
-            conf_int(unspoken_cfg, "WetLevel", 0),
-            conf_int(unspoken_cfg, "DryLevel", 30),
-            conf_int(unspoken_cfg, "Width", 100),
-            conf_bool(unspoken_cfg, "TrimSilence", False),
-            conf_float(unspoken_cfg, "TrimSilenceThreshold", 0.01),
-            conf_bool(unspoken_cfg, "SmartVolume", False),
-            conf_bool(unspoken_cfg, "SmoothEnvelope", False),
-            conf_bool(unspoken_cfg, "NoiseGate", False),
-            conf_float(unspoken_cfg, "NoiseGateThreshold", 0.02),
-            conf_int(unspoken_cfg, "NoiseGateAttack", 5),
-            conf_int(unspoken_cfg, "NoiseGateRelease", 50),
-            conf_bool(unspoken_cfg, "BassBoost", False),
-            conf_float(unspoken_cfg, "BassBoostGain", 3),
-            conf_float(unspoken_cfg, "BassBoostCutoff", 200),
-            conf_bool(unspoken_cfg, "AudioCache", True),
-        )
-        audio_changed = audio_signature != self._audio_settings_signature
-        self._audio_settings_signature = audio_signature
-        if audio_changed:
+        decode_signature, play_signature = audio_signatures(user_config, unspoken_cfg)
+        decode_changed = decode_signature != self._audio_settings_signature
+        play_changed = play_signature != self._play_settings_signature
+        self._audio_settings_signature = decode_signature
+        self._play_settings_signature = play_signature
+        if decode_changed:
             # The decoded data carries the processed samples, so a real audio
             # change must drop it.  The module-level cache is shared by every
             # player (theme, preview, blender), so it is cleared here instead of
@@ -2547,6 +2717,8 @@ class AudioThemesHandler:
                     _unspoken_sounds.clear()
             except Exception:
                 log.debug("AudioThemes: swallowed Exception clearing the unspoken sound cache")
+            self._clear_player_caches()
+        elif play_changed:
             self._clear_player_caches()
 
         # Theme loading outside the lock — avoids blocking get_theme_for_app()
@@ -2691,17 +2863,92 @@ class AudioThemesHandler:
     def theme_folder_changed(self) -> bool:
         """Whether the active theme's folder differs from what was loaded.
 
-        One directory read (see folder_file_signatures), so the folder watch
-        can ask this often without touching a disk per file.
+        Two stages, because the full answer reads and stats every file in the
+        folder (0.22 ms for the 90-file default theme, ~2760 stats a minute at
+        the watch's 2 s cadence).  One stat of the folder answers "was a file
+        added, deleted or renamed?" for a few microseconds, so the listing only
+        runs when that answer changed or when the slow stage is due.
         """
+        global _last_theme_folder_stat, _last_theme_full_check
         theme = self.active_theme
         if theme is None:
             return False
+        now = time.monotonic()
+        folder_stat = _theme_folder_stat(theme.directory)
         try:
+            if (
+                folder_stat is not None
+                and folder_stat == _last_theme_folder_stat
+                and (now - _last_theme_full_check) < THEME_FOLDER_FULL_CHECK_INTERVAL
+            ):
+                return False
+            _last_theme_folder_stat = folder_stat
+            _last_theme_full_check = now
             return theme.folder_signature_now() != theme.folder_signature
         except Exception:
             log.debug("AudioThemes: swallowed Exception checking the theme folder")
             return False
+
+    def _start_theme_prefetch(self, theme: Any) -> None:
+        """Decode and process a lazily loaded theme in the background.
+
+        get_active_theme() scans a theme without decoding it, so the add-on's
+        startup no longer blocks on 86 decodes (and the volume slider no longer
+        re-decodes on every step).  This thread does that work afterwards, in the
+        order a user is likely to need it, and stops as soon as another prefetch
+        starts, the theme is replaced, or the add-on closes.  A sound that is
+        played before this reaches it decodes itself on the playing thread, so
+        the first sound is never delayed by the rest of the theme.
+        """
+        if self._closed or theme is None:
+            return
+        if not self._cached_config.get("theme_prefetch", True):
+            return
+        try:
+            sounds = list(theme.sounds.items())
+        except Exception:
+            return
+        if not any(isinstance(sound, _LazySound) for _role, sound in sounds):
+            return
+        rank = {}
+        for index, name in enumerate(_PREFETCH_PRIORITY):
+            role = role_name_to_int.get(name)
+            if role is not None and role not in rank:
+                rank[role] = index
+        sounds.sort(key=lambda item: (rank.get(item[0], len(rank)), item[0]))
+        self._prefetch_generation = getattr(self, "_prefetch_generation", 0) + 1
+        generation = self._prefetch_generation
+
+        def run() -> None:
+            for _role, sound in sounds:
+                if self._closed or getattr(self, "_prefetch_generation", 0) != generation:
+                    return
+                current = self.active_theme
+                if current is not None and current is not theme:
+                    # The user switched theme: this prefetch is for a theme
+                    # nobody is listening to any more.
+                    return
+                try:
+                    if isinstance(sound, _LazySound):
+                        sound.materialise()
+                    player = self.player
+                    # Processing (resampling a non-44.1 kHz sound, the optional
+                    # filters) is pure Python and costs up to 0.3 s for one
+                    # sound: doing it here keeps it off the play path.
+                    if player is not None and hasattr(player, "prepare_sound"):
+                        player.prepare_sound(sound)
+                except Exception:
+                    log.debug(
+                        "AudioThemes: swallowed Exception prefetching a theme sound",
+                        exc_info=True,
+                    )
+
+        try:
+            threading.Thread(
+                target=run, daemon=True, name="AudioThemesPrefetch"
+            ).start()
+        except Exception:
+            log.debug("AudioThemes: could not start the theme prefetch thread")
 
     def reload_active_theme(self, reuse: bool = True) -> bool:
         """Rescan the active theme folder; drop stale audio when it changed.
@@ -3255,7 +3502,13 @@ class AudioThemesHandler:
         # Lock released before disk I/O / theme.load
         theme = self.get_theme_from_folder(target_folder)
         if theme and theme.exists():
-            theme.load(self._ensure_player(), reuse=True, audio_sig=self._audio_settings_signature)
+            theme.load(
+                self._ensure_player(),
+                reuse=True,
+                audio_sig=self._audio_settings_signature,
+                lazy=True,
+            )
+            self._start_theme_prefetch(theme)
             with self._config_lock:
                 # Re-check cache (another thread may have loaded it)
                 if target_folder not in self._theme_cache:
