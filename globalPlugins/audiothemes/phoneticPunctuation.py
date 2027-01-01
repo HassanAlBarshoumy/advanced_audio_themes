@@ -481,15 +481,15 @@ def _ensure_startup_work(createRulesFile: bool = True) -> None:
                 log.error("AudioThemes: Failed to reload rules at startup", exc_info=True)
         _rules_loaded_once = True
         if rulesByFrenzy and any([len(rule.urlRegex) > 0 for rule in rulesByFrenzy.get(FrenzyType.TEXT, [])]) and not isURLResolutionAvailable():
-            log.warning("BrowserNav not available; text rules with URL filter will be disabled")
+            log.warning(
+                "AudioThemes: the page address could not be read, so the text rules with a "
+                "URL filter are disabled"
+            )
             wx.CallAfter(
                 gui.messageBox,
                 _(
-                    "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
-                    "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
-                    "However it is either not installed, or failed to initialize.\n"
-                    "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
-                    "In the mean time all text rules with URL filter will be disabled.\n"
+                    "Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+                    "Reading the address needs no other add-on.\n"
                 ),
                 _("Earcons and speech rules add-on Error"),
                 wx.ICON_ERROR | wx.OK,

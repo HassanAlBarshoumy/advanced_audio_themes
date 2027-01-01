@@ -1,6 +1,9 @@
 #
 msgid ""
 msgstr ""
+
+msgid ""
+msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -12,10 +15,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -6893,3 +6892,19 @@ msgstr "&Detener registro de teclas"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Detener el registro de las pulsaciones de teclas"
+
+#: globalPlugins/audiothemes/phoneticPunctuation.py
+msgid ""
+"Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+"Reading the address needs no other add-on.\n"
+msgstr ""
+"Algunas reglas de voz filtran por la dirección de la página y no se pudo leer, así que esas reglas están desactivadas hasta que se reinicie NVDA.\n"
+"Leer la dirección no requiere ningún complemento adicional.\n"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid ""
+"This rule filters on the address of the page, and it could not be read.\n"
+"Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
+msgstr ""
+"Esta regla filtra por la dirección de la página y no se pudo leer.\n"
+"Borre el filtro de URL para aplicar la regla en todos los sitios web, o reinicie NVDA e inténtelo de nuevo.\n"

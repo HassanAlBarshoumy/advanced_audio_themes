@@ -2201,15 +2201,6 @@ msgid ""
 "%s"
 msgstr ""
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
-msgid ""
-"Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
-"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
-"However it is either not installed, or failed to initialize.\n"
-"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
-"In the mean time all text rules with URL filter will be disabled.\n"
-msgstr ""
-
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Error retrieving contents of BrowserNav bookmark store: {}.\n"
@@ -2231,15 +2222,6 @@ msgstr ""
 msgid ""
 "Error! When switching back to browser window, a different edit box is "
 "focused."
-msgstr ""
-
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
-msgid ""
-"Error: you have entered URL filter for this rule.\n"
-"URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
-"However it is either not installed, or failed to initialize.\n"
-"Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
-"Alternatively, please clear URL regex field to enable this rule on all web sites.\n"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -4317,6 +4299,12 @@ msgstr ""
 msgid "Solo items are items that have no siblings of the same type."
 msgstr ""
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
+msgid ""
+"Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+"Reading the address needs no other add-on.\n"
+msgstr ""
+
 #: globalPlugins/audiothemes/settings.py
 msgid "Sound"
 msgstr ""
@@ -4982,6 +4970,12 @@ msgid ""
 "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n"
 "\n"
 "Download it manually from the release page if you trust the source."
+msgstr ""
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid ""
+"This rule filters on the address of the page, and it could not be read.\n"
+"Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
 msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py

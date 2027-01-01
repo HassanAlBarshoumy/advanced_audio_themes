@@ -671,11 +671,15 @@ def _reset_pp_enabled_cache() -> None:
     _pp_enabled_result = None
 
 def isURLResolutionAvailable() -> bool:
-    try:
-        hasattr(api, "getCurrentURL")
-        return True
-    except AttributeError:
-        return False
+    """Whether this add-on can read the address of the current page.
+
+    The answer is about this add-on's own BrowserNav engine, which installs
+    ``api.getCurrentURL`` when it loads - not about another add-on.  The check
+    used to compute ``hasattr`` and then throw the result away, so it answered
+    True with nothing installed and the URL filter in the speech rules had no
+    way to report that it could not work.
+    """
+    return callable(getattr(api, "getCurrentURL", None))
 
 _last_url = ""
 _last_url_time: float = 0

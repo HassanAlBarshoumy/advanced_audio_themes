@@ -18,6 +18,7 @@ import types
 import unittest
 
 import nvda_runtime as rt
+import support
 
 
 def nvda_execute_gesture(self_, gesture, *args, **kwargs):
@@ -484,6 +485,39 @@ class DiagnosticSilenceCase(CoexistenceCase):
             [text for text in self.warnings() if "wrapped by another add-on" in text],
             "restoring twice was reported as another add-on's wrapper",
         )
+
+
+class URLResolutionCase(CoexistenceCase):
+    """One stance: this add-on reads the page address itself."""
+
+    def utils(self):
+        return importlib.import_module("globalPlugins.audiothemes.utils")
+
+    def test_the_answer_follows_what_is_installed(self):
+        utils = self.utils()
+        api = sys.modules["api"]
+        api.getCurrentURL = lambda: "https://example.invalid/"
+        self.assertTrue(utils.isURLResolutionAvailable())
+        # The fake ``api`` answers any attribute, so "nothing installed" has to
+        # be stated: an attribute that is not callable is not URL detection.
+        api.getCurrentURL = None
+        self.assertFalse(
+            utils.isURLResolutionAvailable(),
+            "the check reported URL detection available with nothing installed",
+        )
+
+    def test_a_non_callable_is_not_url_detection(self):
+        utils = self.utils()
+        sys.modules["api"].getCurrentURL = "https://example.invalid/"
+        self.assertFalse(utils.isURLResolutionAvailable())
+
+    def test_no_message_tells_the_user_to_install_browsernav(self):
+        for name in ("phoneticPunctuation.py", "phoneticPunctuationGui.py"):
+            text = support.read_text("globalPlugins/audiothemes/" + name)
+            self.assertFalse(
+                "install the latest BrowserNav" in text,
+                "%s still tells the user to install an add-on this one conflicts with" % name,
+            )
 
 
 if __name__ == "__main__":
