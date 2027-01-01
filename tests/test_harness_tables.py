@@ -50,6 +50,7 @@ class WxConstantCase(unittest.TestCase):
             name: sorted(files)
             for name, files in addon_wx_constants().items()
             if name not in nvda_wx_constants.CONSTANTS
+            and name not in nvda_wx_constants.EVENT_TYPES
         }
         self.assertEqual(
             {},
@@ -58,9 +59,28 @@ class WxConstantCase(unittest.TestCase):
             + "\n".join("%s (%s)" % (name, ", ".join(files)) for name, files in unknown.items()),
         )
 
+    def test_event_types_are_distinct_tokens(self):
+        button = self.wx.EVT_BUTTON
+        self.assertIs(button, self.wx.EVT_BUTTON)
+        self.assertIsNot(button, self.wx.EVT_MENU)
+        self.assertIn("EVT_BUTTON", nvda_wx_constants.EVENT_TYPES)
+
+    def test_an_event_wx_does_not_have_raises(self):
+        with self.assertRaises(AttributeError):
+            self.wx.EVT_NOT_A_REAL_EVENT
+
     def test_a_constant_wx_does_not_have_raises(self):
         with self.assertRaises(AttributeError):
             _ = self.wx.LC_REPORTT
+
+    def test_the_values_the_harness_used_to_invent(self):
+        # Four constants were written by hand and four of them were wrong.
+        # Each number below is the line in the wxWidgets header that defines it.
+        self.assertEqual(0x800, self.wx.ICON_INFORMATION)   # defs.h
+        self.assertEqual(0x400, self.wx.ICON_QUESTION)      # defs.h
+        self.assertEqual(0x2, self.wx.PD_APP_MODAL)         # progressdlg.h
+        self.assertEqual(0x80000000, self.wx.CANCEL_DEFAULT)  # defs.h
+        self.assertEqual(0x10, self.wx.CANCEL)              # defs.h
 
     def test_the_values_come_from_the_headers(self):
         # 0x0080 in wxWidgets' defs.h: a value the harness used to make up.
@@ -68,6 +88,35 @@ class WxConstantCase(unittest.TestCase):
         # A radio-box layout flag is a number the code can or into a style.
         self.assertIsInstance(self.wx.RA_SPECIFY_COLS, int)
         self.assertNotEqual(0, self.wx.RA_SPECIFY_COLS)
+
+
+class WidgetStrictnessCase(unittest.TestCase):
+    """A fake widget answers wx's members and nothing else.
+
+    It used to answer every name with a stand-in, which made a call to a method
+    the real control does not have pass, and a radio box rebuilt with ``Set()``
+    shipped that way. Without this test, putting the catch-all back changes no
+    result anywhere in the suite.
+    """
+
+    def test_an_undocumented_member_raises(self):
+        widget = rt.FakeWidget()
+        with self.assertRaises(AttributeError):
+            widget.NoSuchMethod()
+        with self.assertRaises(AttributeError):
+            widget.EnableTheThing()
+
+    def test_the_documented_members_answer(self):
+        widget = rt.FakeWidget()
+        self.assertTrue(widget.Enable(False))
+        self.assertFalse(widget.enabled)
+        widget.SetSizer("sizer")
+        self.assertEqual("sizer", widget.GetSizer())
+
+    def test_the_parent_is_the_first_argument(self):
+        parent = rt.FakeWidget()
+        child = rt.FakeWidget(parent)
+        self.assertIs(parent, child.GetParent())
 
 
 class RoleValueCase(unittest.TestCase):

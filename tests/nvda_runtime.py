@@ -375,12 +375,35 @@ class FakeTimer:
         return self.running
 
 
+class FakeEventType:
+    """A wx event type: wx makes these objects, so the harness makes one too.
+
+    Two different event names must never compare equal, which a shared
+    stand-in or an invented integer would let them do.
+    """
+
+    def __init__(self, name):
+        self.name = name
+
+    def __repr__(self):
+        return "wx.%s" % self.name
+
+    def __eq__(self, other):
+        return self is other
+
+    def __hash__(self):
+        return id(self)
+
+
 class FakeWidget:
     """Base for the widgets a test may ``isinstance`` against."""
 
     def __init__(self, *args, **kwargs):
         self.args = args
         self.kwargs = kwargs
+        # wx passes the parent first; GetParent() has to answer with it, or a
+        # handler that lays the parent out after a change gets None.
+        self.parent = args[0] if args else kwargs.get("parent")
         self.shown = False
         self.destroyed = False
 
@@ -445,11 +468,226 @@ class FakeWidget:
         return 0
 
     def __getattr__(self, name):
+        # A widget answers the members wx documents, and nothing else. It used
+        # to answer any name with a stand-in, so a call to a method the real
+        # control does not have passed every test that touched it (that is how a
+        # radio box rebuilt with Set() shipped).
         if name.startswith("__"):
             raise AttributeError(name)
-        value = Stub("wx.widget." + name)
-        setattr(self, name, value)
-        return value
+        raise AttributeError(
+            "%s has no attribute %r: the fake widgets answer only what wx "
+            "documents, and a name missing here is a name wx does not have"
+            % (type(self).__name__, name)
+        )
+
+    # -- the rest of the surface wx documents ------------------------------
+    def Enable(self, enable=True):
+        self.enabled = enable
+        return True
+
+    def Disable(self):
+        return self.Enable(False)
+
+    def SetLabel(self, label):
+        self.label = label
+
+    def GetLabel(self):
+        return getattr(self, "label", "")
+
+    def SetMinSize(self, size):
+        self.min_size = tuple(size)
+
+    def SetMaxSize(self, size):
+        self.max_size = tuple(size)
+
+    def GetMaxSize(self):
+        return getattr(self, "max_size", (-1, -1))
+
+    def SetScrollRate(self, xstep, ystep):
+        self.scroll_rate = (xstep, ystep)
+
+    def GetScrollRate(self):
+        return getattr(self, "scroll_rate", (0, 0))
+
+    def Pulse(self):
+        self.pulses = getattr(self, "pulses", 0) + 1
+        return True
+
+    def Raise(self):
+        self.raised = getattr(self, "raised", 0) + 1
+        return True
+
+    def Center(self, direction=0):
+        return True
+
+    def CenterOnScreen(self, direction=0):
+        return True
+
+    def SetToolTip(self, tip):
+        self.tooltip = tip
+
+    def SetDefault(self):
+        self.is_default = True
+
+    def SetStringSelection(self, text):
+        self.selection_text = text
+
+    def Append(self, item, data=None):
+        self.items = getattr(self, "items", [])
+        self.items.append(item)
+        self.item_data = getattr(self, "item_data", {})
+        self.item_data[len(self.items) - 1] = data
+        return len(self.items) - 1
+
+    def InsertItem(self, index, label):
+        self.items = getattr(self, "items", [])
+        self.items.insert(index, label)
+        return index
+
+    def InsertColumn(self, index, heading, width=-1):
+        self.columns = getattr(self, "columns", [])
+        self.columns.append((index, heading, width))
+        return index
+
+    def DeleteAllItems(self):
+        self.items = []
+
+    def GetItemCount(self):
+        return len(getattr(self, "items", []))
+
+    def GetClientData(self, index):
+        return getattr(self, "item_data", {}).get(index)
+
+    def SetItem(self, index, column, label=None):
+        # wx.ListCtrl.SetItem(row, column, label); the plain item setter takes
+        # only the label, so a call with two arguments sets the whole row.
+        if label is None:
+            self.items = getattr(self, "items", [])
+            self.items[index] = column
+            return True
+        self.cells = getattr(self, "cells", {})
+        self.cells[(index, column)] = label
+        return True
+
+    def SetItemData(self, index, data):
+        self.item_data = getattr(self, "item_data", {})
+        self.item_data[index] = data
+
+    def Clear(self):
+        self.items = []
+        self.value = ""
+
+    def Set(self, value):
+        self.value = value
+
+    def AppendColumn(self, heading, format=0, width=-1):
+        self.columns = getattr(self, "columns", [])
+        self.columns.append((len(self.columns), heading, width))
+        return len(self.columns) - 1
+
+    def SetColumnWidth(self, column, width):
+        self.column_widths = getattr(self, "column_widths", {})
+        self.column_widths[column] = width
+
+    def GetColumnWidth(self, column):
+        return getattr(self, "column_widths", {}).get(column, -1)
+
+    def SetInsertionPoint(self, position):
+        self.insertion_point = position
+
+    def GetInsertionPoint(self):
+        return getattr(self, "insertion_point", 0)
+
+    def GetLineText(self, line):
+        return getattr(self, "lines", [""])[line] if getattr(self, "lines", []) else ""
+
+    def WriteText(self, text):
+        self.value = getattr(self, "value", "") + text
+
+    def SetEditable(self, editable=True):
+        self.editable = editable
+
+    def SetForegroundColour(self, colour):
+        self.foreground = colour
+        return True
+
+    def SetBackgroundColour(self, colour):
+        self.background = colour
+        return True
+
+    def SetFont(self, font):
+        self.font = font
+        return True
+
+    def GetFont(self):
+        return getattr(self, "font", None)
+
+    def SetHelpText(self, text):
+        self.help_text = text
+
+    def SetWindowStyle(self, style):
+        self.style = style
+
+    def GetWindowStyleFlag(self):
+        return getattr(self, "style", 0)
+
+    def SetDoubleBuffered(self, buffered):
+        return True
+
+    def GetTextExtent(self, text):
+        return (len(text) * 7, 14)
+
+    def ClientToScreen(self, point):
+        return point
+
+    def ScreenToClient(self, point):
+        return point
+
+    def Refresh(self, *args, **kwargs):
+        return None
+
+    def Update(self):
+        return None
+
+    def InvalidateBestSize(self):
+        return None
+
+    def IsEnabled(self):
+        return getattr(self, "enabled", True)
+
+    def GetId(self):
+        return getattr(self, "id", -1)
+
+    def DestroyChildren(self):
+        return True
+
+    def AddMany(self, items):
+        self.sizer_items = getattr(self, "sizer_items", [])
+        self.sizer_items.extend(items)
+        return None
+
+    def Detach(self, window):
+        items = getattr(self, "sizer_items", [])
+        if window in [entry[0] if isinstance(entry, tuple) else entry for entry in items]:
+            return True
+        return False
+
+    def AddPage(self, page, text, select=False, imageId=-1):
+        self.pages = getattr(self, "pages", [])
+        self.pages.append((page, text))
+        return len(self.pages) - 1
+
+    def GetPageCount(self):
+        return len(getattr(self, "pages", []))
+
+    def GetPageText(self, index):
+        return getattr(self, "pages", [])[index][1]
+
+    def SetCheckedItems(self, indexes):
+        self.checked = list(indexes)
+
+    def GetCheckedItems(self):
+        return list(getattr(self, "checked", []))
 
     def SetValue(self, value):
         self.value = value
@@ -1349,16 +1587,23 @@ class Runtime:
             """
 
             _constants: ClassVar[dict] = dict(nvda_wx_constants.CONSTANTS)
+            _events: ClassVar[dict] = {}
 
             def __getattr__(self, name):
                 if re.fullmatch(r"[A-Z][A-Z0-9_]*", name):
                     try:
                         return self._constants[name]
                     except KeyError:
-                        raise AttributeError(
-                            "wx has no constant %r (the real ones are in "
-                            "nvda_wx_constants)" % name
-                        ) from None
+                        pass
+                    if name in nvda_wx_constants.EVENT_TYPES:
+                        # wx declares event types as objects, so there is no
+                        # number to copy; one stable token per name is all a
+                        # Bind and a comparison need.
+                        return self._events.setdefault(name, FakeEventType(name))
+                    raise AttributeError(
+                        "wx has no constant %r (the real ones are in "
+                        "nvda_wx_constants)" % name
+                    )
                 return super().__getattr__(name)
 
         wx = WxModule("wx")
@@ -1410,27 +1655,11 @@ class Runtime:
             "ToolBar",
         ):
             setattr(wx, widget_name, type(widget_name, (FakeWidget,), {}))
-        wx.ID_OK = 5100
-        wx.ID_CANCEL = 5101
-        wx.ID_YES = 5103
-        wx.ID_NO = 5104
-        wx.YES = 2
-        wx.NO = 8
-        wx.OK = 4
-        wx.CANCEL = 16
-        wx.ICON_ERROR = 512
-        wx.ICON_INFORMATION = 1024
-        wx.ICON_QUESTION = 32
-        wx.YES_NO = 10
-        # The default-button flags. wx.YES_DEFAULT is 0, so a dialog that asks
-        # for it and one that names no default at all look the same; NO_DEFAULT
-        # is the only one a test can read off the style. Which button Enter
-        # presses is a user-visible decision: the replace confirmation defaults
-        # to No so that one stray Enter cannot delete an installed theme.
-        wx.YES_DEFAULT = 0
-        wx.CANCEL_DEFAULT = 0x0020
-        wx.OK_DEFAULT = 0
-        wx.PD_APP_MODAL = 1
+        # Dialog ids, button flags and icon flags are numbers the add-on ors
+        # together and reads back. They come from the table with the rest of
+        # the constants; a hand-written copy of them was wrong in four places
+        # (ICON_INFORMATION, ICON_QUESTION, PD_APP_MODAL, CANCEL_DEFAULT), and
+        # a test comparing against a wrong number proves nothing.
         wx.GetActiveWindow = lambda: None
 
         # The events and keys the strict widgets compare against.

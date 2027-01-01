@@ -239,6 +239,79 @@ def _translate(message):
     return message
 
 
+class _EnumMember(int):
+    """One role or state: an int, with its name and NVDA's label."""
+
+    def __new__(cls, group, name, value, label=None):
+        self = super().__new__(cls, value)
+        self.group = group
+        self.name = name
+        self.value = value
+        self.displayString = label if label is not None else name.lower()
+        return self
+
+    def __repr__(self):
+        return "%s.%s" % (self.group, self.name)
+
+
+class _Enum:
+    """``controlTypes.Role``/``State`` from NVDA's own table, and nothing else.
+
+    Without this, a module imported outside the harness (a test that reads the
+    add-on's sources rather than building the plugin) got a stand-in for
+    ``controlTypes``: every role name existed and every label was a stand-in.
+    """
+
+    def __init__(self, group, table):
+        self.group = group
+        self._members = {
+            name: _EnumMember(group, name, value, label)
+            for name, (value, label) in table.items()
+        }
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        try:
+            return self._members[name]
+        except KeyError:
+            raise AttributeError(
+                "%s has no member %r (NVDA's own names are in nvda_control_types)"
+                % (self.group, name)
+            )
+
+    def __iter__(self):
+        return iter(sorted(self._members.values(), key=lambda member: member.value))
+
+    def __contains__(self, member):
+        return member in self._members.values()
+
+    def labels(self):
+        return {member: member.displayString for member in self._members.values()}
+
+
+def _control_types_module():
+    """A ``controlTypes`` that answers with NVDA's real roles and states."""
+    import nvda_control_types
+
+    module = types.ModuleType("controlTypes")
+    module.Role = _Enum("Role", nvda_control_types.ROLES)
+    module.State = _Enum("State", nvda_control_types.STATES)
+    module.roleLabels = module.Role.labels()
+    module.stateLabels = module.State.labels()
+    role_module = types.ModuleType("controlTypes.role")
+    role_module.Role = module.Role
+    role_module._roleLabels = module.roleLabels
+    state_module = types.ModuleType("controlTypes.state")
+    state_module.State = module.State
+    state_module._stateLabels = module.stateLabels
+    module.role = role_module
+    module.state = state_module
+    module.OutputReason = _Enum("OutputReason", nvda_control_types.OUTPUT_REASONS)
+    module.DescriptionFrom = _Enum("DescriptionFrom", nvda_control_types.DESCRIPTION_FROM)
+    return module
+
+
 def install():
     """Put the stand-ins in ``sys.modules``. Returns what to hand back to ``uninstall``."""
     os.makedirs(_STUB_PATH, exist_ok=True)
@@ -247,6 +320,11 @@ def install():
     previous_modules = {}
     for name in STUBBED_MODULES:
         previous_modules[name] = sys.modules.get(name)
+        if name == "controlTypes":
+            # Roles and states are data, not an interface: a stand-in here
+            # makes every role name exist and every label a stand-in.
+            sys.modules[name] = _control_types_module()
+            continue
         module = StubModule(name)
         module.__path__ = []
         sys.modules[name] = module
