@@ -3020,6 +3020,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 converted, skipped, failed, errors = audio_converter.convert_all(
                     roots, target_ext=target, allow_ffmpeg=allow_ffmpeg,
                     candidate_exts=audio_converter.ALL_AUDIO_EXTS,
+                    # Never delete a theme file the user owns: the converted
+                    # file is newer, so it plays, and the original stays.
+                    delete_original=False,
                     report=report
                 )
             except Exception as e:

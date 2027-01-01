@@ -153,6 +153,72 @@ class TestSystemMonitor(QualityCase):
         self.assertEqual(1, len(FakeMonitor.instances))
 
 
+class TestOnlyTheGateStartsTheMonitor(unittest.TestCase):
+    """Every start goes through the setting, including the startup fallback."""
+
+    def test_no_direct_start_call_is_left_in_the_handler(self):
+        import importlib
+        import pathlib
+
+        h = rt.harness(build_plugin=False)
+        h.__enter__()
+        try:
+            module = importlib.import_module("globalPlugins.audiothemes.handler")
+            source = pathlib.Path(module.__file__).read_text(encoding="utf-8")
+        finally:
+            h.__exit__(None, None, None)
+        direct = [
+            line.strip()
+            for line in source.splitlines()
+            if "_start_system_status_monitoring()" in line and not line.strip().startswith("def ")
+        ]
+        self.assertEqual(1, len(direct), direct)
+
+
+class TestMonitorStopRace(unittest.TestCase):
+    """stop() must not block for three seconds on a thread with no window yet."""
+
+    def setUp(self):
+        import importlib
+
+        h = rt.harness(build_plugin=False)
+        h.__enter__()
+        self.h = h
+        self.module = importlib.import_module("globalPlugins.audiothemes.systemStatus")
+        self.monitor = self.module.SystemStatusMonitor.__new__(self.module.SystemStatusMonitor)
+        self.monitor._running = True
+        self.monitor._hwnd = None
+        self.joins = []
+
+        class FakeThread:
+            def join(self, timeout=None):
+                self_timeouts.append(timeout)
+
+        self_timeouts = self.joins
+        self.monitor._thread = FakeThread()
+        self.saved_user32 = self.module.user32
+        self.posted = []
+        self.module.user32 = types.SimpleNamespace(
+            PostMessageW=lambda *args: self.posted.append(args)
+        )
+
+    def tearDown(self):
+        self.module.user32 = self.saved_user32
+        self.h.__exit__(None, None, None)
+
+    def test_a_thread_without_a_window_does_not_block_the_stop(self):
+        self.monitor.stop()
+        self.assertEqual([0.2], self.joins)
+        self.assertEqual([], self.posted)
+
+    def test_a_live_window_is_asked_to_quit(self):
+        self.monitor._hwnd = 4242
+        self.monitor.stop()
+        self.assertEqual([3], self.joins)
+        self.assertEqual(1, len(self.posted))
+        self.assertFalse(self.monitor._running)
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -2009,7 +2009,9 @@ class AudioThemesHandler:
             )
         except Exception:
             try:
-                self._start_system_status_monitoring()
+                # Same gate as the deferred path: no monitor unless the system
+                # sounds are on.
+                self._sync_system_status_monitor()
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in handler.__init__")
 
