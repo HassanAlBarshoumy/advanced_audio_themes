@@ -60,6 +60,12 @@ _processing_lock = threading.Lock()
 SOUNDS_CACHE_MAX_BYTES = 48 * 1024 * 1024
 SOUNDS_CACHE_MAX_ENTRIES = 256
 PLAY_CACHE_MAX_BYTES = 32 * 1024 * 1024
+# The by-path cache (typing sounds, previews, theme sounds played by name) used
+# to be capped by entry count only: fifty long sounds - a ten-second "loaded"
+# or "shutdown" file is 1.8 MB of 16-bit stereo at 44.1 kHz - could hold ninety
+# megabytes.
+PLAY_FILE_CACHE_MAX_BYTES = 16 * 1024 * 1024
+PLAY_FILE_CACHE_MAX_ENTRIES = 50
 
 
 # The native decoders, by extension.  A module whose library did not load can
@@ -134,6 +140,21 @@ def _trim_play_cache(cache: Any) -> None:
 	"""
 	total = sum(_entry_bytes(value) for value in cache.values())
 	while total > PLAY_CACHE_MAX_BYTES and len(cache) > 1:
+		_key, dropped = cache.popitem(last=False)
+		total -= _entry_bytes(dropped)
+
+
+def _trim_play_file_cache(cache: Any) -> None:
+	"""Drop the least recently used processed files until the cache fits.
+
+	Same rule as _trim_play_cache, for the by-path cache: a cap on entries alone
+	does not bound the memory, because the entries are whole sounds.  The caller
+	holds the cache's own lock.
+	"""
+	total = sum(_entry_bytes(value) for value in cache.values())
+	while (
+		total > PLAY_FILE_CACHE_MAX_BYTES or len(cache) > PLAY_FILE_CACHE_MAX_ENTRIES
+	) and len(cache) > 1:
 		_key, dropped = cache.popitem(last=False)
 		total -= _entry_bytes(dropped)
 
@@ -1882,9 +1903,8 @@ class UnspokenPlayer:
 			final_audio = _downmix_to_mono_bytes(final_audio)
 
 		with self._cache_lock:
-			if len(self._play_file_cache) > 50:
-				self._play_file_cache.popitem(last=False)
 			self._play_file_cache[cache_key] = final_audio
+			_trim_play_file_cache(self._play_file_cache)
 
 		self._repair_player_if_needed()
 		if is_typing_sound:
