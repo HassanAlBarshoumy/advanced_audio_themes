@@ -106,6 +106,15 @@ _CONTAINER_ROLES = frenzy._CONTAINER_ROLES
 # like the same sound and all but one within 50 ms were dropped.
 _role_sound_serial = itertools.count(1)
 
+# How long one element's role sound stays "already played" for the other path.
+# The event path (focus, navigator) and the speech path (the control-field
+# hook) both describe the same element, and each played its role sound, so a
+# focused button sounded twice.  300 ms is longer than the gap between the two
+# calls for one element and shorter than deliberate navigation.
+_ROLE_SOUND_SHARED_WINDOW_S = 0.3
+_ROLE_SOUND_SHARED_LIMIT = 64
+_role_sound_shared_lock = threading.Lock()
+
 import api
 import winUser
 
@@ -1538,6 +1547,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._pending_dispatch_obj = None
             if self._is_same_object_duplicate(obj):
                 return
+            if (self.handler._cached_config or {}).get("document_role_sounds", False):
+                # Nothing else plays a role sound when the option is off, so the
+                # marker is only needed (and only paid for) when it is on.
+                obj_info["role_sound_seen"] = self._role_sound_seen(
+                    obj_info.get("role", 0), obj_info.get("name")
+                )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -1687,6 +1702,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 want_location=self._wants_location(),
             )
             self._pending_dispatch_obj = None
+            if (self.handler._cached_config or {}).get("document_role_sounds", False):
+                # Nothing else plays a role sound when the option is off, so the
+                # marker is only needed (and only paid for) when it is on.
+                obj_info["role_sound_seen"] = self._role_sound_seen(
+                    obj_info.get("role", 0), obj_info.get("name")
+                )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -2182,6 +2203,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             ):
                 return
 
+            if obj_info.get("role_sound_seen"):
+                # The other path already played this element's role sound; the
+                # state sound above belongs to this path and stays.
+                return
+
             # --- Role-based sound (always played unless suppress_role + a state played) ---
             # A role sound that came from the speech path is a role sound only:
             # first/last detection must not rewrite it (a solo list item used to
@@ -2207,7 +2233,40 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.warning(f"playObject failed (theme sound dropped): {e}")
             return
 
-    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None) -> Any:
+    def _role_sound_seen(self, role_val: Any, name: Any) -> bool:
+        """Whether this element's role sound was just played by the other path.
+
+        One element is described twice - by the focus or navigator event, and
+        by the control field the speech hook sees - and each path played its
+        role sound, so a focused button sounded twice.  The first path to ask
+        marks the element; the second sees it.  Only named elements take part:
+        two unnamed elements cannot be told apart, so they keep the previous
+        behaviour instead of risking a real sound being swallowed.
+        """
+        if not isinstance(name, str) or not name:
+            return False
+        now = time.monotonic()
+        # The event path carries the role object, the speech path its integer
+        # value; one key for both.
+        key = (getattr(role_val, "value", role_val), name)
+        try:
+            with _role_sound_shared_lock:
+                seen: dict = getattr(self, "_role_sound_seen_times", None) or {}
+                self._role_sound_seen_times = seen
+                last = seen.get(key)
+                if last is not None and (now - last) < _ROLE_SOUND_SHARED_WINDOW_S:
+                    return True
+                if len(seen) >= _ROLE_SOUND_SHARED_LIMIT:
+                    # Constant-time eviction: dicts keep insertion order, so the
+                    # first key is the oldest.  Scanning for expired keys here
+                    # cost 80 us per field once the map was full.
+                    seen.pop(next(iter(seen)), None)
+                seen[key] = now
+        except Exception:
+            return False
+        return False
+
+    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None, name: Any=None) -> Any:
         """Play a sound for a role encountered during speech output."""
         if getattr(self, "_terminated", False):
             return
@@ -2217,6 +2276,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 h_key = _HEADING_LEVEL_MAP.get(heading_level)
                 if h_key is not None:
                     role_val = h_key.value
+            if self._role_sound_seen(role_val, name):
+                # The focus or navigator event already played this element.
+                return
             foreground_app = utils.getCurrentContext()[0]
             suppress_role = is_emoji_suppress_role_flag_set()
             obj_info = {

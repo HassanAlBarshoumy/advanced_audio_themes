@@ -1634,13 +1634,36 @@ def _role_sound_key(attrs: Any, role_val: Any, heading_level: Any) -> tuple:
     return (role_val, heading_level, None, None, id(attrs))
 
 
+def _same_field(key: Any, last_key: Any) -> bool:
+    """Whether two keys describe one field.
+
+    NVDA sometimes announces one field twice and leaves the name out of the
+    second call, which made two different keys for one field and played it
+    twice.  A name and no name at the same role and position are the same
+    field; two unnamed fields are not, and stay told apart by their dict.
+    """
+    if key == last_key:
+        return True
+    if not (isinstance(key, tuple) and isinstance(last_key, tuple)):
+        return False
+    if len(key) != 5 or len(last_key) != 5:
+        return False
+    named_now = isinstance(key[4], str) and bool(key[4])
+    named_before = isinstance(last_key[4], str) and bool(last_key[4])
+    if named_now == named_before:
+        # Both named (different names: two fields) or both unnamed (told apart
+        # by their dict): not the same field.
+        return False
+    return key[:4] == last_key[:4]
+
+
 def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
     """One sound per field: the same field announced twice plays once."""
     global _last_role_sound, _last_role_sound_attrs
     now = time.monotonic()
     key = _role_sound_key(attrs, role_val, heading_level)
     last_key, last_role, last_level, last_time = _last_role_sound
-    if key == last_key and (now - last_time) < _ROLE_SOUND_THROTTLE_S:
+    if _same_field(key, last_key) and (now - last_time) < _ROLE_SOUND_THROTTLE_S:
         return False
     _last_role_sound = (key, role_val, heading_level, now)
     _last_role_sound_attrs = attrs
@@ -1698,9 +1721,19 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any) -> None:
         if plugin is not None:
             decision = _control_field_role_sound(attrs, fieldType, plugin)
             if decision is not None:
-                plugin._unspoken_play_role(
-                    decision[0], attrs.get("states", set()), heading_level=decision[1]
-                )
+                states = attrs.get("states", set())
+                name = attrs.get("name")
+                try:
+                    plugin._unspoken_play_role(
+                        decision[0], states, heading_level=decision[1], name=name
+                    )
+                except TypeError:
+                    # A plugin object that predates the name argument: the
+                    # element cannot be matched across the two paths, but its
+                    # sound still plays.
+                    plugin._unspoken_play_role(
+                        decision[0], states, heading_level=decision[1]
+                    )
     except Exception:
         log.debug("AudioThemes: swallowed Exception in frenzy._play_role_sound_for_field")
 

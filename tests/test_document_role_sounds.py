@@ -19,6 +19,7 @@ Every test here pins a defect found by measuring the shipped code:
 
 import importlib
 import os
+import sys
 import threading
 import time
 import unittest
@@ -355,6 +356,167 @@ class TestFamilyFallback(unittest.TestCase):
 
     def test_a_theme_without_the_family_sound_stays_silent(self):
         self.assertIsNone(self.handler.role_family_sound({}, self.toggle))
+
+
+
+class NextHandler:
+    """NVDA's ``nextHandler`` for the event under test."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def __call__(self):
+        self.calls += 1
+
+
+class TestOneSoundPerElement(unittest.TestCase):
+    """One element described by two paths must still sound once.
+
+    The focus/navigator event plays an element's role sound, and so does the
+    control-field hook in the speech path.  Both used to fire for a focused
+    element, which is the double sound a user hears.  The state sound belongs
+    to the event path and must survive.
+    """
+
+    def setUp(self):
+        self.h = rt.harness()
+        self.h.__enter__()
+        self.plugin = self.h.plugin
+        self.handler = self.h.handler
+        self.control = self.h.runtime.modules["controlTypes"][0]
+        self.played = []
+        self.handler.play = lambda obj_info, sound, _pre_resolved_theme=None: self.played.append(sound)
+        self.theme = rt.FakeTheme()
+        self.theme.sounds = {
+            self.control.Role.BUTTON.value: "button",
+            self.control.Role.CHECKBOX.value: "checkbox",
+            self.control.State.CHECKED.value + 10000: "checked",
+        }
+        self.handler.active_theme = self.theme
+        self.handler.get_theme_for_app = lambda app: self.theme
+        self.handler._cached_config["document_role_sounds"] = True
+        self.handler._cached_config["state_sounds_suppress_role"] = True
+        self.frenzy = sys.modules["globalPlugins.audiothemes.frenzy"]
+        self.hook = self.h.runtime.modules["speech"][0].speech.getControlFieldSpeech
+
+    def tearDown(self):
+        self.h.__exit__(None, None, None)
+
+    def field(self, role, name="Go"):
+        return {"role": getattr(self.control.Role, role.upper()), "states": set(), "name": name}
+
+    def focus(self, name="Go", role="BUTTON"):
+        self.plugin.event_gainFocus(
+            rt.FakeObject(name=name, role=getattr(self.control.Role, role.upper()), app="firefox"),
+            NextHandler(),
+        )
+
+    def run_all(self):
+        self.h.runtime.run_tasks()
+        # The event path carries the role object, the speech path its integer
+        # value; the handler accepts both, so compare on the value.
+        return [getattr(sound, "value", sound) for sound in self.played]
+
+    def test_focus_then_speech_plays_one_sound(self):
+        self.focus()
+        self.hook(self.field("BUTTON"), [], "start_addedToControlFieldStack")
+        self.assertEqual([self.control.Role.BUTTON.value], self.run_all())
+
+    def test_speech_then_focus_plays_one_sound(self):
+        self.hook(self.field("BUTTON"), [], "start_addedToControlFieldStack")
+        self.focus()
+        self.assertEqual([self.control.Role.BUTTON.value], self.run_all())
+
+    def test_two_different_elements_of_the_same_role_both_play(self):
+        self.hook(self.field("BUTTON", name="Save"), [], "start_addedToControlFieldStack")
+        self.hook(self.field("BUTTON", name="Cancel"), [], "start_addedToControlFieldStack")
+        self.assertEqual([self.control.Role.BUTTON.value] * 2, self.run_all())
+
+    def test_the_state_sound_survives_when_the_role_sound_is_suppressed(self):
+        # The speech path marks the element first; the focus event then skips
+        # only the role sound and still plays the state sound.
+        self.hook(self.field("CHECKBOX", name="Remember me"), [], "start_addedToControlFieldStack")
+        self.plugin.playObject({
+            "role": self.control.Role.CHECKBOX.value,
+            "states": frozenset({self.control.State.CHECKED.value}),
+            "foreground_app": "firefox",
+            "name": "Remember me",
+            "role_sound_seen": True,
+        })
+        self.h.runtime.run_tasks()
+        self.assertEqual(
+            sorted([self.control.Role.CHECKBOX.value, self.control.State.CHECKED.value + 10000]),
+            sorted(self.played),
+        )
+
+    def test_an_unnamed_element_is_not_swallowed(self):
+        self.hook({"role": self.control.Role.BUTTON, "states": set()}, [], "start_addedToControlFieldStack")
+        self.hook({"role": self.control.Role.BUTTON, "states": set()}, [], "start_addedToControlFieldStack")
+        self.assertEqual([self.control.Role.BUTTON.value] * 2, self.run_all())
+
+
+class TestTheThrottleAcrossTwoCalls(unittest.TestCase):
+    """The same field announced with and without its name is one field."""
+
+    def setUp(self):
+        self.h = rt.harness(build_plugin=False)
+        self.h.__enter__()
+        self.frenzy = sys.modules["globalPlugins.audiothemes.frenzy"]
+        self.control = self.h.runtime.modules["controlTypes"][0]
+        self.frenzy._last_role_sound = (None, None, None, 0.0)
+        self.frenzy._last_role_sound_attrs = None
+        self.played = []
+
+    def tearDown(self):
+        self.h.__exit__(None, None, None)
+
+    def plugin(self):
+        played = self.played
+
+        class Plugin:
+            def __init__(self):
+                self.__module__ = "globalPlugins.audiothemes"
+                self.handler = type("H", (), {})()
+                self.handler._cached_config = {
+                    "document_role_sounds": True,
+                    "suppress_container_role_sounds": True,
+                }
+
+            def _unspoken_play_role(self, role_val, states, heading_level=None, name=None):
+                played.append((role_val, name))
+
+        return Plugin()
+
+    def test_a_name_and_no_name_at_the_same_place_are_one_field(self):
+        plugin = self.plugin()
+        self.frenzy._role_sound_plugin = plugin
+        self.frenzy._play_role_sound_for_field(
+            {"role": self.control.Role.BUTTON, "states": set(), "name": "Go"},
+            "start_addedToControlFieldStack",
+        )
+        self.frenzy._play_role_sound_for_field(
+            {"role": self.control.Role.BUTTON, "states": set()}, "start_relative"
+        )
+        self.assertEqual(1, len(self.played))
+
+    def test_two_named_fields_stay_two_fields(self):
+        plugin = self.plugin()
+        self.frenzy._role_sound_plugin = plugin
+        for name in ("Save", "Cancel"):
+            self.frenzy._play_role_sound_for_field(
+                {"role": self.control.Role.BUTTON, "states": set(), "name": name},
+                "start_addedToControlFieldStack",
+            )
+        self.assertEqual(2, len(self.played))
+
+    def test_two_unnamed_fields_stay_two_fields(self):
+        plugin = self.plugin()
+        self.frenzy._role_sound_plugin = plugin
+        for _ in range(2):
+            self.frenzy._play_role_sound_for_field(
+                {"role": self.control.Role.BUTTON, "states": set()}, "start_addedToControlFieldStack"
+            )
+        self.assertEqual(2, len(self.played))
 
 
 if __name__ == "__main__":
