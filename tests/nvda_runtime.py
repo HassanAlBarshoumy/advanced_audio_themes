@@ -37,14 +37,17 @@ from __future__ import annotations
 
 import builtins
 import contextlib
+import ctypes
 import os
 import re
 import sys
 import threading
 import types
+from enum import Enum, auto
 from typing import ClassVar
 
 import entry_point_trace
+import nvda_constants
 import nvda_control_types
 import nvda_wx_constants
 import nvda_stubs
@@ -373,6 +376,56 @@ class FakeTimer:
 
     def IsRunning(self):
         return self.running
+
+
+class FakeMenuItem:
+    """A menu item the add-on can remove again, so a test can see it go."""
+
+    def __init__(self, menu, item_id, label, help_text=""):
+        self.menu = menu
+        self.id = item_id
+        self.label = label
+        self.help = help_text
+        self.checked = False
+        self.checkable = False
+
+    def Check(self, check=True):
+        self.checked = bool(check)
+        return None
+
+    def IsChecked(self):
+        return self.checked
+
+    def __repr__(self):
+        return "FakeMenuItem(%r)" % (self.label,)
+
+
+class FakeMenu:
+    """``gui.mainFrame.sysTrayIcon.menu``: records what was appended and removed."""
+
+    def __init__(self):
+        self.items = []
+
+    def Append(self, item_id, label, help_text=""):
+        item = FakeMenuItem(self, item_id, label, help_text)
+        self.items.append(item)
+        return item
+
+    def AppendCheckItem(self, item_id, label, help_text=""):
+        item = self.Append(item_id, label, help_text)
+        item.checkable = True
+        return item
+
+    def Remove(self, item):
+        if item in self.items:
+            self.items.remove(item)
+        return True
+
+    def GetMenuItemCount(self):
+        return len(self.items)
+
+    def labels(self):
+        return [item.label for item in self.items]
 
 
 class FakeEventType:
@@ -711,6 +764,200 @@ class FakeWidget:
         return self.__dict__.get("text", "")
 
 
+class FakeTrayIcon(FakeWidget):
+    """NVDA's tray icon: a menu the add-on appends to and a Bind per item."""
+
+    def __init__(self, *args, **kwargs):
+        FakeWidget.__init__(self, *args, **kwargs)
+        self.menu = FakeMenu()
+        self.bound = []
+
+    def Bind(self, event, handler, item=None):
+        self.bound.append((event, handler, item))
+        return None
+
+
+class FakeMainFrame(FakeWidget):
+    """``gui.mainFrame``: the tray icon, the settings dialog and the popup pairs.
+
+    It used to be a stand-in, so ``mainFrame.sysTrayIcon.menu.Append`` returned
+    another stand-in and every tray assertion passed without an item existing.
+    """
+
+    def __init__(self, *args, **kwargs):
+        FakeWidget.__init__(self, *args, **kwargs)
+        self.sysTrayIcon = FakeTrayIcon()
+        self.Handle = 0
+        self.pre_popups = 0
+        self.post_popups = 0
+        self.settings_dialog_calls = []
+        self.windll_calls = []
+        self.played_wave_files = []
+
+    def popupSettingsDialog(self, panel):
+        self.settings_dialog_calls.append(panel)
+        return None
+
+    def _popupSettingsDialog(self, panel):
+        self.settings_dialog_calls.append(panel)
+        return None
+
+    def prePopup(self):
+        self.pre_popups += 1
+
+    def postPopup(self):
+        self.post_popups += 1
+
+
+class FakeWavePlayer:
+    """``nvwave.WavePlayer``: records what was fed and how it was stopped."""
+
+    def __init__(
+        self,
+        channels=1,
+        samplesPerSec=44100,
+        bitsPerSample=16,
+        outputDevice=None,
+        wantDucking=True,
+        purpose=None,
+        **kwargs
+    ):
+        self.channels = channels
+        self.samplesPerSec = samplesPerSec
+        self.bitsPerSample = bitsPerSample
+        self.outputDevice = outputDevice
+        self.wantDucking = wantDucking
+        self.purpose = purpose
+        self.extra = kwargs
+        self.fed = []
+        self.volume = None
+        self.idles = 0
+        self.stops = 0
+        self.pauses = 0
+        self.closed = False
+        self.lastBuffer = None
+
+    def feed(self, data, onDone=None):
+        self.fed.append(len(data) if hasattr(data, "__len__") else data)
+        self.lastBuffer = data
+        if onDone is not None:
+            onDone()
+        return None
+
+    def idle(self):
+        self.idles += 1
+
+    def stop(self):
+        self.stops += 1
+
+    def pause(self, switch):
+        self.pauses += 1
+
+    def unpause(self):
+        self.pauses += 1
+
+    def setVolume(self, volume):
+        self.volume = volume
+
+    def close(self):
+        self.closed = True
+
+
+def windll_functions():
+    """Every ``windll.<dll>.<function>`` the add-on calls, read from its source.
+
+    A list typed by hand is a list that goes stale the moment the add-on calls
+    one more Windows function; this one is what the code actually does.
+    """
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    plugins = os.path.join(root, "globalPlugins")
+    pairs = set()
+    for directory, _, filenames in os.walk(plugins):
+        for filename in filenames:
+            if not filename.endswith(".py"):
+                continue
+            path = os.path.join(directory, filename)
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            aliases = {}
+            for dll, alias in re.findall(
+                r"^[ \t]*(\w+)[ \t]*=[ \t]*ctypes\.windll\.(\w+)[ \t]*(?:#[^\n]*)?$", text, re.M
+            ):
+                aliases[alias] = dll
+            for dll, function in re.findall(r"ctypes\.windll\.(\w+)\.(\w+)", text):
+                pairs.add((dll, function))
+            for alias, function in re.findall(
+                r"\b(%s)\.(\w+)" % "|".join(sorted(aliases)) if aliases else r"(?!x)x", text
+            ):
+                pairs.add((aliases[alias], function))
+    return pairs
+
+
+class FakeWinDLL:
+    """``ctypes.windll``: the Windows calls the add-on makes, and nothing else.
+
+    A stand-in answered every DLL and every function with a stand-in, so a
+    battery status read from a function that does not exist looked like a
+    working call. The functions here are the ones the add-on calls, and each
+    call is recorded.
+    """
+
+    # (dll, function) -> what Windows answers in a test. The pairs are read from
+    # the add-on's own source (see windll_functions below); this map only says
+    # what a few of those calls answer, because a test reads the answer.
+    ANSWERS = {
+        ("kernel32", "GetSystemPowerStatus"): 1,
+        ("kernel32", "GetTickCount"): 1000,
+        ("wininet", "InternetGetConnectedState"): 1,
+        ("user32", "RegisterClipboardFormatW"): 0xC000,
+        ("user32", "SetClipboardData"): 1,
+        ("user32", "GetWindowThreadProcessId"): 4242,
+        ("user32", "GetForegroundWindow"): 1,
+        ("user32", "GetKeyboardLayout"): 0x0409,
+        ("user32", "VkKeyScanExW"): 0x41,
+        ("user32", "GetKeyboardLayoutNameW"): 1,
+        ("user32", "OpenClipboard"): 1,
+        ("user32", "CloseClipboard"): 1,
+    }
+
+    def __init__(self, calls=None):
+        self.calls = calls if calls is not None else []
+
+    @staticmethod
+    def FUNCTIONS():
+        return windll_functions()
+
+    def __getattr__(self, dll):
+        if dll.startswith("_"):
+            raise AttributeError(dll)
+        known = {name for (known_dll, name) in windll_functions() if known_dll == dll}
+        if not known:
+            raise AttributeError(
+                "the harness knows no functions in %r; the ones the add-on calls "
+                "are in FakeWinDLL.FUNCTIONS" % (dll,)
+            )
+        return _FakeDLL(self, dll, known)
+
+
+class _FakeDLL:
+    def __init__(self, windll, name, functions):
+        self._windll = windll
+        self._name = name
+        self._functions = functions
+
+    def __getattr__(self, function):
+        if function not in self._functions:
+            raise AttributeError(
+                "%s.%s is not a function the add-on calls (see FakeWinDLL.FUNCTIONS)"
+                % (self._name, function)
+            )
+        def call(*args, **kwargs):
+            self._windll.calls.append((self._name, function, args, kwargs))
+            return FakeWinDLL.ANSWERS.get((self._name, function), 1)
+        call.__name__ = function
+        return call
+
+
 class FakeClipboard:
     def __init__(self):
         self.opened = False
@@ -933,12 +1180,16 @@ class DocumentedWidget:
         origin = self
         target = self
         count = 0
-        while target is not None:
+        # the event travels up through the widgets that record their handlers;
+        # a plain fake parent (gui.mainFrame) ends the walk, and reading
+        # ``handlers`` off it raised only once mainFrame stopped being a
+        # stand-in that answered every name
+        while isinstance(target, DocumentedWidget):
             for source, handler in list(target.handlers.get(event, [])):
                 if source is None or source is origin:
                     handler(argument if argument is not None else CommandEvent(origin))
                     count += 1
-            target = target.parent if isinstance(target, DocumentedWidget) else None
+            target = target.parent
         return count
 
     def Destroy(self):
@@ -1418,6 +1669,8 @@ class Runtime:
         self.timers = []
         self.message_boxes = []
         self.settings_dialog_calls = []
+        self.windll_calls = []
+        self.played_wave_files = []
         self.settings_categories = []
         self.queue = []
         self.hooks = []
@@ -1733,8 +1986,9 @@ class Runtime:
 
         # -- gui ------------------------------------------------------------------
         gui = module("gui")
-        main_frame = Stub("gui.mainFrame")
-        main_frame.popupSettingsDialog = lambda panel: runtime.settings_dialog_calls.append(panel)
+        main_frame = FakeMainFrame()
+        # tests read the calls off the runtime, so the frame records into its list
+        main_frame.settings_dialog_calls = runtime.settings_dialog_calls
         gui.mainFrame = main_frame
         gui.messageBox = self._message_box
         settings_dialogs = module("gui.settingsDialogs")
@@ -1984,10 +2238,11 @@ class Runtime:
         text_infos.UNIT_LINE = "line"
         text_infos.UNIT_SENTENCE = "sentence"
         text_infos.UNIT_PARAGRAPH = "paragraph"
-        text_infos.POSITION_CARET = 1
-        text_infos.POSITION_FIRST = 2
-        text_infos.POSITION_LAST = 3
-        text_infos.POSITION_SELECTION = 4
+        # NVDA's own values: these are strings ("caret", "first", ...), not
+        # numbers. The harness used to number them 1 to 4, so a test asking
+        # which position the code requested read a value NVDA never passes.
+        for name, value in nvda_constants.POSITIONS.items():
+            setattr(text_infos, name, value)
         text_infos.UNIT_ALL = "all"
 
         class FieldCommand:
@@ -2048,6 +2303,32 @@ class Runtime:
         self.log = RecordedLog()
         log_handler.log = self.log
 
+        # -- nvwave ------------------------------------------------------------------------------
+        nvwave = module("nvwave")
+
+        class AudioPurpose(Enum):
+            """NVDA's own two purposes (nvwave.py): a stream is speech or it is sound."""
+
+            SPEECH = auto()
+            SOUNDS = auto()
+
+        nvwave.AudioPurpose = AudioPurpose
+        nvwave.WavePlayer = FakeWavePlayer
+        nvwave.playWaveFile = lambda fileName, asynchronous=True, isSpeechWaveFileCommand=False: (
+            runtime.played_wave_files.append(fileName)
+        )
+
+        # -- NVDAObjects ---------------------------------------------------------------
+        nvda_objects = sys.modules.get("NVDAObjects") or module("NVDAObjects")
+        nvda_objects_api = module("NVDAObjects.api")
+        nvda_objects_api.getDesktopObject = lambda: runtime.desktop
+        nvda_objects_api.getForegroundObject = lambda: runtime.foreground
+        nvda_objects_api.getFocusObject = lambda: runtime.foreground
+        nvda_objects.api = nvda_objects_api
+
+        # -- ctypes.windll -------------------------------------------------------------
+        ctypes.windll = FakeWinDLL(self.windll_calls)
+
         return [
             script_handler,
             plugin_handler,
@@ -2084,6 +2365,9 @@ class Runtime:
             global_vars,
             nvda_helper,
             log_handler,
+            nvwave,
+            nvda_objects,
+            nvda_objects_api,
         ]
 
     # -- recorded effects ---------------------------------------------------

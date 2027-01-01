@@ -11,6 +11,7 @@ import os
 import re
 import unittest
 
+import nvda_constants
 import nvda_runtime as rt
 import nvda_wx_constants
 import support
@@ -117,6 +118,118 @@ class WidgetStrictnessCase(unittest.TestCase):
         parent = rt.FakeWidget()
         child = rt.FakeWidget(parent)
         self.assertIs(parent, child.GetParent())
+
+
+class StandInCase(unittest.TestCase):
+    """The four stand-ins that answered every name now answer their own.
+
+    ``gui.mainFrame``, ``nvwave.WavePlayer``, ``ctypes.windll`` and
+    ``NVDAObjects.api`` each hid a real call behind a stand-in: a tray item that
+    was never appended, a wave that was never fed, a Windows function that does
+    not exist.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.h = rt.harness(build_plugin=False)
+        cls.h.__enter__()
+        cls.runtime = cls.h.runtime
+        cls.gui = cls.runtime.modules["gui"][0]
+        cls.nvwave = cls.runtime.modules["nvwave"][0]
+        cls.nvda_objects = cls.runtime.modules["NVDAObjects"][0]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.h.__exit__(None, None, None)
+
+    def test_the_tray_menu_records_what_is_appended_and_removed(self):
+        tray = self.gui.mainFrame.sysTrayIcon
+        item = tray.menu.Append(1, "Audio Themes Studio")
+        checked = tray.menu.AppendCheckItem(2, "Enable Audio Themes")
+        checked.Check(True)
+        self.assertEqual(["Audio Themes Studio", "Enable Audio Themes"], tray.menu.labels())
+        self.assertTrue(checked.IsChecked())
+        tray.menu.Remove(item)
+        self.assertEqual(["Enable Audio Themes"], tray.menu.labels())
+
+    def test_the_main_frame_records_its_popups_and_its_dialog(self):
+        frame = self.gui.mainFrame
+        before = len(self.runtime.settings_dialog_calls)
+        frame.popupSettingsDialog("panel")
+        frame.prePopup()
+        frame.postPopup()
+        self.assertEqual(before + 1, len(self.runtime.settings_dialog_calls))
+        self.assertEqual(1, frame.pre_popups)
+        self.assertEqual(1, frame.post_popups)
+        self.assertIsInstance(frame.Handle, int)
+
+    def test_the_wave_player_records_what_it_was_fed(self):
+        player = self.nvwave.WavePlayer(
+            channels=2,
+            samplesPerSec=44100,
+            bitsPerSample=16,
+            purpose=self.nvwave.AudioPurpose.SOUNDS,
+        )
+        player.feed(b"12345")
+        player.idle()
+        player.stop()
+        self.assertEqual([5], player.fed)
+        self.assertEqual(1, player.idles)
+        self.assertEqual(1, player.stops)
+        self.assertIsNot(
+            self.nvwave.AudioPurpose.SPEECH, self.nvwave.AudioPurpose.SOUNDS
+        )
+
+    def test_a_windows_call_the_add_on_makes_is_recorded(self):
+        import ctypes
+
+        ctypes.windll.kernel32.GetSystemPowerStatus(None)
+        self.assertIn(
+            ("kernel32", "GetSystemPowerStatus"),
+            [(dll, name) for dll, name, _args, _kwargs in self.runtime.windll_calls],
+        )
+
+    def test_a_windows_function_the_add_on_never_calls_raises(self):
+        import ctypes
+
+        with self.assertRaises(AttributeError):
+            ctypes.windll.kernel32.FormatHardDrive
+        with self.assertRaises(AttributeError):
+            ctypes.windll.no_such_dll
+
+    def test_the_desktop_object_is_the_one_the_test_set(self):
+        self.assertIs(self.runtime.desktop, self.nvda_objects.api.getDesktopObject())
+
+
+class TextPositionCase(unittest.TestCase):
+    """The text positions are NVDA's strings, not numbers the harness chose."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.h = rt.harness(build_plugin=False)
+        cls.h.__enter__()
+        cls.text_infos = cls.h.runtime.modules["textInfos"][0]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.h.__exit__(None, None, None)
+
+    def test_the_installed_module_carries_nvdas_values(self):
+        # the harness has to install these, not just own a table of them
+        self.assertEqual("caret", self.text_infos.POSITION_CARET)
+        self.assertEqual("first", self.text_infos.POSITION_FIRST)
+        self.assertEqual("last", self.text_infos.POSITION_LAST)
+        self.assertEqual("selection", self.text_infos.POSITION_SELECTION)
+
+    def test_the_positions_are_nvdas_strings(self):
+        self.assertEqual("caret", nvda_constants.POSITIONS["POSITION_CARET"])
+        self.assertEqual("first", nvda_constants.POSITIONS["POSITION_FIRST"])
+        self.assertEqual("last", nvda_constants.POSITIONS["POSITION_LAST"])
+        self.assertEqual(
+            "selection", nvda_constants.POSITIONS["POSITION_SELECTION"]
+        )
+        for value in nvda_constants.POSITIONS.values():
+            self.assertIsInstance(value, str)
 
 
 class RoleValueCase(unittest.TestCase):
