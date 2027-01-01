@@ -60,7 +60,62 @@ check_ignored() {
 }
 
 head_sha() { git rev-parse HEAD; }
-local_sha() { [ -f "$STAMP" ] && head -n1 "$STAMP" || true; }
+
+# The commit the local index describes. The stamp is what this script writes
+# after a download; an index unpacked by hand (download + untar at the repo
+# root, as the release notes say) has no stamp but does carry the commit it was
+# built on in .gitnexus/meta.json, so that is read too.
+local_sha() {
+  local sha=""
+  if [ -f "$STAMP" ]; then
+    sha="$(head -n1 "$STAMP" 2>/dev/null || true)"
+  fi
+  if [ -z "$sha" ] && [ -f .gitnexus/meta.json ]; then
+    sha="$(sed -n 's/.*"lastCommit"[[:space:]]*:[[:space:]]*"\([0-9a-f]\{7,40\}\)".*/\1/p' .gitnexus/meta.json | head -n1)"
+  fi
+  printf '%s\n' "$sha"
+}
+
+default_branch() {
+  local name
+  name="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)"
+  if [ -z "$name" ]; then
+    for candidate in master main; do
+      if git rev-parse --verify --quiet "$candidate" >/dev/null 2>&1; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done
+  fi
+  printf '%s\n' "${name#origin/}"
+}
+
+on_default_branch() {
+  local name current
+  name="$(default_branch)"
+  current="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+  [ -n "$name" ] && [ "$current" = "$name" ]
+}
+
+# True when commit $1 is $2 or an ancestor of it.
+index_covers() {
+  local have="$1" want="$2"
+  [ -n "$have" ] || return 1
+  [ "$have" = "$want" ] && return 0
+  git cat-file -e "$have^{commit}" 2>/dev/null || return 1
+  git merge-base --is-ancestor "$have" "$want" 2>/dev/null
+}
+
+# True when the two commits share any history. A feature branch is often cut
+# from an older default branch and is then neither an ancestor nor a
+# descendant of the published index, while still describing the same
+# repository: that is the case the published index exists to answer.
+shares_history() {
+  local have="$1" want="$2"
+  [ -n "$have" ] || return 1
+  git cat-file -e "$have^{commit}" 2>/dev/null || return 1
+  [ -n "$(git merge-base "$have" "$want" 2>/dev/null || true)" ]
+}
 
 remote_sha() {
   local meta
@@ -72,8 +127,8 @@ fetch_index() {
   local want have
   want="$(head_sha)"
   have="$(local_sha)"
-  if [ "$have" = "$want" ] && [ -f .gitnexus/lbug ]; then
-    say "gitnexus.sh: index for $want already present"
+  if [ -f .gitnexus/lbug ] && index_covers "$have" "$want"; then
+    say "gitnexus.sh: index for ${have:0:8} already present (HEAD is ${want:0:8})"
     return 0
   fi
   local rsha
@@ -81,12 +136,22 @@ fetch_index() {
     say "gitnexus.sh: no published index reachable (offline or no release yet)"
     return 1
   fi
-  case "$want" in
-    "$rsha"*) : ;;
-    *) say "gitnexus.sh: published index is for ${rsha:0:8}, HEAD is ${want:0:8}; not usable"
-       return 1 ;;
-  esac
-  say "gitnexus.sh: downloading index for ${want:0:8}"
+  # The published index is built on the default branch. A feature branch is a
+  # descendant of it, and that older tree is the right base for comparing the
+  # branch against. GITNEXUS_INDEX_BASE names the commit to use instead, for a
+  # branch that is not a descendant of the published index.
+  local base="${GITNEXUS_INDEX_BASE:-$rsha}"
+  if [ -n "${GITNEXUS_INDEX_BASE:-}" ]; then
+    case "$rsha" in
+      "$base"*) : ;;
+      *) say "gitnexus.sh: published index is for ${rsha:0:8}, GITNEXUS_INDEX_BASE asks for ${base:0:8}; not usable"
+         return 1 ;;
+    esac
+  elif ! shares_history "$base" "$want"; then
+    say "gitnexus.sh: published index is for ${rsha:0:8}, HEAD is ${want:0:8}; not usable"
+    return 1
+  fi
+  say "gitnexus.sh: downloading index for ${base:0:8} (HEAD is ${want:0:8})"
   local tmp
   tmp="$(mktemp -d)"
   if ! curl -fsSL --max-time 600 -o "$tmp/index.tgz" "$ASSET_BASE/gitnexus-index.tar.gz"; then
@@ -106,8 +171,11 @@ fetch_index() {
   python3 "$ROOT/scripts/rewrite_index_paths.py" "$ROOT" >/dev/null || \
     say "gitnexus.sh: could not rewrite the index paths"
   mkdir -p .gitnexus
-  printf '%s\n' "$want" > "$STAMP"
-  say "gitnexus.sh: index ready at $want"
+  printf '%s\n' "$base" > "$STAMP"
+  # Register the index so the query commands find it: unpacking the archive
+  # alone leaves the CLI saying "No indexed repositories found".
+  $(resolve_cli) index . >/dev/null 2>&1 || say "gitnexus.sh: could not register the index"
+  say "gitnexus.sh: index ready at $base"
 }
 
 action="${1:-index}"
@@ -124,6 +192,11 @@ case "$action" in
       shift
     elif fetch_index; then
       exit 0
+    elif ! on_default_branch; then
+      say "gitnexus.sh: no published index covers $(head_sha | cut -c1-8) and this is not $(default_branch)."
+      say "  Refusing to build one here: an interrupted build leaves .gitnexus unusable, which is"
+      say "  worse than no answer. Set GITNEXUS_INDEX_BASE=<commit> to name the base to use."
+      exit 3
     fi
     # --skip-agents-md keeps the hand-written GitNexus section of AGENTS.md intact.
     # --skip-skills avoids generating .claude/skills trees nobody reads.
@@ -137,6 +210,13 @@ case "$action" in
     # used at all. Either way the commit the index describes is printed.
     check_ignored
     if ! fetch_index; then
+      if ! on_default_branch; then
+        say "gitnexus.sh: no published index covers $(head_sha | cut -c1-8) and this is not $(default_branch)."
+        say "  Refusing to build one here: an interrupted build leaves .gitnexus unusable, which is"
+        say "  worse than no answer, and a branch is answered against the published index anyway."
+        say "  Set GITNEXUS_INDEX_BASE=<commit> to name the base to use, or run this on $(default_branch)."
+        exit 3
+      fi
       say "gitnexus.sh: no published index for $(head_sha | cut -c1-8); building it here (a few minutes)"
       $(resolve_cli) analyze --skip-agents-md --skip-skills ${GITNEXUS_ARGS:-} . || {
         say "gitnexus.sh: could not build the index"
