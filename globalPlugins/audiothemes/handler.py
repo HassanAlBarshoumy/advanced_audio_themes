@@ -1577,19 +1577,27 @@ def migrate_theme_to_named_files(theme_directory: str) -> None:
                 if state_name:
                     new_filename = f"{state_name}{ext}"
                     new_filepath = os.path.join(theme_directory, new_filename)
-                    os.rename(filepath, new_filepath)
+                    if not os.path.exists(new_filepath):
+                        os.rename(filepath, new_filepath)
             else:
                 role_name = role_int_to_name.get(role_int)
                 if role_name:
                     new_filename = f"{role_name}{ext}"
                     new_filepath = os.path.join(theme_directory, new_filename)
-                    os.rename(filepath, new_filepath)
+                    # Windows refuses a rename onto an existing file, POSIX
+                    # replaces it.  Check first so both keep the user's file.
+                    if not os.path.exists(new_filepath):
+                        os.rename(filepath, new_filepath)
         except (ValueError, OSError):
             continue
 
 
 
-CONFLICT_PENDING_FILE = os.path.join(THEMES_DIR, ".pending_conflict.json")
+# Conflicting add-ons found during this session.  This used to be a JSON file in
+# the themes folder that was written and deleted again inside the same function;
+# it is a value held in memory, so the add-on never writes a file to say what it
+# found in RAM.
+_pending_conflicts: list[Any] = []
 
 
 def _isPendingRemove(addon: Any) -> bool:
@@ -1625,23 +1633,12 @@ def showPendingConflicts() -> None:
             addon.name for addon in addonHandler.getAvailableAddons()
             if addon.name in conflicting_ids and not _isPendingRemove(addon)
         ]
-        if found:
-            try:
-                os.makedirs(os.path.dirname(CONFLICT_PENDING_FILE), exist_ok=True)
-            except OSError:
-                log.debug("AudioThemes: could not create the conflict directory", exc_info=True)
-            with open(CONFLICT_PENDING_FILE, "w") as f:
-                json.dump(found, f)
+        _pending_conflicts[:] = found
     except Exception:
         log.exception("Failed to check for conflicting add-ons")
-    try:
-        with open(CONFLICT_PENDING_FILE, "r") as f:
-            found_ids = json.load(f)
-        os.remove(CONFLICT_PENDING_FILE)
-    except FileNotFoundError:
-        return
-    except Exception:
-        log.exception("Failed to read pending conflicts file")
+    found_ids = list(_pending_conflicts)
+    _pending_conflicts.clear()
+    if not found_ids:
         return
     display_names = [conflicting_ids.get(n, n) for n in found_ids]
     import gui

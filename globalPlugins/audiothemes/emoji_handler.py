@@ -212,6 +212,7 @@ FLAGS_REGIONAL_INDICATOR = re.compile(
 @lru_cache(maxsize=512)
 def _get_emoji_category(emoji_str: str) -> int:
     """Get category for an emoji using CLDR data first, then fallback to range-based detection."""
+    emoji_cldr_data.load()
     cat = emoji_cldr_data.get_emoji_category(emoji_str)
     if cat is not None:
         return cat
@@ -259,6 +260,9 @@ def _fallback_category(emoji_str: str) -> int:
 _cldr_index: dict[str, list[Any]] | None = None
 
 def _ensure_cldr_index() -> None:
+    # The startup load is skipped while the emoji feature is off; the first use
+    # of the feature brings the data in (load() is idempotent and never blocks
+    # on the network).
     global _cldr_index
     if _cldr_index is not None:
         return

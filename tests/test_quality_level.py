@@ -153,6 +153,59 @@ class TestSystemMonitor(QualityCase):
         self.assertEqual(1, len(FakeMonitor.instances))
 
 
+class TestTimerHotPath(unittest.TestCase):
+    """The 250 ms tick must cost almost nothing, and the health check must not
+    ride on it."""
+
+    def setUp(self):
+        self.h = rt.harness()
+        self.h.__enter__()
+        self.plugin = self.h.plugin
+
+    def tearDown(self):
+        self.h.__exit__(None, None, None)
+
+    def test_the_extension_point_check_is_throttled(self):
+        self.plugin._last_ep_check = 0.0
+        self.plugin._ensure_nav_event_registration()
+        first = self.plugin._last_ep_check
+        self.assertNotEqual(0.0, first)
+        self.plugin._ensure_nav_event_registration()
+        self.assertEqual(first, self.plugin._last_ep_check)
+
+    def test_the_check_runs_again_after_the_window(self):
+        self.plugin._last_ep_check = 0.0
+        self.plugin._ensure_nav_event_registration()
+        first = self.plugin._last_ep_check
+        self.plugin._last_ep_check = first - self.plugin.NAV_EP_RECHECK_S - 1.0
+        self.plugin._ensure_nav_event_registration()
+        self.assertNotEqual(self.plugin._last_ep_check, first - self.plugin.NAV_EP_RECHECK_S - 1.0)
+
+    def test_the_health_check_has_its_own_chain(self):
+        self.plugin._health_check_timer = None
+        self.plugin._schedule_health_check()
+        timer = self.plugin._health_check_timer
+        self.assertIsNotNone(timer)
+        self.assertEqual(self.plugin.HEALTH_CHECK_INTERVAL_MS, timer.milliseconds)
+        # It calls the player's check and reschedules itself.
+        checked = []
+        self.h.handler.player = types.SimpleNamespace(
+            check_playback_health=lambda: checked.append(1)
+        )
+        timer.fire()
+        self.assertEqual([1], checked)
+        self.assertIsNot(timer, self.plugin._health_check_timer)
+
+    def test_a_finished_plugin_stops_the_chain(self):
+        self.plugin._schedule_health_check()
+        timer = self.plugin._health_check_timer
+        self.plugin.terminate()
+        self.assertTrue(timer.stopped)
+
+    def test_the_timer_dispatch_counter_starts_at_zero(self):
+        self.assertEqual(0, self.plugin._timer_dispatch_count)
+
+
 class TestOnlyTheGateStartsTheMonitor(unittest.TestCase):
     """Every start goes through the setting, including the startup fallback."""
 

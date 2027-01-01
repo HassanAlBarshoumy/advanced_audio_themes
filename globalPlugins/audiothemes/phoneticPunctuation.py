@@ -353,8 +353,10 @@ def reloadRules() -> Any:
     global rulesByFrenzy, characterRules, allProsodies, cached_passThrough_regex
     if not os.path.exists(rulesFileName):
         if os.path.exists(ppRulesFileName):
+            # Copy, never rename: the user's old rules file stays exactly where
+            # it is (the add-on does not move or rename a user's file), and the
+            # migration cannot repeat because rulesFileName now exists.
             shutil.copy(ppRulesFileName, rulesFileName)
-            os.replace(ppRulesFileName, ppRulesFileName + ".bak")
             wx.CallAfter(
                 gui.messageBox,
                 _(
@@ -455,9 +457,13 @@ def onPostNvdaStartup() -> None:
             _("Earcons and speech rules add-on Error"),
             wx.ICON_ERROR | wx.OK,
         )
-    # Load CLDR emoji data in background (lazy, will use cache or download)
-    import threading
-    threading.Thread(target=_load_cldr_emoji_data, daemon=True).start()
+    # Load CLDR emoji data in background, but only when the emoji feature is
+    # on: the data is downloaded from unicode.org and cached on disk, and the
+    # feature is off by default, so the default user pays neither.  The handler
+    # loads it lazily if the feature is switched on later.
+    if _emoji_feature_enabled():
+        import threading
+        threading.Thread(target=_load_cldr_emoji_data, daemon=True).start()
     # Patch NVDAExtensionGlobalPlugin's speech paths if present
     import sys
     for mod_name in list(sys.modules.keys()):
@@ -483,6 +489,19 @@ def onPostNvdaStartup() -> None:
             except Exception as e:
                 log.warning(f"Failed to patch NVDAExtensionGlobalPlugin speech paths: {e}", exc_info=True)
             break
+
+
+def _emoji_feature_enabled() -> bool:
+    """Whether the emoji feature is on (it is off by default).
+
+    The CLDR emoji data is downloaded from unicode.org and cached on disk, so
+    it is only brought in when something will use it.
+    """
+    try:
+        from config import conf as _conf
+        return bool(_conf["audiothemes"].get("emoji_enabled", False))
+    except Exception:
+        return False
 
 
 def _load_cldr_emoji_data() -> Any:
