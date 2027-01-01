@@ -13,6 +13,7 @@ import time
 import unittest
 
 import nvda_runtime as rt
+import support
 
 PACKAGE = "globalPlugins.audiothemes"
 
@@ -343,7 +344,7 @@ class TestTheInstallWarning(PanelCase):
         global_vars = self.h.runtime.modules["globalVars"][0]
         global_vars.appArgs.configPath = tmp
         spec = importlib.util.spec_from_file_location(
-            "aat_install_tasks", "/workspace/aat/installTasks.py"
+            "aat_install_tasks", str(support.ROOT / "installTasks.py")
         )
         install = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(install)
