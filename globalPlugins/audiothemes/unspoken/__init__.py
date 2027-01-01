@@ -33,10 +33,11 @@ except Exception:  # pragma: no cover - only if the package is half imported
 	audio_filters = ffmpeg_utils = flac_decode = mp3_decode = ogg_vorbis = wav_decode = None  # type: ignore[assignment]
 	log.debug("AudioThemes: the audio decoders are not available", exc_info=True)
 try:
+	from .. import diagnostics as _diagnostics_module
 	from .. import frenzy as _frenzy_module
 	from .. import utils as _utils_module
 except Exception:  # pragma: no cover
-	_frenzy_module = _utils_module = None  # type: ignore[assignment]
+	_diagnostics_module = _frenzy_module = _utils_module = None  # type: ignore[assignment]
 
 from synthDriverHandler import synthChanged
 
@@ -1385,6 +1386,25 @@ class UnspokenPlayer:
 
 		if not isinstance(sound, dict) or "path" not in sound:
 			return
+		# Decode now if this sound is still lazy.  A theme is scanned without
+		# decoding (see handler._LazySound), so its dict holds only the path
+		# until something reads it.  The emptiness check below used to run
+		# first: it asked for "raw_data", which is absent before decoding, and
+		# then for "data", which materialising does not produce (processing is
+		# deferred to _ensure_processed).  The first play of every sound that
+		# had not been decoded yet therefore returned here in silence - no
+		# audio, and no gate recorded, so nothing in the log said why.  Reading
+		# the sound is what decodes it, so read it before asking whether it is
+		# empty.
+		materialise = getattr(sound, "materialise", None)
+		if materialise is not None:
+			try:
+				materialise()
+			except Exception:
+				log.debug(
+					"AudioThemes: could not decode a lazy sound before playing it",
+					exc_info=True,
+				)
 		# A theme sound whose file the decoder refused carries its path and
 		# nothing else.  Playing it used to raise KeyError("raw_data") out of
 		# every navigation event; there is simply nothing to play.
@@ -1412,6 +1432,11 @@ class UnspokenPlayer:
 				self._play_cache.move_to_end(cache_key)
 
 		if final_audio is None:
+			# Decoding, processing and encoding are the expensive part of a play
+			# on a cache miss, and they run on whatever thread asked for the
+			# sound.  Timed so the diagnostic report can name them instead of
+			# leaving a stall as "during unknown".
+			_t_process = _diagnostics_module.now_ms() if _diagnostics_module is not None else 0.0
 			sound_data = self._ensure_processed(sound_data)
 			audio_data = sound_data["data"]
 			if pitch_factor != 1.0:
@@ -1495,6 +1520,12 @@ class UnspokenPlayer:
 			with self._play_cache_lock:
 				self._play_cache[cache_key] = final_audio
 				_trim_play_cache(self._play_cache)
+			if _diagnostics_module is not None:
+				_diagnostics_module.record(
+					"play: decode+process+encode",
+					_diagnostics_module.now_ms() - _t_process,
+					warn=False,
+				)
 
 		# Play the final audio
 		self._repair_player_if_needed()
@@ -1502,6 +1533,7 @@ class UnspokenPlayer:
 			# Nothing to feed.  check_playback_health() reports the stall.
 			self._last_gate = "no-player"
 			return
+		_t_feed = _diagnostics_module.now_ms() if _diagnostics_module is not None else 0.0
 		lane = self._choose_lane(final_audio)
 		if lane is None:
 			try:
@@ -1511,6 +1543,12 @@ class UnspokenPlayer:
 			self._play_audio_data(final_audio)
 		else:
 			self._play_audio_data(final_audio, player=lane)
+		if _diagnostics_module is not None:
+			_diagnostics_module.record(
+				"play: hand to the audio worker",
+				_diagnostics_module.now_ms() - _t_feed,
+				warn=False,
+			)
 
 
 
