@@ -6168,7 +6168,7 @@ msgstr "轻柔"
 msgid "Say all"
 msgstr "连续朗读"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Simple setup guide"
 msgstr "简单设置向导"
 
@@ -6383,3 +6383,150 @@ msgstr "停止按键记录(&T)"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "停止记录按键"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Repeat question"
+msgstr "重复问题(&R)"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, in addition to NVDA reading its "
+"name."
+msgstr "鼠标停在某个元素上时发出提示音，NVDA 仍会朗读该元素的名称。"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Advanced Audio Themes could not finish setting up its sounds."
+msgstr "Advanced Audio Themes 未能完成声音设置。"
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Advanced Audio Themes has no sounds: the Default theme could not be copied "
+"when the add-on was installed. Add a theme in the add-on's settings, or "
+"reinstall the add-on."
+msgstr ""
+"Advanced Audio Themes 没有声音：安装加载项时无法复制“Default”主题。请在加载项设置中添加主题，或重新安装加载项。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are off."
+msgstr "Advanced Audio Themes 已安装，其声音已关闭。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are on."
+msgstr "Advanced Audio Themes 已安装，其声音已开启。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Advanced Audio Themes settings saved."
+msgstr "Advanced Audio Themes 设置已保存。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes setup guide"
+msgstr "Advanced Audio Themes 设置指南"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was added."
+msgstr "已添加音频主题 {name}。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was removed."
+msgstr "已删除音频主题 {name}。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Audio themes are off. The other settings have no effect until you turn them "
+"on."
+msgstr "音频主题已关闭。其他设置在你开启它之前不会生效。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading FFmpeg. This can take a few minutes."
+msgstr "正在下载 FFmpeg。这可能需要几分钟。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {percent}%"
+msgstr "正在下载……{percent}%"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Error: {fields}. That value is not valid JSON, so the previous value was "
+"kept and the rest of the settings were saved. Correct the field and save "
+"again."
+msgstr "错误：{fields}。该值不是有效的 JSON，因此保留了原来的值，其余设置已保存。请修正该字段后重新保存。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg download: {percent}%"
+msgstr "FFmpeg 下载：{percent}%"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg is installed."
+msgstr "FFmpeg 已安装。"
+
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
+msgid "Keep roles and theme sounds during say all"
+msgstr "连续朗读时保留角色提示和主题声音"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Loading the {tab} tab. It opens in a moment."
+msgstr "正在加载“{tab}”选项卡，稍后打开。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Repeat question"
+msgstr "重复问题"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Role names and element sounds both keep going while NVDA reads a page "
+"straight through."
+msgstr "NVDA 连续朗读整个页面时，角色名称和元素声音都会继续。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "That answer could not be applied, so nothing was changed."
+msgstr "无法应用该回答，因此没有做任何更改。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The FFmpeg download failed. Check the internet connection and try again."
+msgstr "FFmpeg 下载失败。请检查网络连接后重试。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The active theme is now {name}."
+msgstr "当前主题现在是 {name}。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The answer is applied, but the sound could not be played here."
+msgstr "回答已应用，但此处无法播放声音。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The guide is cancelled and every setting is back as it was. You can open it "
+"again from the Basic tab of NVDA's settings, with the Simple setup guide "
+"button."
+msgstr "指南已取消，所有设置已恢复原样。你可以从 NVDA 设置的“基本”选项卡中，用“简单设置指南”按钮再次打开它。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The settings are saved. You will find the eight controls on the Basic tab of"
+" NVDA's settings."
+msgstr "设置已保存。你会在 NVDA 设置的“基本”选项卡中找到这八个控件。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The theme was installed."
+msgstr "主题已安装。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The {tab} tab is ready."
+msgstr "“{tab}”选项卡已就绪。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks {number} short questions about the sounds you will hear. Use"
+" the arrow keys to choose an answer: the answer is applied at once and you "
+"hear the result straight away. Press Enter to move on to the next question. "
+"You can go back to any question with the Back button, and you can press "
+"Escape at any time to cancel the guide and put every setting back as it was."
+msgstr ""
+"本指南会就你将听到的声音提出 {number} 个简短问题。用方向键选择答案：答案会立即应用，你会马上听到结果。按 Enter "
+"进入下一个问题。你可以用“后退”按钮回到任何问题，也可以随时按 Escape 取消指南并将每项设置恢复原状。"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Volume: {degree}"
+msgstr "音量：{degree}"

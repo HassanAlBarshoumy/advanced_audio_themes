@@ -12,8 +12,6 @@ The harness is the one test_setup_wizard.py builds (a fake NVDA with real
 widgets); this module only adds the sentences.
 """
 
-import unittest
-
 from test_setup_wizard import GuideCase
 
 

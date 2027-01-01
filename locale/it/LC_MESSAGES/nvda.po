@@ -1,6 +1,10 @@
 #
 msgid ""
 msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -11,10 +15,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -6461,7 +6461,7 @@ msgstr "Basso"
 msgid "Say all"
 msgstr "Lettura continua"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Simple setup guide"
 msgstr "Guida alla configurazione semplice"
 
@@ -6714,3 +6714,176 @@ msgstr "&Interrompi la registrazione dei tasti"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Interrompe la registrazione dei tasti premuti"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Repeat question"
+msgstr "&Ripeti domanda"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, in addition to NVDA reading its "
+"name."
+msgstr ""
+"Un tono quando il puntatore del mouse si ferma su un elemento, in aggiunta "
+"alla lettura del nome da parte di NVDA."
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Advanced Audio Themes could not finish setting up its sounds."
+msgstr ""
+"Advanced Audio Themes non ha potuto completare la configurazione dei suoi "
+"suoni."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Advanced Audio Themes has no sounds: the Default theme could not be copied "
+"when the add-on was installed. Add a theme in the add-on's settings, or "
+"reinstall the add-on."
+msgstr ""
+"Advanced Audio Themes non ha suoni: non è stato possibile copiare il tema "
+"«Default» durante l'installazione. Aggiungi un tema nelle impostazioni del "
+"componente aggiuntivo o reinstalla il componente."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are off."
+msgstr "Advanced Audio Themes è installato e i suoi suoni sono disattivati."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are on."
+msgstr "Advanced Audio Themes è installato e i suoi suoni sono attivi."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Advanced Audio Themes settings saved."
+msgstr "Impostazioni di Advanced Audio Themes salvate."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes setup guide"
+msgstr "Guida alla configurazione di Advanced Audio Themes"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was added."
+msgstr "Il tema audio {name} è stato aggiunto."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was removed."
+msgstr "Il tema audio {name} è stato rimosso."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Audio themes are off. The other settings have no effect until you turn them "
+"on."
+msgstr ""
+"I temi audio sono disattivati. Le altre impostazioni non hanno effetto "
+"finché non li attivi."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading FFmpeg. This can take a few minutes."
+msgstr "Download di FFmpeg in corso. Può richiedere alcuni minuti."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {percent}%"
+msgstr "Download... {percent}%"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Error: {fields}. That value is not valid JSON, so the previous value was "
+"kept and the rest of the settings were saved. Correct the field and save "
+"again."
+msgstr ""
+"Errore: {fields}. Il valore non è JSON valido, quindi è stato mantenuto il "
+"valore precedente e sono state salvate le altre impostazioni. Correggi il "
+"campo e salva di nuovo."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg download: {percent}%"
+msgstr "Download di FFmpeg: {percent}%"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg is installed."
+msgstr "FFmpeg è installato."
+
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
+msgid "Keep roles and theme sounds during say all"
+msgstr "Mantieni ruoli e suoni del tema durante la lettura continua"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Loading the {tab} tab. It opens in a moment."
+msgstr "Caricamento della scheda {tab}. Si aprirà tra un momento."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Repeat question"
+msgstr "Ripeti domanda"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Role names and element sounds both keep going while NVDA reads a page "
+"straight through."
+msgstr ""
+"I nomi dei ruoli e i suoni degli elementi continuano entrambi mentre NVDA "
+"legge una pagina di seguito."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "That answer could not be applied, so nothing was changed."
+msgstr ""
+"Non è stato possibile applicare questa risposta, quindi nulla è cambiato."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The FFmpeg download failed. Check the internet connection and try again."
+msgstr ""
+"Il download di FFmpeg non è riuscito. Controlla la connessione a internet e "
+"riprova."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The active theme is now {name}."
+msgstr "Il tema attivo ora è {name}."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The answer is applied, but the sound could not be played here."
+msgstr ""
+"La risposta è stata applicata, ma il suono non è stato riprodotto qui."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The guide is cancelled and every setting is back as it was. You can open it "
+"again from the Basic tab of NVDA's settings, with the Simple setup guide "
+"button."
+msgstr ""
+"La guida è stata annullata e ogni impostazione è tornata com'era. Puoi "
+"riaprirla dalla scheda «Base» delle impostazioni di NVDA, con il pulsante "
+"«Guida alla configurazione semplice»."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The settings are saved. You will find the eight controls on the Basic tab of"
+" NVDA's settings."
+msgstr ""
+"Le impostazioni sono salvate. Trovi gli otto controlli nella scheda «Base» "
+"delle impostazioni di NVDA."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The theme was installed."
+msgstr "Il tema è stato installato."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The {tab} tab is ready."
+msgstr "La scheda {tab} è pronta."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks {number} short questions about the sounds you will hear. Use"
+" the arrow keys to choose an answer: the answer is applied at once and you "
+"hear the result straight away. Press Enter to move on to the next question. "
+"You can go back to any question with the Back button, and you can press "
+"Escape at any time to cancel the guide and put every setting back as it was."
+msgstr ""
+"Questa guida pone {number} domande brevi sui suoni che sentirai. Usa i tasti"
+" freccia per scegliere una risposta: la risposta viene applicata subito e "
+"senti il risultato immediatamente. Premi Invio per passare alla domanda "
+"successiva. Puoi tornare a qualsiasi domanda con il pulsante Indietro e "
+"premere Esc in qualsiasi momento per annullare la guida e riportare ogni "
+"impostazione com'era."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Volume: {degree}"
+msgstr "Volume attuale: {degree}"

@@ -273,6 +273,10 @@ msgstr ""
 msgid "&Remove site"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Repeat question"
+msgstr ""
+
 #: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Replace with this quality"
 msgstr ""
@@ -413,7 +417,8 @@ msgstr ""
 
 #: globalPlugins/audiothemes/basicPage.py
 msgid ""
-"A tone when the mouse rests on an element, instead of reading its name."
+"A tone when the mouse rests on an element, in addition to NVDA reading its "
+"name."
 msgstr ""
 
 #: globalPlugins/audiothemes/handler.py
@@ -498,6 +503,33 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Advanced Audio Themes"
+msgstr ""
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Advanced Audio Themes could not finish setting up its sounds."
+msgstr ""
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Advanced Audio Themes has no sounds: the Default theme could not be copied "
+"when the add-on was installed. Add a theme in the add-on's settings, or "
+"reinstall the add-on."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are off."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are on."
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Advanced Audio Themes settings saved."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes setup guide"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
@@ -798,6 +830,14 @@ msgid "Audio theme {name} is still active; its stored name was corrected."
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was added."
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was removed."
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Audio theme {name}: the folder could not be deleted. Its files may be in "
 "use, or you may not have permission to delete them."
@@ -826,6 +866,12 @@ msgstr ""
 #: globalPlugins/audiothemes/studio/__init__.py
 #: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Audio themes"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Audio themes are off. The other settings have no effect until you turn them "
+"on."
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -1771,6 +1817,10 @@ msgstr ""
 msgid "Downloading %s."
 msgstr ""
 
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading FFmpeg. This can take a few minutes."
+msgstr ""
+
 #: globalPlugins/audiothemes/update_checker.py
 msgid "Downloading Update"
 msgstr ""
@@ -1794,6 +1844,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading... Please wait"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {percent}%"
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/themes_store.py
@@ -2243,6 +2297,13 @@ msgid ""
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
+msgid ""
+"Error: {fields}. That value is not valid JSON, so the previous value was "
+"kept and the rest of the settings were saved. Correct the field and save "
+"again."
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
 msgid "Event-driven (recommended)"
 msgstr ""
 
@@ -2293,6 +2354,14 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg download failed."
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg download: {percent}%"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg is installed."
 msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
@@ -2773,6 +2842,11 @@ msgstr ""
 msgid "Keep original text"
 msgstr ""
 
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
+msgid "Keep roles and theme sounds during say all"
+msgstr ""
+
 #: globalPlugins/audiothemes/__init__.py
 msgid "Key trace started"
 msgstr ""
@@ -2840,6 +2914,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/navLayer.py
 msgid "Lists"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Loading the {tab} tab. It opens in a moment."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs.py
@@ -3947,6 +4025,10 @@ msgstr ""
 msgid "Remove selected"
 msgstr ""
 
+#: globalPlugins/audiothemes/wizard.py
+msgid "Repeat question"
+msgstr ""
+
 #: globalPlugins/audiothemes/handler.py
 #: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Replace installed item?"
@@ -3994,6 +4076,12 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Role and state, then name (Role State Label)"
+msgstr ""
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Role names and element sounds both keep going while NVDA reads a page "
+"straight through."
 msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
@@ -4220,7 +4308,7 @@ msgstr ""
 msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
 msgstr ""
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Simple setup guide"
 msgstr ""
 
@@ -4443,11 +4531,6 @@ msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Speak roles disabled"
-msgstr ""
-
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
-msgid "Speak roles during say all"
 msgstr ""
 
 #: globalPlugins/audiothemes/__init__.py
@@ -4738,6 +4821,10 @@ msgid "TextNav sounds (Alt+Shift+Up/Down)"
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
+msgid "That answer could not be applied, so nothing was changed."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
 msgid ""
 "That is an element sound: it is the kind you will hear while NVDA reads a "
 "page straight through."
@@ -4751,10 +4838,23 @@ msgstr ""
 msgid "The FFmpeg download address is not HTTPS."
 msgstr ""
 
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The FFmpeg download failed. Check the internet connection and try again."
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The active theme is now {name}."
+msgstr ""
+
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
 "The add-on's sounds are off, and there is nothing left to set up. The "
 "summary shows every option as it is."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The answer is applied, but the sound could not be played here."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
@@ -4824,7 +4924,10 @@ msgid "The following roles/states have no sound in theme '{name}':"
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
-msgid "The guide is cancelled and every setting is back as it was."
+msgid ""
+"The guide is cancelled and every setting is back as it was. You can open it "
+"again from the Basic tab of NVDA's settings, with the Simple setup guide "
+"button."
 msgstr ""
 
 #: globalPlugins/audiothemes/update_checker.py
@@ -4863,6 +4966,12 @@ msgid "The set of sounds that gives every element its own voice."
 msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The settings are saved. You will find the eight controls on the Basic tab of"
+" NVDA's settings."
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
 msgid "The settings could not be saved, and nothing was changed."
 msgstr ""
 
@@ -4884,8 +4993,16 @@ msgstr ""
 msgid "The theme package is larger than the allowed size."
 msgstr ""
 
+#: globalPlugins/audiothemes/settings.py
+msgid "The theme was installed."
+msgstr ""
+
 #: globalPlugins/audiothemes/handler.py
 msgid "The theme's own typing sounds"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The {tab} tab is ready."
 msgstr ""
 
 #: globalPlugins/audiothemes/studio/__init__.py
@@ -4925,10 +5042,6 @@ msgstr ""
 msgid "Theme sounds first, then the pack"
 msgstr ""
 
-#: globalPlugins/audiothemes/basicPage.py
-msgid "Theme sounds keep playing while NVDA reads a page straight through."
-msgstr ""
-
 #: globalPlugins/audiothemes/settings.py
 #: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Themes Store"
@@ -4957,10 +5070,11 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
-"This guide asks {number} short questions about the sounds you will hear. "
-"Every answer is applied at once and you hear the result straight away. You "
-"can go back to any question with the Back button, and you can press Escape "
-"at any time to cancel the guide and put every setting back as it was."
+"This guide asks {number} short questions about the sounds you will hear. Use"
+" the arrow keys to choose an answer: the answer is applied at once and you "
+"hear the result straight away. Press Enter to move on to the next question. "
+"You can go back to any question with the Back button, and you can press "
+"Escape at any time to cancel the guide and put every setting back as it was."
 msgstr ""
 
 #: globalPlugins/audiothemes/optional_packs_gui.py
@@ -5411,6 +5525,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Volume:"
+msgstr ""
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Volume: {degree}"
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
