@@ -1,9 +1,6 @@
 #
 msgid ""
 msgstr ""
-
-msgid ""
-msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -14,6 +11,9 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+msgid ""
+msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -1013,7 +1013,7 @@ msgstr "قواعد النطق والأصوات"
 
 #: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "Earcons and Speech Rules add-on"
-msgstr "الوظيفة الإضافية قواعد النطق والأصوات"
+msgstr "الإضافة قواعد النطق والأصوات"
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Earcons and Speech Rules off"
@@ -1026,7 +1026,7 @@ msgstr "قواعد النطق والأصوات مفعلة"
 #: globalPlugins/audiothemes/phoneticPunctuation.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Earcons and speech rules add-on Error"
-msgstr "خطأ في الوظيفة الإضافية قواعد النطق والأصوات"
+msgstr "خطأ في الإضافة قواعد النطق والأصوات"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &Description"
@@ -1213,7 +1213,7 @@ msgid ""
 "In the mean time all text rules with URL filter will be disabled.\n"
 msgstr ""
 "حدث خطأ أثناء تهيئة بعض القواعد النصية للوظيفة الإضافية Earcons وSpeech Rules نظرًا لأنها تحتوي على مرشح URL.\n"
-"تتطلب ميزة الكشف عن عنوان URL تثبيت BrowserNav v2.6.2 أو الوظيفة الإضافية الأحدث.\n"
+"تتطلب ميزة الكشف عن عنوان URL تثبيت BrowserNav v2.6.2 أو الإضافة الأحدث.\n"
 "ومع ذلك، إما أنه لم يتم تثبيته، أو أنه فشل في التهيئة.\n"
 "برجاء تثبيت أحدث إضافة BrowserNav من متجر الإضافات ثم إعادة تشغيل NVDA.\n"
 "في هذه الأثناء، سيتم تعطيل جميع قواعد النص التي تحتوي على مرشح URL.\n"
@@ -1948,9 +1948,9 @@ msgid ""
 "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
 "Please feel free to explore add-on settings to discover new features.\n"
 msgstr ""
-"تمت إعادة تسمية الوظيفة الإضافية لعلامات الترقيم الصوتية إلى Earcons وقواعد الكلام.\n"
-"لقد قمنا تلقائيًا بترحيل جميع قواعد علامات الترقيم الصوتية الخاصة بك إلى الوظيفة الإضافية Earcons وSpeech Rules، لذلك لا يلزم اتخاذ أي إجراء آخر.\n"
-"لا تتردد في استكشاف إعدادات الوظائف الإضافية لاكتشاف الميزات الجديدة.\n"
+"تمت إعادة تسمية الإضافة لعلامات الترقيم الصوتية إلى Earcons وقواعد الكلام.\n"
+"لقد قمنا تلقائيًا بترحيل جميع قواعد علامات الترقيم الصوتية الخاصة بك إلى الإضافة Earcons وSpeech Rules، لذلك لا يلزم اتخاذ أي إجراء آخر.\n"
+"لا تتردد في استكشاف إعدادات الإضافات لاكتشاف الميزات الجديدة.\n"
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Phrase breakers:"
@@ -3136,7 +3136,7 @@ msgstr "تحديث متاح"
 
 #: globalPlugins/audiothemes/update_checker.py
 msgid "Download complete. The add-on installation dialog will now open."
-msgstr "اكتمل التنزيل. سيتم الآن فتح مربع حوار تثبيت الوظيفة الإضافية."
+msgstr "اكتمل التنزيل. سيتم الآن فتح مربع حوار تثبيت الإضافة."
 
 #: globalPlugins/audiothemes/update_checker.py
 msgid "Failed to download the update: {error}"
@@ -3217,7 +3217,7 @@ msgid ""
 "The following add-ons are now included in Advanced Audio Themes.\n"
 "Select the ones you want to remove to prevent conflicts:"
 msgstr ""
-"الوظائف الإضافية التالية أصبحت مدمجة في Advanced Audio Themes.\n"
+"الإضافات التالية أصبحت مدمجة في Advanced Audio Themes.\n"
 "اختر ما تريد إزالته لمنع التعارض:"
 
 msgid "Remove checked"
@@ -3909,13 +3909,13 @@ msgid ""
 "The following add-ons are now included in Advanced Audio Themes. Select the "
 "ones you want to remove to prevent conflicts:"
 msgstr ""
-"الوظائف الإضافية التالية مضمنة الآن في Advanced Audio Themes. حدد ما تريد "
-"إزالته لمنع التعارض:"
+"الإضافات التالية مضمنة الآن في Advanced Audio Themes. حدد ما تريد إزالته "
+"لمنع التعارض:"
 
 #: globalPlugins/audiothemes/handler.py
 msgid ""
 "The selected conflicting add-ons will be removed after you restart NVDA."
-msgstr "ستتم إزالة الوظائف الإضافية المتعارضة المحددة بعد إعادة تشغيل NVDA."
+msgstr "ستتم إزالة الإضافات المتعارضة المحددة بعد إعادة تشغيل NVDA."
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Theme sounds (roles, states, focus)"
@@ -4888,7 +4888,7 @@ msgstr "طبقة الأوامر. اضغط h لقائمة الأوامر، F1 ل�
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Opens the add-on help file for your language."
-msgstr "يفتح ملف مساعدة الوظيفة الإضافية بلغتك."
+msgstr "يفتح ملف مساعدة الإضافة بلغتك."
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Open Help File"
@@ -5129,8 +5129,8 @@ msgid ""
 "Error initializing some text rules of Earcons and Speech Rules add-on since "
 "they contain URL filter.\n"
 msgstr ""
-"خطأ في تهيئة بعض قواعد النص في الوظيفة الإضافية قواعد النطق والأصوات لأنها "
-"تحتوي على مرشح عنوان URL.\n"
+"خطأ في تهيئة بعض قواعد النص في الإضافة قواعد النطق والأصوات لأنها تحتوي على "
+"مرشح عنوان URL.\n"
 
 msgid "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 msgstr "خطأ في استرداد محتويات متجر إشارات التنقل في المتصفح: {}.\n"
@@ -5400,8 +5400,7 @@ msgstr ""
 "قد تكون تالفة أو غير آمنة أو ليست حزمة أصوات كتابة صالحة."
 
 msgid "The following add-ons are now included in Advanced Audio Themes.\n"
-msgstr ""
-"الوظائف الإضافية التالية أصبحت الآن مضمَّنة في الثيمات الصوتية المتقدمة.\n"
+msgstr "الإضافات التالية أصبحت الآن مضمَّنة في الثيمات الصوتية المتقدمة.\n"
 
 #: globalPlugins/audiothemes/settings.py
 msgid ""
@@ -5824,8 +5823,8 @@ msgid ""
 "How loud the add-on's sounds are, apart from the speech; it does nothing "
 "while the sounds follow the speech volume."
 msgstr ""
-"علو أصوات الوظيفة الإضافية، منفصلًا عن صوت الكلام، ولا يعمل إذا اخترت أن "
-"تتبع أصوات الوظيفة الإضافية مستوى صوت الكلام."
+"علو أصوات الإضافة، منفصلًا عن صوت الكلام، ولا يعمل إذا اخترت أن تتبع أصوات "
+"الإضافة مستوى صوت الكلام."
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Run the voice guide"
@@ -5854,8 +5853,7 @@ msgstr "تستمر أصوات الثيمات أثناء قراءة NVDA للصف
 #: globalPlugins/audiothemes/basicPage.py
 msgid ""
 "Unchecked, the add-on goes silent and NVDA speaks with its own voice alone."
-msgstr ""
-"عند إلغاء التحديد تصمت الوظيفة الإضافية كلها، ويعود NVDA إلى صوته وحده."
+msgstr "عند إلغاء التحديد تصمت الإضافة كلها، ويعود NVDA إلى صوته وحده."
 
 #: globalPlugins/audiothemes/basicPage.py
 msgid "What you hear while you move"
@@ -5903,7 +5901,7 @@ msgstr "التنبيهات المسموعة"
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Audio ducking"
-msgstr "خفض صوت الوظيفة الإضافية أثناء الكلام"
+msgstr "خفض صوت الإضافة أثناء الكلام"
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Back"
@@ -6038,7 +6036,7 @@ msgstr "لا يُحفظ شيء حتى تضغط زر تم."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Nothing will change: the add-on is already set this way."
-msgstr "لن يتغير شيء: الوظيفة الإضافية مضبوطة بهذه الطريقة بالفعل."
+msgstr "لن يتغير شيء: الإضافة مضبوطة بهذه الطريقة بالفعل."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Outside documents only"
@@ -6078,8 +6076,8 @@ msgid ""
 "Setup is complete, and the add-on now uses the level you chose. You can "
 "change any option later in NVDA's settings, Advanced Audio Themes."
 msgstr ""
-"اكتمل الإعداد، وأصبحت الوظيفة الإضافية تستخدم المستوى الذي اخترته. يمكنك "
-"تغيير أي خيار لاحقًا من إعدادات NVDA، فئة Advanced Audio Themes."
+"اكتمل الإعداد، وأصبحت الإضافة تستخدم المستوى الذي اخترته. يمكنك تغيير أي "
+"خيار لاحقًا من إعدادات NVDA، فئة Advanced Audio Themes."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Smart spatial typing"
@@ -6122,8 +6120,8 @@ msgid ""
 "The add-on's own defaults: role sounds, arrow and mouse sounds, clipboard "
 "and save sounds, and no 3D."
 msgstr ""
-"إعدادات الوظيفة الإضافية الافتراضية: أصوات الأدوار، وأصوات الأسهم والفأرة، "
-"وأصوات الحافظة والحفظ، دون صوت ثلاثي الأبعاد."
+"إعدادات الإضافة الافتراضية: أصوات الأدوار، وأصوات الأسهم والفأرة، وأصوات "
+"الحافظة والحفظ، دون صوت ثلاثي الأبعاد."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
@@ -6155,9 +6153,9 @@ msgid ""
 "spoken, and the keyboard is enough: Tab moves between the choices, the arrow"
 " keys pick one, and Enter goes on."
 msgstr ""
-"يضبط هذا المرشد الوظيفة الإضافية Advanced Audio Themes في خطوات قليلة. تُنطق"
-" كل خطوة، ولوحة المفاتيح كافية: مفتاح Tab ينقل بين الاختيارات، ومفاتيح "
-"الأسهم تختار واحدًا، ومفتاح Enter يكمل."
+"يضبط هذا المرشد الإضافة Advanced Audio Themes في خطوات قليلة. تُنطق كل خطوة،"
+" ولوحة المفاتيح كافية: مفتاح Tab ينقل بين الاختيارات، ومفاتيح الأسهم تختار "
+"واحدًا، ومفتاح Enter يكمل."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
@@ -6217,15 +6215,15 @@ msgstr "&ابدأ"
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Add-on sounds"
-msgstr "أصوات الوظيفة الإضافية"
+msgstr "أصوات الإضافة"
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
 "Answer yes and the add-on's sounds play; answer no and it stays silent and "
 "NVDA speaks on its own."
 msgstr ""
-"اختر «نعم» فتُعزف أصوات الوظيفة الإضافية، واختر «لا» فتصمت الوظيفة الإضافية "
-"ويتحدث NVDA بصوته وحده."
+"اختر «نعم» فتُعزف أصوات الإضافة، واختر «لا» فتصمت الإضافة ويتحدث NVDA بصوته "
+"وحده."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
@@ -6242,14 +6240,12 @@ msgid ""
 "Answer yes and you hear the tone the add-on plays for the element under the "
 "pointer."
 msgstr ""
-"اختر «نعم» فتسمع النغمة التي تعزفها الوظيفة الإضافية للعنصر الذي يقف عليه "
-"المؤشر."
+"اختر «نعم» فتسمع النغمة التي تعزفها الإضافة للعنصر الذي يقف عليه المؤشر."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
 "Answer yes and you hear the tone the add-on plays when you move to a line."
-msgstr ""
-"اختر «نعم» فتسمع النغمة التي تعزفها الوظيفة الإضافية عند الانتقال إلى سطر."
+msgstr "اختر «نعم» فتسمع النغمة التي تعزفها الإضافة عند الانتقال إلى سطر."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
@@ -6271,7 +6267,7 @@ msgstr "اختر مجموعة فتسمع أحد أصواتها فورًا."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Do you want the add-on to make sounds alongside NVDA?"
-msgstr "هل تريد أن تصدر الوظيفة الإضافية أصواتًا مع NVDA؟"
+msgstr "هل تريد أن تصدر الإضافة أصواتًا مع NVDA؟"
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Element sounds"
@@ -6285,7 +6281,7 @@ msgstr "أصوات العناصر متوقفة: لن تسمع صوتًا عند 
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "How loud should the add-on's sounds be?"
-msgstr "بأي درجة تريد أن تسمع أصوات الوظيفة الإضافية؟"
+msgstr "بأي درجة تريد أن تسمع أصوات الإضافة؟"
 
 #: globalPlugins/audiothemes/wizard.py
 msgid ""
@@ -6356,9 +6352,7 @@ msgstr "الملخص"
 msgid ""
 "The add-on's sounds are off, and there is nothing left to set up. The "
 "summary shows every option as it is."
-msgstr ""
-"أصوات الوظيفة الإضافية متوقفة، ولم يبقَ ما يُضبط. يعرض الملخص كل خيار كما "
-"هو."
+msgstr "أصوات الإضافة متوقفة، ولم يبقَ ما يُضبط. يعرض الملخص كل خيار كما هو."
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "The element sounds will stop while NVDA reads a page straight through."
@@ -6547,7 +6541,7 @@ msgstr "&نسخ تقرير التشخيص"
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Copy a report about this add-on's speed to the clipboard"
-msgstr "نسخ تقرير عن سرعة هذه الوظيفة الإضافية إلى الحافظة"
+msgstr "نسخ تقرير عن سرعة هذه الإضافة إلى الحافظة"
 
 #: globalPlugins/audiothemes/__init__.py
 msgid "Diagnostic report copied"
