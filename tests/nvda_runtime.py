@@ -573,6 +573,12 @@ class FakeWidget:
     def Center(self, direction=0):
         return True
 
+    def CentreOnParent(self):
+        return True
+
+    def CentreOnScreen(self):
+        return True
+
     def CenterOnScreen(self, direction=0):
         return True
 

@@ -213,3 +213,89 @@ class TestTheDescriptionsMatchTheBehaviour(PanelCase):
         self.assertIn("sound", option.label.lower())
         self.assertIn("role", option.description.lower())
         self.assertIn("sound", option.description.lower())
+
+
+class FakeTheme:
+    def __init__(self, folder, name=None):
+        self.folder = folder
+        self.name = name or folder
+        self.directory = folder
+        self.available_files = set()
+
+    def __lt__(self, other):
+        # the panel sorts the installed themes
+        return self.name < other.name
+
+
+class TestThemesAddedAndRemoved(PanelCase):
+    def install_handler(self, themes, remove_ok=True, install_ok=True):
+        themes = list(themes)
+
+        class Handler:
+            @staticmethod
+            def get_installed_themes():
+                return list(themes)
+
+            @staticmethod
+            def remove_audio_theme(theme):
+                if remove_ok:
+                    themes[:] = [t for t in themes if t.folder != theme.folder]
+                return remove_ok
+
+            @staticmethod
+            def install_audio_themePackage(path):
+                if install_ok:
+                    themes.append(FakeTheme("New", "New"))
+                return install_ok
+
+            @staticmethod
+            def install_audio_themeFolder(path):
+                return install_ok
+
+        self.module.AudioThemesHandler = Handler
+        return themes
+
+    def test_a_removed_theme_is_announced(self):
+        self.install_handler([FakeTheme("Default", "Default"), FakeTheme("Soft", "Soft")])
+        panel = self.panel()
+        panel.installedThemesChoice.SetSelection(1)
+        panel._maintain_state()
+        self.h.runtime.message_box_result = self.h.runtime.modules["wx"][0].YES
+        self.clear()
+        panel.onRemove(None)
+        self.assertIn("Audio theme Soft was removed", self.said())
+
+    def test_removing_the_active_theme_says_what_is_active_now(self):
+        self.install_handler([FakeTheme("Default", "Default"), FakeTheme("Soft", "Soft")])
+        self.conf["active_theme"] = "Soft"
+        panel = self.panel()
+        panel.installedThemesChoice.SetSelection(1)
+        panel._maintain_state()
+        self.h.runtime.message_box_result = self.h.runtime.modules["wx"][0].YES
+        self.clear()
+        panel.onRemove(None)
+        said = self.said()
+        self.assertIn("Audio theme Soft was removed", said)
+        self.assertIn("active theme is now Default", said)
+
+    def test_an_added_theme_is_announced(self):
+        self.install_handler([FakeTheme("Default", "Default")])
+        panel = self.panel()
+        wx = self.h.runtime.modules["wx"][0]
+        real = wx.Dialog
+
+        class AddDialog(real):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.result = ("zip", "C:/themes/Soft.atp")
+
+            def ShowModal(self):
+                return wx.ID_OK
+
+        wx.Dialog = AddDialog
+        try:
+            self.clear()
+            panel.onAdd(None)
+        finally:
+            wx.Dialog = real
+        self.assertIn("Audio theme New was added", self.said())

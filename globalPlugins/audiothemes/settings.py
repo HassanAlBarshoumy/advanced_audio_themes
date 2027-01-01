@@ -4152,6 +4152,16 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 config.conf["audiothemes"]["active_theme"] = new_active
                 audiotheme_changed.notify()
             self._maintain_state()
+            if removed:
+                # A successful removal said nothing: only the failure had a
+                # sentence, so the user confirmed a permanent delete and heard
+                # the list refresh in silence.
+                message = _("Audio theme {name} was removed.").format(name=theme.name)
+                if new_active and new_active != active:
+                    message += " " + _("The active theme is now {name}.").format(
+                        name=new_active
+                    )
+                ui.message(message)
 
     def onAdd(self, event: wx.CommandEvent) -> None:
         dlg = wx.Dialog(self, title=_("Add Audio Theme"))
@@ -4204,6 +4214,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         
         if dlg.ShowModal() == wx.ID_OK and hasattr(dlg, 'result') and dlg.result:
             action, path = dlg.result
+            before = {theme.folder for theme in self.audio_themes}
             if action == "zip":
                 ok = AudioThemesHandler.install_audio_themePackage(path)
             else:
@@ -4214,6 +4225,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     _("Error"), style=wx.ICON_ERROR
                 )
             self._maintain_state()
+            if ok:
+                # The failure had a message box; the success had none, so a
+                # blind user could not tell an installed theme from a cancelled
+                # one without walking back to the list.
+                added = [
+                    theme.name for theme in self.audio_themes
+                    if theme.folder not in before
+                ]
+                if added:
+                    ui.message(_("Audio theme {name} was added.").format(name=", ".join(added)))
+                else:
+                    ui.message(_("The theme was installed."))
         dlg.Destroy()
 
     def onThemeSelectionChanged(self, event: Any) -> None:
