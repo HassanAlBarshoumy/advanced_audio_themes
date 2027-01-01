@@ -13,6 +13,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
+
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " - Copia"
@@ -497,6 +501,7 @@ msgstr "Temas de audio activados"
 msgid "Audio themes volume"
 msgstr "Volumen de los temas de audio"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume:"
 msgstr "Volumen de los temas de audio:"
@@ -1142,7 +1147,9 @@ msgstr "Activar caché en RAM (Mejora el rendimiento y la latencia)"
 msgid "Enable Reverb"
 msgstr "Activar reverberación"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable audio themes"
 msgstr "Activar temas de audio"
 
@@ -1161,7 +1168,9 @@ msgstr "Activar lectura automática recurrente de "
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
 msgstr "Activar sonidos de escritura espaciales (simula un teclado físico)"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable typing sounds"
 msgstr "Activar sonidos de escritura"
 
@@ -1987,6 +1996,7 @@ msgstr ""
 "Texto plano no encontrado: se intentó buscar '{text}' en dirección "
 "{direction}."
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play a sound for every role inside documents and web pages"
 msgstr "Reproducir un sonido para cada rol dentro de documentos y páginas web"
@@ -2329,6 +2339,7 @@ msgstr ""
 "Selecciona los roles que quieres que NVDA verbalice (si la configuración "
 "global está activada):"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Select theme:"
 msgstr "Seleccionar tema:"
@@ -2481,6 +2492,7 @@ msgstr "Verbalizar mensaje cuando no se encuentren más unidades de texto"
 msgid "Speak only changed words (diff)"
 msgstr "Verbalizar solo las palabras que han cambiado (diferencia)"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
 msgstr "Verbalizar roles al leer todo"
@@ -5247,11 +5259,13 @@ msgid "Play sound when emoji is encountered"
 msgstr "Reproducir un sonido al encontrar un emoji"
 
 # 2026-10-14: nuevos mensajes propuestos
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds during arrow navigation"
 msgstr "Reproducir sonidos del tema al navegar con las flechas"
 
 # 2026-10-14: nuevos mensajes propuestos
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
 msgstr "Reproducir sonidos del tema al pasar el ratón por encima"
@@ -6046,6 +6060,83 @@ msgstr "{size} kilobytes"
 msgid "{size} megabytes"
 msgstr "{size} megabytes"
 
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A different sound for each element: button, link, check box, heading."
 msgstr ""
+"Un sonido distinto para cada elemento: botón, vínculo, casilla, encabezado."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A short tone with every line you move through with the arrow keys."
+msgstr "Un tono corto en cada línea por la que pasa con las flechas."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A soft click with every letter, and a different tone for Space and Enter."
+msgstr "Un clic suave con cada letra y un tono distinto para Espacio e Intro."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, instead of reading its name."
+msgstr ""
+"Un tono cuando el ratón se detiene sobre un elemento, en lugar de leer su "
+"nombre."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Basic"
+msgstr "Básico"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Eight controls, one line each on what you will hear. Everything else is in "
+"the tabs that follow."
+msgstr ""
+"Ocho opciones, con una línea sobre lo que va a oír. Todo lo demás está en "
+"las pestañas siguientes."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"How loud the add-on's sounds are, apart from the speech; it does nothing "
+"while the sounds follow the speech volume."
+msgstr ""
+"El volumen de los sonidos del complemento, aparte del habla; no hace nada "
+"mientras los sonidos siguen el volumen de la voz."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Run the voice guide"
+msgstr "Iniciar el asistente de voz"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The set of sounds that gives every element its own voice."
+msgstr "El conjunto de sonidos que da a cada elemento su propia voz."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The sound as a whole"
+msgstr "El sonido en conjunto"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide will ask three questions and set these eight controls for "
+"you. It is not available in this version yet."
+msgstr ""
+"El asistente de voz hará tres preguntas y ajustará estas ocho opciones por "
+"usted. Todavía no está disponible en esta versión."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "Theme sounds keep playing while NVDA reads a page straight through."
+msgstr ""
+"Los sonidos del tema siguen sonando mientras NVDA lee una página de corrido."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Unchecked, the add-on goes silent and NVDA speaks with its own voice alone."
+msgstr ""
+"Si se desmarca, el complemento queda en silencio y NVDA habla solo con su "
+"propia voz."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you move"
+msgstr "Lo que oye al moverse"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you read and write"
+msgstr "Lo que oye al leer y escribir"

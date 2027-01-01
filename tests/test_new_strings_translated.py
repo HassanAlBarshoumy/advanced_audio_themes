@@ -48,6 +48,25 @@ NEW_STRINGS = (
     # themes/files round two - a theme name left in active_theme by 10.2
     "Audio theme {name} is still active; its stored name was corrected.",
     "Audio theme {name} is not installed any more. The Default theme is now active.",
+    # the basic page - the first tab, eight controls grouped by what is heard
+    "Basic",
+    "Eight controls, one line each on what you will hear. "
+    "Everything else is in the tabs that follow.",
+    "The sound as a whole",
+    "What you hear while you move",
+    "What you hear while you read and write",
+    "Unchecked, the add-on goes silent and NVDA speaks with its own voice alone.",
+    "The set of sounds that gives every element its own voice.",
+    "How loud the add-on's sounds are, apart from the speech; "
+    "it does nothing while the sounds follow the speech volume.",
+    "A different sound for each element: button, link, check box, heading.",
+    "A short tone with every line you move through with the arrow keys.",
+    "A tone when the mouse rests on an element, instead of reading its name.",
+    "Theme sounds keep playing while NVDA reads a page straight through.",
+    "A soft click with every letter, and a different tone for Space and Enter.",
+    "Run the voice guide",
+    "The voice guide will ask three questions and set these eight controls for you. "
+    "It is not available in this version yet.",
 )
 
 PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}|%[sd]")

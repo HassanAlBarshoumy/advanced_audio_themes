@@ -15,6 +15,10 @@ msgstr ""
 "X-Poedit-Basepath: ../advanced_audio_themes/globalPlugins\n"
 "X-Poedit-SearchPath-0: .\n"
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
+
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " — копія"
@@ -454,6 +458,7 @@ msgstr "Аудіотеми ввімкнено"
 msgid "Audio themes volume"
 msgstr "Гучність аудіотем"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume:"
 msgstr "Гучність аудіотем:"
@@ -1098,7 +1103,9 @@ msgstr ""
 msgid "Enable Reverb"
 msgstr "Увімкнути реверберацію"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable audio themes"
 msgstr "Увімкнути аудіотеми"
 
@@ -1117,7 +1124,9 @@ msgstr "Увімкнути повторюване автоматичне озв�
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
 msgstr "Увімкнути просторові звуки введення (імітує фізичну клавіатуру)"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable typing sounds"
 msgstr "Увімкнути звуки введення"
 
@@ -1939,6 +1948,7 @@ msgstr "Символи розділення фраз:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Звичайний текст не знайдено: пошук «{text}» {direction}."
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play a sound for every role inside documents and web pages"
 msgstr "Відтворювати звук для кожної ролі в документах і вебсторінках"
@@ -2274,6 +2284,7 @@ msgstr ""
 "Виберіть ролі, які NVDA має озвучувати (якщо загальне налаштування озвучення"
 " ролей увімкнено):"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Select theme:"
 msgstr "Виберіть тему:"
@@ -2428,6 +2439,7 @@ msgstr "Озвучувати повідомлення, якщо інших од�
 msgid "Speak only changed words (diff)"
 msgstr "Озвучувати лише змінені слова (різницю)"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
 msgstr "Озвучувати ролі під час безперервного читання"
@@ -4815,10 +4827,12 @@ msgstr "Відтворити звук ролі елемента"
 msgid "Play the object's role sound"
 msgstr "Відтворити звук ролі об’єкта"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds during arrow navigation"
 msgstr "Відтворювати звуки теми під час навігації стрілками"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
 msgstr "Відтворювати звуки теми під час наведення вказівника миші"
@@ -5814,6 +5828,81 @@ msgstr "{size} кілобайтів"
 msgid "{size} megabytes"
 msgstr "{size} мегабайтів"
 
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A different sound for each element: button, link, check box, heading."
 msgstr ""
+"Свій звук для кожного елемента: кнопка, посилання, прапорець, заголовок."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A short tone with every line you move through with the arrow keys."
+msgstr "Короткий сигнал на кожному рядку, який ви проходите стрілками."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A soft click with every letter, and a different tone for Space and Enter."
+msgstr "Тихе клацання на кожній літері та інший сигнал для пробілу й Enter."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, instead of reading its name."
+msgstr ""
+"Сигнал, коли вказівник миші зупиняється на елементі, замість читання його "
+"назви."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Basic"
+msgstr "Основні"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Eight controls, one line each on what you will hear. Everything else is in "
+"the tabs that follow."
+msgstr ""
+"Вісім параметрів, і біля кожного рядок про те, що ви почуєте. Решта — на "
+"наступних вкладках."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"How loud the add-on's sounds are, apart from the speech; it does nothing "
+"while the sounds follow the speech volume."
+msgstr ""
+"Гучність звуків додатка, окремо від мовлення; не діє, поки звуки йдуть за "
+"гучністю мовлення."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Run the voice guide"
+msgstr "Запустити голосового помічника"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The set of sounds that gives every element its own voice."
+msgstr "Набір звуків, який дає кожному елементу власний голос."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The sound as a whole"
+msgstr "Звук загалом"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide will ask three questions and set these eight controls for "
+"you. It is not available in this version yet."
+msgstr ""
+"Голосовий помічник поставить три запитання й налаштує ці вісім параметрів. У"
+" цій версії він ще недоступний."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "Theme sounds keep playing while NVDA reads a page straight through."
+msgstr "Звуки теми лунають і далі, поки NVDA читає сторінку поспіль."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Unchecked, the add-on goes silent and NVDA speaks with its own voice alone."
+msgstr ""
+"Якщо зняти позначку, додаток замовкає, і NVDA говорить лише своїм голосом."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you move"
+msgstr "Що ви чуєте під час переходу"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you read and write"
+msgstr "Що ви чуєте під час читання й набору тексту"

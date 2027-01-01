@@ -240,6 +240,17 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def makeSettings(self, settingsSizer: Any) -> None:
         self.notebook = wx.Notebook(self)
 
+        # Tab 0: Basic — the eight controls most days need, and the page the
+        # dialog opens on.  The page itself is filled in last (setupBasicPage),
+        # because each of its controls drives the control of the same setting
+        # on an advanced tab, so those have to exist first.
+        self.basicPage = wx.ScrolledWindow(
+            self.notebook, style=wx.VSCROLL | wx.TAB_TRAVERSAL
+        )
+        self.basicPage.SetScrollRate(0, 20)
+        # Translators: title of the first tab, the one with the basic controls.
+        self.notebook.AddPage(self.basicPage, _("Basic"))
+
         # Tab 1: General Settings
         self.generalPage = wx.Panel(self.notebook)
         self.setupGeneralPage(self.generalPage)
@@ -314,12 +325,193 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.setupEmojiPage(self.emojiPage)
         self.notebook.AddPage(self.emojiPage, _("Emoji"))
 
+        self.setupBasicPage(self.basicPage)
+
         settingsSizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 5)
 
         self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._onLazyLoadTab)
 
         self._initialize_at_state()
         self._maintain_state()
+
+    # ── Basic tab ────────────────────────────────────────────────────────
+    #
+    # The page is a view over settings that already exist: every control here
+    # moves the control of the same setting on an advanced tab, and the
+    # advanced tabs stay the single source of truth.  See basicPage.py for why
+    # the page is grouped by what the user hears.
+
+    def setupBasicPage(self, page: Any) -> None:
+        """Tab 0: the eight controls most days need, grouped by what is heard."""
+        from .basicPage import basic_page_groups, voice_guide_available
+
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(
+            # Translators: the first line of the basic settings page.
+            wx.StaticText(page, -1, _(
+                "Eight controls, one line each on what you will hear. "
+                "Everything else is in the tabs that follow."
+            )),
+            0, wx.ALL, 10,
+        )
+        for group in basic_page_groups():
+            groupBox = wx.StaticBox(page, -1, group.title)
+            groupSizer = wx.StaticBoxSizer(groupBox, wx.VERTICAL)
+            for option in group.options:
+                self._build_basic_option(page, groupSizer, option)
+            sizer.Add(groupSizer, 0, wx.EXPAND | wx.ALL, 10)
+
+        # The voice guide is a later round.  Its button, its wording and its
+        # place at the end of the page exist already, so shipping the guide
+        # never reshapes this page; until then the button is visible and
+        # unavailable, which a screen reader announces, instead of a control
+        # appearing out of nowhere in a later release.
+        guideSizer = wx.BoxSizer(wx.HORIZONTAL)
+        # Translators: label of the button that starts the voice guide.
+        self.voiceGuideButton = wx.Button(
+            page, -1, _("Run the voice guide"), name=_("Run the voice guide")
+        )
+        self.voiceGuideButton.Enable(voice_guide_available())
+        self.voiceGuideButton.Bind(wx.EVT_BUTTON, self.onVoiceGuide)
+        guideSizer.Add(self.voiceGuideButton, 0, wx.ALL, 5)
+        sizer.Add(guideSizer, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        sizer.Add(
+            # Translators: what the voice guide will do, under its button.
+            wx.StaticText(page, -1, _(
+                "The voice guide will ask three questions and set these eight "
+                "controls for you. It is not available in this version yet."
+            )),
+            0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10,
+        )
+        page.SetSizer(sizer)
+
+    def _build_basic_option(self, page: Any, sizer: Any, option: Any) -> None:
+        """Build one control of the basic page, plus the line about its sound."""
+        from .basicPage import CHECK, THEME
+
+        # The label and the line together are the control's name, so a screen
+        # reader says what the option will sound like when it lands on it; the
+        # line is also added below as visible text, so a sighted reader sees
+        # the same thing a screen reader user hears.
+        spoken = option.spoken_name
+        if option.kind == CHECK:
+            control = wx.CheckBox(page, -1, option.label, name=spoken)
+            control.Bind(
+                wx.EVT_CHECKBOX,
+                lambda event, o=option: self._on_basic_check_changed(o, event),
+            )
+            sizer.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 5)
+        elif option.kind == THEME:
+            row = wx.BoxSizer(wx.HORIZONTAL)
+            row.Add(
+                wx.StaticText(page, -1, option.label),
+                0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 10,
+            )
+            control = wx.Choice(page, -1, name=spoken)
+            control.Bind(
+                wx.EVT_CHOICE,
+                lambda event, o=option: self._on_basic_theme_changed(o, event),
+            )
+            row.Add(control, 1, wx.EXPAND)
+            sizer.Add(row, 0, wx.EXPAND | wx.ALL, 5)
+        else:
+            row = wx.BoxSizer(wx.HORIZONTAL)
+            row.Add(
+                wx.StaticText(page, -1, option.label),
+                0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 10,
+            )
+            control = wx.Slider(page, -1, minValue=0, maxValue=100, name=spoken)
+            control.Bind(
+                wx.EVT_SLIDER,
+                lambda event, o=option: self._on_basic_volume_changed(o, event),
+            )
+            # The slider speaks its own value as a percentage while it moves.
+            _announce_slider_value(control, lambda slider=control: "%d%%" % slider.GetValue())
+            row.Add(control, 1, wx.EXPAND)
+            sizer.Add(row, 0, wx.EXPAND | wx.ALL, 5)
+        setattr(self, option.attribute, control)
+        sizer.Add(
+            wx.StaticText(page, -1, option.description),
+            0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 5,
+        )
+
+    def _on_basic_check_changed(self, option: Any, event: Any) -> None:
+        """A switch on the basic page: move the advanced control, then act."""
+        source = getattr(self, option.mirror)
+        source.SetValue(event.IsChecked())
+        self._run_basic_side_effect(option)
+
+    def _on_basic_theme_changed(self, option: Any, event: Any) -> None:
+        """A theme chosen on the basic page: the advanced choice follows it."""
+        self.installedThemesChoice.SetSelection(self.basicThemeChoice.GetSelection())
+        # The advanced control's own handler enables About/Remove and plays the
+        # theme's preview sound, so a theme picked here is heard at once.
+        self.onThemeSelectionChanged(None)
+
+    def _on_basic_volume_changed(self, option: Any, event: Any) -> None:
+        self.volumeSlider.SetValue(self.basicVolumeSlider.GetValue())
+
+    def _run_basic_side_effect(self, option: Any) -> None:
+        """Run what the advanced control's own handler would have run.
+
+        Setting the advanced control's value does not fire its event, so the
+        few handlers that keep the dialog's other controls in step are called
+        here, exactly as that control would have called them.
+        """
+        if option.mirror == "enableThemesCheckbox":
+            self._on_enable_themes_changed(
+                DummyEvent(self.enableThemesCheckbox.IsChecked())
+            )
+        elif option.mirror == "typingSoundsCheckbox":
+            self._update_typing_controls()
+        elif option.mirror == "mouseSoundsCheckbox":
+            self._update_mouse_controls()
+
+    def _sync_basic_from_general(self) -> None:
+        """Show on the basic page what the advanced controls hold now."""
+        from .basicPage import THEME, basic_options
+
+        self._refresh_basic_theme_choice()
+        for option in basic_options():
+            if option.kind == THEME:
+                # Handled by _refresh_basic_theme_choice: the theme list itself
+                # has to be rebuilt, not only its selection.
+                continue
+            control = getattr(self, option.attribute, None)
+            source = getattr(self, option.mirror, None)
+            if control is None or source is None:
+                continue
+            control.SetValue(source.GetValue())
+        self._update_volume_enabled()
+
+    def _refresh_basic_theme_choice(self) -> None:
+        """Rebuild the basic theme choice from the list the advanced tab holds."""
+        choice = getattr(self, "basicThemeChoice", None)
+        if choice is None:
+            return
+        choice.Clear()
+        for theme in self.audio_themes:
+            choice.Append(theme.name)
+        index = self.installedThemesChoice.GetSelection()
+        if index != wx.NOT_FOUND and 0 <= index < len(self.audio_themes):
+            choice.SetSelection(index)
+
+    def _update_volume_enabled(self) -> None:
+        """One switch decides whether either volume slider can be moved."""
+        enabled = not self.useSynthVolumeCheckbox.IsChecked()
+        self.volumeSlider.Enable(enabled)
+        basic = getattr(self, "basicVolumeSlider", None)
+        if basic is not None:
+            basic.Enable(enabled)
+
+    def onVoiceGuide(self, event: Any) -> None:
+        """Start the voice guide.
+
+        The guide is not part of this build, and the button is disabled until
+        basicPage.voice_guide_available() says otherwise; this hook is where it
+        will be opened from.
+        """
+        return
 
     def setupGeneralPage(self, page: Any) -> None:
         # Translators: label for the checkbox to enable or disable audio themes
@@ -688,7 +880,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         )
         self.Bind(
             wx.EVT_CHECKBOX,
-            lambda e: self.volumeSlider.Enable(not e.IsChecked()),
+            lambda e: self._update_volume_enabled(),
             self.useSynthVolumeCheckbox,
         )
         self.Bind(
@@ -3283,18 +3475,24 @@ class AudioThemesSettingsPanel(SettingsPanel):
             if theme.folder == conf_str(config.conf["audiothemes"], "active_theme", "Default"):
                 self.installedThemesChoice.SetStringSelection(theme.name)
         self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
-        self.volumeSlider.Enable(not self.useSynthVolumeCheckbox.IsChecked())
         self._suppressPreview = True
         self.onThemeSelectionChanged(None)
         self._suppressPreview = False
         if hasattr(self, "appProfilesList"):
             self._updateAppProfilesList()
+        # The basic page mirrors these controls, so it is refreshed after the
+        # theme list and the volume switch above have settled.
+        self._sync_basic_from_general()
 
     def _onLazyLoadTab(self, event: Any) -> None:
         event.Skip()
         idx = event.GetSelection()
         page = self.notebook.GetPage(idx)
-        if page is self.rulesPage and not self._rulesLoaded:
+        if page is self.basicPage:
+            # The advanced tabs own the values; show their current state
+            # whenever the basic page comes into view.
+            self._sync_basic_from_general()
+        elif page is self.rulesPage and not self._rulesLoaded:
             wx.CallAfter(self._loadRulesPage)
         elif page is self.quickJumpPage and not self._quickJumpLoaded:
             wx.CallAfter(self._loadQuickJumpPage)

@@ -12,6 +12,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
+
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " - Copia"
@@ -493,6 +497,7 @@ msgstr "Temi audio abilitati"
 msgid "Audio themes volume"
 msgstr "Volume temi audio"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume:"
 msgstr "Volume temi audio:"
@@ -1139,7 +1144,9 @@ msgstr "Abilita cache RAM (Migliora prestazioni e latenza)"
 msgid "Enable Reverb"
 msgstr "Abilita Riverbero"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable audio themes"
 msgstr "Abilita temi audio"
 
@@ -1158,7 +1165,9 @@ msgstr "Abilita pronuncia automatica ricorrente di"
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
 msgstr "Abilita suoni di digitazione spaziali (simula una tastiera fisica)"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable typing sounds"
 msgstr "Abilita suoni di digitazione"
 
@@ -1989,6 +1998,7 @@ msgstr "Interruzioni di sintagma:"
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "Testo semplice non trovato: tentata ricerca di '{text}' {direction}."
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play a sound for every role inside documents and web pages"
 msgstr ""
@@ -2331,6 +2341,7 @@ msgstr ""
 "Seleziona i ruoli che NVDA deve pronunciare (se l'impostazione globale di "
 "pronuncia dei ruoli è abilitata):"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Select theme:"
 msgstr "Seleziona tema:"
@@ -2483,6 +2494,7 @@ msgstr "Pronuncia un messaggio quando non si trovano più unità di testo"
 msgid "Speak only changed words (diff)"
 msgstr "Pronuncia solo parole modificate (diff)"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
 msgstr "Pronuncia ruoli durante il leggi tutto"
@@ -5234,10 +5246,12 @@ msgstr "Inserisci i file .wav nella cartella del tema con questi nomi:\n"
 msgid "Play sound when emoji is encountered"
 msgstr "Riproduci un suono quando viene rilevato un emoji"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds during arrow navigation"
 msgstr "Riproduci i suoni del tema durante la navigazione con le frecce"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
 msgstr "Riproduci i suoni del tema al passaggio del mouse"
@@ -5867,6 +5881,82 @@ msgstr "{size} kilobyte"
 msgid "{size} megabytes"
 msgstr "{size} megabyte"
 
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A different sound for each element: button, link, check box, heading."
 msgstr ""
+"Un suono diverso per ogni elemento: pulsante, collegamento, casella, "
+"intestazione."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A short tone with every line you move through with the arrow keys."
+msgstr "Un tono breve per ogni riga che attraversi con le frecce."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A soft click with every letter, and a different tone for Space and Enter."
+msgstr "Un clic leggero a ogni lettera e un tono diverso per Spazio e Invio."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, instead of reading its name."
+msgstr ""
+"Un tono quando il mouse si ferma su un elemento, invece di leggerne il nome."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Basic"
+msgstr "Base"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Eight controls, one line each on what you will hear. Everything else is in "
+"the tabs that follow."
+msgstr ""
+"Otto opzioni, con una riga su ciò che sentirai. Tutto il resto è nelle "
+"schede successive."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"How loud the add-on's sounds are, apart from the speech; it does nothing "
+"while the sounds follow the speech volume."
+msgstr ""
+"Il volume dei suoni del componente aggiuntivo, separato dalla voce; non ha "
+"effetto quando i suoni seguono il volume della voce."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Run the voice guide"
+msgstr "Avvia la guida vocale"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The set of sounds that gives every element its own voice."
+msgstr "L'insieme di suoni che dà a ogni elemento la propria voce."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The sound as a whole"
+msgstr "Il suono nel suo insieme"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide will ask three questions and set these eight controls for "
+"you. It is not available in this version yet."
+msgstr ""
+"La guida vocale farà tre domande e imposterà queste otto opzioni per te. In "
+"questa versione non è ancora disponibile."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "Theme sounds keep playing while NVDA reads a page straight through."
+msgstr "I suoni del tema continuano mentre NVDA legge una pagina di seguito."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Unchecked, the add-on goes silent and NVDA speaks with its own voice alone."
+msgstr ""
+"Se deselezionato, il componente aggiuntivo tace e NVDA parla solo con la "
+"propria voce."
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you move"
+msgstr "Ciò che senti mentre ti muovi"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you read and write"
+msgstr "Ciò che senti mentre leggi e scrivi"

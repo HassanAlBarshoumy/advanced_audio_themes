@@ -12,6 +12,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
+
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " - 副本"
@@ -481,6 +485,7 @@ msgstr "音效主题已启用"
 msgid "Audio themes volume"
 msgstr "音效主题音量"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume:"
 msgstr "音效主题音量："
@@ -1088,7 +1093,9 @@ msgstr "启用内存缓存（提高性能并降低延迟）"
 msgid "Enable Reverb"
 msgstr "启用混响"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable audio themes"
 msgstr "启用音效主题"
 
@@ -1107,7 +1114,9 @@ msgstr "启用重复自动朗读 "
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
 msgstr "启用空间打字音效（模拟物理键盘）"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/settings.py
+#: globalPlugins/audiothemes/__init__.py
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Enable typing sounds"
 msgstr "启用打字音效"
 
@@ -1883,6 +1892,7 @@ msgstr "短语分隔符："
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "未找到纯文本：试图搜索 '{text}' {direction}。"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play a sound for every role inside documents and web pages"
 msgstr "为文档和网页中的每个角色播放声音"
@@ -2202,6 +2212,7 @@ msgid ""
 "is enabled):"
 msgstr "选择希望 NVDA 朗读的角色（需已启用全局朗读角色设置）："
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Select theme:"
 msgstr "选择主题："
@@ -2347,6 +2358,7 @@ msgstr "找不到更多文本单元时朗读消息"
 msgid "Speak only changed words (diff)"
 msgstr "仅朗读更改的单词 (diff)"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
 msgstr "在全部朗读时朗读角色"
@@ -5017,10 +5029,12 @@ msgstr "将具有这些名称的 .wav 文件放入主题文件夹：\n"
 msgid "Play sound when emoji is encountered"
 msgstr "遇到表情符号时播放声音"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds during arrow navigation"
 msgstr "使用方向键导航时播放主题声音"
 
+#: globalPlugins/audiothemes/basicPage.py
 #: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
 msgstr "鼠标悬停时播放主题声音"
@@ -5622,6 +5636,71 @@ msgstr "{size} 千字节"
 msgid "{size} megabytes"
 msgstr "{size} 兆字节"
 
-#: globalPlugins/audiothemes/clipboard.py
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A different sound for each element: button, link, check box, heading."
+msgstr "每种元素都有不同的声音：按钮、链接、复选框、标题。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "A short tone with every line you move through with the arrow keys."
+msgstr "用方向键经过每一行时发出的一声短音。"
+
+#: globalPlugins/audiothemes/basicPage.py
 msgid ""
-msgstr ""
+"A soft click with every letter, and a different tone for Space and Enter."
+msgstr "每输入一个字母都有轻微的按键声，空格和回车另有不同音调。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, instead of reading its name."
+msgstr "鼠标停在某个元素上时发出提示音，而不朗读其名称。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Basic"
+msgstr "基本"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Eight controls, one line each on what you will hear. Everything else is in "
+"the tabs that follow."
+msgstr "八项设置，每项附一行说明你会听到什么。其余内容在后面的选项卡中。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"How loud the add-on's sounds are, apart from the speech; it does nothing "
+"while the sounds follow the speech volume."
+msgstr "本附加组件声音的音量，与语音朗读分开；当声音跟随语音音量时，此项不起作用。"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Run the voice guide"
+msgstr "启动语音向导"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The set of sounds that gives every element its own voice."
+msgstr "这组声音让每个元素都有属于自己的声音。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "The sound as a whole"
+msgstr "整体声音"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The voice guide will ask three questions and set these eight controls for "
+"you. It is not available in this version yet."
+msgstr "语音向导会提出三个问题，并据此设置这八项。本版本中尚不可用。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "Theme sounds keep playing while NVDA reads a page straight through."
+msgstr "NVDA 连续朗读页面时，主题声音继续播放。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Unchecked, the add-on goes silent and NVDA speaks with its own voice alone."
+msgstr "取消勾选后，本附加组件完全静音，NVDA 只用自身语音朗读。"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you move"
+msgstr "移动时听到的声音"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid "What you hear while you read and write"
+msgstr "阅读和输入时听到的声音"
