@@ -1061,7 +1061,11 @@ class SetupGuideDialog(wx.Dialog):
             return
         self.guide.restore()
         self.outcome = "cancel"
-        ui.message(_("The guide is cancelled and every setting is back as it was."))
+        ui.message(_(
+            "The guide is cancelled and every setting is back as it was. You can "
+            "open it again from the Basic tab of NVDA's settings, with the Simple "
+            "setup guide button."
+        ))
         self.EndModal(wx.ID_CANCEL)
 
     def onClose(self, event: Any = None) -> None:
@@ -1097,9 +1101,8 @@ def open_settings_panel() -> bool:
         return False
 
 
-def open_wizard(parent: Any = None) -> Any:
-    """Open the guide and return its dialog, or None when it could not open."""
-    standalone = parent is None
+def build_wizard(parent: Any = None) -> Any:
+    """Build the guide's window, or None when it cannot be built."""
     if parent is None:
         try:
             import gui
@@ -1109,10 +1112,14 @@ def open_wizard(parent: Any = None) -> Any:
             log.debug("AudioThemes: no main window for the setup guide", exc_info=True)
             parent = None
     try:
-        dialog = SetupGuideDialog(parent)
+        return SetupGuideDialog(parent)
     except Exception:
         log.debug("AudioThemes: could not build the setup guide", exc_info=True)
         return None
+
+
+def run_wizard(dialog: Any, standalone: bool) -> Any:
+    """Show a guide that was already built, then close it."""
     try:
         dialog.ShowModal()
     except Exception:
@@ -1127,6 +1134,15 @@ def open_wizard(parent: Any = None) -> Any:
         # going to bring the settings dialog up: do it here.
         open_settings_panel()
     return dialog
+
+
+def open_wizard(parent: Any = None) -> Any:
+    """Open the guide and return its dialog, or None when it could not open."""
+    standalone = parent is None
+    dialog = build_wizard(parent)
+    if dialog is None:
+        return None
+    return run_wizard(dialog, standalone)
 
 
 def has_used_the_addon_before(conf: Any = None) -> bool:
@@ -1174,12 +1190,23 @@ def mark_shown(conf: Any = None) -> None:
 
 
 def show_first_run_wizard(parent: Any = None) -> Any:
-    """Open the guide once, on the first start after the add-on was installed."""
+    """Open the guide once, on the first start after the add-on was installed.
+
+    The "already shown" flag is written after the window exists, never before:
+    it used to be written first, so a single failure to build the dialog marked
+    the guide as shown and lost the first run for good, without a word.
+    """
     try:
         if not should_open():
             return None
-        mark_shown()
     except Exception:
         log.debug("AudioThemes: could not read the setup guide flag", exc_info=True)
         return None
-    return open_wizard(parent)
+    dialog = build_wizard(parent)
+    if dialog is None:
+        log.warning(
+            "AudioThemes: the setup guide could not be built; it will open on the next start"
+        )
+        return None
+    mark_shown()
+    return run_wizard(dialog, True)

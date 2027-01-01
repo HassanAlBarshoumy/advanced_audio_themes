@@ -72,3 +72,30 @@ class TestTheWelcomeNamesTheAddon(JourneyCase):
         dialog = self.dialog()
         said = dialog.guide.step_text(self.module.WELCOME)
         self.assertIn("sounds are off", said)
+
+
+class TestAFailedGuideIsNotLost(JourneyCase):
+    def test_a_guide_that_cannot_be_built_does_not_mark_itself_as_shown(self):
+        def broken(parent=None):
+            raise RuntimeError("the guide could not be built")
+
+        self.module.SetupGuideDialog = broken
+        self.assertTrue(self.module.should_open())
+        self.assertIsNone(self.module.show_first_run_wizard())
+        self.assertFalse(self.conf.get("wizard_shown", False))
+        self.assertTrue(self.module.should_open())
+
+    def test_a_guide_that_opens_marks_itself_as_shown(self):
+        self.assertTrue(self.module.should_open())
+        dialog = self.module.show_first_run_wizard()
+        self.assertIsNotNone(dialog)
+        self.assertTrue(self.conf.get("wizard_shown"))
+        self.assertFalse(self.module.should_open())
+
+    def test_cancel_says_where_the_guide_opens_again(self):
+        dialog = self.dialog()
+        self.clear()
+        dialog.cancelButton.click()
+        said = self.drain()
+        self.assertIn("Basic tab", said)
+        self.assertIn("Simple setup guide", said)
