@@ -52,3 +52,23 @@ class TestDoneConfirmsTheSave(JourneyCase):
         said = self.drain()
         self.assertEqual("cancel", dialog.outcome)
         self.assertIn("cancelled", said.lower())
+
+
+class TestTheWelcomeNamesTheAddon(JourneyCase):
+    def test_the_window_title_carries_the_addons_name(self):
+        dialog = self.dialog()
+        self.assertIn("Advanced Audio Themes", dialog.title)
+        self.assertNotEqual("Simple setup guide", dialog.title)
+
+    def test_the_welcome_says_the_addon_is_installed_and_its_sounds_are_on(self):
+        dialog = self.dialog()
+        said = dialog.guide.step_text(self.module.WELCOME)
+        self.assertIn("Advanced Audio Themes", said)
+        self.assertIn("installed", said)
+        self.assertIn("sounds are on", said)
+
+    def test_the_welcome_says_the_sounds_are_off_when_they_are(self):
+        self.conf["enable_audio_themes"] = False
+        dialog = self.dialog()
+        said = dialog.guide.step_text(self.module.WELCOME)
+        self.assertIn("sounds are off", said)

@@ -746,7 +746,19 @@ class SetupGuide:
     def step_body(self, step: Any = None) -> str:
         step = self.current_step() if step is None else step
         if step == WELCOME:
-            return _(
+            # The first thing a new user hears has to say what this window is
+            # and that the add-on is installed: it opened by itself after a
+            # restart, and the welcome used to start at "this guide asks", so
+            # nothing connected the dialog to the add-on he had just installed.
+            if self.current(ENABLE_KEY):
+                opening = _(
+                    "Advanced Audio Themes is installed and its sounds are on."
+                )
+            else:
+                opening = _(
+                    "Advanced Audio Themes is installed and its sounds are off."
+                )
+            return opening + " " + _(
                 "This guide asks {number} short questions about the sounds you will "
                 "hear. Every answer is applied at once and you hear the result "
                 "straight away. You can go back to any question with the Back "
@@ -788,7 +800,10 @@ class SetupGuideDialog(wx.Dialog):
     """
 
     def __init__(self, parent: Any = None, guide: Any = None) -> None:
-        super().__init__(parent, title=_("Simple setup guide"))
+        # The window title is the first thing NVDA announces when the guide
+        # opens by itself, so it carries the add-on's name; the button that
+        # reopens the guide keeps its own, shorter label.
+        super().__init__(parent, title=_("Advanced Audio Themes setup guide"))
         self.guide = guide if guide is not None else SetupGuide()
         #: None while the guide is open, "cancel", "done" or "settings" once closed.
         self.outcome: Any = None
