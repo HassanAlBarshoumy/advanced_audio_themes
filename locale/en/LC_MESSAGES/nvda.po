@@ -1537,6 +1537,9 @@ msgstr "Reload a theme sound when its file changes on disk"
 msgid "Remove Audio Theme"
 msgstr ""
 
+msgid "Replace installed item?"
+msgstr "Replace installed item?"
+
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr ""
 
@@ -2191,6 +2194,9 @@ msgstr ""
 
 msgid "world"
 msgstr ""
+
+msgid "{name} is already installed. Replacing it removes the installed copy. Continue?"
+msgstr "{name} is already installed. Replacing it removes the installed copy. Continue?"
 
 msgid "{roleText} level {level}"
 msgstr ""

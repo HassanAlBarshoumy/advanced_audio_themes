@@ -1642,6 +1642,9 @@ msgstr "أعد تحميل صوت الثيم عند تغيّر ملفه على ا
 msgid "Remove Audio Theme"
 msgstr "إزالة السمة الصوتية"
 
+msgid "Replace installed item?"
+msgstr "استبدال العنصر المثبّت؟"
+
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr "الإبلاغ عن العنصر تحت المؤشر مع إحداثيات الصوت ثلاثية الأبعاد."
 
@@ -2332,6 +2335,9 @@ msgstr "يجب أن تكون النغمة عددا صحيحا بين 0 و 50000"
 
 msgid "world"
 msgstr "بالعالم"
+
+msgid "{name} is already installed. Replacing it removes the installed copy. Continue?"
+msgstr "{name} مثبّت بالفعل. الاستبدال هيمسح النسخة المثبّتة. تكمل؟"
 
 msgid "{roleText} level {level}"
 msgstr "{roleText} المستوى {level}"

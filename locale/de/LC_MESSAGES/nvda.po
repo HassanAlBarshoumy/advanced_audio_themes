@@ -1681,6 +1681,9 @@ msgstr "Theme-Klang neu laden, wenn sich seine Datei auf dem Datenträger änder
 msgid "Remove Audio Theme"
 msgstr "Audio-Theme entfernen"
 
+msgid "Replace installed item?"
+msgstr "Installiertes Element ersetzen?"
+
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr ""
 "Meldet das Objekt unter dem Cursor mit vollständigen 3D-Audiokoordinaten."
@@ -2386,6 +2389,9 @@ msgstr "Ton muss eine ganze Zahl zwischen 0 und 50000 sein"
 
 msgid "world"
 msgstr "Welt"
+
+msgid "{name} is already installed. Replacing it removes the installed copy. Continue?"
+msgstr "{name} ist bereits installiert. Beim Ersetzen wird die installierte Kopie entfernt. Fortfahren?"
 
 msgid "{roleText} level {level}"
 msgstr "{roleText} Ebene {level}"

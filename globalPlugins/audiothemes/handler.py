@@ -3514,6 +3514,38 @@ class AudioThemesHandler:
         return cleaned or "Theme"
 
     @classmethod
+    def _confirm_replace(cls, target_path: str) -> bool:
+        """Ask before replacing something that is already installed.
+
+        Returns True when the caller may remove what is there.  A user who says
+        no, or closes the dialog, keeps what they have: nothing is removed and
+        the install is cancelled.
+        """
+        if not os.path.isdir(target_path):
+            return True
+        name = os.path.basename(os.path.normpath(target_path))
+        try:
+            import gui
+            import wx
+        except Exception:
+            log.debug("AudioThemes: no dialog available for the replace confirmation")
+            return False
+        # Translators: asked before an installed theme or typing pack is replaced
+        message = _(
+            "{name} is already installed. Replacing it removes the installed copy. Continue?"
+        ).format(name=name)
+        # Translators: title of the replace confirmation dialog
+        title = _("Replace installed item?")
+        try:
+            answer = wx.MessageBox(
+                message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, gui.mainFrame
+            )
+        except Exception:
+            log.debug("AudioThemes: the replace confirmation could not be shown")
+            return False
+        return answer == wx.YES
+
+    @classmethod
     def install_audio_themePackage(cls, theme_pack: Any) -> bool:
         cls._invalidate_themes_cache()
         identified_path = os.path.join(THEMES_DIR, uuid4().hex).lower()
@@ -3543,6 +3575,14 @@ class AudioThemesHandler:
             target_path = os.path.join(THEMES_DIR, safe_name)
             if not is_within(THEMES_DIR, target_path):
                 return False
+            if not cls._confirm_replace(target_path):
+                # The user kept what they had: drop our own extraction and stop.
+                try:
+                    if os.path.isdir(identified_path):
+                        shutil.rmtree(identified_path)
+                except Exception:
+                    log.debug("AudioThemes: swallowed Exception cleaning a cancelled install")
+                return False
             if os.path.isdir(target_path):
                 shutil.rmtree(target_path)
             if safe_name != os.path.basename(identified_path):
@@ -3567,6 +3607,13 @@ class AudioThemesHandler:
             target_path = os.path.join(THEMES_DIR, safe_name)
             if not is_within(THEMES_DIR, target_path):
                 return False
+            if not cls._confirm_replace(target_path):
+                try:
+                    if os.path.isdir(identified_path):
+                        shutil.rmtree(identified_path)
+                except Exception:
+                    log.debug("AudioThemes: swallowed Exception cleaning a cancelled install")
+                return False
             if os.path.isdir(target_path):
                 shutil.rmtree(target_path)
             if safe_name != os.path.basename(identified_path):
@@ -3584,6 +3631,8 @@ class AudioThemesHandler:
             safe_name = cls._sanitize_folder_name(folder_name)
             target_path = os.path.join(THEMES_DIR, safe_name)
             if not is_within(THEMES_DIR, target_path):
+                return False
+            if not cls._confirm_replace(target_path):
                 return False
             if os.path.isdir(target_path):
                 shutil.rmtree(target_path)
@@ -3638,6 +3687,8 @@ class AudioThemesHandler:
                 if typing_dir == typing_root or not is_within(typing_root, typing_dir):
                     typing_dir = os.path.join(typing_root, "Imported_" + uuid4().hex[:8])
 
+                if not cls._confirm_replace(typing_dir):
+                    return False
                 if os.path.exists(typing_dir):
                     shutil.rmtree(typing_dir)
                 os.makedirs(typing_dir)
