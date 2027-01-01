@@ -45,7 +45,6 @@ try:
     addonHandler.initTranslation()
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in settings")
-
 from gui.settingsDialogs import SettingsPanel
 
 # One label for "the theme's own typing sounds", shared by the global mode

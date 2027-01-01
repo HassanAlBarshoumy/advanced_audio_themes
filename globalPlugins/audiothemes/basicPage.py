@@ -37,7 +37,24 @@ it on when the guide lands.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
+
+import addonHandler
+
+log = logging.getLogger(__name__)
+
+# This module installs the add-on's catalogue itself, at the moment the settings
+# panel imports it.  ``initTranslation`` puts the translation function in
+# ``builtins``, and every add-on that calls it afterwards replaces that one name
+# for the whole process: this page used to rely on whichever add-on had called
+# it last, and the whole tab came out in English while the rest of the dialog was
+# translated.  Installing it here, immediately before the strings are read,
+# makes the answer ours again.
+try:
+	addonHandler.initTranslation()
+except AttributeError:
+	log.debug("AudioThemes: swallowed AttributeError in basicPage")
 
 #: A checkbox: on or off.
 CHECK = "check"
