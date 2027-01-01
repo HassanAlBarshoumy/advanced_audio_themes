@@ -1911,13 +1911,70 @@ class BrowserNavMixin:
         script.category = "Advanced Audio Themes"
         if doc is not None:
             script.__doc__ = doc
+        # Recorded before the write, so the cleanup can put back what NVDA (or
+        # another add-on) had there and only take back what is still ours.
+        self._injectedBrowseScripts.append((cls, scriptFuncName, script, getattr(cls, scriptFuncName, _MISSING)))
         setattr(cls, scriptFuncName, script)
         if not isinstance(keystrokes, list):
             keystrokes = [keystrokes]
         for keystroke in keystrokes:
-            cls._BrowseModeTreeInterceptor__gestures[keystroke] = funcName
+            gestures = cls._BrowseModeTreeInterceptor__gestures
+            self._injectedBrowseGestures.append((cls, keystroke, funcName, gestures.get(keystroke, _MISSING)))
+            gestures[keystroke] = funcName
+
+    def removeBrowseModeKeystrokes(self) -> None:
+        """Take the scripts and keystrokes this add-on added off NVDA's class.
+
+        They live on ``BrowseModeTreeInterceptor`` itself, so leaving them there
+        keeps NVDA's browse mode bound to a plugin that no longer exists: the
+        keys still resolve, the script still runs, and any add-on that wants
+        one of those keys never gets it.  Nothing is removed unless it is still
+        what was installed; a value another add-on put there is left alone and
+        the fact is logged.
+        """
+        kept: list[Any] = []
+        for cls, keystroke, funcName, previous in reversed(getattr(self, "_injectedBrowseGestures", [])):
+            try:
+                gestures = cls._BrowseModeTreeInterceptor__gestures
+                if gestures.get(keystroke, _MISSING) != funcName:
+                    log.warning(
+                        f"AudioThemes: the browse-mode key {keystroke} was changed by another "
+                        "add-on after this one; leaving it in place"
+                    )
+                    kept.append((cls, keystroke, funcName, previous))
+                    continue
+                if previous is _MISSING:
+                    del gestures[keystroke]
+                else:
+                    gestures[keystroke] = previous
+            except Exception:
+                log.warning(f"AudioThemes: could not remove the browse-mode key {keystroke}", exc_info=True)
+        kept.reverse()
+        self._injectedBrowseGestures = kept
+
+        kept_scripts: list[Any] = []
+        for cls, scriptFuncName, script, previous in reversed(getattr(self, "_injectedBrowseScripts", [])):
+            try:
+                if getattr(cls, scriptFuncName, None) is not script:
+                    log.warning(
+                        f"AudioThemes: {scriptFuncName} was replaced by another add-on after "
+                        "this one; leaving it in place"
+                    )
+                    kept_scripts.append((cls, scriptFuncName, script, previous))
+                    continue
+                if previous is _MISSING:
+                    delattr(cls, scriptFuncName)
+                else:
+                    setattr(cls, scriptFuncName, previous)
+            except Exception:
+                log.warning(f"AudioThemes: could not remove {scriptFuncName}", exc_info=True)
+        kept_scripts.reverse()
+        self._injectedBrowseScripts = kept_scripts
 
     def injectBrowseModeKeystrokes(self) -> None:
+        # A repeat run (the timer, then a reload) must not stack a second copy
+        # of the same scripts on NVDA's class.
+        self.removeBrowseModeKeystrokes()
       # Indentation navigation
         self.injectBrowseModeKeystroke(
             "kb:NVDA+Alt+DownArrow",

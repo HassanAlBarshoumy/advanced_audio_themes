@@ -1274,6 +1274,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             utils.threadPool.shutdown(wait=False)
         # ── BrowserNav termination ──
         with suppress(Exception):
+            self.removeBrowseModeKeystrokes()
+        with suppress(Exception):
             self.terminateBrowserNav()
         # Ensure mixin classes (SentenceNavMixin, BrowserNavMixin) clean up properly.
         with suppress(Exception):

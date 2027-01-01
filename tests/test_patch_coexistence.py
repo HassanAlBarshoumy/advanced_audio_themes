@@ -263,5 +263,63 @@ class InitBrowserNavCase(CoexistenceCase):
         )
 
 
+class BrowseModeKeystrokeCase(CoexistenceCase):
+    """The browse-mode scripts and keystrokes this add-on adds must come off."""
+
+    def _snapshot(self):
+        cls = self.browse.BrowseModeTreeInterceptor
+        return (
+            set(name for name in cls.__dict__ if name.startswith("script_")),
+            dict(cls._BrowseModeTreeInterceptor__gestures),
+        )
+
+    def test_the_keystrokes_are_gone_after_terminate(self):
+        plugin = self.buildPlugin()
+        scripts_before, gestures_before = self._snapshot()
+        plugin.initBrowserNav()
+        scripts_added, gestures_added = self._snapshot()
+        added_scripts = scripts_added - scripts_before
+        added_gestures = {k: v for k, v in gestures_added.items() if k not in gestures_before}
+        self.assertEqual(43, len(added_scripts), "the add-on added a different number of scripts")
+        self.assertEqual(41, len(added_gestures), "the add-on added a different number of keystrokes")
+        plugin.terminate()
+        scripts_after, gestures_after = self._snapshot()
+        self.assertEqual(
+            scripts_before,
+            scripts_after,
+            "browse-mode scripts stayed on NVDA's class after the add-on was disabled",
+        )
+        self.assertEqual(
+            gestures_before,
+            gestures_after,
+            "browse-mode keystrokes stayed bound after the add-on was disabled",
+        )
+
+    def test_a_keystroke_another_add_on_took_is_left_alone(self):
+        plugin = self.buildPlugin()
+        plugin.initBrowserNav()
+        cls = self.browse.BrowseModeTreeInterceptor
+        gestures = cls._BrowseModeTreeInterceptor__gestures
+        gestures["kb:J"] = "someOtherAddOnScript"
+        plugin.terminate()
+        self.assertEqual(
+            "someOtherAddOnScript",
+            cls._BrowseModeTreeInterceptor__gestures.get("kb:J"),
+            "the cleanup took back a keystroke another add-on had remapped",
+        )
+
+    def test_two_runs_do_not_stack_the_scripts(self):
+        plugin = self.buildPlugin()
+        scripts_before, _ = self._snapshot()
+        plugin.initBrowserNav()
+        first, _ = self._snapshot()
+        plugin.initBrowserNav()
+        second, _ = self._snapshot()
+        self.assertEqual(first - scripts_before, second - scripts_before)
+        plugin.terminate()
+        after, _ = self._snapshot()
+        self.assertEqual(scripts_before, after)
+
+
 if __name__ == "__main__":
     unittest.main()
