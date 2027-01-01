@@ -37,7 +37,7 @@ jobs:
       # The add-on has no runtime dependency to download, so the only thing
       # worth caching is pip's own downloads: the linters.
       - name: Cache pip downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('.github/workflows/ci.yml') }}
@@ -69,7 +69,7 @@ jobs:
           python-version: "3.13"
 
       - name: Cache pip downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('.github/workflows/ci.yml') }}
