@@ -6637,3 +6637,15 @@ msgid ""
 msgstr ""
 "Увага! Під час копіювання тексту з поля редагування елемент у фокусі на "
 "сторінці змінився. Спробуйте ще раз."
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr "&Копіювати звіт діагностики"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr "Скопіювати в буфер обміну звіт про швидкість роботи цього додатка"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
+msgstr "Звіт діагностики скопійовано"

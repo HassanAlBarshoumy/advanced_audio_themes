@@ -22,6 +22,7 @@ from typing import Any, Iterator, cast
 import controlTypes
 import config
 from . constants import *
+from .. import diagnostics
 import core
 import cursorManager
 import documentBase
@@ -454,7 +455,15 @@ def preExecuteGesture(selfself: Any, gesture: Any, *args: Any, **kwargs: Any) ->
                         return
                     break
     
-    return originalExecuteGesture(selfself, gesture, *args, **kwargs)
+    # Every keystroke NVDA turns into a gesture comes through here, on the main
+    # thread.  Timing it is what turns "the dialog stopped taking keys" into a
+    # number: a gesture that takes longer than SLOW_MS is logged with its name.
+    try:
+        label = getattr(gesture, "displayName", None) or str(gesture)
+    except Exception:
+        label = "gesture"
+    with diagnostics.measure("gesture %s" % label):
+        return originalExecuteGesture(selfself, gesture, *args, **kwargs)
 
 def blockAllKeys(timeoutSeconds: float) -> None:
     global blockKeysUntil

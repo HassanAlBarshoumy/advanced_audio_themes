@@ -6674,3 +6674,17 @@ msgid ""
 msgstr ""
 "Attenzione! Durante la copia del testo dalla casella di modifica, l'elemento"
 " attivo nella pagina è cambiato. Riprovare."
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr "&Copia il rapporto di diagnostica"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr ""
+"Copia negli appunti un rapporto sulla velocità di questo componente "
+"aggiuntivo"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
+msgstr "Rapporto di diagnostica copiato"

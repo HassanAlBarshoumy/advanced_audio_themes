@@ -1,5 +1,6 @@
 import os
 import shutil
+import time
 import globalVars
 import addonHandler
 import config
@@ -211,11 +212,18 @@ def onUninstall():
 	[audiothemes] section are the user's. They survive an update, and they
 	survive a removal, so a reinstall finds the themes and the settings again.
 	"""
+	start = time.monotonic()
 	try:
 		if os.path.isfile(CONFLICT_PENDING_FILE):
 			os.remove(CONFLICT_PENDING_FILE)
 	except OSError:
 		log.debug("AudioThemes: could not remove the pending conflict file", exc_info=True)
+	# NVDA runs this on the main thread during an upgrade, so the cost belongs
+	# in the log next to the rest of the startup numbers.
+	log.info(
+		"AUDIO_THEMES: onUninstall took %.0f ms",
+		(time.monotonic() - start) * 1000.0,
+	)
 
 
 def onInstall():
@@ -223,6 +231,17 @@ def onInstall():
 	# rolls the add-on back (addonHandler.installAddonBundle calls
 	# completeRemove on failure). Migrating themes is best-effort, so every
 	# filesystem operation is guarded and the conflict check always runs.
+	#
+	# This runs on NVDA's main thread while the user is still in the installer,
+	# so each step is timed: the copy of the Default theme and of any old theme
+	# folder is the only part that can take real time, and it only happens when
+	# the destination is missing.
+	_started = time.monotonic()
+	_phases = []
+
+	def _mark(name):
+		_phases.append((name, (time.monotonic() - _started) * 1000.0))
+
 	try:
 		old_paths = [
 			os.path.join(globalVars.appArgs.configPath, "addons", "audiothemes", "globalPlugins", "audiothemes", "Themes"),
@@ -278,17 +297,30 @@ def onInstall():
 	except Exception:
 		log.debug("AudioThemes: install-time theme migration failed", exc_info=True)
 
+	_mark("themes")
+
 	try:
 		_migrateTypingSoundPacks()
 	except Exception:
 		log.debug("AudioThemes: typing sound pack migration failed", exc_info=True)
+	_mark("typing packs")
 
 	try:
 		_migrateTypingSoundSource()
 	except Exception:
 		log.debug("AudioThemes: typing sound source migration failed", exc_info=True)
+	_mark("typing source")
 
 	try:
 		_checkConflictingAddons()
 	except Exception:
 		log.debug("AudioThemes: conflict check failed in installTasks", exc_info=True)
+	_mark("conflict check")
+	try:
+		log.info(
+			"AUDIO_THEMES: onInstall took %.0f ms (%s)",
+			_phases[-1][1] if _phases else 0.0,
+			", ".join("%s by %.0f" % (name, at) for name, at in _phases),
+		)
+	except Exception:
+		log.debug("AudioThemes: could not write the install timing", exc_info=True)

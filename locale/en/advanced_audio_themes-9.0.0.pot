@@ -1414,6 +1414,14 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr ""
+
 #: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Copy the last text from semi-accessible edit box to clipboard."
 msgstr ""
@@ -1668,6 +1676,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Detection scope"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
 msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py

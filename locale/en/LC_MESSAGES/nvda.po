@@ -1,10 +1,6 @@
 #
 msgid ""
 msgstr ""
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -15,6 +11,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -6484,4 +6484,16 @@ msgstr ""
 msgid ""
 "Warning! While copying text out of edit box, focused element on the page has"
 " changed. Please try again."
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr ""
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
 msgstr ""

@@ -242,5 +242,27 @@ class TestUninstall(InstallTasksCase):
         self.assertEqual(self.conf.profiles[0]["speech"], {"rate": 50})
 
 
+class TestTheInstallWorkIsMeasured(unittest.TestCase):
+    """Install tasks run on NVDA's main thread while the user is in the
+    installer, so their cost has to be readable from the log afterwards."""
+
+    def setUp(self):
+        LOG.messages.clear()
+
+    def lines(self, needle):
+        return [text for level, text in LOG.messages if needle in text]
+
+    def test_on_install_reports_its_total_and_every_phase(self):
+        TASKS.onInstall()
+        lines = self.lines("AUDIO_THEMES: onInstall took")
+        self.assertEqual(1, len(lines), LOG.messages)
+        for phase in ("themes", "typing packs", "typing source", "conflict check"):
+            self.assertIn(phase, lines[0])
+
+    def test_on_uninstall_reports_its_cost(self):
+        TASKS.onUninstall()
+        self.assertEqual(1, len(self.lines("AUDIO_THEMES: onUninstall took")))
+
+
 if __name__ == "__main__":
     unittest.main()

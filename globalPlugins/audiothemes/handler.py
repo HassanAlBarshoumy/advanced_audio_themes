@@ -23,6 +23,7 @@ import controlTypes
 import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
 from .unspoken import UnspokenPlayer, unspoken_config_defaults
+from . import diagnostics
 from . import typing_pack_storage
 import globalVars
 
@@ -2364,7 +2365,15 @@ class AudioThemesHandler:
     """Query and manage audio themes."""
     _installed_themes_cache = None
 
-    def __init__(self) -> None:
+    def __init__(self, defer_configure: bool = False) -> None:
+        """Build the handler.
+
+        ``defer_configure`` is for the global plugin only: the configuration is
+        applied one event-loop turn later instead of inside plugin init, because
+        applying it loads the theme, opens the audio player and rescans the
+        theme folder, all on NVDA's main thread.  Tests and any other caller get
+        the synchronous behaviour they have always had.
+        """
         config.conf.spec["audiothemes"] = audiothemes_config_defaults
         self.enabled = True
         self.player: Any = None  # Lazy: created on first play via _ensure_player()
@@ -2420,10 +2429,27 @@ class AudioThemesHandler:
                 self.migrate_all_themes_to_named_files()
             except Exception as e:
                 log.error(f"AudioThemes: failed to migrate themes: {e}", exc_info=True)
-        try:
-            self.configure()
-        except Exception as e:
-            log.error(f"AudioThemes: failed to configure: {e}", exc_info=True)
+        self._configure_deferred = bool(defer_configure)
+        if self._configure_deferred:
+            # One event-loop turn later, not 3 seconds later: sounds must work
+            # on the first keypress, but plugin init must not carry the load.
+            try:
+                import wx as _defer_wx
+
+                self._deferred_configure_timer = _defer_wx.CallAfter(
+                    self._startup_configure
+                )
+            except Exception:
+                self._configure_deferred = False
+                log.debug(
+                    "AudioThemes: could not defer configure, running it now",
+                    exc_info=True,
+                )
+        if not self._configure_deferred:
+            try:
+                self.configure()
+            except Exception as e:
+                log.error(f"AudioThemes: failed to configure: {e}", exc_info=True)
         self._registered_actions = (
             post_configSave,
             post_configReset,
@@ -2893,7 +2919,20 @@ class AudioThemesHandler:
                 continue
             normalize_config_section(section, spec)
 
+    def _startup_configure(self) -> Any:
+        """The deferred first configure: measured, and never allowed to raise."""
+        self._deferred_configure_timer = None
+        try:
+            self.configure()
+        except Exception as e:
+            log.error(f"AudioThemes: failed to configure: {e}", exc_info=True)
+
     def configure(self, *args: Any, **kwargs: Any) -> None:
+        """Apply the configuration, measured so the report can name the cost."""
+        with diagnostics.measure("handler.configure"):
+            self._configure(*args, **kwargs)
+
+    def _configure(self, *args: Any, **kwargs: Any) -> None:
         self._normalize_config_types()
         self._migrate_config()
         new_active_theme = None
@@ -2973,7 +3012,8 @@ class AudioThemesHandler:
         # Theme loading outside the lock — avoids blocking get_theme_for_app()
         if theme_changed:
             try:
-                new_active_theme = self.get_active_theme()
+                with diagnostics.measure("theme load"):
+                    new_active_theme = self.get_active_theme()
             except Exception:
                 # Never let a config read (KeyError/str-vs-bool) abort configure():
                 # that would leave self.active_theme unset and silence every
@@ -2990,7 +3030,8 @@ class AudioThemesHandler:
 
         if self.active_theme is not None:
             try:
-                self._ensure_player()
+                with diagnostics.measure("audio player init"):
+                    self._ensure_player()
             except Exception:
                 # Invisible before (debugWarning is below INFO): a failed player
                 # init left self.player None, so every theme sound was silently
@@ -3004,7 +3045,8 @@ class AudioThemesHandler:
             # are picked up even when the theme selection did not change.
             if self.player is not None:
                 try:
-                    self.reload_active_theme()
+                    with diagnostics.measure("theme reload"):
+                        self.reload_active_theme()
                 except Exception:
                     log.warning(
                         "AudioThemes: failed to reload the active theme",

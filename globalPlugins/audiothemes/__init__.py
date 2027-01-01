@@ -68,6 +68,7 @@ from .update_checker import check_for_updates_auto
 from . import phoneticPunctuation as pp
 from .phoneticPunctuation import is_emoji_suppress_role_flag_set
 from . import utils
+from . import diagnostics
 from .utils import is_sound_suppressed
 from . import frenzy
 from .clipboard import ClipboardManager
@@ -417,23 +418,33 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             _version = "?"
         log.info("Starting Advanced Audio Themes version %s" % _version)
+        _init_start = diagnostics.now_ms()
         utils.threadPool.restart()
-        self.handler = AudioThemesHandler()
+        # The handler's own configure() loads the active theme, opens the audio
+        # player (a DLL) and rescans the theme folder.  Measured in 10.17, it is
+        # the single largest block of work this add-on does, and it ran inside
+        # plugin init, on the main thread, before NVDA had finished starting.
+        # It is now deferred by one event-loop turn: same code, same result, but
+        # NVDA's startup is not held behind it.
+        with diagnostics.measure("handler build"):
+            self.handler = AudioThemesHandler(defer_configure=True)
         GlobalPlugin._instance_handler = self.handler
         from .utils import _set_handler_ref
         _set_handler_ref(self.handler)
         
         # Patch Quick Nav Interceptor
         try:
-            self.quicknav_interceptor = quicknav.BrowseModeQuickNavInterceptor(self.handler)
-            self.quicknav_interceptor.patch()
+            with diagnostics.measure("quicknav patch"):
+                self.quicknav_interceptor = quicknav.BrowseModeQuickNavInterceptor(self.handler)
+                self.quicknav_interceptor.patch()
         except Exception:
             log.error("AudioThemes: Failed to init quicknav interceptor", exc_info=True)
         
         try:
-            gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(
-                AudioThemesSettingsPanel
-            )
+            with diagnostics.measure("settings panel"):
+                gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(
+                    AudioThemesSettingsPanel
+                )
         except Exception:
             log.error("AudioThemes: Failed to add settings panel", exc_info=True)
         self._previous_mouse_object = None
@@ -534,7 +545,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
         self._keyboard_hooked = False
         try:
-            self._hook_keyboard()
+            with diagnostics.measure("keyboard hook"):
+                self._hook_keyboard()
         except Exception:
             log.error("AudioThemes: Failed to hook keyboard", exc_info=True)
         
@@ -607,13 +619,46 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             wx.CallAfter(self._show_first_run_guide)
         except Exception:
             log.debug("AudioThemes: could not schedule the setup guide", exc_info=True)
+        # Everything below this line is diagnostics, and it runs before the
+        # patches on purpose: NVDA only tracks a global plugin that finished
+        # constructing, so the last statement of __init__ must stay the hook
+        # installation.
+        # One line that answers, from the log alone, what this start cost and
+        # whether the keyboard hook is actually in place.
+        try:
+            diagnostics.phase("plugin init before speech patches", diagnostics.now_ms() - _init_start)
+            diagnostics.note(
+                "keyboard hook",
+                "registered" if self._keyboard_hooked else "NOT registered",
+            )
+            diagnostics.note(
+                "add-on enabled",
+                "yes" if getattr(self.handler, "enabled", True) else "no",
+            )
+            log.info(
+                "AUDIO_THEMES: startup v%s hook=%s init=%.0f ms"
+                % (
+                    _version,
+                    "registered" if self._keyboard_hooked else "NOT registered",
+                    diagnostics.now_ms() - _init_start,
+                )
+            )
+        except Exception:
+            log.debug("AudioThemes: could not write the startup summary", exc_info=True)
+        # The heartbeat starts a few seconds in, so its own first beats are not
+        # measured against the work of starting up.
+        try:
+            self._heartbeat_timer = wx.CallLater(5000, diagnostics.start_heartbeat)
+        except Exception:
+            self._heartbeat_timer = None
         # Last statement of __init__, deliberately: NVDA only tracks a global
         # plugin that finished constructing (globalPluginHandler.initialize adds
         # it to runningPlugins after the call returns), so anything raising after
         # these hooks are installed would leave them in NVDA with no terminate()
         # to remove them.
         try:
-            self.injectMonkeyPatches()
+            with diagnostics.measure("speech patches"):
+                self.injectMonkeyPatches()
         except Exception:
             log.error("AudioThemes: Failed to install speech patches", exc_info=True)
 
@@ -627,7 +672,18 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         if getattr(self, "_terminated", False):
             return None
         try:
+            from .wizard import should_open as _guide_should_open
             from .wizard import show_first_run_wizard
+
+            # Whether the guide takes the screen on this start is the one thing
+            # in this add-on that can hold a dialog over NVDA's own installer
+            # confirmation, so it is stated in the log rather than inferred.
+            _opens = bool(_guide_should_open())
+            diagnostics.note("setup guide opens on this start", "yes" if _opens else "no")
+            log.info(
+                "AUDIO_THEMES: setup guide opens on this start: %s"
+                % ("yes" if _opens else "no")
+            )
         except Exception:
             log.debug("AudioThemes: the setup guide is not part of this build", exc_info=True)
             return None
@@ -675,9 +731,86 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             )
             self._tray_toggle_item.Check(conf_bool(config.conf["audiothemes"], "enable_audio_themes", True))
             tray.Bind(wx.EVT_MENU, self._on_toggle_from_menu, self._tray_toggle_item)
+            self._tray_report_item = menu.Append(
+                wx.ID_ANY,
+                _("Copy &diagnostic report"),
+                _("Copy a report about this add-on's speed to the clipboard")
+            )
+            tray.Bind(wx.EVT_MENU, self.on_diagnostic_report_clicked, self._tray_report_item)
         except Exception:
             import logHandler
             logHandler.log.error("AudioThemes: Failed to add tray menu items", exc_info=True)
+
+    def on_diagnostic_report_clicked(self, event: Any = None) -> Any:
+        """Copy the diagnostic report to the clipboard and say so.
+
+        One command, no file dialog: the report is for someone who cannot see a
+        save-file window and should not have to walk one.
+        """
+        try:
+            text = diagnostics.build_report(extra=self._diagnostic_state())
+        except Exception:
+            log.error("AudioThemes: could not build the diagnostic report", exc_info=True)
+            try:
+                text = diagnostics.build_report()
+            except Exception:
+                text = "Advanced Audio Themes: the diagnostic report could not be built."
+        try:
+            api.copyToClip(text)
+            ui.message(_("Diagnostic report copied"))
+        except Exception:
+            log.error("AudioThemes: could not copy the diagnostic report", exc_info=True)
+        # The same text goes to a file, so it can be attached to a message even
+        # after the clipboard has been used for something else.  Writing it is
+        # best effort: the clipboard already carries it.
+        try:
+            import os
+
+            import globalVars
+
+            folder = os.path.join(globalVars.appArgs.configPath, "audio-themes")
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, "diagnostic-report.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text)
+            log.info("AudioThemes: diagnostic report written to %s" % path)
+        except Exception:
+            log.debug("AudioThemes: could not write the diagnostic report", exc_info=True)
+        return text
+
+    def _diagnostic_state(self) -> Any:
+        """The few facts about this run that the report cannot read for itself."""
+        state = {}
+        try:
+            state["keyboard hook"] = (
+                "registered" if self._keyboard_hooked else "NOT registered"
+            )
+        except Exception:
+            state["keyboard hook"] = "unknown"
+        try:
+            state["add-on enabled"] = (
+                "yes" if getattr(self.handler, "enabled", True) else "no"
+            )
+        except Exception:
+            log.debug("AudioThemes: could not read the enabled state", exc_info=True)
+        try:
+            state["active theme"] = (
+                "loaded" if getattr(self.handler, "active_theme", None) else "none"
+            )
+            state["audio player"] = (
+                "ready" if getattr(self.handler, "player", None) else "not created"
+            )
+        except Exception:
+            log.debug("AudioThemes: could not read the theme state", exc_info=True)
+        try:
+            from .wizard import should_open as _guide_should_open
+
+            state["setup guide opens on this start"] = (
+                "yes" if _guide_should_open() else "no"
+            )
+        except Exception:
+            log.debug("AudioThemes: could not read the setup guide decision", exc_info=True)
+        return state
 
     def on_packs_item_clicked(self, event: Any) -> None:
         import gui
@@ -693,7 +826,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             import gui
             tray = gui.mainFrame.sysTrayIcon
             if tray and tray.menu:
-                for attr in ("_tray_studio_item", "_tray_packs_item", "_tray_toggle_item"):
+                for attr in ("_tray_studio_item", "_tray_packs_item", "_tray_toggle_item", "_tray_report_item"):
                     item = getattr(self, attr, None)
                     if item:
                         tray.menu.Remove(item)
@@ -966,6 +1099,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def terminate(self) -> Any:
         self._terminated = True
+        with suppress(Exception):
+            diagnostics.stop_heartbeat()
+        with suppress(Exception):
+            _heartbeat_timer = getattr(self, "_heartbeat_timer", None)
+            if _heartbeat_timer is not None:
+                _heartbeat_timer.Stop()
+            self._heartbeat_timer = None
         with suppress(Exception):
             frenzy.set_role_sound_plugin(None)
         with suppress(Exception):

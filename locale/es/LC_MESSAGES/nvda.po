@@ -6853,3 +6853,16 @@ msgid ""
 msgstr ""
 "¡Advertencia! Mientras se copiaba el texto del cuadro de edición, el "
 "elemento enfocado de la página ha cambiado. Inténtelo de nuevo."
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr "&Copiar informe de diagnóstico"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr ""
+"Copiar al portapapeles un informe sobre la velocidad de este complemento"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
+msgstr "Informe de diagnóstico copiado"

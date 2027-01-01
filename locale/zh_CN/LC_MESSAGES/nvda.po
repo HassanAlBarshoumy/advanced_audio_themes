@@ -6346,3 +6346,15 @@ msgid ""
 "Warning! While copying text out of edit box, focused element on the page has"
 " changed. Please try again."
 msgstr "警告！从编辑框复制文本时，页面上获得焦点的元素已更改。请重试。"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr "复制诊断报告(&D)"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr "将此附加组件速度报告复制到剪贴板"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
+msgstr "诊断报告已复制"

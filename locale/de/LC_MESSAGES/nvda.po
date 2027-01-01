@@ -6710,3 +6710,17 @@ msgid ""
 msgstr ""
 "Warnung! Beim Kopieren des Textes aus dem Bearbeitungsfeld hat sich das "
 "fokussierte Element auf der Seite geändert. Bitte versuchen Sie es erneut."
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy &diagnostic report"
+msgstr "&Diagnosebericht kopieren"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Copy a report about this add-on's speed to the clipboard"
+msgstr ""
+"Einen Bericht über die Geschwindigkeit dieses Add-ons in die Zwischenablage "
+"kopieren"
+
+#: globalPlugins/audiothemes/__init__.py
+msgid "Diagnostic report copied"
+msgstr "Diagnosebericht kopiert"
