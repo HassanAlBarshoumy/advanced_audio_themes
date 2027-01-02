@@ -23,6 +23,7 @@ import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
 from .unspoken import UnspokenPlayer, unspoken_config_defaults
 from . import typing_pack_storage
+from . import bundled
 from .utils import purge_theme_choices_from_disk, read_theme_choice
 import globalVars
 
@@ -1824,14 +1825,11 @@ def _isPendingRemove(addon: Any) -> bool:
 def showPendingConflicts() -> None:
     if config.conf["audiothemes"].get("dont_show_conflicts", False):
         return
-    conflicting_ids = {
-        "navSounds": "Navigation Sound Effects",
-        "SentenceNav": "SentenceNav",
-        "browserNav": "BrowserNav",
-        "phoneticPunctuation": "Earcons and Speech Rules",
-        "audiothemes": "Audio Themes (legacy)",
-        "audio_themes_NG": "Audio Themes NG (legacy)",
-    }
+    # Only an add-on whose code is really part of this package is named, and
+    # the check proves it from the files the package carries rather than from a
+    # list of names.  Every other installed add-on is not mentioned at all - no
+    # dialog, no warning, no log line.  See bundled.py.
+    conflicting_ids = bundled.bundled_ids()
     try:
         found = [
             addon.name for addon in addonHandler.getAvailableAddons()
@@ -1884,9 +1882,13 @@ def showPendingConflicts() -> None:
         dlg.SetSize((500, 400))
         dlg.CenterOnScreen()
         dlg.Raise()
-        if dlg.ShowModal() == wx.ID_OK:
-            if dont_show.IsChecked():
-                config.conf["audiothemes"]["dont_show_conflicts"] = True
+        result = dlg.ShowModal()
+        # The box is read whatever closed the dialog, "Skip" included: a user
+        # who ticks it and presses the button that is there must not meet the
+        # dialog again on every start.
+        if dont_show.IsChecked():
+            config.conf["audiothemes"]["dont_show_conflicts"] = True
+        if result == wx.ID_OK:
             removed = 0
             for i, name in enumerate(found_ids):
                 if conflict_list.IsItemChecked(i):
