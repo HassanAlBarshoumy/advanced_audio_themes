@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import stat
 import sys
 import zipfile
 
@@ -133,6 +135,24 @@ EXCLUDE_PATHS = ("globalPlugins/audiothemes/unspoken/lib/x86",)
 
 REQUIRED_MANIFEST_KEYS = ("name", "summary", "version", "author")
 
+# A ZIP entry records the file's modification time, and a fresh ``git clone``
+# sets that to the moment of the checkout. Two builds of one commit therefore
+# embedded two different times and hashed differently, which is what made a
+# re-run of release.yml fail against the package v10.4 had already published.
+# Every entry now carries the same fixed time: 1980-01-01 00:00:00 is the
+# earliest instant the format can store, and it is what the reproducible-build
+# toolchains use. Sub-second precision and the local time zone are not stored
+# at all, so nothing about the machine survives into the package.
+FIXED_DATE_TIME = (1980, 1, 1, 0, 0, 0)
+
+# The rest of an entry is pinned for the same reason. ``ZipFile.write`` copies
+# the file's own permission bits and lets zipfile record which platform wrote
+# the archive: Unix stores 0644 and marks the entry as Unix, Windows stores no
+# mode at all and marks it as DOS. Both are bytes in the archive, so both are
+# fixed here - a regular file, rw-r--r--, always recorded as Unix.
+FIXED_CREATE_SYSTEM = 3
+FIXED_EXTERNAL_ATTR = (stat.S_IFREG | 0o644) << 16
+
 
 class BuildError(Exception):
 	"""Raised when the package cannot be produced for a clear reason."""
@@ -194,6 +214,59 @@ def write_github_outputs(**outputs: str) -> None:
 			handle.write("%s=%s\n" % (key, value))
 
 
+def package_entries() -> list[tuple[str, str]]:
+	"""Return every file that belongs in the package as (name in it, path on disk).
+
+	The list is sorted by the name inside the archive. ``os.walk`` hands folders
+	and files out in whatever order the filesystem keeps them, which is not the
+	same on two machines and not even on two checkouts of the same commit - and
+	that order ends up in the archive, so two builds of one commit listed the
+	same files in a different sequence and hashed differently.
+	"""
+	entries: list[tuple[str, str]] = []
+	for folder, sub_folders, files in os.walk(ADDON_DIR):
+		# Prune instead of filtering afterwards: ".git" can hold thousands
+		# of files and we must never even walk into it.
+		sub_folders[:] = [name for name in sub_folders if name not in EXCLUDE_DIRS]
+		for file_name_on_disk in files:
+			full_path = os.path.join(folder, file_name_on_disk)
+			relative_path = os.path.relpath(full_path, ADDON_DIR)
+			if should_exclude(relative_path):
+				continue
+			entries.append((relative_path.replace(os.sep, "/"), full_path))
+	# Sorted on the name inside the archive, not on the path on disk, so the
+	# order is the same whatever the platform's path separator is.
+	entries.sort()
+	return entries
+
+
+def make_entry(archive_name: str) -> zipfile.ZipInfo:
+	"""Describe one archive entry with every field that varies pinned."""
+	entry = zipfile.ZipInfo(archive_name, date_time=FIXED_DATE_TIME)
+	entry.compress_type = zipfile.ZIP_LZMA
+	entry.create_system = FIXED_CREATE_SYSTEM
+	entry.external_attr = FIXED_EXTERNAL_ATTR
+	entry.internal_attr = 0
+	return entry
+
+
+def write_package(output_path: str, entries: list[tuple[str, str]]) -> None:
+	"""Write ``entries`` into ``output_path`` as a byte-reproducible archive.
+
+	The same entries always produce the same bytes: the order comes from the
+	caller's sorted list, every entry's timestamp, mode and platform field are
+	the fixed values above, and the contents are copied verbatim.
+	"""
+	# LZMA shrinks the package by roughly a quarter compared with deflate: the
+	# bulk of the add-on is WAV audio and the Steam Audio DLL, and NVDA installs
+	# add-ons with Python's zipfile module, which reads LZMA natively.
+	with zipfile.ZipFile(output_path, "w", zipfile.ZIP_LZMA) as package:
+		for archive_name, full_path in entries:
+			with open(full_path, "rb") as source:
+				with package.open(make_entry(archive_name), "w") as destination:
+					shutil.copyfileobj(source, destination)
+
+
 def build() -> str:
 	"""Create ``<name>-<version>.nvda-addon`` next to this script."""
 	enforce_ci_only_build()
@@ -201,22 +274,8 @@ def build() -> str:
 	file_name = "%s-%s.nvda-addon" % (name, version)
 	output_path = os.path.join(ADDON_DIR, file_name)
 
-	entries = 0
-	# LZMA shrinks the package by roughly a quarter compared with deflate: the
-	# bulk of the add-on is WAV audio and the Steam Audio DLL, and NVDA installs
-	# add-ons with Python's zipfile module, which reads LZMA natively.
-	with zipfile.ZipFile(output_path, "w", zipfile.ZIP_LZMA) as package:
-		for folder, sub_folders, files in os.walk(ADDON_DIR):
-			# Prune instead of filtering afterwards: ".git" can hold thousands
-			# of files and we must never even walk into it.
-			sub_folders[:] = [name for name in sub_folders if name not in EXCLUDE_DIRS]
-			for file_name_on_disk in files:
-				full_path = os.path.join(folder, file_name_on_disk)
-				relative_path = os.path.relpath(full_path, ADDON_DIR)
-				if should_exclude(relative_path):
-					continue
-				package.write(full_path, relative_path.replace(os.sep, "/"))
-				entries += 1
+	entries = package_entries()
+	write_package(output_path, entries)
 
 	with zipfile.ZipFile(output_path) as package:
 		if "manifest.ini" not in package.namelist():
@@ -225,7 +284,7 @@ def build() -> str:
 
 	size_mb = os.path.getsize(output_path) / (1024 * 1024)
 	print("Add-on  : %s %s" % (name, version))
-	print("Entries : %d" % entries)
+	print("Entries : %d" % len(entries))
 	print("Package : %s (%.1f MB)" % (output_path, size_mb))
 
 	write_github_outputs(name=name, version=version, filename=file_name, path=output_path)
