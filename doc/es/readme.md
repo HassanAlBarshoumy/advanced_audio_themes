@@ -128,19 +128,30 @@ Conviene saber:
 - Si el tema activo no tiene archivo para el sonido que debería sonar en una vista previa, la guía lo dice, y la respuesta se aplica igualmente.
 - Si la configuración no se puede guardar, la guía se queda en el resumen y dice que no se cambió nada.
 
-#### 1. Capa de Navegación (Navigation Layer)
-- **Atajo:** `NVDA+Win+N`
-- **Descripción:** Un entorno de navegación altamente optimizado y aislado diseñado para acelerar la lectura de textos y la navegación web. Una vez activado, te liberas de mantener presionadas las teclas modificadoras como `Alt` o `Shift`. Puedes navegar sin esfuerzo utilizando solo las teclas de flecha, reduciendo la fatiga de los dedos.
-- **Cómo usar (mientras estás en la capa):**
-  - **Flechas Izquierda / Derecha:** Alterna entre **27 modos de navegación diferentes** (Carácter, Palabra, Línea, Oración, Párrafo y elementos web como Encabezados, Enlaces, Botones, Campos de edición, Tablas, Listas, Gráficos, Regiones, etc.).
-  - **Flechas Arriba / Abajo:** Salta al elemento anterior o siguiente basándose en el modo seleccionado actualmente.
-  - **Presiona `C`:** Copia instantáneamente el texto de la unidad actual al portapapeles.
-  - **Presiona `S`:** Deletrea el texto de la unidad actual.
-  - **Presiona `Escape`:** Sale de la capa y vuelve al funcionamiento normal.
-- **Funciones Inteligentes y Personalización:**
-  - **Salida Automática (Timeout):** Si se deja inactiva durante 10 segundos, la capa se cierra automáticamente con un suave aviso de audio para que nunca te quedes atrapado dentro.
-  - **Paso de Teclas (Pass-through):** Presionar cualquier tecla no vinculada a la capa saldrá inmediatamente de la misma y pasará la pulsación al sistema operativo sin problemas.
-  - **Personalización Completa (Pestaña de Configuración 6):** Puedes activar o desactivar cualquiera de los 27 modos para mantener tu ciclo de modos libre de desorden, ajustar el tiempo de espera de la capa y configurar los sonidos de acción.
+#### 1. Pestaña General
+- **Activar los temas de audio:** El interruptor principal del motor de temas de audio.
+- **Seleccionar tema:** Una lista para elegir el tema de audio activo entre los instalados.
+- **Sonidos opcionales:** Abre los paquetes de sonido opcionales que se pueden descargar para este complemento e indica cuántos hay.
+- **Calidad de audio:** Una de tres grados de procesamiento. «Ligera» desactiva audio 3D, reverberación, volumen inteligente, envolvente suave, puerta de ruido, refuerzo de graves y recorte de silencio, y es la más barata en equipos lentos. «Media» activa volumen inteligente, envolvente suave y recorte de silencio. «Completa» lo activa todo, también el audio 3D y la reverberación.
+- **Atajo de la baliza de audio:** Qué tecla coloca una baliza: NVDA+Alt+B, que deja NVDA+Shift+B para el informe de batería; NVDA+Shift+B en lugar de ese informe; o ningún atajo, y entonces la coloca la capa de comandos.
+- **Acerca de / Quitar / Añadir nuevo:** Gestiona tus temas e instala uno nuevo desde un archivo .atp o .zip.
+- **Tienda de temas:** Abre la tienda integrada para descargar temas de la comunidad.
+- **Estudio de temas:** Abre el estudio para editar o remezclar el tema seleccionado.
+- **Vista previa:** Reproduce una secuencia de sonidos de muestra del tema activo.
+- **Reproducir sonidos en modo 3D:** Activa el procesamiento espacial del audio.
+- **Anunciar roles:** Si NVDA anuncia roles como «botón» y «enlace».
+- **Anunciar roles durante la lectura continua:** Si se anuncian los roles al leer sin parar; el botón «Seleccionar roles...» decide cuáles.
+- **Usar el volumen del sintetizador de voz:** Vincula el volumen de los temas al de la voz de NVDA; sin la marca se ajusta a mano.
+- **Atenuación de audio:** Baja el volumen de los temas mientras NVDA habla. Puedes elegir las categorías y el porcentaje.
+- **Comportamiento alternativo:** Qué ocurre cuando no hay sonido para un rol o para el primer o último elemento: silencio, un sonido propio o el primer sonido disponible.
+- **Los sonidos de estado suprimen el sonido del rol:** Si un elemento tiene sonido de estado, como una casilla marcada, el sonido del rol no suena, para no amontonar sonidos.
+- **Reproducir un sonido para cada rol dentro de documentos y páginas web:** Desactivado de forma predeterminada. Activado, cada rol que NVDA anuncia dentro de un documento o una página web reproduce su sonido del tema, no solo los encabezados. Un rol sin archivo propio toma el sonido de su familia, así que un botón de alternancia suena como botón; los roles sin familia, como el texto estático, las tablas y las regiones, quedan en silencio, y el informe del tema dice cuántos son. Los roles contenedor, como documento, párrafo, sección, marco de texto, panel, ventana, aplicación y desconocido, siguen «Silenciar los sonidos del tema para elementos contenedor», activado de forma predeterminada, y no suenan. Las listas, tablas, grupos, regiones, artículos, puntos de referencia, formularios, menús y diálogos no son contenedores y conservan su sonido. La opción funciona con el motor Earcons and Speech Rules activado o desactivado, y el cambio se aplica al siguiente elemento sin reiniciar NVDA.
+- **Lista negra de aplicaciones:** Nombres de ejecutables separados por comas en los que los temas de audio se desactivan por completo; también puedes elegir qué categorías de sonido se silencian allí.
+- **Recargar un sonido del tema cuando cambia su archivo:** Un sonido que reemplaces o borres en la carpeta del tema cambia o se detiene en un par de segundos, sin reiniciar NVDA.
+- **Preparar los sonidos del tema en segundo plano:** Decodifica los sonidos justo después de cargar el tema, en su propio hilo, para que el primer sonido no espere al decodificador.
+- **Convertir a WAV o FLAC los sonidos que necesitan FFmpeg:** Reescribe en la carpeta del tema los sonidos que solo FFmpeg puede decodificar, para que después suenen sin FFmpeg. La conversión en sí sigue necesitando FFmpeg.
+- **Sonidos de escritura:** Sonidos de máquina de escribir o de teclado mecánico: escritura espacial, asignación inteligente, limitarlos a las cajas de edición, elección del paquete y volumen. **Origen de los sonidos de escritura:** el paquete elegido (lo predeterminado), los sonidos del propio tema, o primero los del tema y después el paquete. Los paquetes importados se guardan en audio-themes-typing-sounds dentro de la carpeta de configuración de NVDA y sobreviven a las actualizaciones.
+- **Gestión de la configuración:** Buscar actualizaciones, incluir versiones beta y exportar o importar toda la configuración, con temas, reglas y sonidos, en un solo archivo .atcfg.
 
 ### 2. Pestaña Motor de Audio
 - **Normalización inteligente de volumen:** Ajusta dinámicamente sonidos silenciosos y fuertes a un nivel constante.
@@ -261,6 +272,10 @@ En este complemento están integradas una serie de funciones muy avanzadas que p
   - Pulsa `S` para deletrear el elemento actual.
   - Pulsa `R` para leer todo a partir del elemento actual.
   - Pulsa `Escape` para salir de la capa.
+
+  - **Salida automática:** Si la capa queda diez segundos sin pulsar una tecla, se cierra con un aviso sonoro.
+  - **Paso de teclas:** Una tecla que no pertenece a la capa la cierra y pasa a Windows.
+  - **Personalización:** En los ajustes, pestaña «Miscelánea», se activan o desactivan los modos y se ajustan los sonidos y el tiempo límite.
 
 ### 2. Sonar de Audio
 - **Atajo:** `NVDA+Alt+R` (o `NVDA+Shift+A` y luego `r`)
