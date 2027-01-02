@@ -179,7 +179,7 @@
 <li><strong>音频闪避 (Audio Ducking)：</strong> 在 NVDA 说话时降低背景音频的音量。您可以选择要闪避哪些类别的声音，并设置闪避的音量百分比。</li>
 <li><strong>后备行为 (Fallback behaviors)：</strong> 定义当缺少特定角色或首尾元素的声音时会发生什么（例如，播放静音、播放自定义声音或播放第一个可用声音）。</li>
 <li><strong>状态声音抑制角色声音：</strong> 如果某个元素具有状态声音（例如，复选框已选中），则将阻止播放其角色声音，以避免声音重叠嘈杂。</li>
-<li>**为文档和网页中的每个角色播放声音：** 默认关闭。开启后，NVDA 在文档或网页中朗读的每个控件角色都会播放主题声音，而不只是标题。主题中没有对应文件的角色会借用其所属类别的声音（切换按钮播放按钮的声音）；没有类别的角色（如静态文本、表格和区域）保持静音，主题报告会说明有多少个这样的角色。容器元素（文档、段落、章节、文本框、窗格、窗口、应用程序和未知）遵循容器声音的静音设置：该设置默认开启，此时容器不发出声音。列表、表格、组、区域、文章、地标、表单、菜单和对话框不属于容器，保留各自的声音。无论“Earcons and Speech Rules”引擎开启还是关闭，该选项都有效，更改会在下一个元素上生效，无需重启 NVDA。</li>
+<li><strong>为文档和网页中的每个角色播放声音：</strong> 默认关闭。开启后，NVDA 在文档或网页中朗读的每个控件角色都会播放主题声音，而不只是标题。主题中没有对应文件的角色会借用其所属类别的声音（切换按钮播放按钮的声音）；没有类别的角色（如静态文本、表格和区域）保持静音，主题报告会说明有多少个这样的角色。容器元素（文档、段落、章节、文本框、窗格、窗口、应用程序和未知）遵循容器声音的静音设置：该设置默认开启，此时容器不发出声音。列表、表格、组、区域、文章、地标、表单、菜单和对话框不属于容器，保留各自的声音。无论“Earcons and Speech Rules”引擎开启还是关闭，该选项都有效，更改会在下一个元素上生效，无需重启 NVDA。</li>
 <li><strong>应用程序黑名单 (Blacklist)：</strong> 一个以逗号分隔的应用程序可执行文件列表，在这些应用程序中将完全禁用音频主题。您还可以自定义在这些应用程序中抑制哪些特定声音类别。</li>
 <li><strong>打字音效 (Typing Sounds)：</strong> 启用打字机或机械键盘的声音。选项包括：空间打字音效、智能空间映射、将声音限制在编辑框内播放、选择声音包以及调整音量。</li>
 <li><strong>配置管理：</strong> 检查更新、包含测试版发布，并将您的整个配置（包括主题、规则和声音）导出/导入到一个单一的 <code>.atcfg</code> 文件中。</li>
@@ -341,6 +341,51 @@
 </ul>
 </li>
 </ul>
+
+<h4>全部 27 种导航模式</h4>
+
+<p>27 种模式分为两组：<strong>文本模式</strong>（按阅读单位移动）和<strong>网页元素模式</strong>（跳转到特定的 HTML 元素）。用左右方向键在所有已启用的模式之间切换。</p>
+
+<p><strong>文本模式（用方向键）：</strong></p>
+
+<ol>
+<li><strong>字符</strong> — 逐个字符移动（左右方向键）</li>
+<li><strong>单词</strong> — 逐词移动</li>
+<li><strong>行</strong> — 逐行移动</li>
+<li><strong>句子</strong> — 逐句移动</li>
+<li><strong>段落</strong> — 逐段移动</li>
+</ol>
+
+<p><strong>网页元素模式（用 NVDA 快速导航的单个按键）：</strong></p>
+
+<ol start="6">
+<li><strong>标题</strong> (<code>H</code>) — 在所有级别的标题之间跳转</li>
+<li><strong>链接</strong> (<code>K</code>) — 在链接之间跳转</li>
+<li><strong>未访问的链接</strong> (<code>U</code>) — 仅在未访问的链接之间跳转</li>
+<li><strong>已访问的链接</strong> (<code>V</code>) — 仅在已访问的链接之间跳转</li>
+<li><strong>表单区域</strong> (<code>F</code>) — 在表单区域之间跳转（input、select、textarea）</li>
+<li><strong>按钮</strong> (<code>B</code>) — 在按钮之间跳转</li>
+<li><strong>编辑区</strong> (<code>E</code>) — 在编辑区之间跳转</li>
+<li><strong>复选框</strong> (<code>X</code>) — 在复选框之间跳转</li>
+<li><strong>组合框</strong> (<code>C</code>) — 在组合框和下拉列表之间跳转</li>
+<li><strong>单选按钮</strong> (<code>R</code>) — 在单选按钮之间跳转</li>
+<li><strong>图像</strong> (<code>G</code>) — 在图像和图形之间跳转</li>
+<li><strong>列表</strong> (<code>L</code>) — 在 HTML 列表之间跳转</li>
+<li><strong>列表项</strong> (<code>I</code>) — 在各个列表项之间跳转</li>
+<li><strong>表格</strong> (<code>T</code>) — 在 HTML 表格之间跳转</li>
+<li><strong>框架</strong> (<code>M</code>) — 在框架和嵌入框架（iframe）之间跳转</li>
+<li><strong>文章</strong> (<code>A</code>) — 在文章之间跳转</li>
+<li><strong>地标</strong> (<code>D</code>) — 在 ARIA 地标区域之间跳转</li>
+<li><strong>分隔符</strong> (<code>S</code>) — 在分隔符和水平线之间跳转</li>
+<li><strong>引号</strong> (<code>Q</code>) — 在块引用之间跳转</li>
+<li><strong>对象</strong> (<code>O</code>) — 在嵌入对象之间跳转（Flash、Java 等）</li>
+<li><strong>文本块</strong> (<code>N</code>) — 在文本块之间跳转</li>
+<li><strong>搜索</strong> (<code>F3</code>) — 在搜索框和页内查找之间跳转</li>
+</ol>
+
+<blockquote>
+<p><strong>注意:</strong> 选中网页元素模式后，按上下方向键会发送对应的快速导航按键（例如 <code>H</code> 用于标题、<code>K</code> 用于链接），NVDA 会跳到页面中上一个或下一个匹配的元素。这与在 NVDA 浏览模式下按这些键相同，只是不需要按住修饰键。</p>
+</blockquote>
 <h3>2. 音频声纳 (Audio Sonar)</h3>
 <ul>
 <li><strong>快捷键：</strong> <code>NVDA+Alt+R</code> (或 <code>NVDA+Shift+A</code> 然后按 <code>r</code>)</li>

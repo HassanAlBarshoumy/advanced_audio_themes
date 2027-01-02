@@ -74,6 +74,21 @@ class TestDocumentation(unittest.TestCase):
         self.assertNotIn("**", german)
         self.assertNotIn("| ---", german)
 
+    def test_no_manual_shows_markdown_leftovers(self):
+        """A blind user reads the html: nothing may reach it as literal markdown.
+
+        The Ukrainian and Chinese manuals gained an option whose bold lead-in was
+        copied from the markdown with its asterisks, so the html showed **text**
+        instead of bold text.  The German check above covered German only.
+        """
+        problems = []
+        for language in LANGUAGES:
+            text = support.read_text("doc/%s/readme.html" % language)
+            for leftover in ("**", "| ---", "]("):
+                if leftover in text:
+                    problems.append("%s/readme.html shows %r" % (language, leftover))
+        self.assertEqual([], problems, "\n".join(problems))
+
     def test_manual_tags_are_balanced(self):
         german = support.read_text("doc/de/readme.html")
         for tag in ("ul", "ol", "li", "p", "table", "th", "td", "strong"):
