@@ -63,15 +63,15 @@ jobs:
       - name: Analyze (full, with embeddings)
         env:
           GITNEXUS_MAX_ENTRY_POINT_CANDIDATES: '5000'
-          GITNEXUS_MAX_PROCESSES: '2000'
-          GITNEXUS_MAX_PROCESS_BRANCHING: '24'
+          GITNEXUS_MAX_PROCESSES: '4000'
+          GITNEXUS_MAX_PROCESS_BRANCHING: '48'
           GITNEXUS_MAX_PROCESS_TRACE_DEPTH: '32'
         run: |
           set -euo pipefail
           npx --no-install gitnexus analyze --embeddings --skip-agents-md --skip-skills \
             --max-entry-point-candidates 5000 \
-            --max-processes 2000 \
-            --max-process-branching 24 \
+            --max-processes 4000 \
+            --max-process-branching 48 \
             --max-process-trace-depth 32 \
             .
           npx --no-install gitnexus status || true
