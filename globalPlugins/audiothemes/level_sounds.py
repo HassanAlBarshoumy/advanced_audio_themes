@@ -34,6 +34,59 @@ _serial = itertools.count(1)
 _lock = threading.Lock()
 _current: "Movement | None" = None
 
+#: Two paths reach the player for one press: the speech levels collected here,
+#: and the arrow-navigation dispatch, which has no movement of its own.  Both
+#: sound the element the press landed on, so the element is claimed once per
+#: press and whichever path arrives second stays silent.  The claim outlives
+#: the movement by a moment, because the navigation dispatch usually arrives
+#: just after the speech that the movement was built for.
+_CLAIM_AFTER_CLOSE_S = 0.5
+_last_press: "tuple[Any, float] | None" = None
+_claim: "tuple[Any, Any] | None" = None
+
+
+def element_key(role: Any, name: Any) -> tuple:
+    """What makes two sounds the same element: its role and its name."""
+    return (getattr(role, "value", role), name if isinstance(name, str) else "")
+
+
+def press() -> Any:
+    """The press a sound belongs to: the open movement, or the one just closed."""
+    movement = _current
+    if movement is not None:
+        return movement.batch
+    last = _last_press
+    if last is None or (time.monotonic() - last[1]) > _CLAIM_AFTER_CLOSE_S:
+        return None
+    return last[0]
+
+
+def claim(key: tuple) -> bool:
+    """Take this press's one sound for one element.
+
+    False means the same element already sounded in this press - from the other
+    path, or from a duplicate call - and this one must stay silent.
+    """
+    global _claim
+    owner = press()
+    if owner is None:
+        return True
+    with _lock:
+        taken = _claim
+        if taken is not None and taken[0] == owner and taken[1] == key:
+            return False
+        _claim = (owner, key)
+    return True
+
+
+def reset() -> None:
+    """Forget the open movement and the last claim (tests, and a reload)."""
+    global _current, _last_press, _claim
+    with _lock:
+        _current = None
+        _last_press = None
+        _claim = None
+
 
 class Movement:
     """One utterance's worth of level sounds."""
@@ -111,6 +164,9 @@ def close(movement: "Movement | None" = None) -> None:
     with _lock:
         if _current is movement:
             _current = None
+    global _last_press
+    with _lock:
+        _last_press = (movement.batch, time.monotonic())
     for play in movement.release():
         try:
             play(movement.batch)

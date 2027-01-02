@@ -71,6 +71,7 @@ from . import utils
 from .utils import write_theme_choice_to_base, read_theme_choice
 from .utils import is_sound_suppressed
 from . import frenzy
+from . import level_sounds
 from .clipboard import ClipboardManager
 
 # Import the SentenceNav engine (Alt+Arrow sentence/phrase navigation)
@@ -1165,6 +1166,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             cfg = self.handler._cached_config or {}
             if not cfg.get("enable_audio_themes", True) or not self.handler.active_theme:
                 return
+            # One switch for the whole document path.  With it off nothing on
+            # this path plays, the arrow-navigation sound included.
+            if not frenzy._document_role_sounds(self):
+                return
             if landed_obj is None:
                 return
             ti = tree_interceptor
@@ -1205,6 +1210,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             if last_qn and now - last_qn < 0.3:
                 return
             self._last_play_time = now
+            # The speech-level path sounds the same element for the same press;
+            # whichever path gets here first is the one the user hears.
+            if not level_sounds.claim(
+                level_sounds.element_key(
+                    getattr(landed_obj, "role", None), getattr(landed_obj, "name", "")
+                )
+            ):
+                return
             obj_info = self._snapshot_obj(
                 landed_obj, want_location=self._wants_location()
             )

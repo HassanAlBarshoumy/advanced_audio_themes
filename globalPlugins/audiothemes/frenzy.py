@@ -1766,6 +1766,12 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any, reason: Any = None) -
                     plugin._unspoken_play_role(
                         _role, _states, heading_level=_level, batch=batch, first_or_last=_fl
                     )
+                if not level_sounds.claim(
+                    level_sounds.element_key(role_val, attrs.get("name"))
+                ):
+                    # The arrow-navigation path already sounded this element in
+                    # this press: one element, one sound.
+                    return
                 if not level_sounds.add(
                     (role_val, heading_level, first_or_last, attrs.get("indexInGroup"),
                      attrs.get("similarItemsInGroup"), attrs.get("name")),

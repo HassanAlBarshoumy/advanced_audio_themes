@@ -98,6 +98,114 @@ class TestTheMovement(MovementCase):
         self.assertEqual(["stale"], [tag for tag, _batch in self.played])
 
 
+class TestOneSoundPerPress(unittest.TestCase):
+    """The two paths that sound an element never sound it twice in one press.
+
+    The speech levels collect the element the press landed on, and the
+    arrow-navigation dispatch plays the object under the virtual caret.  Both
+    are the same element, so one of them has to give way - and the one switch
+    has to silence both.  Every sound reaches the player as one queued task, so
+    the tasks queued for a press are the sounds the user hears.
+    """
+
+    def setUp(self):
+        self.h = rt.harness()
+        self.h.__enter__()
+        self.plugin = self.h.plugin
+        self.frenzy = importlib.import_module("globalPlugins.audiothemes.frenzy")
+        self.levels = importlib.import_module("globalPlugins.audiothemes.level_sounds")
+        self.control = self.h.runtime.modules["controlTypes"][0]
+        self.levels.reset()
+        self.frenzy._last_role_sound = (None, None, None, 0.0)
+        self.frenzy.set_role_sound_plugin(self.plugin)
+        self.h.handler._cached_config.update(
+            {
+                "enable_audio_themes": True,
+                "arrow_nav_sounds": True,
+                "document_role_sounds": True,
+                "suppress_container_role_sounds": True,
+                "suppress_sounds_while_selecting": True,
+                "dedupe_same_object_ms": 0,
+            }
+        )
+        # The plugin throttles navigation sounds to one per 80 ms, and a press
+        # in a test happens right after the plugin is built.
+        self.plugin._last_play_time = 0
+        self.h.runtime.thread_tasks = []
+
+    def tearDown(self):
+        self.h.__exit__(None, None, None)
+
+    def sounds(self):
+        """What the press handed to the player, one task per sound."""
+        return [args[0] for _func, args, _kwargs in self.h.runtime.thread_tasks]
+
+    def tree_interceptor(self):
+        class Selection:
+            isCollapsed = True
+
+        class TreeInterceptor:
+            passThrough = False
+
+            def makeTextInfo(self, position):
+                return Selection()
+
+        return TreeInterceptor()
+
+    def landed(self, role, name):
+        return rt.FakeObject(name=name, role=role)
+
+    def speech_sound(self, role, name, level=None):
+        movement = self.levels.begin()
+        attrs = {"role": role, "states": set(), "name": name}
+        if level is not None:
+            attrs["level"] = level
+        self.frenzy._play_role_sound_for_field(attrs, "start_addedToControlFieldStack")
+        self.levels.close(movement)
+
+    def navigation_sound(self, role, name):
+        self.plugin._dispatch_browse_nav(
+            self.landed(role, name),
+            self.tree_interceptor(),
+            dedupe_mode="browse",
+            require_browse=True,
+        )
+
+    def press(self, role, name):
+        """One press: the speech level path, then the navigation dispatch."""
+        self.speech_sound(role, name)
+        self.navigation_sound(role, name)
+
+    def test_a_link_sounds_once_in_one_press(self):
+        self.press(self.control.Role.LINK, "Home")
+        self.assertEqual(1, len(self.sounds()), self.sounds())
+
+    def test_a_button_sounds_once_in_one_press(self):
+        self.press(self.control.Role.BUTTON, "Send")
+        self.assertEqual(1, len(self.sounds()), self.sounds())
+
+    def test_the_next_press_sounds_the_element_again(self):
+        self.press(self.control.Role.LINK, "Home")
+        # A press a moment later: the per-press guards are behind us.
+        self.levels._claim = None
+        self.plugin._last_play_time = 0
+        self.plugin._last_dedup_obj = None
+        self.frenzy._last_role_sound = (None, None, None, 0.0)
+        self.h.runtime.thread_tasks = []
+        self.press(self.control.Role.LINK, "Home")
+        self.assertEqual(1, len(self.sounds()), self.sounds())
+
+    def test_the_switch_off_silences_the_navigation_path(self):
+        self.h.handler._cached_config["document_role_sounds"] = False
+        self.navigation_sound(self.control.Role.LINK, "Home")
+        self.assertEqual([], self.sounds())
+
+    def test_the_switch_off_silences_the_speech_path(self):
+        self.h.handler._cached_config["document_role_sounds"] = False
+        self.speech_sound(self.control.Role.HEADING, "Title", level=2)
+        self.assertEqual([], self.sounds())
+
+
 class TestTheQueue(unittest.TestCase):
     """The player's queue keeps the newest sound and never writes a warning."""
 
