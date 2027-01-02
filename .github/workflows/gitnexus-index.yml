@@ -1,0 +1,106 @@
+name: GitNexus index
+
+# Builds the code-graph index once, on GitHub, and publishes it as the two
+# assets of the rolling release `codemap-index` (gitnexus-index.tar.gz and
+# gitnexus-index.json). Every agent then downloads a ready index instead of
+# spending minutes embedding the repository locally.
+#
+# Never builds the add-on: this workflow touches no package, no release of the
+# add-on, and never runs build_addon.py. The only release it writes is
+# `codemap-index`, which is not a version of the add-on.
+#
+# A failed analysis stops the job before anything is published: a half-written
+# index is worse than a stale one, because a stale index is at least the truth
+# about an older tree.
+
+on:
+  # No path filter: the index describes the whole tree, so any commit on the
+  # branch makes it older than the code. A filtered trigger leaves it stale
+  # after a commit that touched only the manifest or the documentation, and
+  # every query then answers about a tree that no longer exists.
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'   # weekly rebuild, Monday 03:00 UTC
+
+# One index at a time. A second run would write the same two assets, so the
+# newer one cancels the older instead of the two racing over the upload.
+concurrency:
+  group: gitnexus-index
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITNEXUS_VERSION: 1.6.12
+      GITNEXUS_LBUG_EXTENSION_INSTALL: auto
+      TAG: codemap-index
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install GitNexus
+        run: npm install --no-save --no-audit --no-fund "gitnexus@${GITNEXUS_VERSION}"
+
+      - name: Analyze (full, with embeddings)
+        run: |
+          set -euo pipefail
+          npx --no-install gitnexus analyze --embeddings --skip-agents-md --skip-skills .
+          npx --no-install gitnexus status || true
+
+      - name: Pack the index and its manifest
+        run: |
+          set -euo pipefail
+          test -d .gitnexus || { echo "no .gitnexus produced"; exit 1; }
+          sha="$(git rev-parse HEAD)"
+          size="$(du -sm .gitnexus | cut -f1)"
+          tar -czf gitnexus-index.tar.gz .gitnexus
+          cat > gitnexus-index.json <<JSON
+          {
+            "commit": "${sha}",
+            "gitnexus_version": "${GITNEXUS_VERSION}",
+            "indexed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "size_mb": ${size},
+            "asset": "gitnexus-index.tar.gz",
+            "sha256": "$(sha256sum gitnexus-index.tar.gz | cut -d' ' -f1)"
+          }
+          JSON
+          cat gitnexus-index.json
+          ls -l gitnexus-index.tar.gz
+          sha256sum gitnexus-index.tar.gz
+
+      # The index has to describe the commit this run was started for. The
+      # script that did this check in a later version is not part of this tree,
+      # so the check is inline: the manifest names HEAD, and HEAD is the commit
+      # the workflow is running for.
+      - name: Verify the index was built on this commit
+        run: |
+          set -euo pipefail
+          expected="$(python3 -c 'import json;print(json.load(open("gitnexus-index.json"))["commit"])')"
+          actual="$(git rev-parse HEAD)"
+          echo "index commit: $expected"
+          echo "checked out:  $actual"
+          test "$expected" = "$actual" || { echo "the index was built on another commit"; exit 1; }
+          test -s gitnexus-index.tar.gz || { echo "the index archive is empty"; exit 1; }
+
+      - name: Publish to the rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "GitNexus code index" \
+              --notes "Rolling GitNexus index. Rebuilt on every push to master. Download the two assets and unpack at the repo root."
+          gh release upload "$TAG" gitnexus-index.tar.gz gitnexus-index.json --clobber
+          gh release edit "$TAG" --notes "Commit $(git rev-parse --short HEAD) indexed at $(date -u +%Y-%m-%dT%H:%MZ). Assets: gitnexus-index.tar.gz + gitnexus-index.json."
