@@ -340,7 +340,7 @@ The 27 modes are split into two groups: **text modes** (navigate by reading unit
 #### Smart Features & Customization
 - **Auto-Exit (Timeout):** If left idle for 10 seconds, the layer automatically exits with a soft audio cue so you are never trapped inside.
 - **Key Pass-through:** Pressing any key not bound to the layer (e.g., Windows key) will immediately exit the layer and pass the keypress to the OS seamlessly.
-- **Full Customization (Settings Tab 6):** You can enable or disable any of the 27 modes to keep your mode-cycling clutter-free, adjust layer timeout, and configure action sounds.
+- **Full Customization (the Miscellaneous tab in settings):** You can enable or disable any of the 27 modes to keep your mode-cycling clutter-free, adjust layer timeout, and configure action sounds.
 
 ### 2. Audio Sonar
 - **Shortcut:** `NVDA+Alt+R` (or `NVDA+Shift+A` then `r`)
