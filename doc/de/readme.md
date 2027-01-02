@@ -326,15 +326,15 @@ In dieses Add-on ist eine Reihe hochgradig erweiterter Funktionen integriert, di
 
 Die 27 Modi zerfallen in zwei Gruppen: **Textmodi** (Navigation in Leseeinheiten) und **Modi für Webelemente** (Sprung zu bestimmten HTML-Elementen). Mit den Pfeiltasten links und rechts wechseln Sie durch alle aktivierten Modi.
 
-**Textmodi (über die Pfeiltasten):**
+**Textmodi (bewegt mit Pfeil oben und unten):**
 
-1. **Zeichen** — Zeichenweise navigieren (Pfeil links und rechts)
+1. **Zeichen** — Zeichenweise navigieren (Pfeil oben und unten senden Pfeil links und rechts)
 2. **Wort** — Wortweise navigieren
 3. **Zeilen** — Zeilenweise navigieren
 4. **Satz** — Satzweise navigieren
 5. **Absatz** — Absatzweise navigieren
 
-**Modi für Webelemente (über einzelne Tasten der Schnellnavigation von NVDA):**
+**Modi für Webelemente (Pfeil oben und unten senden die Taste der Schnellnavigation von NVDA):**
 
 6. **Überschriften** (`H`) — Zwischen Überschriften aller Ebenen springen
 7. **Verweise** (`K`) — Zwischen Verweisen springen

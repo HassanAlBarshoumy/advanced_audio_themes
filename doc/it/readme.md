@@ -281,15 +281,15 @@ In questo componente aggiuntivo sono integrate una serie di funzionalità altame
 
 I 27 modi sono divisi in due gruppi: **modi di testo** (si naviga per unità di lettura) e **modi per elementi web** (si salta a elementi HTML specifici). Con le frecce sinistra e destra si passa tra tutti i modi attivi.
 
-**Modi di testo (con le frecce):**
+**Modi di testo (si spostano con le frecce su e giù):**
 
-1. **Carattere** — Spostarsi carattere per carattere (frecce sinistra e destra)
+1. **Carattere** — Spostarsi carattere per carattere (le frecce su e giù inviano le frecce sinistra e destra)
 2. **Parola** — Spostarsi parola per parola
 3. **Righe** — Spostarsi riga per riga
 4. **Frase** — Spostarsi frase per frase
 5. **Paragrafo** — Spostarsi paragrafo per paragrafo
 
-**Modi per elementi web (con un solo tasto tramite la navigazione rapida di NVDA):**
+**Modi per elementi web (le frecce su e giù inviano il tasto di navigazione rapida di NVDA):**
 
 6. **Intestazioni** (`H`) — Saltare tra le intestazioni di ogni livello
 7. **Link** (`K`) — Saltare tra i link

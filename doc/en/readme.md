@@ -304,14 +304,14 @@ A set of highly advanced features are integrated into this add-on which might no
 #### All 27 Navigation Modes
 The 27 modes are split into two groups: **text modes** (navigate by reading units) and **web element modes** (jump to specific HTML elements). You cycle through all enabled modes using Left/Right arrows.
 
-**Text Modes (arrow-key driven):**
-1. **Character** — Navigate one character at a time (left/right arrows)
+**Text Modes (move with Up and Down):**
+1. **Character** — Navigate one character at a time (Up and Down send Left and Right)
 2. **Word** — Navigate one word at a time
 3. **Line** — Navigate one line at a time
 4. **Sentence** — Navigate one sentence at a time
 5. **Paragraph** — Navigate one paragraph at a time
 
-**Web Element Modes (single-key driven via NVDA's quicknav):**
+**Web Element Modes (Up and Down send NVDA's quick-nav key):**
 6. **Heading** (`H`) — Jump between headings of all levels
 7. **Link** (`K`) — Jump between links
 8. **Unvisited Link** (`U`) — Jump between unvisited links only

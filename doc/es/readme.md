@@ -281,15 +281,15 @@ En este complemento están integradas una serie de funciones muy avanzadas que p
 
 Los 27 modos se dividen en dos grupos: **modos de texto** (se navega por unidades de lectura) y **modos de elementos web** (se salta a elementos HTML concretos). Con las flechas izquierda y derecha se recorre todos los modos activados.
 
-**Modos de texto (con las flechas):**
+**Modos de texto (se mueven con las flechas arriba y abajo):**
 
-1. **Carácter** — Moverse carácter a carácter (flechas izquierda y derecha)
+1. **Carácter** — Moverse carácter a carácter (las flechas arriba y abajo envían las flechas izquierda y derecha)
 2. **Palabra** — Moverse palabra a palabra
 3. **Líneas** — Moverse línea a línea
 4. **Frase** — Moverse frase a frase
 5. **Párrafo** — Moverse párrafo a párrafo
 
-**Modos de elementos web (con una sola tecla mediante la navegación rápida de NVDA):**
+**Modos de elementos web (las flechas arriba y abajo envían la tecla de navegación rápida de NVDA):**
 
 6. **Encabezados** (`H`) — Saltar entre encabezados de todos los niveles
 7. **Enlaces** (`K`) — Saltar entre enlaces
