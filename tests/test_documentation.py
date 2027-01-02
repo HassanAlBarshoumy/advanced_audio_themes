@@ -54,3 +54,37 @@ class TestDocumentation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConflictWording(unittest.TestCase):
+    """The manual must not promise a warning the add-on no longer gives.
+
+    The shipped manuals are the HTML files NVDA opens for Help; a stale sentence
+    there is what a user reads, whatever the markdown says.  The conflict dialog
+    names an add-on only when that add-on's code is really part of this package,
+    so no manual may still say it detects the old add-ons by name.
+    """
+
+    STALE = (
+        "older audio themes plugins",
+        "Navigation Sound Effects, SentenceNav",
+        "conflicting NVDA add-ons (like older",
+        "plugins de temas de audio más antiguos",
+        "Navigation Sound Effects, SentenceNav, BrowserNav",
+    )
+
+    def test_no_manual_still_names_the_old_add_ons_in_the_conflict_warning(self):
+        doc = support.ROOT / "doc"
+        offenders = []
+        for html in sorted(doc.glob("*/readme.html")):
+            text = html.read_text(encoding="utf-8")
+            for phrase in self.STALE:
+                if phrase in text:
+                    offenders.append("%s: %s" % (html.relative_to(support.ROOT), phrase))
+        self.assertEqual([], offenders, "a manual still describes the old warning")
+
+    def test_the_markdown_and_the_html_agree_on_the_conflict_warning(self):
+        for name in ("README.md", "doc/en/readme.md"):
+            text = support.read_text(name)
+            self.assertNotIn("older audio themes plugins", text, name)
+            self.assertNotIn("Navigation Sound Effects, SentenceNav", text, name)
