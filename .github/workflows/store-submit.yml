@@ -94,32 +94,32 @@ jobs:
         run: |
           echo "Dry run is off: the next step opens a pull request."
 
-      - name: Open the pull request against the datastore
+      # The datastore takes a submission through its issue template, not
+      # through a push: the JSON file in nvaccess/addon-datastore is generated
+      # by the datastore's own bot and carries fields only it can fill
+      # (publisher, license, scanResults, submissionTime, reviewUrl), and no
+      # token this repository holds may push to that repository - a real run
+      # against it ended with "Permission to nvaccess/addon-datastore.git
+      # denied".  Opening an issue needs no special access, and it is the route
+      # the 10.0-10.3 submissions took (#14423, #14425, #14428, #14430).
+      - name: Open the submission issue against the datastore
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false }}
         env:
           DATASTORE_TOKEN: ${{ secrets.ADDON_DATASTORE_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${DATASTORE_TOKEN:-}" ]; then
-            echo "::error::ADDON_DATASTORE_TOKEN is not set, so no pull request can be opened."
+            echo "::error::ADDON_DATASTORE_TOKEN is not set, so no submission issue can be opened."
             exit 1
           fi
           NAME="$(python -c 'import json;print(json.load(open("dist/submission.json"))["addonId"])')"
           VERSION="${{ steps.release.outputs.version }}"
-          git clone --depth 1 "https://x-access-token:${DATASTORE_TOKEN}@github.com/nvaccess/addon-datastore.git" datastore
-          cd datastore
-          git checkout -b "aat-${VERSION}"
-          mkdir -p addons
-          cp ../dist/submission.json "addons/${NAME}.json"
-          git add "addons/${NAME}.json"
-          git -c user.name="advanced_audio_themes" -c user.email="actions@users.noreply.github.com" \
-            commit -m "Update ${NAME} to ${VERSION}"
-          git push origin "aat-${VERSION}"
-          GH_TOKEN="$DATASTORE_TOKEN" gh pr create \
+          URL="$(python -c 'import json;print(json.load(open("dist/submission.json"))["releases"][0]["URL"])')"
+          GH_TOKEN="$DATASTORE_TOKEN" gh issue create \
             --repo nvaccess/addon-datastore \
-            --title "Update ${NAME} to ${VERSION}" \
-            --body "Automated submission for ${NAME} ${VERSION}." \
-            --head "aat-${VERSION}"
+            --title "[update]: ${NAME} ${VERSION}" \
+            --body-file dist/submission.json
+          echo "Submitted ${NAME} ${VERSION} from ${URL}"
 
       - name: Keep the document for review
         uses: actions/upload-artifact@v7
