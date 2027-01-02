@@ -18,7 +18,7 @@
 """
 
 from __future__ import annotations
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING, Any, Callable, ClassVar
 
 if TYPE_CHECKING:  # NVDA is only importable inside NVDA; these names are annotations only.
@@ -188,6 +188,21 @@ def _role_name(role: Any) -> Any:
     return name
 # Pre-computed earcon angles (main thread) for worker thread access.
 _latest_earcon_angles: tuple[Any, Any] = (0.0, 0.0)
+
+@contextmanager
+def _shutdown_step() -> Any:
+    """One cleanup step in ``terminate``: a failure is logged, never swallowed.
+
+    ``terminate`` runs about twenty cleanups and any of them can fail on an NVDA
+    whose internals moved.  Swallowing that silently is how the add-on ends up
+    "disabled" with its hooks still in NVDA and nothing in the log to say so; the
+    traceback names the line that failed.
+    """
+    try:
+        yield
+    except Exception:
+        log.warning("AudioThemes: a shutdown step failed", exc_info=True)
+
 
 class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPluginHandler.GlobalPlugin):
 
@@ -1182,21 +1197,21 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def terminate(self) -> Any:
         self._terminated = True
-        with suppress(Exception):
+        with _shutdown_step():
             diagnostics.stop_heartbeat()
-        with suppress(Exception):
+        with _shutdown_step():
             _heartbeat_timer = getattr(self, "_heartbeat_timer", None)
             if _heartbeat_timer is not None:
                 _heartbeat_timer.Stop()
             self._heartbeat_timer = None
-        with suppress(Exception):
+        with _shutdown_step():
             frenzy.set_role_sound_plugin(None)
-        with suppress(Exception):
+        with _shutdown_step():
             _health_timer: Any = getattr(self, "_health_check_timer", None)
             if _health_timer is not None:
                 _health_timer.Stop()
             self._health_check_timer = None
-        with suppress(Exception):
+        with _shutdown_step():
             if self._timer_dispatch_count:
                 log.info(
                     "AudioThemes: the navigation timer dispatched %d browse-mode "
@@ -1208,24 +1223,24 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     "AudioThemes: the navigation timer dispatched nothing this "
                     "session; no browse-mode move was missed without an event."
                 )
-        with suppress(Exception):
+        with _shutdown_step():
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
                 AudioThemesSettingsPanel
             )
-        with suppress(Exception):
+        with _shutdown_step():
             if getattr(self, "_config_save_action", None) is not None:
                 self._config_save_action.unregister(self._on_config_saved)
-        with suppress(Exception):
+        with _shutdown_step():
             self._remove_tray_menu_items()
-        with suppress(Exception):
+        with _shutdown_step():
             if self._tray_menu_timer is not None:
                 self._tray_menu_timer.Stop()
                 self._tray_menu_timer = None
-        with suppress(Exception):
+        with _shutdown_step():
             if self._update_check_timer is not None:
                 self._update_check_timer.Stop()
                 self._update_check_timer = None
-        with suppress(Exception):
+        with _shutdown_step():
             if self._init_browsernav_timer is not None:
                 self._init_browsernav_timer.Stop()
                 self._init_browsernav_timer = None
@@ -1237,46 +1252,50 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._unhook_keyboard()
         except Exception:
             log.error("AudioThemes: _unhook_keyboard failed during shutdown", exc_info=True)
-        with suppress(Exception):
+        with _shutdown_step():
             if getattr(self, "_browse_move_ep", None) is not None and getattr(self, "_browse_move_handler", None) is not None:
                 self._browse_move_ep.unregister(self._browse_move_handler)
-        with suppress(Exception):
+        with _shutdown_step():
             if getattr(self, "_caret_move_ep", None) is not None and getattr(self, "_caret_move_handler", None) is not None:
                 self._caret_move_ep.unregister(self._caret_move_handler)
-        with suppress(Exception):
+        with _shutdown_step():
             self._navigation_timer.Stop()
-        with suppress(Exception):
+        with _shutdown_step():
             if self._mouse_hover_timer is not None:
                 self._mouse_hover_timer.Stop()
                 self._mouse_hover_timer = None
             self._mouse_hover_obj = None
-        with suppress(Exception):
+        with _shutdown_step():
             if self._pending_dispatch_timer is not None:
                 self._pending_dispatch_timer.Stop()
                 self._pending_dispatch_timer = None
             self._pending_dispatch_obj = None
             self._pending_dispatch_app = None
-        with suppress(Exception):
+        with _shutdown_step():
             self._stopNavLayerTimer()
-        with suppress(Exception):
+        with _shutdown_step():
             self._clipboard_mgr.terminate()
-        with suppress(Exception):
-            self.quicknav_interceptor.terminate()
         try:
             self.handler.close()
         except Exception:
             log.error("AudioThemes: handler.close failed during shutdown", exc_info=True)
         GlobalPlugin._instance_handler = None
-        with suppress(Exception):
+        with _shutdown_step():
             from .sentenceNavEngine import _unregister_sentence_nav_hooks
             _unregister_sentence_nav_hooks()
-        with suppress(Exception):
+        with _shutdown_step():
             utils.threadPool.shutdown(wait=False)
         # ── BrowserNav termination ──
-        with suppress(Exception):
+        with _shutdown_step():
+            self.removeBrowseModeKeystrokes()
+        with _shutdown_step():
             self.terminateBrowserNav()
+        # Last: the BrowserNav layer wraps this wrapper, so it has to be off
+        # NVDA's class before this one can be recognised and taken back.
+        with _shutdown_step():
+            self.quicknav_interceptor.terminate()
         # Ensure mixin classes (SentenceNavMixin, BrowserNavMixin) clean up properly.
-        with suppress(Exception):
+        with _shutdown_step():
             super().terminate()
 
     def injectMonkeyPatches(self) -> Any:
@@ -1561,6 +1580,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 player.check_playback_health()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in check_playback_health dispatch")
+        try:
+            # Another add-on can wrap one of our speech hooks at any point in the
+            # session.  Checked here, while the add-on is still running, instead
+            # of only at unload, when telling the user is too late to help.
+            frenzy.notice_if_wrapped_on_top()
+        except Exception:
+            log.warning("AudioThemes: could not check the speech hooks", exc_info=True)
         self._schedule_health_check()
 
     # The navigation timer is the browse-mode fallback.  It is kept at 250 ms

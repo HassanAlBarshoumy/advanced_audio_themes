@@ -481,11 +481,8 @@ class AudioRuleDialog(wx.Dialog):
         if len(self.urlRegexTextCtrl.GetValue()) > 0 and not isURLResolutionAvailable():
             gui.messageBox(
                 _(
-                    "Error: you have entered URL filter for this rule.\n"
-                    "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
-                    "However it is either not installed, or failed to initialize.\n"
-                    "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
-                    "Alternatively, please clear URL regex field to enable this rule on all web sites.\n"
+                    "This rule filters on the address of the page, and it could not be read.\n"
+                    "Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
                 ),
                 _("Earcons and speech rules add-on Error"),
                 wx.ICON_ERROR | wx.OK,

@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6575,3 +6574,52 @@ msgstr "إيقاف تسجيل &المفاتيح"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "إيقاف تسجيل ضغطات المفاتيح"
+
+#: globalPlugins/audiothemes/phoneticPunctuation.py
+msgid ""
+"Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+"Reading the address needs no other add-on.\n"
+msgstr ""
+"بعض قواعد النطق تعتمد على عنوان الصفحة، ولم نتمكن من قراءته، لذا هذه القواعد متوقفة حتى إعادة تشغيل NVDA.\n"
+"قراءة العنوان لا تحتاج أي إضافة أخرى.\n"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid ""
+"This rule filters on the address of the page, and it could not be read.\n"
+"Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
+msgstr ""
+"هذه القاعدة تعتمد على عنوان الصفحة، ولم نتمكن من قراءته.\n"
+"امسح حقل URL لتطبيق القاعدة على كل المواقع، أو أعد تشغيل NVDA وحاول مرة أخرى.\n"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Add-ons sharing the speech functions"
+msgstr "إضافات تشترك في دوال النطق"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"An add-on wrapped a speech function of Advanced Audio Themes after it "
+"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
+"each function."
+msgstr ""
+"إضافة لفّت إحدى دوال النطق في Advanced Audio Themes بعد تشغيلها: {addon}. "
+"تبقى في المقدمة حتى إعادة تشغيل NVDA. سجل NVDA يذكر كل دالة."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together. The NVDA log names each function."
+msgstr ""
+"إضافة أخرى تعمل على نفس دوال النطق التي تعمل عليها Advanced Audio Themes: "
+"{addon}. قد لا تعمل الاثنتان معًا. سجل NVDA يذكر كل دالة."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"These add-ons share the same speech functions and are kept: {addons}.\n"
+"Both can still work; the NVDA log says if they do not."
+msgstr ""
+"هذه الإضافات تشترك في نفس دوال النطق وتم الإبقاء عليها: {addons}.\n"
+"يمكن أن تعمل الاثنتان؛ وسجل NVDA يوضح إن لم تعمل."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid "another add-on"
+msgstr "إضافة أخرى"

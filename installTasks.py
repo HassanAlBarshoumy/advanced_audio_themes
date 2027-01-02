@@ -58,11 +58,30 @@ def _checkConflictingAddons():
 		conflicting_ids = (
 			"navSounds", "SentenceNav", "browserNav",
 			"phoneticPunctuation", "audiothemes", "audio_themes_NG",
+			# Wraps speech.speech.speakTextInfo, sayAll's _getTextInfoSpeech and
+			# the speech.speak alias - the same functions this add-on wraps.
+			"NVDAExtensionGlobalPlugin",
+			# Wraps speech._manager.speak and speech.getPropertiesSpeech.
+			"translate",
 		)
+		# Shares the speech functions but works with this add-on in practice:
+		# reported, never removed, because removing an add-on a user relies on
+		# over a conflict that may not show is worse than the conflict.
+		shared_ids = ("WorldVoice",)
+		addons = addonHandler.getAvailableAddons()
 		found = [
-			addon.name for addon in addonHandler.getAvailableAddons()
+			addon.name for addon in addons
 			if addon.name in conflicting_ids and not _isPendingRemove(addon)
 		]
+		shared = [
+			addon.name for addon in addons
+			if addon.name in shared_ids and not _isPendingRemove(addon)
+		]
+		if shared:
+			log.warning(
+				"AudioThemes: these add-ons share speech functions with this one and are "
+				"kept: %s" % ", ".join(shared)
+			)
 	except Exception:
 		# A failure while enumerating add-ons must never abort the install.
 		return

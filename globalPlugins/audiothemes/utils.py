@@ -617,6 +617,14 @@ def decodeSoundToFloat(path: str) -> tuple[Any, int, int] | None:
         log.debug("AudioThemes: could not decode the sound file %s" % path, exc_info=True)
         return None
 
+#: One per load of this package.  A monkey patch stamped with an older token was
+#: installed by a module that has since been re-executed (the add-on disabled and
+#: enabled again), so the function under it - not the wrapper - is the original.
+#: Two live wrappers installed during the same load carry the same token, which
+#: is what tells "a leftover of ours" from "another instance of ours".
+PATCH_LOAD = object()
+
+
 _cached_blacklist_string = None
 _cached_blacklist_set: set[Any] = set()
 _blacklist_lock = threading.Lock()
@@ -663,11 +671,15 @@ def _reset_pp_enabled_cache() -> None:
     _pp_enabled_result = None
 
 def isURLResolutionAvailable() -> bool:
-    try:
-        hasattr(api, "getCurrentURL")
-        return True
-    except AttributeError:
-        return False
+    """Whether this add-on can read the address of the current page.
+
+    The answer is about this add-on's own BrowserNav engine, which installs
+    ``api.getCurrentURL`` when it loads - not about another add-on.  The check
+    used to compute ``hasattr`` and then throw the result away, so it answered
+    True with nothing installed and the URL filter in the speech rules had no
+    way to report that it could not work.
+    """
+    return callable(getattr(api, "getCurrentURL", None))
 
 _last_url = ""
 _last_url_time: float = 0

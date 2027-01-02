@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6383,3 +6382,51 @@ msgstr "停止按键记录(&T)"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "停止记录按键"
+
+#: globalPlugins/audiothemes/phoneticPunctuation.py
+msgid ""
+"Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+"Reading the address needs no other add-on.\n"
+msgstr ""
+"部分语音规则按页面地址过滤，但本次未能读取地址，因此这些规则在重启 NVDA 之前处于关闭状态。\n"
+"读取地址不需要其他附加组件。\n"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid ""
+"This rule filters on the address of the page, and it could not be read.\n"
+"Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
+msgstr ""
+"该规则按页面地址过滤，但未能读取地址。\n"
+"请清空 URL 过滤条件以便在所有网站应用该规则，或重启 NVDA 后重试。\n"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Add-ons sharing the speech functions"
+msgstr "共用语音函数的附加组件"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"An add-on wrapped a speech function of Advanced Audio Themes after it "
+"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
+"each function."
+msgstr ""
+"某个附加组件在 Advanced Audio Themes 启动后包装了它的一个语音函数：{addon}。该包装会一直保留在最外层，直到重启 "
+"NVDA。NVDA 日志会列出每个函数。"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together. The NVDA log names each function."
+msgstr ""
+"另一个附加组件与 Advanced Audio Themes 使用相同的语音函数：{addon}。两者可能无法同时工作。NVDA 日志会列出每个函数。"
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"These add-ons share the same speech functions and are kept: {addons}.\n"
+"Both can still work; the NVDA log says if they do not."
+msgstr ""
+"这些附加组件共用相同的语音函数，已保留：{addons}。\n"
+"两者通常可以同时工作；如果不行，NVDA 日志会说明。"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid "another add-on"
+msgstr "另一个附加组件"

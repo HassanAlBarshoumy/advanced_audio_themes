@@ -540,15 +540,15 @@ def _ensure_startup_work(createRulesFile: bool = True) -> None:
         if loaded:
             _rules_loaded_once = True
         if rulesByFrenzy and any([len(rule.urlRegex) > 0 for rule in rulesByFrenzy.get(FrenzyType.TEXT, [])]) and not isURLResolutionAvailable():
-            log.warning("BrowserNav not available; text rules with URL filter will be disabled")
+            log.warning(
+                "AudioThemes: the page address could not be read, so the text rules with a "
+                "URL filter are disabled"
+            )
             wx.CallAfter(
                 gui.messageBox,
                 _(
-                    "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
-                    "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
-                    "However it is either not installed, or failed to initialize.\n"
-                    "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
-                    "In the mean time all text rules with URL filter will be disabled.\n"
+                    "Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+                    "Reading the address needs no other add-on.\n"
                 ),
                 _("Earcons and speech rules add-on Error"),
                 wx.ICON_ERROR | wx.OK,
@@ -1055,7 +1055,8 @@ def _patch_target(owner: Any, name: str, patched: Any) -> Any:
         patched._aat_replaced = current
         setattr(owner, name, patched)
     except Exception:
-        log.debug(f"AudioThemes: could not patch {name}", exc_info=True)
+        # A patch that did not go in is a feature that is silently missing.
+        log.warning(f"AudioThemes: could not patch {name}", exc_info=True)
         return None
     return current
 
@@ -1064,16 +1065,58 @@ def _restore_target(owner: Any, name: str, original: Any, patched: Any) -> None:
     """Put ``original`` back, only when ``patched`` is what is installed now.
 
     Never writes ``None`` over a live NVDA function, and never overwrites a
-    patch another add-on installed after ours.
+    patch another add-on installed after ours.  A failure here leaves our
+    wrapper in NVDA with the add-on disabled, which is the failure mode nobody
+    ever notices, so it is a warning rather than a debug line.
     """
     if original is None:
         return
     try:
-        if getattr(owner, name, None) is not patched:
+        current = getattr(owner, name, None)
+        if _same_function(current, original):
+            # Already restored: a repeat restore is not a conflict.
+            return
+        if not _same_function(current, patched):
+            log.warning(
+                f"AudioThemes: {name} was wrapped by another add-on after this one; "
+                "leaving the chain in place"
+            )
             return
         setattr(owner, name, original)
     except Exception:
-        log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
+        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
+
+
+def _same_function(left: Any, right: Any) -> bool:
+    """Whether two references point at the same function.
+
+    ``is`` on a bound method is always False: Python builds a new one on every
+    access, so the comparison is made on the function behind the method.
+    """
+    return getattr(left, "__func__", left) is getattr(right, "__func__", right)
+
+
+def _restore_instance_attribute(owner: Any, name: str, original: Any, patched: Any) -> None:
+    """Put ``original`` back on an instance, only when ``patched`` is there now.
+
+    The Say All object is shared: NVDA keeps a single ``speechWithoutPausesInstance``
+    and every add-on that wants to see Say All speech wraps the same attribute.
+    Writing our original back over a wrapper another add-on installed after ours
+    switches its feature off until NVDA restarts, with nothing in the log, so the
+    chain is left alone and the fact is recorded instead.
+    """
+    if original is None or patched is None:
+        return
+    try:
+        if not _same_function(getattr(owner, name, None), patched):
+            log.warning(
+                f"AudioThemes: {name} was wrapped by another add-on after this one; "
+                "leaving the chain in place"
+            )
+            return
+        setattr(owner, name, original)
+    except Exception:
+        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
 
 
 def injectMonkeyPatches() -> Any:
@@ -1084,9 +1127,18 @@ def injectMonkeyPatches() -> Any:
     replaced = _patch_target(speech.speech, "speak", preSpeak)
     if originalSpeechSpeechSpeak is None:
         originalSpeechSpeechSpeak = replaced
-    speech.speak = speech.speech.speak
+        # Somebody else's wrapper already on ``speak`` is chained, not dropped:
+        # the user is told once, by name, and the log has the function.
+        frenzy.note_foreign_origin("speak", replaced)
+    installed_speak = speech.speech.speak
+    speech.speak = installed_speak
+    # Recorded so the restore can tell this patch from one another add-on puts
+    # on the same Say All object later.  It is the function actually installed,
+    # not the one we meant to install: ``_patch_target`` can decline.
+    global _sayAllPatchedSpeak
+    _sayAllPatchedSpeak = installed_speak
     try:
-        speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = speech.speech.speak
+        speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = installed_speak
     except Exception:
         log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.injectMonkeyPatches")
 
@@ -1152,11 +1204,14 @@ def restoreMonkeyPatches() -> None:
         log.error("AudioThemes: frenzy.monkeyUnpatch() failed", exc_info=True)
     _restore_target(speech.speech, "speak", originalSpeechSpeechSpeak, preSpeak)
     _restore_target(speech, "speak", originalSpeechSpeechSpeak, preSpeak)
-    if originalSpeechSpeechSpeak is not None:
-        try:
-            speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = originalSpeechSpeechSpeak
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.restoreMonkeyPatches")
+    global _sayAllPatchedSpeak
+    _restore_instance_attribute(
+        speech.sayAll.SayAllHandler.speechWithoutPausesInstance,
+        "speak",
+        originalSpeechSpeechSpeak,
+        _sayAllPatchedSpeak,
+    )
+    _sayAllPatchedSpeak = None
     _restore_target(speech.speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
     _restore_target(speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
     _restore_target(characterProcessing, "processSpeechSymbols", originalProcessSpeechSymbols, preProcessSpeechSymbols)
@@ -1193,6 +1248,14 @@ def restoreMonkeyPatches() -> None:
         config.post_configProfileSwitch.unregister(reloadRules)
     except (AttributeError, ValueError):
         log.debug("AudioThemes: swallowed AttributeError|ValueError in phoneticPunctuation.restoreMonkeyPatches")
+    try:
+        # The flag lives on NVDA's Action object, which outlives this module: it
+        # is the same object after a disable and a re-enable.  Left set, the
+        # inject above would skip registering the reload again, and the rules
+        # would stop following a profile switch until NVDA restarted.
+        config.post_configProfileSwitch._atm_reload_registered = False
+    except (AttributeError, TypeError):
+        log.debug("AudioThemes: could not clear the profile-switch flag")
     from core import postNvdaStartup
     try:
         postNvdaStartup.unregister(onPostNvdaStartup)
@@ -1388,6 +1451,10 @@ _original_ext_speechEx: Any = None
 _original_ext_sayAll: Any = None
 #: The wrapper this module installed on NVDAExtensionGlobalPlugin, if any.
 _ext_patched_myGet: Any = None
+
+#: What ``injectMonkeyPatches`` put on the Say All object, so the restore knows
+#: whether that attribute still holds our patch or another add-on's.
+_sayAllPatchedSpeak: Any = None
 
 @lru_cache(maxsize=256)
 def _cached_native_symbol(locale: Any, symbol: Any, level: Any) -> Any:

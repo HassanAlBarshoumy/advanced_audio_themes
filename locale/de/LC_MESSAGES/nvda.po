@@ -12,7 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -6750,3 +6749,54 @@ msgstr "Tastenaufzeichnung &beenden"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Die Aufzeichnung der Tastenanschläge beenden"
+
+#: globalPlugins/audiothemes/phoneticPunctuation.py
+msgid ""
+"Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
+"Reading the address needs no other add-on.\n"
+msgstr ""
+"Einige Sprachregeln filtern nach der Adresse der Seite, und sie konnte nicht gelesen werden; diese Regeln sind bis zum Neustart von NVDA aus.\n"
+"Das Lesen der Adresse braucht kein weiteres Add-on.\n"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid ""
+"This rule filters on the address of the page, and it could not be read.\n"
+"Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
+msgstr ""
+"Diese Regel filtert nach der Adresse der Seite, und sie konnte nicht gelesen werden.\n"
+"Leeren Sie das URL-Filterfeld, um die Regel auf allen Webseiten anzuwenden, oder starten Sie NVDA neu und versuchen Sie es erneut.\n"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Add-ons sharing the speech functions"
+msgstr "Add-ons mit denselben Sprachfunktionen"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"An add-on wrapped a speech function of Advanced Audio Themes after it "
+"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
+"each function."
+msgstr ""
+"Ein Add-on hat eine Sprachfunktion von Advanced Audio Themes nach dessen "
+"Start umhüllt: {addon}. Es bleibt bis zum Neustart von NVDA oben. Das NVDA-"
+"Protokoll nennt jede Funktion."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together. The NVDA log names each function."
+msgstr ""
+"Ein weiteres Add-on arbeitet mit denselben Sprachfunktionen wie Advanced "
+"Audio Themes: {addon}. Beide funktionieren möglicherweise nicht zusammen. "
+"Das NVDA-Protokoll nennt jede Funktion."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"These add-ons share the same speech functions and are kept: {addons}.\n"
+"Both can still work; the NVDA log says if they do not."
+msgstr ""
+"Diese Add-ons nutzen dieselben Sprachfunktionen und bleiben installiert: {addons}.\n"
+"Beide können funktionieren; das NVDA-Protokoll sagt es, wenn nicht."
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid "another add-on"
+msgstr "ein weiteres Add-on"
