@@ -141,3 +141,175 @@ jobs:
             ${{ steps.build.outputs.filename }}.sha256
           if-no-files-found: error
           retention-days: 14
+
+  # A published package is pinned by its SHA-256: NVDA's add-on store verifies
+  # the exact file it accepted, and release.yml refuses to replace one. That
+  # guard only works if one commit always builds the same bytes, and it did not.
+  # v10.4 was published with one hash, a re-run of release.yml on the same
+  # commit produced another, and the run failed at the publish step.
+  #
+  # Nothing in the package had changed. The archive carried each file's
+  # modification time - a fresh checkout sets that to "now" - and listed the
+  # files in whatever order the filesystem handed them out. build_addon.py now
+  # pins both. This job proves it on every push: it builds the same commit twice,
+  # from two independent copies whose file times differ on purpose, and fails if
+  # a single byte differs.
+  reproducible:
+    name: Build twice and compare (reproducible package)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13 (the interpreter NVDA 2026.x ships)
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Build the package
+        run: |
+          set -euo pipefail
+          python build_addon.py
+          sha256sum *.nvda-addon | tee "$RUNNER_TEMP/first.sha256"
+
+      - name: Build the same commit again from a second copy
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rebuild"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/rebuild"
+          # Deliberately different file times. Without this a build that copied
+          # the modification time into the archive could pass by luck: two copies
+          # made seconds apart can round to the same ZIP timestamp.
+          find "$RUNNER_TEMP/rebuild" -type f -exec touch -t 200001010000 {} +
+          cd "$RUNNER_TEMP/rebuild"
+          python build_addon.py
+          sha256sum *.nvda-addon | tee "$RUNNER_TEMP/second.sha256"
+
+      - name: Compare the two packages
+        run: |
+          set -euo pipefail
+          FIRST="$(cut -d' ' -f1 "$RUNNER_TEMP/first.sha256")"
+          SECOND="$(cut -d' ' -f1 "$RUNNER_TEMP/second.sha256")"
+          echo "build 1: $FIRST"
+          echo "build 2: $SECOND"
+          if [ "$FIRST" = "$SECOND" ]; then
+            echo "Reproducible: one commit, one package ($FIRST)."
+            exit 0
+          fi
+          echo "::error::The same commit produced two different packages ($FIRST, $SECOND). A published package can never be rebuilt, so this must be fixed before anything is released."
+          # Name what actually differs, so the failure is actionable.
+          python - <<'PY'
+          import glob, os, zipfile
+          first = zipfile.ZipFile(glob.glob("*.nvda-addon")[0])
+          second = zipfile.ZipFile(
+              glob.glob(os.path.join(os.environ["RUNNER_TEMP"], "rebuild", "*.nvda-addon"))[0]
+          )
+          names_first = [entry.filename for entry in first.infolist()]
+          names_second = [entry.filename for entry in second.infolist()]
+          print("entries:", len(names_first), len(names_second))
+          print("same order:", names_first == names_second)
+          print("first three:", names_first[:3], "|", names_second[:3])
+          one = {entry.filename: entry for entry in first.infolist()}
+          two = {entry.filename: entry for entry in second.infolist()}
+          fields = ("date_time", "CRC", "compress_size", "external_attr", "create_system", "flag_bits")
+          shown = 0
+          for name in sorted(set(one) | set(two)):
+              if name not in one or name not in two:
+                  print("only in one package:", name)
+              else:
+                  differing = {
+                      field: (getattr(one[name], field), getattr(two[name], field))
+                      for field in fields
+                      if getattr(one[name], field) != getattr(two[name], field)
+                  }
+                  if differing:
+                      print("differs:", name, differing)
+              shown += 1
+              if shown >= 20:
+                  print("(stopping after 20 entries)")
+                  break
+          PY
+          exit 1
+
+      - name: Keep the checksum for the Windows job
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reproducible-sha256
+          path: ${{ runner.temp }}/first.sha256
+          retention-days: 7
+          if-no-files-found: error
+
+  # The same guarantee on Windows, and against the Linux build: nothing in the
+  # archive may depend on the platform that wrote it. Advisory on purpose, in the
+  # same way as tests-windows: releases are cut on Linux, so a Windows-only
+  # difference cannot break a published package. It is reported, not hidden.
+  reproducible-windows:
+    name: Build twice on Windows and compare (advisory)
+    needs: reproducible
+    runs-on: windows-2022
+    continue-on-error: true
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13 (the interpreter NVDA 2026.x ships)
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Build the package
+        shell: pwsh
+        run: |
+          python build_addon.py
+          (Get-FileHash *.nvda-addon -Algorithm SHA256).Hash |
+            Set-Content "$env:RUNNER_TEMP\first.txt"
+
+      - name: Build the same commit again from a second copy
+        shell: pwsh
+        run: |
+          git archive HEAD -o "$env:RUNNER_TEMP\source.tar"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\rebuild" | Out-Null
+          tar -xf "$env:RUNNER_TEMP\source.tar" -C "$env:RUNNER_TEMP\rebuild"
+          Get-ChildItem "$env:RUNNER_TEMP\rebuild" -Recurse -File |
+            ForEach-Object { $_.LastWriteTime = Get-Date "2000-01-01 00:00:00" }
+          Push-Location "$env:RUNNER_TEMP\rebuild"
+          python build_addon.py
+          (Get-FileHash *.nvda-addon -Algorithm SHA256).Hash |
+            Set-Content "$env:RUNNER_TEMP\second.txt"
+          Pop-Location
+
+      - name: Compare the two Windows builds
+        shell: pwsh
+        run: |
+          $first = (Get-Content "$env:RUNNER_TEMP\first.txt").Trim()
+          $second = (Get-Content "$env:RUNNER_TEMP\second.txt").Trim()
+          Write-Output "build 1: $first"
+          Write-Output "build 2: $second"
+          if ($first -ne $second) {
+            Write-Output "::error::The same commit produced two different packages on Windows ($first, $second)."
+            exit 1
+          }
+          Write-Output "Reproducible on Windows: $first"
+
+      - name: Download the Linux checksum
+        uses: actions/download-artifact@v8
+        with:
+          name: reproducible-sha256
+          path: ${{ runner.temp }}/linux
+
+      - name: Compare with the Linux build
+        shell: pwsh
+        run: |
+          $windows = (Get-Content "$env:RUNNER_TEMP\first.txt").Trim()
+          $linux = ((Get-Content "$env:RUNNER_TEMP\linux\first.sha256") -split '\s+')[0]
+          Write-Output "Linux  : $linux"
+          Write-Output "Windows: $windows"
+          if ($linux -eq $windows) {
+            Write-Output "Identical across Linux and Windows."
+          } else {
+            # Reported, not fatal: a release is cut on Linux only, so this does
+            # not break a published package - but it does mean the two platforms
+            # disagree, and pinning the toolchain is the next step.
+            Write-Output "::warning::The package differs between Linux and Windows ($linux, $windows): something in the archive still depends on the platform that wrote it."
+          }
