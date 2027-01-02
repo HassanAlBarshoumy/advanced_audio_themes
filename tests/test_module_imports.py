@@ -66,7 +66,12 @@ class TestModuleImports(unittest.TestCase):
     def test_every_module_imports(self):
         failures = []
         for path in _addon_modules():
-            relative = str(path.relative_to(support.ROOT))
+            # as_posix(), not str(): str(WindowsPath) uses backslashes on
+            # Windows, so no key of EXEMPT would ever match there and the
+            # exempt developer utility would be imported anyway - it reads the
+            # developer's own %USERPROFILE%\AppData\Roaming\nvda file at load
+            # time and raises FileNotFoundError on a machine without NVDA.
+            relative = path.relative_to(support.ROOT).as_posix()
             if relative in EXEMPT:
                 continue
             try:
