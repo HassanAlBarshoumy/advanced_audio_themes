@@ -13,6 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -5074,7 +5075,9 @@ msgid "Failed to test rule: {}"
 msgstr "No se ha podido probar la regla: {}"
 
 # 2026-10-14: nuevos mensajes propuestos
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "File does not contain a valid rules list"
 msgstr "El archivo no contiene una lista válida de reglas"
 
@@ -6943,3 +6946,7 @@ msgstr ""
 #: globalPlugins/audiothemes/frenzy.py
 msgid "another add-on"
 msgstr "otro complemento"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
+msgstr "Se omitieron {count} archivos de audio ilegibles; están en {folder}."

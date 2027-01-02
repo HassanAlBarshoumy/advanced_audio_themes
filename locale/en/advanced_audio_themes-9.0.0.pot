@@ -2378,7 +2378,9 @@ msgstr ""
 msgid "Fallback sound:"
 msgstr ""
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "File does not contain a valid rules list"
 msgstr ""
 
@@ -4276,6 +4278,10 @@ msgstr ""
 
 #: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation:"
+msgstr ""
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
 msgstr ""
 
 #: globalPlugins/audiothemes/settings.py

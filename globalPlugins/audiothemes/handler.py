@@ -44,6 +44,56 @@ except AttributeError:
 _at_utils_cache: Any = None
 
 
+#: The speech reasons during which a sound already carried the role or state,
+#: so suppressing it in speech loses nothing.  Everything else - a query, a
+#: live region, a change - keeps the words.
+SPEECH_SUPPRESSING_REASONS = frozenset({"focus", "caret", "quicknav", "mouse"})
+
+
+#: Every output reason NVDA has, by name: used to recognise a reason whatever
+#: shape it arrives in (an enum member, its integer, or a stand-in).
+KNOWN_SPEECH_REASONS = frozenset(
+    {
+        "focus", "focusentered", "mouse", "query", "change", "message",
+        "sayall", "caret", "onlycache", "quicknav",
+    }
+)
+
+
+def _reason_name(reason: Any) -> str:
+    """The output reason's name, lower case, whatever form it arrives in."""
+    for candidate in (getattr(reason, "name", None), str(reason), repr(reason)):
+        if not isinstance(candidate, str):
+            continue
+        # "OutputReason.FOCUS", "<stub ... .FOCUS>" and "focus" all end the
+        # same way once the last segment is taken.
+        tail = candidate.rsplit(".", 1)[-1].strip().rstrip(">").strip().lower()
+        if tail in KNOWN_SPEECH_REASONS:
+            return tail
+    return ""
+
+
+def _reason_suppresses_speech(reason: Any, cfg: Any = None) -> bool:
+    """Whether this output reason is one where a sound replaces the words.
+
+    Mouse is special: this add-on only plays a hover sound when the user turned
+    mouse sounds on, and suppressing the role without a sound would take the
+    words away for nothing.  Say All and state changes are never suppressed:
+    nothing here plays a sound on those paths, so the words are all there is.
+    """
+    try:
+        name = _reason_name(reason)
+    except Exception:
+        log.debug("AudioThemes: could not read the speech reason", exc_info=True)
+        return False
+    if name == "mouse":
+        try:
+            return bool((cfg or {}).get("mouse_sounds_enabled", True))
+        except Exception:
+            return True
+    return name in SPEECH_SUPPRESSING_REASONS
+
+
 def _say_all_running() -> bool:
     """Say All genuinely running (a crashed/stuck Say All no longer counts).
 
@@ -781,6 +831,74 @@ def validate_archive(
     return infolist
 
 
+#: Entries an archive carries without meaning: a zip made on a Mac ships
+#: __MACOSX and .DS_Store, Windows adds Thumbs.db and desktop.ini, a clone adds
+#: .git.  They are not theme files, they inflate every count the user is told,
+#: and one of them can fail a decode and make a whole pack look broken.
+ARCHIVE_JUNK_NAMES = frozenset(
+    {"__macosx", ".ds_store", "thumbs.db", "desktop.ini", ".git", ".gitignore"}
+)
+
+
+#: The extensions a theme sound file can have, with the leading dot.
+AUDIO_FILE_EXTENSIONS = frozenset("." + extension for extension in SUPPORTED_FILE_TYPES)
+
+
+def is_archive_junk(name: Any) -> bool:
+    """Whether an archive entry is an operating-system leftover."""
+    try:
+        parts = [part for part in str(name).replace("\\", "/").split("/") if part]
+    except Exception:
+        return False
+    return any(part.strip().lower() in ARCHIVE_JUNK_NAMES for part in parts)
+
+
+#: Where the sounds a package brought that cannot be decoded are put: inside
+#: the theme, never deleted.  The files are the user's, even when they are
+#: broken - a corrupt file is evidence, and a file that fails to decode in this
+#: build may decode in the next one.
+DROPPED_FOLDER_NAME = "dropped"
+
+
+def drop_unreadable_audio(directory: str, decoder: Any = None) -> list:
+    """Move the audio files in *directory* that cannot be decoded aside.
+
+    A single corrupt file used to leave the whole pack installed but silent,
+    with nothing said to the user.  Each file is tried on its own here; the
+    failures are moved into a ``dropped`` folder inside the theme (keeping the
+    sub-folder they came from) and their names are returned, so the caller can
+    say how many were skipped and where they went.
+    """
+    from .utils import decodeSoundToFloat
+
+    decode = decoder or decodeSoundToFloat
+    dropped = []
+    for root, _dirs, files in os.walk(directory):
+        if os.path.basename(root) == DROPPED_FOLDER_NAME:
+            continue
+        for name in files:
+            if os.path.splitext(name)[1].lower() not in AUDIO_FILE_EXTENSIONS:
+                continue
+            path = os.path.join(root, name)
+            try:
+                if decode(path) is None:
+                    raise ValueError("the decoder returned nothing")
+            except Exception:
+                log.warning("AudioThemes: unreadable sound file moved aside: %s", path)
+                target_dir = os.path.join(directory, DROPPED_FOLDER_NAME)
+                relative = os.path.relpath(root, directory)
+                if relative not in (".", ""):
+                    target_dir = os.path.join(target_dir, relative)
+                try:
+                    os.makedirs(target_dir, exist_ok=True)
+                    shutil.move(path, os.path.join(target_dir, name))
+                except OSError:
+                    log.debug("AudioThemes: could not move %s aside", path, exc_info=True)
+                    continue
+                dropped.append(name)
+    return dropped
+
+
 def safe_extract_archive(
     pack: Any,
     dest_dir: str,
@@ -801,6 +919,8 @@ def safe_extract_archive(
     written = 0
     for info in pack.infolist():
         name = info.filename
+        if is_archive_junk(name):
+            continue
         if not is_safe_archive_name(name):
             continue
         normalized = name.replace("\\", "/")
@@ -2583,7 +2703,21 @@ class AudioThemesHandler:
         *args: Any,
         **kwargs: Any,
     ) -> None:
+        if getattr(self, "_closed", False):
+            # Another add-on may still be holding this wrapper in its chain
+            # after this one closed.  With the configuration cleared, the old
+            # code would keep filtering roles with default settings for the
+            # rest of the session; after a close it must do nothing at all.
+            return self._NVDA_getPropertiesSpeech(reason, *args, **kwargs)
         try:
+            # Suppressing the role or the state in speech is only right when
+            # the sound already carried it - that is, when the user is moving
+            # around.  On a query the user asked for the description on
+            # purpose ("what is this?"), so a user who turned role sounds off
+            # must still hear the role.  Matched by name, not by value: NVDA
+            # may renumber its enum, and a number would then silently match
+            # the wrong reason.
+            suppress_allowed = _reason_suppresses_speech(reason, self._cached_config)
             # Remember Say All driven speech; the theme-sound muting gate uses
             # it to expire instead of staying closed forever after a crash.
             _note_say_all_speech(reason)
@@ -2594,7 +2728,7 @@ class AudioThemesHandler:
             # The default (True) leaves NVDA's speech untouched.  During Say All
             # the use_in_say_all option decides, exactly like role suppression
             # below.
-            if not self._cached_config.get("speak_states", True):
+            if suppress_allowed and not self._cached_config.get("speak_states", True):
                 states = kwargs.get("states", None)
                 if states:
                     player = self.player
@@ -2620,7 +2754,7 @@ class AudioThemesHandler:
                             log.debug(f"AudioThemes: state speech suppression skipped: {e}")
 
             role = kwargs.get("role", None)
-            if role is not None:
+            if role is not None and suppress_allowed:
                 player = self.player
                 cfg = self._cached_config
                 suppress = False
@@ -2789,7 +2923,19 @@ class AudioThemesHandler:
             self.player = None
         if self._NVDA_getPropertiesSpeech is not None:
             try:
-                speech.speech.getPropertiesSpeech = self._NVDA_getPropertiesSpeech
+                current = getattr(speech.speech, "getPropertiesSpeech", None)
+                # Bound methods are created afresh on every access, so the
+                # comparison is on the function behind them.
+                if getattr(current, "__func__", current) is type(self)._hook_getSpeechTextForProperties:
+                    speech.speech.getPropertiesSpeech = self._NVDA_getPropertiesSpeech
+                else:
+                    # Someone wrapped the function after us.  Putting our
+                    # original back would silently drop their wrapper, so the
+                    # chain is left alone and the fact is recorded.
+                    log.warning(
+                        "AudioThemes: getPropertiesSpeech was wrapped by another "
+                        "add-on after this one; leaving the chain in place"
+                    )
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in handler.close")
         for action, handler in zip(
@@ -4366,6 +4512,11 @@ class AudioThemesHandler:
         except Exception:
             log.debug("AudioThemes: swallowed Exception cleaning a theme install")
 
+    #: Files moved aside as unreadable by the last install, and where they went,
+    #: for the caller to report.  Nothing is ever deleted: they are the user's.
+    last_dropped_files: ClassVar[tuple] = ()
+    last_dropped_folder: ClassVar[str] = ""
+
     @classmethod
     def _swap_into_place(cls, staged_path: str, target_path: str) -> bool:
         """Put a fully staged theme or pack at target_path, keeping the old one.
@@ -4440,6 +4591,14 @@ class AudioThemesHandler:
             log.warning(f"AudioThemes: theme package rejected ({e})")
             cls._discard_extraction(identified_path)
             return False
+        # One corrupt file must not leave a silently incomplete theme: the
+        # files that cannot be decoded are dropped here and counted, so the
+        # caller can tell the user instead of saying nothing.
+        dropped = drop_unreadable_audio(identified_path)
+        cls.last_dropped_files = tuple(dropped)
+        cls.last_dropped_folder = (
+            os.path.join(identified_path, DROPPED_FOLDER_NAME) if dropped else ""
+        )
         info_file = os.path.join(identified_path, INFO_FILE_NAME)
         theme_info = cls.load_info_file(info_file) if os.path.isfile(info_file) else {}
         if not isinstance(theme_info, dict):

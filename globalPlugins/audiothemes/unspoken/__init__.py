@@ -818,8 +818,77 @@ class UnspokenPlayer:
 			width=self._width / 100.0,
 		)
 
+	def _configured_output_device(self) -> Any:
+		"""The output device NVDA is set to right now, or None for the default."""
+		try:
+			return config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
+		except Exception:
+			log.debug("AudioThemes: could not read the output device", exc_info=True)
+			return None
+
+	def _retire_players(self) -> None:
+		"""Stop and close the players being replaced, in that order.
+
+		Stopping first means nothing is cut mid-sound by a close; closing after
+		means the native handles do not leak.  Called only from the main thread
+		while the audio worker is held out by _repairing.
+		"""
+		retired: list[Any] = []
+		for _name in ("wave_player", "typing_players", "_lane_players"):
+			players = getattr(self, _name, None)
+			if not players:
+				continue
+			if not isinstance(players, (list, tuple)):
+				players = [players]
+			retired.extend(players)
+		for player in retired:
+			try:
+				player.stop()
+			except Exception:
+				log.debug("AudioThemes: could not stop a retiring player", exc_info=True)
+		for player in retired:
+			try:
+				player.close()
+			except Exception:
+				log.debug("AudioThemes: could not close a retiring player", exc_info=True)
+
+	def check_output_device(self) -> bool:
+		"""Rebuild the players when the user changed NVDA's output device.
+
+		The device used to be read once, when the player was created, so a user
+		who switched device mid-session kept hearing the old one until NVDA was
+		restarted.  Returns True when the players were rebuilt.
+		"""
+		current = self._configured_output_device()
+		if current == getattr(self, "_output_device", current):
+			return False
+		now = time.monotonic()
+		if now - getattr(self, "_last_device_check", 0.0) < 1.0:
+			return False
+		self._last_device_check = now
+		log.info(
+			"AudioThemes: the output device changed (%r -> %r); rebuilding the players"
+			% (getattr(self, "_output_device", None), current)
+		)
+		# Hand over to the path that already knows how to rebuild safely: it
+		# waits until the audio worker is not inside feed(), stops and closes
+		# the old players, and only then creates the new ones.
+		try:
+			with self._generation_lock:
+				# Anything already queued was for the old device.
+				self._generation += 1
+			with self._playback_guard:
+				self._feed_failed = True
+				self._last_repair_time = 0.0
+			self._repair_player_if_needed()
+		except Exception:
+			log.warning("AudioThemes: could not rebuild the players after a device change", exc_info=True)
+			return False
+		return True
+
 	def create_wave_player(self) -> None:
 		outputDevice = config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
+		self._output_device = outputDevice
 		self.wave_player = nvwave.WavePlayer(
 			channels=2,
 			samplesPerSec=44100,
@@ -901,17 +970,7 @@ class UnspokenPlayer:
 				self._feed_failed = False
 				self._repairing = True
 			try:
-				for _name in ("wave_player", "typing_players"):
-					players = getattr(self, _name, None)
-					if not players:
-						continue
-					if not isinstance(players, (list, tuple)):
-						players = [players]
-					for _p in players:
-						try:
-							_p.close()
-						except Exception:
-							log.debug("AudioThemes: swallowed Exception in unspoken._repair_player_if_needed")
+				self._retire_players()
 				self.create_wave_player()
 				log.warning(
 					"AudioThemes: rebuilt the audio device players after a "
@@ -1278,6 +1337,11 @@ class UnspokenPlayer:
 		"""
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
+		# A device change mid-session: rebuild once, then carry on.
+		try:
+			self.check_output_device()
+		except Exception:
+			log.debug("AudioThemes: output device check failed", exc_info=True)
 		if not cfg.get("enable_audio_themes", True):
 			self._last_gate = "themes-disabled"
 			return

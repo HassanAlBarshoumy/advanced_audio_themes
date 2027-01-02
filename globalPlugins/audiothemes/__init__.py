@@ -2085,6 +2085,26 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return
         import keyboardHandler
         import winInputHook
+        # Identity check before restoring: if another add-on wrapped the key
+        # handler after this one did, putting our original back would drop their
+        # wrapper silently - their sounds would stop with no error anywhere.
+        current_handler = getattr(keyboardHandler, "internal_keyDownEvent", None)
+        if getattr(current_handler, "__func__", current_handler) is not type(self)._new_keyDownEvent:
+            log.warning(
+                "AudioThemes: the keyboard handler was wrapped by another add-on "
+                "after this one; leaving the chain in place"
+            )
+            try:
+                # The low-level hook still points at whatever the chain now
+                # holds - which is the other add-on's wrapper, not ours.
+                winInputHook.setCallbacks(
+                    keyDown=keyboardHandler.internal_keyDownEvent,
+                    keyUp=keyboardHandler.internal_keyUpEvent,
+                )
+            except Exception:
+                log.debug("AudioThemes: could not restore the low-level hook", exc_info=True)
+            self._keyboard_hooked = False
+            return
         keyboardHandler.internal_keyDownEvent = self._original_keyDownEvent
         try:
             winInputHook.setCallbacks(keyDown=keyboardHandler.internal_keyDownEvent, keyUp=keyboardHandler.internal_keyUpEvent)
@@ -2109,6 +2129,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
            Windows, and a dropped hook is not a lost sound - it is a keyboard
            that stops answering.
         """
+        if getattr(self, "_terminated", False):
+            # Same rule as the speech hook: if another add-on kept this wrapper
+            # in its chain after this one closed, it must pass the key straight
+            # through instead of running a terminated plugin's work.
+            original = getattr(self, "_original_keyDownEvent", None)
+            return original(vkCode, scanCode, extended, injected) if original is not None else True
         try:
             if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
                 self._last_vkCode = vkCode

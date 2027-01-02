@@ -15,6 +15,7 @@ msgstr ""
 "X-Poedit-Basepath: ../advanced_audio_themes/globalPlugins\n"
 "X-Poedit-SearchPath-0: .\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -4412,7 +4413,9 @@ msgstr "FFmpeg: недоступний"
 msgid "FFmpeg: not installed"
 msgstr "FFmpeg: не встановлено"
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "File does not contain a valid rules list"
 msgstr "Файл не містить дійсного списку правил"
 
@@ -6725,3 +6728,7 @@ msgstr ""
 #: globalPlugins/audiothemes/frenzy.py
 msgid "another add-on"
 msgstr "інший додаток"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
+msgstr "Пропущено нечитних звукових файлів: {count}; вони в {folder}."

@@ -12,6 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: globalPlugins/audiothemes/clipboard.py
 msgid ""
 msgstr ""
 
@@ -5184,7 +5185,9 @@ msgstr ""
 "يلزم FFmpeg لتشغيل ملفات {ext} لكنه غير مثبَّت.\n"
 "يرجى تثبيت FFmpeg من إعدادات الثيمات الصوتية، أو تحويل الملف إلى WAV/MP3/OGG/FLAC."
 
+#: globalPlugins/audiothemes/phoneticPunctuation.py
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
+#: globalPlugins/audiothemes/settings.py
 msgid "File does not contain a valid rules list"
 msgstr "الملف لا يحتوي على قائمة قواعد صالحة"
 
@@ -6623,3 +6626,7 @@ msgstr ""
 #: globalPlugins/audiothemes/frenzy.py
 msgid "another add-on"
 msgstr "إضافة أخرى"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
+msgstr "تم تخطّي {count} من ملفات الصوت غير المقروءة، وهي موجودة في {folder}."
