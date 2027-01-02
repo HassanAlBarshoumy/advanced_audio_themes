@@ -102,6 +102,34 @@ _HEADING_LEVEL_MAP = {
 # state-sound path and the role-sound path can never disagree again.
 _CONTAINER_ROLES = frenzy._CONTAINER_ROLES
 
+# The containers the normal focus path keeps silent.  It is derived from the
+# shared list, never typed out again, so the two cannot drift apart: a role
+# added to the container list is picked up here by name.
+#
+# WINDOW and APPLICATION are deliberately left out, and only on this path.
+# Their sound is how a user hears that the focus moved to another application
+# or to a window of it - application.ogg and window.ogg - and the option is on
+# by default, so silencing them here would take a navigation cue away from a
+# screen reader user by default.  The option's name and its documentation speak
+# about documents and their parts, not about applications.
+_FOCUS_SILENT_CONTAINER_ROLE_NAMES = (
+    "DOCUMENT",
+    "PARAGRAPH",
+    "SECTION",
+    "TEXTFRAME",
+    "PANE",
+    "UNKNOWN",
+)
+_FOCUS_SILENT_CONTAINER_ROLES = frozenset(
+    entry
+    for role in _CONTAINER_ROLES
+    if getattr(role, "name", None) in _FOCUS_SILENT_CONTAINER_ROLE_NAMES
+    # Both the role and its number: an object snapshot may carry either, and
+    # frenzy._CONTAINER_ROLE_VALUES already compares the numbers for the same
+    # reason.
+    for entry in (role, getattr(role, "value", role))
+)
+
 # Makes every role-sound request a distinct sound for the player's same-name
 # dedupe: a role sound has no object, so without this every one of them looked
 # like the same sound and all but one within 50 ms were dropped.
@@ -2215,6 +2243,16 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 _text_contains_emoji(obj_info.get("name", ""))
             ):
                 return
+
+            # --- Container roles on the normal focus path -------------------
+            # A document, a paragraph, a section, a text frame, a pane or an
+            # unknown object is structure, not content: with the option on it
+            # makes no sound here either.  A window and an application are not
+            # in this set (see _FOCUS_SILENT_CONTAINER_ROLES): their sound is
+            # the cue that the focus moved to another application.
+            if fl_cfg.get("suppress_container_role_sounds", True):
+                if obj_info.get("role", 0) in _FOCUS_SILENT_CONTAINER_ROLES:
+                    return
 
             # --- Role-based sound (always played unless suppress_role + a state played) ---
             # A role sound that came from the speech path is a role sound only:
