@@ -763,3 +763,146 @@ def getProsodyClass(prosodyName: str) -> Any:
     className = className[0].upper() + className[1:] + 'Command'
     classClass = getattr(speech.commands, className)
     return classClass
+
+
+# --- The two settings that must be one value for the whole of NVDA ----------
+# ``enable_audio_themes`` and ``active_theme`` are written by the settings
+# panel, the tray toggle and the theme shortcuts, and the panel has no
+# per-profile switch for either.  NVDA's AggregatedSection._getUpdateSection()
+# writes into the most recently activated profile that contains the section, so
+# with a triggered profile active (an app profile, a spelling-errors profile)
+# both keys were stored in that profile - and every switch of the profile
+# handed back the profile's own copy: the enable flag and the theme flipping on
+# their own.  Reads and writes for these two keys go through the base profile
+# only, and a copy an older version left behind is removed once at load.
+THEME_CHOICE_KEYS = ("enable_audio_themes", "active_theme")
+
+
+def read_theme_choice(key: str, default: Any = None) -> Any:
+    """Read one of THEME_CHOICE_KEYS from the base profile only.
+
+    A copy an older version left in an active profile is ignored, so the value
+    cannot change because a profile was switched.  The source of every read is
+    logged: a report of "the setting flips by itself" has to be able to say
+    where the value came from.
+    """
+    value = default
+    source = "default"
+    try:
+        base = config.conf.profiles[0]
+    except Exception:
+        base = None
+    if base is not None:
+        try:
+            section = base.get("audiothemes")
+        except Exception:
+            section = None
+        if section is not None and key in section:
+            value = section[key]
+            source = "base"
+    if source == "default":
+        # Nothing in the base profile: fall back to the aggregate read so a
+        # fresh install still works, and say so, because that is the path a
+        # profile can reach.
+        try:
+            aggregate = config.conf["audiothemes"]
+        except Exception:
+            aggregate = None
+        if aggregate is not None:
+            try:
+                if key in aggregate:
+                    value = aggregate[key]
+                    source = "aggregate"
+            except Exception:
+                log.debug("AudioThemes: could not read %s from the aggregate section" % key, exc_info=True)
+    try:
+        log.info("AudioThemes: %s read from %s: %r", key, source, value)
+    except Exception:
+        log.debug("AudioThemes: could not log the source of %s" % key, exc_info=True)
+    return value
+
+
+def write_theme_choice_to_base(key: str, value: Any) -> bool:
+    """Write one of THEME_CHOICE_KEYS into the base profile, and only there."""
+    written = write_config_to_base("audiothemes", key, value)
+    if not written:
+        # The base write fell back to the aggregate one, so the value is in the
+        # active profile again and the protection is not in place.  Cleaning the
+        # profiles here could drop the only copy of the value, so it is left
+        # alone - and the user is told, because this is the defect coming back.
+        log.warning(
+            "AudioThemes: could not write %s into the base profile; it stayed in "
+            "the active configuration profile, so a profile switch can still "
+            "change it" % key
+        )
+        return False
+    try:
+        for profile in list(config.conf.profiles)[1:]:
+            try:
+                section = profile.get("audiothemes")
+            except Exception:
+                continue
+            if not section:
+                continue
+            try:
+                if key in section:
+                    del section[key]
+            except Exception:
+                log.debug("AudioThemes: could not clean %s out of a profile" % key, exc_info=True)
+    except Exception:
+        log.debug("AudioThemes: could not read the configuration profiles", exc_info=True)
+    return written
+
+
+def purge_theme_choices_from_disk() -> int:
+    """Remove the two keys from every profile file on disk, once per load.
+
+    NVDA keeps one .ini per profile under ``<config>/profiles``.  A profile that
+    already carries ``enable_audio_themes`` or ``active_theme`` shadows the base
+    value the moment it is activated, loaded now or not, so the file is cleaned
+    and not only the profile in memory.  Returns how many keys were removed.
+    Best-effort: an unreadable or read-only file is skipped, never raised.
+    """
+    removed = 0
+    try:
+        import globalVars
+
+        root = os.path.join(globalVars.appArgs.configPath, "profiles")
+    except Exception:
+        return 0
+    try:
+        names = sorted(name for name in os.listdir(root) if name.lower().endswith(".ini"))
+    except OSError:
+        return 0
+    for name in names:
+        path = os.path.join(root, name)
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                lines = handle.read().splitlines()
+        except OSError:
+            continue
+        out = []
+        section = ""
+        changed = False
+        for line in lines:
+            stripped = line.strip()
+            if stripped.startswith("[") and stripped.endswith("]"):
+                section = stripped[1:-1].strip().lower()
+                out.append(line)
+                continue
+            if section == "audiothemes" and "=" in stripped:
+                key = stripped.split("=", 1)[0].strip().lower()
+                if key in THEME_CHOICE_KEYS:
+                    changed = True
+                    removed += 1
+                    continue
+            out.append(line)
+        if not changed:
+            continue
+        try:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("\n".join(out) + "\n")
+            log.info("AudioThemes: removed the theme choice keys from %s" % name)
+        except OSError:
+            log.warning("AudioThemes: could not clean the profile file %s" % name)
+    return removed

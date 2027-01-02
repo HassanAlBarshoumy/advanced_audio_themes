@@ -23,6 +23,7 @@ import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
 from .unspoken import UnspokenPlayer, unspoken_config_defaults
 from . import typing_pack_storage
+from .utils import purge_theme_choices_from_disk, read_theme_choice
 import globalVars
 
 import NVDAObjects
@@ -1800,6 +1801,7 @@ def migrate_theme_to_named_files(theme_directory: str) -> None:
 # it is a value held in memory, so the add-on never writes a file to say what it
 # found in RAM.
 _pending_conflicts: list[Any] = []
+_theme_choices_purged = False
 
 
 def _isPendingRemove(addon: Any) -> bool:
@@ -2662,6 +2664,15 @@ class AudioThemesHandler:
             normalize_config_section(section, spec)
 
     def configure(self, *args: Any, **kwargs: Any) -> None:
+        # Once per load: a profile file that still carries the enable flag or the
+        # theme shadows the base value the moment that profile is activated.
+        global _theme_choices_purged
+        if not _theme_choices_purged:
+            _theme_choices_purged = True
+            try:
+                purge_theme_choices_from_disk()
+            except Exception:
+                log.warning("AudioThemes: could not clean the profile files", exc_info=True)
         self._normalize_config_types()
         self._migrate_config()
         new_active_theme = None
@@ -2670,8 +2681,11 @@ class AudioThemesHandler:
                 user_config = config.conf["audiothemes"]
             except KeyError:
                 user_config = {}
-            new_enabled = conf_bool(user_config, "enable_audio_themes", True)
-            new_theme_folder = conf_str(user_config, "active_theme", "Default") if new_enabled else None
+            # Base profile only: a copy an older version left in an active
+            # profile must not be able to turn the sounds off or change the
+            # theme when a profile is switched (utils.read_theme_choice).
+            new_enabled = bool(read_theme_choice("enable_audio_themes", True))
+            new_theme_folder = str(read_theme_choice("active_theme", "Default")) if new_enabled else None
             old_theme_folder = self.active_theme.folder if self.active_theme else None
             theme_changed = (
                 new_enabled != self.enabled or
@@ -3099,7 +3113,7 @@ class AudioThemesHandler:
             "sys_all_usb": user_config.get("sys_all_usb", True),
             "sys_battery_low_threshold": user_config.get("sys_battery_low_threshold", 20),
             "sys_battery_critical_threshold": user_config.get("sys_battery_critical_threshold", 10),
-            "enable_audio_themes": user_config.get("enable_audio_themes", True),
+            "enable_audio_themes": bool(read_theme_choice("enable_audio_themes", True)),
             "progress_pan_mode": user_config.get("progress_pan_mode", "progress"),
             "progress_pan_range": user_config.get("progress_pan_range", 180),
             "progress_pitch_shift": user_config.get("progress_pitch_shift", True),

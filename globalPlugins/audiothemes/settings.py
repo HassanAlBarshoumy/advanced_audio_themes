@@ -38,6 +38,7 @@ from .handler import (
 )
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
+from .utils import read_theme_choice, write_theme_choice_to_base
 log = logging.getLogger(__name__)
 
 import addonHandler
@@ -2551,7 +2552,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             except (ValueError, TypeError): return d
 
         conf = config.conf["audiothemes"]
-        self.enableThemesCheckbox.SetValue(_b(conf.get("enable_audio_themes", True)))
+        self.enableThemesCheckbox.SetValue(_b(read_theme_choice("enable_audio_themes", True)))
         self.play3dCheckbox.SetValue(_b(conf.get("audio3d", False)))
         _beacon = str(conf.get("beacon_gesture", "nvda+alt+b")).strip().lower()
         self.beaconGestureChoice.SetSelection(
@@ -3346,9 +3347,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def onSave(self) -> None:
         import json
         conf = config.conf["audiothemes"]
-        conf["enable_audio_themes"] = self.enableThemesCheckbox.IsChecked()
+        # The enable flag and the chosen theme belong to the base profile, not
+        # to whichever configuration profile is active (see
+        # utils.write_theme_choice_to_base).
+        write_theme_choice_to_base("enable_audio_themes", self.enableThemesCheckbox.IsChecked())
         if self.selected_theme is not None:
-            conf["active_theme"] = self.selected_theme.folder
+            write_theme_choice_to_base("active_theme", self.selected_theme.folder)
         conf["audio3d"] = self.play3dCheckbox.IsChecked()
         conf["beacon_gesture"] = ("nvda+alt+b", "nvda+shift+b", "none")[
             max(0, min(2, self.beaconGestureChoice.GetSelection()))
@@ -3801,7 +3805,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # Deleting a theme that is not the active one must not switch the
             # active theme: only a vanished active theme is replaced.
             if new_active and new_active != active:
-                config.conf["audiothemes"]["active_theme"] = new_active
+                write_theme_choice_to_base("active_theme", new_active)
                 audiotheme_changed.notify()
             self._maintain_state()
 

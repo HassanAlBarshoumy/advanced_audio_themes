@@ -68,6 +68,7 @@ from .update_checker import check_for_updates_auto
 from . import phoneticPunctuation as pp
 from .phoneticPunctuation import is_emoji_suppress_role_flag_set
 from . import utils
+from .utils import write_theme_choice_to_base
 from .utils import is_sound_suppressed
 from . import frenzy
 from .clipboard import ClipboardManager
@@ -595,7 +596,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
-        config.conf["audiothemes"]["enable_audio_themes"] = state
+        write_theme_choice_to_base("enable_audio_themes", state)
         self.handler.configure()
         if hasattr(self, '_tray_toggle_item') and self._tray_toggle_item:
             self._tray_toggle_item.Check(state)
