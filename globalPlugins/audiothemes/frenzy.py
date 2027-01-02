@@ -40,18 +40,6 @@ from array import array as _array  # noqa: E402
 from controlTypes import OutputReason
 from config.configFlags import ReportLineIndentation
 
-# This module installs the add-on's own catalogue: ``initTranslation`` puts the
-# translation function in ``builtins``, where every add-on that calls it later
-# replaces that one name for the whole process.  A module that only reads ``_``
-# gets whichever add-on installed it last, and its strings come out in English.
-import addonHandler
-
-try:
-	addonHandler.initTranslation()
-except AttributeError:
-	log.debug("AudioThemes: swallowed AttributeError in frenzy.py")
-
-
 
 try:
     _ctypes_mod: Any = __import__('_ctypes')
@@ -159,156 +147,6 @@ def _get_blacklisted_roles() -> Any:
     _cached_blacklisted_roles = [19]
     _cached_blacklisted_roles_version = _frenzy_config_version
     return _cached_blacklisted_roles
-
-
-#: Speech functions this module installed a wrapper on: name -> (owner, attribute,
-#: the wrapper installed, what it replaced).  Kept so a wrapper another add-on
-#: puts on top later in the session can be recognised while it matters, not only
-#: when the add-on is being unloaded.
-_installed: dict = {}
-
-#: One announcement per session per kind of finding.  A user needs to hear this
-#: once, not on every utterance.
-_announced: set = set()
-
-#: How this module's speech hooks could stop composing with another add-on's, and
-#: the way out.  NVDA's own ``speech.extensions`` (pre_speech,
-#: filter_speechSequence, post_speech) is the only route that composes cleanly,
-#: because it never replaces a function: it adds a filter NVDA calls itself.
-#: autoTTS uses it and coexists with everything.
-#:
-#: The functions below cannot all move there today.  getTextInfoSpeech,
-#: getPropertiesSpeech and getControlFieldSpeech are re-implemented here, not
-#: wrapped, because the rules rewrite the order of the role and state blocks and
-#: put earcons inside the sequence - a filter that sees the finished sequence can
-#: neither reorder it nor know which block came from which element.  The public
-#: extension points also do not expose the property speech at all.
-#:
-#: The direction, when this is next opened: move what fits onto
-#: filter_speechSequence (the word and symbol rewrites, the emoji substitution),
-#: keep the reordering on the fork, and shrink the fork to the property speech it
-#: is actually needed for.  Until then a foreign wrapper is announced, never
-#: silently overridden and never a reason to switch the feature off.
-
-
-#: The name of this add-on's own package.  A wrapper that belongs to one of our
-#: own modules is not another add-on, however it ended up in the chain: the
-#: health check and the health report both went as far as telling the user that
-#: "audiothemes" works on the same functions as Advanced Audio Themes.
-_OWN_PACKAGE = "audiothemes"
-
-
-def _is_ours(function: Any) -> bool:
-    """Whether ``function`` is one of this add-on's own hooks.
-
-    A bound method carries the module its function was defined in, so the
-    speech hook the plugin installs in ``configure()`` is recognised as ours
-    however it reached the attribute: it is a method of a class in this
-    package, and telling the user that "another add-on wrapped a speech
-    function" because of our own hook is simply false.
-    """
-    module = getattr(function, "__module__", "") or ""
-    for prefix in ("globalPlugins.", "synthDrivers."):
-        if module.startswith(prefix):
-            # The package's own path, exactly: globalPlugins.audiothemes.  A
-            # different add-on that happens to have "audiothemes" further down
-            # its module path is still a different add-on, and so is one named
-            # audio_themes_NG.
-            return module[len(prefix):].split(".")[0] == _OWN_PACKAGE
-    return False
-
-
-def _foreign_add_on(function: Any) -> str:
-    """The add-on a wrapper belongs to, or "" when it is not another add-on.
-
-    Only a module under ``globalPlugins`` or ``synthDrivers`` counts: a C
-    function, a builtin or an NVDA module is left alone, so this can never name
-    an add-on that is not there.  Neither does one of this add-on's own modules:
-    this package is ``globalPlugins.audiothemes`` and everything under it is us.
-    """
-    module = getattr(function, "__module__", "") or ""
-    for prefix in ("globalPlugins.", "synthDrivers."):
-        if module.startswith(prefix):
-            if _is_ours(function):
-                return ""
-            return module[len(prefix):].split(".")[0]
-    return ""
-
-
-def _announce_once(key: str, message: str) -> None:
-    """Say something once per session, and always leave it in the log."""
-    log.warning(f"AudioThemes: {message}")
-    if key in _announced:
-        return
-    _announced.add(key)
-    try:
-        import ui
-
-        ui.message(message)
-    except Exception:
-        log.warning("AudioThemes: could not speak the speech-patch notice", exc_info=True)
-
-
-def note_foreign_origin(functionName: str, original: Any) -> None:
-    """Record that ``functionName`` was already wrapped when this add-on loaded."""
-    addon = _foreign_add_on(original)
-    if not addon:
-        return
-    log.warning(
-        f"AudioThemes: {functionName} was already wrapped by {addon} when this add-on "
-        "loaded; both are now in the same chain"
-    )
-    _announce_once(
-        "foreign-at-install",
-        _(
-            "Another add-on works on the same speech functions as Advanced Audio Themes: {addon}. "
-            "The two may not work together, and both can stay installed. "
-            "The NVDA log names each function."
-        ).format(addon=addon),
-    )
-
-
-#: (function, add-on) pairs already reported by notice_if_wrapped_on_top().
-#: The health check runs every few seconds for the whole session, so a wrapper
-#: that is still there must not fill the NVDA log with one WARNING per tick.
-_reported_on_top: set = set()
-
-
-def notice_if_wrapped_on_top() -> None:
-    """Announce a wrapper another add-on put over one of ours after we loaded.
-
-    Called from the plugin's health check, so the user hears about it while the
-    add-on is still running rather than at unload, when it is too late to matter.
-    A hook of this add-on's own is not another add-on: in the real boot order
-    the plugin's deferred configure() puts its speech hook over ours, and
-    announcing that as a foreign wrapper told the user about an add-on that was
-    never there.
-    """
-    for functionName, (owner, name, patched, original) in list(_installed.items()):
-        try:
-            current = getattr(owner, name, None)
-        except Exception:
-            continue
-        if _same_function(current, patched) or _same_function(current, original):
-            continue
-        if _is_ours(current):
-            continue
-        addon = _foreign_add_on(current) or _("another add-on")
-        if (functionName, addon) in _reported_on_top:
-            continue
-        _reported_on_top.add((functionName, addon))
-        log.warning(
-            f"AudioThemes: {functionName} was wrapped by {addon} after this add-on loaded; "
-            "its wrapper sits on top of ours"
-        )
-        _announce_once(
-            "foreign-on-top",
-            _(
-                "An add-on wrapped a speech function of Advanced Audio Themes after it started: {addon}. "
-                "It stays on top until NVDA restarts. The NVDA log names each function."
-            ).format(addon=addon),
-        )
-        return
 
 
 original_getObjectPropertiesSpeech: Any = None
@@ -496,80 +334,23 @@ def monkeyPatch() -> None:
         speech.speech._getTextInfoSpeech_considerSpelling = new_getTextInfoSpeech_considerSpelling
 
     # Track speech time for audio ducking
-    for _functionName, _original in (
-        ("getObjectPropertiesSpeech", original_getObjectPropertiesSpeech),
-        ("getTextInfoSpeech", original_getTextInfoSpeech),
-        ("getPropertiesSpeech", original_getPropertiesSpeech),
-        ("getControlFieldSpeech", original_getControlFieldSpeech),
-        ("processAndLabelStates", original_processAndLabelStates),
-    ):
-        note_foreign_origin(_functionName, _original)
-    _installed.update(
-        {
-            "getTextInfoSpeech": (
-                speech.speech, "getTextInfoSpeech", new_getTextInfoSpeech, original_getTextInfoSpeech
-            ),
-            "getPropertiesSpeech": (
-                speech.speech, "getPropertiesSpeech", new_getPropertiesSpeech, original_getPropertiesSpeech
-            ),
-            "getControlFieldSpeech": (
-                speech.speech, "getControlFieldSpeech", new_getControlFieldSpeech, original_getControlFieldSpeech
-            ),
-        }
-    )
-
     global _speech_time_handler, _original_speak
-    if _speech_time_handler is None:
-        # Registered once.  A reload re-executes this module, and a second
-        # handler on the same extension point is a handler the single unregister
-        # in monkeyUnpatch can never take back out.
-        try:
-            _speech_time_handler = speech.manager.pre_synthSpeak.register(_track_speech_time)
-        except Exception:
-            try:
-                if _original_speak is None and speech.speech.speak is not _tracking_speak:
-                    _original_speak = speech.speech.speak
-                    speech.speech.speak = _tracking_speak
-            except Exception:
-                log.warning("Audio ducking: could not hook speech")
-
-def _restore_if_ours(owner: Any, name: str, original: Any, patched: Any) -> None:
-    """Put ``original`` back on ``owner.name``, but only when it is ours.
-
-    A patch another add-on installed after ours belongs to that add-on: writing
-    our captured original over it would switch its feature off silently until
-    NVDA restarts.  Same rule as phoneticPunctuation._restore_target.
-    """
-    if original is None:
-        return
     try:
-        current = getattr(owner, name, None)
-        if not _same_function(current, patched) and not _is_ours(current):
-            log.warning(
-                f"AudioThemes: {name} was wrapped by another add-on after this one; "
-                "leaving the chain in place"
-            )
-            return
-        setattr(owner, name, original)
+        _speech_time_handler = speech.manager.pre_synthSpeak.register(_track_speech_time)
     except Exception:
-        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
-
-
-def _same_function(left: Any, right: Any) -> bool:
-    """Whether two references point at the same function.
-
-    ``is`` on a bound method is always False: Python builds a new one on every
-    access, so the comparison is made on the function behind the method.
-    """
-    return getattr(left, "__func__", left) is getattr(right, "__func__", right)
-
+        try:
+            if speech.speech.speak is not _tracking_speak:
+                _original_speak = speech.speech.speak
+                speech.speech.speak = _tracking_speak
+        except Exception:
+            log.warning("Audio ducking: could not hook speech")
 
 def monkeyUnpatch() -> None:
-    _installed.clear()
-    _restore_if_ours(speech.speech, "getObjectPropertiesSpeech", original_getObjectPropertiesSpeech, new_getObjectPropertiesSpeech)
+    if original_getObjectPropertiesSpeech is not None:
+        speech.speech.getObjectPropertiesSpeech = original_getObjectPropertiesSpeech
 
     if original_getTextInfoSpeech is not None:
-        _restore_if_ours(speech.speech, "getTextInfoSpeech", original_getTextInfoSpeech, new_getTextInfoSpeech)
+        speech.speech.getTextInfoSpeech = original_getTextInfoSpeech
         global original_sayAll_getTextInfoSpeech
         try:
             sayAllHandler = speech.sayAll.SayAllHandler
@@ -582,12 +363,20 @@ def monkeyUnpatch() -> None:
                 else original_getTextInfoSpeech
             )
         original_sayAll_getTextInfoSpeech = None
-    _restore_if_ours(speech.speech, "getPropertiesSpeech", original_getPropertiesSpeech, new_getPropertiesSpeech)
-    _restore_if_ours(speech, "getPropertiesSpeech", original_getPropertiesSpeech, new_getPropertiesSpeech)
-    _restore_if_ours(speech.speech, "getControlFieldSpeech", original_getControlFieldSpeech, new_getControlFieldSpeech)
-    _restore_if_ours(speech, "getControlFieldSpeech", original_getControlFieldSpeech, new_getControlFieldSpeech)
-    _restore_if_ours(controlTypes, "processAndLabelStates", original_processAndLabelStates, new_processAndLabelStates)
-    _restore_if_ours(speech.speech, "_getTextInfoSpeech_considerSpelling", original_getTextInfoSpeech_considerSpelling, new_getTextInfoSpeech_considerSpelling)
+    if original_getPropertiesSpeech is not None:
+        speech.speech.getPropertiesSpeech = original_getPropertiesSpeech
+    if hasattr(speech, 'getPropertiesSpeech') and original_getPropertiesSpeech is not None:
+        speech.getPropertiesSpeech = speech.speech.getPropertiesSpeech
+    if original_getControlFieldSpeech is not None:
+        speech.speech.getControlFieldSpeech = original_getControlFieldSpeech
+    if hasattr(speech, 'getControlFieldSpeech') and original_getControlFieldSpeech is not None:
+        speech.getControlFieldSpeech = speech.speech.getControlFieldSpeech
+    
+    if original_processAndLabelStates is not None:
+        controlTypes.processAndLabelStates = original_processAndLabelStates
+    
+    if original_getTextInfoSpeech_considerSpelling is not None and hasattr(speech.speech, "_getTextInfoSpeech_considerSpelling"):
+        speech.speech._getTextInfoSpeech_considerSpelling = original_getTextInfoSpeech_considerSpelling
 
     # Restore speech time tracking for audio ducking
     global _speech_time_handler, _original_speak
@@ -598,12 +387,10 @@ def monkeyUnpatch() -> None:
             log.debug("AudioThemes: swallowed Exception in frenzy.monkeyUnpatch")
         _speech_time_handler = None
     if _original_speak is not None:
-        # Only when the value in place is still ours: another add-on that wrapped
-        # ``speak`` after this one keeps its wrapper, and the fact is logged.
         try:
-            _restore_if_ours(speech.speech, "speak", _original_speak, _tracking_speak)
+            speech.speech.speak = _original_speak
         except Exception:
-            log.warning("AudioThemes: could not restore speak after audio ducking", exc_info=True)
+            log.debug("AudioThemes: swallowed Exception in frenzy.monkeyUnpatch")
         _original_speak = None
 
 roleRules: dict[Any, Any] = {}
@@ -1775,10 +1562,6 @@ _START_FIELD_TYPES = ("start", "start_addedToControlFieldStack", "start_relative
 # The same field can be announced through more than one start type in a single
 # utterance; its role sound plays once.
 _ROLE_SOUND_THROTTLE_S = 0.15
-# The clock the throttle reads. The default is the real one, so nothing changes
-# at runtime; a test replaces it to move time forward instead of sleeping the
-# throttle window and hoping the machine is not loaded.
-_now = time.monotonic
 # (field attrs, role, level, when).  The attrs object is held, not its id: an
 # id can be reused by the next dict and would swallow a real sound.
 _last_role_sound: Any = (None, None, None, 0.0)
@@ -1843,36 +1626,13 @@ def _role_sound_key(attrs: Any, role_val: Any, heading_level: Any) -> tuple:
     return (role_val, heading_level, None, None, id(attrs))
 
 
-def _same_field(key: Any, last_key: Any) -> bool:
-    """Whether two keys describe one field.
-
-    NVDA sometimes announces one field twice and leaves the name out of the
-    second call, which made two different keys for one field and played it
-    twice.  A name and no name at the same role and position are the same
-    field; two unnamed fields are not, and stay told apart by their dict.
-    """
-    if key == last_key:
-        return True
-    if not (isinstance(key, tuple) and isinstance(last_key, tuple)):
-        return False
-    if len(key) != 5 or len(last_key) != 5:
-        return False
-    named_now = isinstance(key[4], str) and bool(key[4])
-    named_before = isinstance(last_key[4], str) and bool(last_key[4])
-    if named_now == named_before:
-        # Both named (different names: two fields) or both unnamed (told apart
-        # by their dict): not the same field.
-        return False
-    return key[:4] == last_key[:4]
-
-
 def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
     """One sound per field: the same field announced twice plays once."""
     global _last_role_sound, _last_role_sound_attrs
-    now = _now()
+    now = time.monotonic()
     key = _role_sound_key(attrs, role_val, heading_level)
     last_key, last_role, last_level, last_time = _last_role_sound
-    if _same_field(key, last_key) and (now - last_time) < _ROLE_SOUND_THROTTLE_S:
+    if key == last_key and (now - last_time) < _ROLE_SOUND_THROTTLE_S:
         return False
     _last_role_sound = (key, role_val, heading_level, now)
     _last_role_sound_attrs = attrs
@@ -1930,19 +1690,9 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any) -> None:
         if plugin is not None:
             decision = _control_field_role_sound(attrs, fieldType, plugin)
             if decision is not None:
-                states = attrs.get("states", set())
-                name = attrs.get("name")
-                try:
-                    plugin._unspoken_play_role(
-                        decision[0], states, heading_level=decision[1], name=name
-                    )
-                except TypeError:
-                    # A plugin object that predates the name argument: the
-                    # element cannot be matched across the two paths, but its
-                    # sound still plays.
-                    plugin._unspoken_play_role(
-                        decision[0], states, heading_level=decision[1]
-                    )
+                plugin._unspoken_play_role(
+                    decision[0], attrs.get("states", set()), heading_level=decision[1]
+                )
     except Exception:
         log.debug("AudioThemes: swallowed Exception in frenzy._play_role_sound_for_field")
 

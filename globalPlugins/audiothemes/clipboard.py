@@ -23,19 +23,15 @@ except NameError:
 
 
 # action_id -> (SpecialProps member, config_key, default_speech_source)
-# The spoken text is the third member of each entry, and it is read out on
-# every copy, cut, paste, undo and redo. It was written as a plain English
-# literal, so an Arabic user heard "Copied to clipboard" every time. Each one
-# is a catalogue entry now.
 ACTION_MAP = {
-    "copy": (SpecialProps.clipboard_copy, "clipboard_copy", _("Copied to clipboard")),
-    "cut": (SpecialProps.clipboard_cut, "clipboard_cut", _("Cut to clipboard")),
-    "paste": (SpecialProps.clipboard_paste, "clipboard_paste", _("Pasted from clipboard")),
-    "selectall": (SpecialProps.clipboard_selectall, "clipboard_selectall", _("All selected")),
-    "undo": (SpecialProps.clipboard_undo, "clipboard_undo", _("Undone")),
-    "redo": (SpecialProps.clipboard_redo, "clipboard_redo", _("Redone")),
-    "pasteplain": (SpecialProps.clipboard_pasteplain, "clipboard_pasteplain", _("Pasted as plain text")),
-    "redo2": (SpecialProps.clipboard_redo2, "clipboard_redo2", _("Redone")),
+    "copy": (SpecialProps.clipboard_copy, "clipboard_copy", "Copied to clipboard"),
+    "cut": (SpecialProps.clipboard_cut, "clipboard_cut", "Cut to clipboard"),
+    "paste": (SpecialProps.clipboard_paste, "clipboard_paste", "Pasted from clipboard"),
+    "selectall": (SpecialProps.clipboard_selectall, "clipboard_selectall", "All selected"),
+    "undo": (SpecialProps.clipboard_undo, "clipboard_undo", "Undone"),
+    "redo": (SpecialProps.clipboard_redo, "clipboard_redo", "Redone"),
+    "pasteplain": (SpecialProps.clipboard_pasteplain, "clipboard_pasteplain", "Pasted as plain text"),
+    "redo2": (SpecialProps.clipboard_redo2, "clipboard_redo2", "Redone"),
 }
 
 

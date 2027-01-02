@@ -24,18 +24,6 @@ import speech.commands
 import threading
 from threading import Thread
 
-# The decoders are imported here, once, at package import.  Importing a
-# submodule from a worker thread can deadlock against the thread that is still
-# importing the package: the worker holds the submodule's lock and waits for the
-# parent's, while the parent holds its own and waits for the submodule's.  A
-# real run hit exactly that with this function on the prefetch thread, and NVDA
-# does not slow down when it happens - it stops.
-try:
-    from .unspoken import flac_decode, mp3_decode, ogg_vorbis, wav_decode
-except Exception:  # pragma: no cover - only if the package is half imported
-    flac_decode = mp3_decode = ogg_vorbis = wav_decode = None  # type: ignore[assignment]
-    log.debug("AudioThemes: the sound decoders are not available", exc_info=True)
-
 debug = False
 # Debug logging removed: no hardcoded paths in production builds.
 def mylog(s: str) -> None:
@@ -117,11 +105,10 @@ def report_dropped_task(pool_name: str, func: Any, tasks: Any) -> None:
 # NVDA's config.AggregatedSection.__setitem__ writes through to the MOST
 # recently activated configuration profile that contains the section, and if
 # NO profile contains the section it CREATES it in the most recently activated
-# profile (config/__init__.py _getUpdateSection).  That is true for a section
-# that exists in nvda.ini too, such as [audiothemes], as soon as the active
-# profile carries the section: the base is only the last profile when no other
-# one is active.  A section missing from nvda.ini (e.g. [browsernav],
-# [unspoken]) is always redirected there - and the value disappears again as
+# profile (config/__init__.py _getUpdateSection).  Sections that exist in
+# nvda.ini (e.g. [audiothemes]) always land in nvda.ini, but a section that is
+# missing from nvda.ini (e.g. [browsernav], [unspoken]) is silently redirected
+# into the active configuration profile - and the value disappears again as
 # soon as that profile is deactivated or removed.  This is why the settings
 # dialog's BrowserNav volumes/options did not retain when a profile was
 # active.  write_config_to_base() writes straight into the base (nvda.ini)
@@ -163,89 +150,6 @@ def write_config_to_base(section: str, key: str, value: Any) -> bool:
     except Exception:
         log.debug("AudioThemes: swallowed Exception in utils.write_config_to_base")
     return False
-
-
-def write_theme_choice_to_base(key: str, value: Any) -> bool:
-    """Store a setting that has to be one value for the whole of NVDA.
-
-    ``enable_audio_themes`` and ``active_theme`` are not per-profile: the
-    settings panel, the tray toggle, the theme shortcuts and the repair paths
-    all write them, and the panel offers no per-profile switch for either.
-    NVDA's ``AggregatedSection._getUpdateSection()`` writes into the most
-    recently activated profile that contains the section - a triggered app
-    profile, for one - so both keys were being stored in that profile, and
-    every switch of the profile handed back the profile's own copy.  That is
-    the enable flag and the theme flipping on their own, which a user reported
-    after 10.23.  They go into the base profile instead, and a copy an older
-    version left in another profile is removed so it cannot shadow the base
-    value.  Per-app themes are untouched: they live in ``app_profiles``.
-
-    TODO: the other [audiothemes] keys (volume, the switches on the Audio
-    Engine tab, the app profile table ...) still go through the aggregate
-    section, so they land in the active profile for the same reason.  This
-    add-on does not support per-profile settings, so they all belong here; it
-    is separate work because it touches every write in onSave().
-    """
-    written = write_config_to_base("audiothemes", key, value)
-    if not written:
-        # The base write fell back to the aggregate one, so the value is in the
-        # active profile again and the protection is not in place.  Cleaning the
-        # profiles here could drop the only copy of the value, so it is left
-        # alone - and the user is told, because this is the defect coming back.
-        log.warning(
-            "AudioThemes: could not write %s into the base profile; it stayed in "
-            "the active configuration profile, so a profile switch can still "
-            "change it" % key
-        )
-        return False
-    try:
-        other_profiles = list(config.conf.profiles)[1:]
-    except Exception:
-        log.debug("AudioThemes: could not read the configuration profiles", exc_info=True)
-        return written
-    for profile in other_profiles:
-        try:
-            section = profile.get("audiothemes")
-        except Exception:
-            continue
-        if not section:
-            continue
-        try:
-            if key in section:
-                del section[key]
-                log.debug(
-                    "AudioThemes: removed %s from a configuration profile so the "
-                    "base value applies" % key
-                )
-        except Exception:
-            log.debug("AudioThemes: could not clean %s out of a profile" % key, exc_info=True)
-    return written
-
-
-def read_config_from_base(section: str, key: str, default: Any = None) -> Any:
-    """Read *key* from *section* of the base nvda.ini config.
-
-    The counterpart of write_config_to_base(): a setting the add-on keeps in the
-    base profile (because NVDA would drop a section that is missing from
-    nvda.ini into the active profile) has to be read from there too, or the
-    value the settings panel shows and the value in effect disagree as soon as a
-    profile is active.  Falls back to the aggregate read, then to *default*.
-    """
-    try:
-        base = config.conf.profiles[0]
-        sect = base.get(section)
-        if sect is not None and key in sect:
-            return sect[key]
-    except Exception:
-        log.debug(
-            "AudioThemes: could not read %s/%s from the base config",
-            section,
-            key,
-        )
-    try:
-        return config.conf[section][key]
-    except Exception:
-        return default
 
 
 # --- Say All detection ----------------------------------------------------
@@ -660,28 +564,20 @@ def decodeSoundToFloat(path: str) -> tuple[Any, int, int] | None:
     """
     ext = os.path.splitext(path)[1].lower()
     try:
-        if ogg_vorbis is None:
-            # The decoders could not be imported at package load (see the top of
-            # this module): decode nothing rather than import from a thread.
-            return None
         if ext == ".ogg":
+            from .unspoken import ogg_vorbis
             return ogg_vorbis.decode_ogg_to_float(path)
         if ext == ".flac":
+            from .unspoken import flac_decode
             return flac_decode.decode_flac_to_float(path)
         if ext == ".mp3":
+            from .unspoken import mp3_decode
             return mp3_decode.decode_mp3_to_float(path)
+        from .unspoken import wav_decode
         return wav_decode.decode_wav_to_float(path)
     except Exception:
         log.debug("AudioThemes: could not decode the sound file %s" % path, exc_info=True)
         return None
-
-#: One per load of this package.  A monkey patch stamped with an older token was
-#: installed by a module that has since been re-executed (the add-on disabled and
-#: enabled again), so the function under it - not the wrapper - is the original.
-#: Two live wrappers installed during the same load carry the same token, which
-#: is what tells "a leftover of ours" from "another instance of ours".
-PATCH_LOAD = object()
-
 
 _cached_blacklist_string = None
 _cached_blacklist_set: set[Any] = set()
@@ -729,15 +625,11 @@ def _reset_pp_enabled_cache() -> None:
     _pp_enabled_result = None
 
 def isURLResolutionAvailable() -> bool:
-    """Whether this add-on can read the address of the current page.
-
-    The answer is about this add-on's own BrowserNav engine, which installs
-    ``api.getCurrentURL`` when it loads - not about another add-on.  The check
-    used to compute ``hasattr`` and then throw the result away, so it answered
-    True with nothing installed and the URL filter in the speech rules had no
-    way to report that it could not work.
-    """
-    return callable(getattr(api, "getCurrentURL", None))
+    try:
+        hasattr(api, "getCurrentURL")
+        return True
+    except AttributeError:
+        return False
 
 _last_url = ""
 _last_url_time: float = 0

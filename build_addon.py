@@ -194,24 +194,6 @@ def write_github_outputs(**outputs: str) -> None:
 			handle.write("%s=%s\n" % (key, value))
 
 
-#: The timestamp every entry in the package carries: 1980-01-01, the earliest
-#: a zip can express, so the bytes never depend on when the build ran.
-PACKAGE_DATE_TIME = (1980, 1, 1, 0, 0, 0)
-
-
-def _zip_info(relative_path):
-	"""A zip entry with a fixed time and the usual file mode."""
-	info = zipfile.ZipInfo(relative_path.replace(os.sep, "/"), date_time=PACKAGE_DATE_TIME)
-	info.compress_type = zipfile.ZIP_LZMA
-	info.external_attr = 0o644 << 16
-	return info
-
-
-def _read_bytes(path):
-	with open(path, "rb") as handle:
-		return handle.read()
-
-
 def build() -> str:
 	"""Create ``<name>-<version>.nvda-addon`` next to this script."""
 	enforce_ci_only_build()
@@ -223,29 +205,17 @@ def build() -> str:
 	# LZMA shrinks the package by roughly a quarter compared with deflate: the
 	# bulk of the add-on is WAV audio and the Steam Audio DLL, and NVDA installs
 	# add-ons with Python's zipfile module, which reads LZMA natively.
-	# Every entry carries the same fixed timestamp, and the bytes are written
-	# from the file rather than through ZipFile.write (which stamps each entry
-	# with its mtime on disk). Without this a rebuild of the same sources
-	# produced a different SHA-256, because a fresh checkout gives every file
-	# the time of the checkout: the release guard refuses to replace a
-	# published package, and a version that was never republished could never
-	# be rebuilt for a check. Same sources, same bytes, same checksum.
 	with zipfile.ZipFile(output_path, "w", zipfile.ZIP_LZMA) as package:
 		for folder, sub_folders, files in os.walk(ADDON_DIR):
 			# Prune instead of filtering afterwards: ".git" can hold thousands
 			# of files and we must never even walk into it.
-			sub_folders[:] = sorted(name for name in sub_folders if name not in EXCLUDE_DIRS)
-			# Sorted, because os.walk reports whatever order the filesystem
-			# gives it: two checkouts of the same commit produced the same 422
-			# entries in a different order, which changed the package checksum
-			# and made the release guard refuse a rebuild that should have been
-			# byte for byte identical.
-			for file_name_on_disk in sorted(files):
+			sub_folders[:] = [name for name in sub_folders if name not in EXCLUDE_DIRS]
+			for file_name_on_disk in files:
 				full_path = os.path.join(folder, file_name_on_disk)
 				relative_path = os.path.relpath(full_path, ADDON_DIR)
 				if should_exclude(relative_path):
 					continue
-				package.writestr(_zip_info(relative_path), _read_bytes(full_path))
+				package.write(full_path, relative_path.replace(os.sep, "/"))
 				entries += 1
 
 	with zipfile.ZipFile(output_path) as package:

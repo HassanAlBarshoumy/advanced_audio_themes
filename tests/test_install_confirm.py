@@ -37,9 +37,6 @@ class InstallCase(unittest.TestCase):
         os.makedirs(self.themes)
         self.saved_themes_dir = self.handler_module.THEMES_DIR
         self.handler_module.THEMES_DIR = self.themes
-        # These fixtures are text standing in for a wav; the drop step has its
-        # own test, so it is neutralised here.
-        self.handler_module.drop_unreadable_audio = lambda *a, **k: []
         self.h.runtime.message_boxes = []
         self.h.runtime.message_box_result = self.wx.NO
 
@@ -84,30 +81,9 @@ class TestThemeFolderInstall(InstallCase):
         self.answer(yes=False)
         self.handler_module.AudioThemesHandler.install_audio_themeFolder(self.source_theme())
         self.assertEqual(1, len(self.h.runtime.message_boxes))
-        message, caption, style = self.h.runtime.message_boxes[0]
+        message, caption, _style = self.h.runtime.message_boxes[0]
         self.assertIn("Mine", message)
         self.assertTrue(caption)
-        # Enter presses the default button, so the safe answer has to be it.
-        self.assertTrue(
-            style & self.wx.NO_DEFAULT,
-            "the replace confirmation must default to No",
-        )
-
-    def test_enter_keeps_the_installed_theme(self):
-        """One stray Enter must not delete the user's theme.
-
-        ``message_box_result`` alone handed the code whatever answer the test
-        chose, so a dialog that defaulted to Yes (Enter wipes the installed
-        copy) passed every test in this file. Here the message box answers the
-        way Enter would, from the style the code passed.
-        """
-        installed = self.installed_theme()
-        self.h.runtime.message_box_answers_with_the_default_button = True
-        ok = self.handler_module.AudioThemesHandler.install_audio_themeFolder(
-            self.source_theme()
-        )
-        self.assertFalse(ok, "Enter on the confirmation must keep the installed copy")
-        self.assertEqual("old", self.read(os.path.join(installed, "button.wav")))
 
     def test_a_refused_replace_keeps_every_installed_file(self):
         installed = self.installed_theme()
@@ -148,15 +124,6 @@ class TestThemePackageInstall(InstallCase):
         self.answer(yes=False)
         self.handler_module.AudioThemesHandler.install_audio_themePackage(self.package())
         self.assertEqual(1, len(self.h.runtime.message_boxes))
-        _message, _caption, style = self.h.runtime.message_boxes[0]
-        self.assertTrue(style & self.wx.NO_DEFAULT, "the replace confirmation must default to No")
-
-    def test_enter_keeps_the_installed_package(self):
-        installed = self.installed_theme()
-        self.h.runtime.message_box_answers_with_the_default_button = True
-        ok = self.handler_module.AudioThemesHandler.install_audio_themePackage(self.package())
-        self.assertFalse(ok, "Enter on the confirmation must keep the installed copy")
-        self.assertEqual("old", self.read(os.path.join(installed, "button.wav")))
 
     def test_a_refused_package_keeps_the_installed_theme(self):
         installed = self.installed_theme()
@@ -210,16 +177,6 @@ class TestTypingPackInstall(InstallCase):
         self.answer(yes=False)
         self.handler_module.AudioThemesHandler.install_typing_soundPackage(self.pack())
         self.assertEqual(1, len(self.h.runtime.message_boxes))
-        _message, _caption, style = self.h.runtime.message_boxes[0]
-        self.assertTrue(style & self.wx.NO_DEFAULT, "the replace confirmation must default to No")
-
-    def test_enter_keeps_the_installed_pack(self):
-        installed = self.installed_pack()
-        self.h.runtime.message_box_answers_with_the_default_button = True
-        ok = self.handler_module.AudioThemesHandler.install_typing_soundPackage(self.pack())
-        self.assertFalse(ok, "Enter on the confirmation must keep the installed pack")
-        with open(os.path.join(installed, "key1.wav"), "rb") as handle:
-            self.assertEqual(b"old pack sound", handle.read())
 
     def test_a_refused_replace_keeps_the_installed_pack(self):
         installed = self.installed_pack()

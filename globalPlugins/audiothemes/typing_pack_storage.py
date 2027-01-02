@@ -50,9 +50,6 @@ def list_packs(roots: Sequence[str]) -> list[str]:
         for entry in entries:
             if entry in names:
                 continue
-            if entry.startswith("."):
-                # Our own staging and replaced-copy folders, never a pack.
-                continue
             if os.path.isdir(os.path.join(root, entry)):
                 names.append(entry)
     return names

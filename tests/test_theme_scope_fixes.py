@@ -74,9 +74,6 @@ class ScopeCase(unittest.TestCase):
         self.handler.THEMES_DIR = self.themes
         self.h.runtime.message_boxes = []
         self.h.runtime.message_box_result = self.wx.YES
-        # The fixtures here are text standing in for audio; the drop step has
-        # its own test, so it is neutralised for this one.
-        self.handler.drop_unreadable_audio = lambda *a, **k: []
 
     def tearDown(self):
         self.handler.THEMES_DIR = self.saved_themes
@@ -368,7 +365,6 @@ class TestRemovalMessage(unittest.TestCase):
     def run_on_remove(self, removed):
         self.spoken = []
         self.boxes = []
-        self.written = {}
         case = self
         theme = types.SimpleNamespace(
             folder="Broken", name="Broken", directory="/tmp/Broken"
@@ -400,10 +396,7 @@ class TestRemovalMessage(unittest.TestCase):
             "conf_str": lambda conf, key, default: conf.get(key, default),
             "AudioThemesHandler": Handler,
             "active_theme_after_removal": lambda active, removed_folder, left: "Default",
-            "notify_theme_changed": lambda reason: Changed.notify(),
-            # The theme choice goes into the base profile, not into whichever
-            # profile is active; the sandbox records it instead.
-            "_theme_choice": lambda key, value: case.written.__setitem__(key, value),
+            "audiotheme_changed": Changed,
             "Any": object,
         }
         tree = ast.parse((support.ROOT / SETTINGS).read_text(encoding="utf-8"))
@@ -431,18 +424,8 @@ class TestRemovalMessage(unittest.TestCase):
     def test_a_failed_delete_is_said_once(self):
         self.assertEqual([self.MESSAGE.format(name="Broken")], self.run_on_remove(False))
 
-    def test_a_successful_delete_is_said_too(self):
-        # It used to say nothing: the user confirmed a permanent delete and
-        # only the list refreshed.  The removal and the theme that is active
-        # now are both spoken.
-        self.assertEqual(
-            [
-                "Audio theme Broken was removed. "
-                "The active theme is now Default."
-            ],
-            self.run_on_remove(True),
-        )
-        self.assertEqual({"active_theme": "Default"}, self.written)
+    def test_a_successful_delete_says_nothing(self):
+        self.assertEqual([], self.run_on_remove(True))
 
 
 class _PanelWx:

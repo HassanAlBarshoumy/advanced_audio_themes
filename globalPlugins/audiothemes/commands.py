@@ -20,14 +20,6 @@ import tones
 
 from .utils import *
 from logHandler import log
-# Imported once, at package import: this class decodes on a worker thread, and
-# a thread must never be the first importer of a submodule (that deadlocks
-# against the thread still importing the package).
-try:
-    from .unspoken import flac_decode, ffmpeg_utils, mp3_decode, ogg_vorbis, wav_decode
-except Exception:  # pragma: no cover
-    flac_decode = ffmpeg_utils = mp3_decode = ogg_vorbis = wav_decode = None  # type: ignore[assignment]
-
 
 def _pcm16(sample: float) -> int:
     """One float sample to a 16-bit code: rounded against the full scale.
@@ -367,12 +359,16 @@ class PpWaveFileCommand(PpSynchronousCommand):
         try:
             from logHandler import log
             if ext == '.mp3':
+                from .unspoken import mp3_decode
                 decoded = mp3_decode.decode_mp3_to_float(self.fileName)
             elif ext == '.ogg':
+                from .unspoken import ogg_vorbis
                 decoded = ogg_vorbis.decode_ogg_to_float(self.fileName)
             elif ext == '.flac':
+                from .unspoken import flac_decode
                 decoded = flac_decode.decode_flac_to_float(self.fileName)
             else:
+                from .unspoken import wav_decode
                 decoded = wav_decode.decode_wav_to_float(self.fileName)
         except Exception as e:
             from logHandler import log
@@ -384,6 +380,7 @@ class PpWaveFileCommand(PpSynchronousCommand):
                 if not _commands_cached_config.get("enable_ffmpeg", False):
                     return
                 from logHandler import log
+                from .unspoken import ffmpeg_utils
                 decoded = ffmpeg_utils.decode_with_ffmpeg(self.fileName)
                 if decoded is None:
                     log.error(f"PpWaveFileCommand: FFmpeg decode failed for {self.fileName}")

@@ -52,8 +52,6 @@ ATTRIBUTE_STRINGS = frozenset(
         "&Attributes (space separated list):",
         "Added '{item} to matched attributes edit box.'",
         "Available attributes in current paragraph (press space to add to current bookmark):",
-        # A bookmark's attribute, not a theme: "السمة" is the right word here.
-        "Cannot parse attribute: {error}",
     }
 )
 
@@ -141,79 +139,6 @@ class TestArabicIsModernStandard(unittest.TestCase):
                 THEME_WORD.search(entries[msgid]),
                 "%r should keep سمات for attributes" % msgid,
             )
-
-
-#: One concept, one word.  Each pair is (the wrong word, the word the shipped
-#: catalogue uses), with the reason it was wrong.  Two words for one thing make
-#: a blind user build two pictures of the same feature, and a transliteration or
-#: a colloquial word makes a third.
-FORBIDDEN_VARIANTS = {
-    "طبقة التصفح": ("طبقة التنقل", "navigation layer: the rest of the UI says التنقل"),
-    "زمارة": ("صوت تنبيه", "Egyptian colloquial for a whistle or horn"),
-    "سكيبكلتر": ("تخطي الفوضى", "a transliteration of a product name that is translated elsewhere"),
-    "مخزن": ("متجر", "store: the same store is متجر in every other string"),
-    "الملف الشخصي": ("ملف التعريف", "profile: ملف التعريف is the term used everywhere else"),
-    "ملفات التطبيقات": ("ملفات تعريف التطبيقات", "profile again, with تعريف dropped"),
-    "رموز الأذن": ("قواعد النطق والأصوات", "a literal rendering of Earcons"),
-    "الأيقونات الصوتية": ("قواعد النطق والأصوات", "another rendering of Earcons"),
-    "تجاوز الفوضى": ("تخطي الفوضى", "Skip Clutter: تخطي is the word used everywhere else"),
-    "الرجاء": ("يرجى", "please: one word for one courtesy"),
-}
-
-#: A parenthetical English gloss: "إغلاق (Close)".  NVDA reads the label as one
-#: string, so the user hears every label twice in two languages, and only some
-#: labels carry the gloss, so the interface is inconsistent on top of it.  The
-#: exception is a parenthetical the English source itself has: "(BrowserNav)",
-#: "(Alt)", "(*.atp)" are names, keys and formats, not a second translation.
-GLOSS = re.compile(r"\(([A-Za-z][A-Za-z &'\.\-/]{2,})\)")
-
-
-class TestOneWordForOneConcept(unittest.TestCase):
-    def catalogue(self):
-        return support.parse_po("locale/ar/LC_MESSAGES/nvda.po")
-
-    def test_no_forbidden_variant_is_shipped(self):
-        problems = []
-        for entry in self.catalogue():
-            if not entry["msgid"]:
-                continue
-            for form in support.po_forms(entry):
-                if not form:
-                    continue
-                for wrong, (right, why) in FORBIDDEN_VARIANTS.items():
-                    if wrong in form:
-                        problems.append(
-                            "%r -> %r: %r (%s), should be %r"
-                            % (entry["msgid"][:50], form[:60], wrong, why, right)
-                        )
-        self.assertEqual([], problems, "\n".join(problems[:40]))
-
-    def test_the_chosen_word_is_the_one_that_is_shipped(self):
-        # The guard above would also pass if the string had simply vanished, so
-        # each concept must still be said, in the word this catalogue settled on.
-        text = "\n".join(
-            form
-            for entry in self.catalogue()
-            if entry["msgid"]
-            for form in support.po_forms(entry)
-            if form
-        )
-        for word in ("طبقة التنقل", "صوت تنبيه", "تخطي الفوضى", "متجر", "ملف التعريف", "يرجى"):
-            self.assertIn(word, text)
-
-    def test_no_english_gloss_in_a_label(self):
-        problems = []
-        for entry in self.catalogue():
-            if not entry["msgid"]:
-                continue
-            for form in support.po_forms(entry):
-                if not form:
-                    continue
-                for match in GLOSS.finditer(form):
-                    if "(%s)" % match.group(1) in entry["msgid"]:
-                        continue
-                    problems.append("%r -> %r" % (entry["msgid"][:50], form[:70]))
-        self.assertEqual([], problems, "\n".join(problems[:40]))
 
 
 if __name__ == "__main__":

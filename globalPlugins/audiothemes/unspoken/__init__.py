@@ -22,23 +22,6 @@ import config
 import speech
 from logHandler import log
 import nvwave
-
-# Imported once, at package import.  The audio worker thread, the decode path
-# and the sound-cache refresh all run on their own threads, and a thread that
-# imports a submodule while another thread is still importing the package
-# deadlocks on the module lock: NVDA stops, it does not slow down.
-try:
-	from . import audio_filters, ffmpeg_utils, flac_decode, mp3_decode, ogg_vorbis, wav_decode
-except Exception:  # pragma: no cover - only if the package is half imported
-	audio_filters = ffmpeg_utils = flac_decode = mp3_decode = ogg_vorbis = wav_decode = None  # type: ignore[assignment]
-	log.debug("AudioThemes: the audio decoders are not available", exc_info=True)
-try:
-	from .. import diagnostics as _diagnostics_module
-	from .. import frenzy as _frenzy_module
-	from .. import utils as _utils_module
-except Exception:  # pragma: no cover
-	_diagnostics_module = _frenzy_module = _utils_module = None  # type: ignore[assignment]
-
 from synthDriverHandler import synthChanged
 
 # Import Steam Audio
@@ -50,9 +33,6 @@ except ImportError as e:
 
 sounds: dict[str, object] = dict()  # For holding instances in RAM.
 sounds_lock = threading.Lock()  # Protects `sounds` from concurrent access across threads.
-# Used only for a sound dict that was built without its own lock; every dict
-# make_sound_object builds carries one (see UnspokenPlayer._ensure_processed).
-_processing_lock = threading.Lock()
 
 # Decoded audio kept in RAM, in bytes.  Nothing here is ever written to disk: the
 # cache holds only what was decoded from the theme files, and a sound that is
@@ -61,44 +41,6 @@ _processing_lock = threading.Lock()
 SOUNDS_CACHE_MAX_BYTES = 48 * 1024 * 1024
 SOUNDS_CACHE_MAX_ENTRIES = 256
 PLAY_CACHE_MAX_BYTES = 32 * 1024 * 1024
-# The by-path cache (typing sounds, previews, theme sounds played by name) used
-# to be capped by entry count only: fifty long sounds - a ten-second "loaded"
-# or "shutdown" file is 1.8 MB of 16-bit stereo at 44.1 kHz - could hold ninety
-# megabytes.
-PLAY_FILE_CACHE_MAX_BYTES = 16 * 1024 * 1024
-PLAY_FILE_CACHE_MAX_ENTRIES = 50
-
-
-# The native decoders, by extension.  A module whose library did not load can
-# decode nothing at all, and that is a fact about the format, not about each
-# file (see native_decoder_available).
-_NATIVE_DECODERS: dict[str, Any] = {
-	"ogg": ogg_vorbis,
-	"mp3": mp3_decode,
-	"flac": flac_decode,
-	"wav": wav_decode,
-}
-NATIVE_DECODER_FORMATS = frozenset(_NATIVE_DECODERS)
-_reported_missing_decoders: set[str] = set()
-
-
-def native_decoder_available(ext: str) -> bool:
-	"""Whether this build can decode this extension natively right now.
-
-	False means the decoder module is missing or its library failed to load (an
-	antivirus quarantine, a damaged DLL, a half-extracted package), which is why
-	every file of that format fails the same way.  An extension with no native
-	decoder at all is not "available" either.
-	"""
-	module = _NATIVE_DECODERS.get(str(ext).lower().lstrip("."))
-	if module is None:
-		return False
-	try:
-		return bool(module.available())
-	except Exception:
-		# A decoder that cannot answer is treated as present: the decode attempt
-		# will fail on its own and be reported per file.
-		return True
 
 
 def _entry_bytes(entry: Any) -> int:
@@ -141,21 +83,6 @@ def _trim_play_cache(cache: Any) -> None:
 	"""
 	total = sum(_entry_bytes(value) for value in cache.values())
 	while total > PLAY_CACHE_MAX_BYTES and len(cache) > 1:
-		_key, dropped = cache.popitem(last=False)
-		total -= _entry_bytes(dropped)
-
-
-def _trim_play_file_cache(cache: Any) -> None:
-	"""Drop the least recently used processed files until the cache fits.
-
-	Same rule as _trim_play_cache, for the by-path cache: a cap on entries alone
-	does not bound the memory, because the entries are whole sounds.  The caller
-	holds the cache's own lock.
-	"""
-	total = sum(_entry_bytes(value) for value in cache.values())
-	while (
-		total > PLAY_FILE_CACHE_MAX_BYTES or len(cache) > PLAY_FILE_CACHE_MAX_ENTRIES
-	) and len(cache) > 1:
 		_key, dropped = cache.popitem(last=False)
 		total -= _entry_bytes(dropped)
 
@@ -501,51 +428,6 @@ def _downmix_to_mono_bytes(stereo_bytes: bytes) -> bytes:
 		return stereo_bytes
 	return array('h', (int((arr[i * 2] + arr[i * 2 + 1]) * 0.5) for i in range(n) for _ in range(2))).tobytes()
 
-#: How long the ducking gain takes to reach its level at the start of a sound.
-_DUCK_FADE_MS = 5.0
-
-
-def apply_gain_with_fade(pcm_bytes: bytes, gain: float, fade_ms: float = _DUCK_FADE_MS) -> bytes:
-	"""Scale 16-bit stereo PCM by ``gain``, ramping in over ``fade_ms``.
-
-	The ducking level is decided when the buffer is about to be fed, not when the
-	processed buffer was cached, so a sound takes the level of the moment it
-	plays.  The ramp keeps the first samples from starting with a step, which is
-	audible as a click on a short sound.
-	"""
-	if gain >= 1.0 or not pcm_bytes:
-		return pcm_bytes
-	# The ramp is counted in frames of the playback format (PLAYER_CHANNELS
-	# samples each), so a mono or a 3-channel buffer is never treated as stereo
-	# and the fade lasts fade_ms whatever the rate is.  A buffer that is not a
-	# whole number of frames of this width is not the format the players were
-	# opened with: leave it alone rather than scale it wrongly.
-	if PLAYER_BYTES_PER_SAMPLE != 2:
-		return pcm_bytes
-	if len(pcm_bytes) % _PLAYER_BYTES_PER_FRAME:
-		return pcm_bytes
-	try:
-		samples = array('h')
-		samples.frombytes(pcm_bytes)
-	except Exception:
-		return pcm_bytes
-	if not samples:
-		return pcm_bytes
-	scaled = array('h', (int(sample * gain) for sample in samples))
-	frames = len(samples) // PLAYER_CHANNELS
-	fade = min(frames, int(PLAYER_SAMPLE_RATE * max(0.0, fade_ms) / 1000.0))
-	if fade > 1:
-		for frame in range(fade):
-			# 1.0 at the first frame, the full gain at the last one.
-			ramp = gain + (1.0 - gain) * (1.0 - frame / float(fade - 1))
-			base = frame * PLAYER_CHANNELS
-			for channel in range(PLAYER_CHANNELS):
-				scaled[base + channel] = max(
-					-32768, min(32767, int(samples[base + channel] * ramp))
-				)
-	return scaled.tobytes()
-
-
 def _apply_volume(
 	float_samples: array[float], volume: float
 ) -> array[float]:
@@ -614,7 +496,7 @@ registerUnspokenConfigSpec()
 def _say_all_is_running() -> bool:
     """Say All really running (a crashed Say All no longer counts)."""
     try:
-        _at_utils = _utils_module
+        from .. import utils as _at_utils
         return _at_utils.say_all_running()
     except Exception:
         try:
@@ -661,18 +543,8 @@ class PreviewHold:
 		return True
 
 
-#: The playback format, in one place.  Every wave player is opened with these
-#: three values, every decoder is resampled to this rate (_process_sound_locked)
-#: and every buffer handed to a player is 16-bit interleaved PCM in this format
-#: (floats_to_pcm_bytes, _mono_to_stereo_bytes, _downmix_to_mono_bytes and the
-#: Steam Audio DLL all produce it).  Anything that needs to know the frame size
-#: reads these, so a future change of format is one edit and not a silent
-#: mis-scaling in the ducking ramp.
-PLAYER_SAMPLE_RATE = 44100
-PLAYER_CHANNELS = 2
-PLAYER_BYTES_PER_SAMPLE = 2
-_PLAYER_BYTES_PER_FRAME = PLAYER_CHANNELS * PLAYER_BYTES_PER_SAMPLE
-_PLAYER_BYTES_PER_SECOND = PLAYER_SAMPLE_RATE * _PLAYER_BYTES_PER_FRAME
+#: The wave players are 44100 Hz, stereo, 16 bit: 176400 bytes per second.
+_PLAYER_BYTES_PER_SECOND = 44100 * 2 * 2
 
 
 def _preview_seconds(audio_bytes: Any) -> float:
@@ -682,14 +554,6 @@ def _preview_seconds(audio_bytes: Any) -> float:
 	except TypeError:
 		return 0.5
 	return (size / float(_PLAYER_BYTES_PER_SECOND)) + 0.25
-
-
-#: How many theme sounds may sound at the same time.  One player with a stop()
-#: before every play meant a second sound always cut the first: two role sounds
-#: that belong together (a list item and its state, two quick navigations) came
-#: out as one clipped sound, and the user heard it as a stutter.  Two lanes, and
-#: a third sound stops the oldest of them - which is what a listener expects.
-ROLE_SOUND_LANES = 2
 
 
 class UnspokenPlayer:
@@ -825,7 +689,7 @@ class UnspokenPlayer:
 				self._audio_queue.task_done()
 				break
 				
-			player, data, generation, lane, duration, duck_category = task
+			player, data, generation = task
 			with self._generation_lock:
 				if generation != self._generation:
 					self._audio_queue.task_done()
@@ -839,21 +703,6 @@ class UnspokenPlayer:
 					continue
 				self._feeding = True
 			try:
-				if duck_category is not None:
-					# The level is decided here, at the moment the sound plays, and
-					# not when the buffer was cached (see _compute_volume).
-					gain = self._ducking_gain(duck_category)
-					if gain < 1.0:
-						data = apply_gain_with_fade(data, gain)
-				if lane is not None:
-					# The lane is busy from the moment the sound really starts,
-					# not from the moment play() queued it.  The estimate used to
-					# be taken on the main thread, so a worker that was behind by
-					# one sound left every lane marked free while it was still
-					# playing - and the next sound stopped it halfway.
-					with self._lane_lock:
-						if 0 <= lane < len(self._lane_busy_until):
-							self._lane_busy_until[lane] = time.monotonic() + duration
 				player.feed(data)
 				self._last_fed_time = time.monotonic()
 			except Exception as e:
@@ -942,107 +791,22 @@ class UnspokenPlayer:
 			width=self._width / 100.0,
 		)
 
-	def _configured_output_device(self) -> Any:
-		"""The output device NVDA is set to right now, or None for the default."""
-		try:
-			return config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
-		except Exception:
-			log.debug("AudioThemes: could not read the output device", exc_info=True)
-			return None
-
-	def _retire_players(self) -> None:
-		"""Stop and close the players being replaced, in that order.
-
-		Stopping first means nothing is cut mid-sound by a close; closing after
-		means the native handles do not leak.  Called only from the main thread
-		while the audio worker is held out by _repairing.
-		"""
-		retired: list[Any] = []
-		for _name in ("wave_player", "typing_players", "_lane_players"):
-			players = getattr(self, _name, None)
-			if not players:
-				continue
-			if not isinstance(players, (list, tuple)):
-				players = [players]
-			retired.extend(players)
-		for player in retired:
-			try:
-				player.stop()
-			except Exception:
-				log.debug("AudioThemes: could not stop a retiring player", exc_info=True)
-		for player in retired:
-			try:
-				player.close()
-			except Exception:
-				log.debug("AudioThemes: could not close a retiring player", exc_info=True)
-
-	def check_output_device(self) -> bool:
-		"""Rebuild the players when the user changed NVDA's output device.
-
-		The device used to be read once, when the player was created, so a user
-		who switched device mid-session kept hearing the old one until NVDA was
-		restarted.  Returns True when the players were rebuilt.
-		"""
-		current = self._configured_output_device()
-		if current == getattr(self, "_output_device", current):
-			return False
-		now = time.monotonic()
-		if now - getattr(self, "_last_device_check", 0.0) < 1.0:
-			return False
-		self._last_device_check = now
-		log.info(
-			"AudioThemes: the output device changed (%r -> %r); rebuilding the players"
-			% (getattr(self, "_output_device", None), current)
-		)
-		# Hand over to the path that already knows how to rebuild safely: it
-		# waits until the audio worker is not inside feed(), stops and closes
-		# the old players, and only then creates the new ones.
-		try:
-			with self._generation_lock:
-				# Anything already queued was for the old device.
-				self._generation += 1
-			with self._playback_guard:
-				self._feed_failed = True
-				self._last_repair_time = 0.0
-			self._repair_player_if_needed()
-		except Exception:
-			log.warning("AudioThemes: could not rebuild the players after a device change", exc_info=True)
-			return False
-		return True
-
 	def create_wave_player(self) -> None:
 		outputDevice = config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
-		self._output_device = outputDevice
 		self.wave_player = nvwave.WavePlayer(
-			channels=PLAYER_CHANNELS,
-			samplesPerSec=PLAYER_SAMPLE_RATE,
-			bitsPerSample=PLAYER_BYTES_PER_SAMPLE * 8,
+			channels=2,
+			samplesPerSec=44100,
+			bitsPerSample=16,
 			outputDevice=outputDevice,
 		)
 		self.typing_players = [
 			nvwave.WavePlayer(
-				channels=PLAYER_CHANNELS,
-				samplesPerSec=PLAYER_SAMPLE_RATE,
-				bitsPerSample=PLAYER_BYTES_PER_SAMPLE * 8,
+				channels=2,
+				samplesPerSec=44100,
+				bitsPerSample=16,
 				outputDevice=outputDevice,
 			) for _ in range(5)
 		]
-		# The extra lanes: same format as the main player, same rule about
-		# leading-silence trimming, created once and reused.
-		self._lane_players = [
-			nvwave.WavePlayer(
-				channels=PLAYER_CHANNELS,
-				samplesPerSec=PLAYER_SAMPLE_RATE,
-				bitsPerSample=PLAYER_BYTES_PER_SAMPLE * 8,
-				outputDevice=outputDevice,
-			)
-			for _lane in range(max(0, ROLE_SOUND_LANES - 1))
-		]
-		self._lane_busy_until = [0.0] * ROLE_SOUND_LANES
-		self._lane_lock = threading.Lock()
-		# What every one of these players was opened on, so a later change of the
-		# configured device can be noticed (see refresh_output_device).
-		self._output_device = outputDevice
 		self._typing_player_index = 0
 		self._typing_player_lock = threading.Lock()
 		# NVDA's WavePlayer defaults to purpose=SPEECH, which arms
@@ -1055,9 +819,7 @@ class UnspokenPlayer:
 		# unaffected).  These are effect players: never trim them.  purpose=SOUNDS
 		# is deliberately NOT used instead, because that would also apply NVDA's
 		# soundVolume (currently 10) to theme sounds.
-		for _p in list(self.typing_players) + [self.wave_player] + list(
-			getattr(self, "_lane_players", [])
-		):
+		for _p in list(self.typing_players) + [self.wave_player]:
 			try:
 				_p.enableTrimmingLeadingSilence(False)
 			except Exception:
@@ -1066,21 +828,10 @@ class UnspokenPlayer:
 	# Gates that suppress a sound on purpose.  check_playback_health() stays
 	# quiet for these; any other recorded gate means a sound was wanted but
 	# dropped.
-	#: Gates that mean "this silence is the design", so the health check must
-	#: not report them as a stall: no sound was wanted in the first place.
 	_DESIGN_GATES = frozenset({
 		"themes-disabled", "no-sounds", "say-all", "app-disabled",
 		"typing-fast", "preview",
 	})
-
-	#: The gate for "this theme has no file for this role".  It is a fact about
-	#: the theme, not about the audio device: the shipped Default theme has no
-	#: sound for 27 roles, and every one of them used to be reported as "sounds
-	#: are requested but none reached the audio device".  It keeps the check
-	#: quiet only while the device is demonstrably healthy - a missing player or
-	#: a failed feed is still reported, because a lost device is the one thing
-	#: this check exists to catch.
-	_THEME_HAS_NO_SOUND = "missing-sound"
 
 	def _repair_player_if_needed(self) -> None:
 		"""Rebuild the wave players after a failed feed(), or if they are missing.
@@ -1108,7 +859,17 @@ class UnspokenPlayer:
 				self._feed_failed = False
 				self._repairing = True
 			try:
-				self._retire_players()
+				for _name in ("wave_player", "typing_players"):
+					players = getattr(self, _name, None)
+					if not players:
+						continue
+					if not isinstance(players, (list, tuple)):
+						players = [players]
+					for _p in players:
+						try:
+							_p.close()
+						except Exception:
+							log.debug("AudioThemes: swallowed Exception in unspoken._repair_player_if_needed")
 				self.create_wave_player()
 				log.warning(
 					"AudioThemes: rebuilt the audio device players after a "
@@ -1140,30 +901,20 @@ class UnspokenPlayer:
 		try:
 			if self._terminated:
 				return
+			if self._last_gate in self._DESIGN_GATES:
+				return
 			now = time.monotonic()
+			if now - self._last_request_time > 3.0:
+				return
+			if self._last_queue_time and (now - self._last_queue_time) < 10.0:
+				return
+			if now - self._last_health_warn < 30.0:
+				return
+			self._last_health_warn = now
 			with self._playback_guard:
 				feeding = self._feeding
 				feed_failed = self._feed_failed
 				repairing = self._repairing
-			player_missing = getattr(self, "wave_player", None) is None
-			# The device is gone when there is no player to feed or the last
-			# feed failed.  A role the theme has no sound for says nothing about
-			# either, so it must not be able to hide them.
-			device_lost = player_missing or feed_failed
-			if self._last_gate in self._DESIGN_GATES:
-				return
-			# Nothing has been asked for in the last few seconds, so the silence
-			# is not about the device.
-			if now - self._last_request_time > 3.0:
-				return
-			if self._last_gate == self._THEME_HAS_NO_SOUND and not device_lost:
-				return
-			if not device_lost:
-				if self._last_queue_time and (now - self._last_queue_time) < 10.0:
-					return
-			if now - self._last_health_warn < 30.0:
-				return
-			self._last_health_warn = now
 			try:
 				from speech.sayAll import SayAllHandler
 				say_all = SayAllHandler.isRunning()
@@ -1193,74 +944,30 @@ class UnspokenPlayer:
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken.prepare_sound")
 
-	def _limit_with_peak(
-		self, samples: array[float], peak: float
-	) -> array[float]:
-		"""Scale a buffer that the cached peak says is past full scale.
-
-		Identical to _limit_peak(samples) whenever ``peak`` really is the
-		buffer's largest absolute sample - same factor, same waveform - but it
-		skips the two full scans that _limit_peak needs to find it.
-		"""
-		if peak <= 1.0:
-			return samples
-		factor = 1.0 / peak
-		return array('f', [s * factor for s in samples])
-
-	def _source_peak(self, sound_data: dict[str, Any]) -> float:
-		"""The largest absolute sample of a processed sound, measured once.
-
-		_limit_peak() rescans the whole buffer on every cache miss only to learn
-		whether the volume pushed it past full scale.  The processed buffer does
-		not change between plays and the only thing applied on top is a positive
-		gain, so its peak is measured once and multiplied instead: a sound that
-		stays under full scale at the current volume then costs no scan at all.
-		"""
-		peak = sound_data.get("_peak")
-		if peak is None:
-			samples = sound_data.get("data")
-			try:
-				peak = max(max(samples), -min(samples)) if samples else 0.0
-			except (TypeError, ValueError):
-				peak = 0.0
-			sound_data["_peak"] = peak
-		if peak != peak:
-			# A NaN sample: _limit_peak() already turns such a buffer into
-			# silence, so leave that decision to it rather than skip it.
-			return float("inf")
-		return peak
-
 	def _ensure_processed(self, sound_data: dict[str, Any]) -> dict[str, Any]:
 		if sound_data.get("_processed"):
 			return sound_data
 		# One lock per sound: the prefetch thread may be processing this sound
 		# when a play arrives for it.  The second caller waits for the result
 		# instead of processing (and allocating) the same samples twice.
-		#
-		# The lock is created with the sound dict itself, never here: a
-		# check-then-set let both threads build their own and both process the
-		# same buffer.  A dict built elsewhere falls back to one shared lock.
-		lock = sound_data.get("_lock") or _processing_lock
+		lock = sound_data.get("_lock")
+		if lock is None:
+			lock = threading.Lock()
+			sound_data["_lock"] = lock
 		with lock:
 			if sound_data.get("_processed"):
 				return sound_data
 			return self._process_sound_locked(sound_data)
 
 	def _process_sound_locked(self, sound_data: dict[str, Any]) -> dict[str, Any]:
-		_audio_filters = audio_filters
-		float_samples = sound_data.get("raw_data")
-		if float_samples is None:
-			# Nothing was decoded for this sound (play() refuses those), so
-			# there is no buffer to process and no "data" key to build.
-			return sound_data
+		from . import audio_filters as _audio_filters
+		float_samples = sound_data["raw_data"]
 		sample_rate = sound_data["sample_rate"]
 		channels = sound_data.get("channels", 1)
 		# Convert to the fixed 44100 Hz playback rate once (cached afterwards).
-		if sample_rate != PLAYER_SAMPLE_RATE:
-			float_samples = resample_audio(
-				float_samples, sample_rate, PLAYER_SAMPLE_RATE, channels
-			)
-			sample_rate = PLAYER_SAMPLE_RATE
+		if sample_rate != 44100:
+			float_samples = resample_audio(float_samples, sample_rate, 44100, channels)
+			sample_rate = 44100
 			sound_data["sample_rate"] = 44100
 		if self._trim_silence:
 			float_samples = trim_silence_array(float_samples, threshold=self._trim_silence_threshold)
@@ -1328,25 +1035,25 @@ class UnspokenPlayer:
 		# Try native decoders first
 		if ext == 'ogg':
 			try:
-				_ogg_vorbis = ogg_vorbis
+				from . import ogg_vorbis
 				loaded = ogg_vorbis.decode_ogg_to_float(path)
 			except Exception as e:
 				log.error(f"OGG decode failed for {path}: {e}")
 		elif ext == 'flac':
 			try:
-				_flac_decode = flac_decode
+				from . import flac_decode
 				loaded = flac_decode.decode_flac_to_float(path)
 			except Exception as e:
 				log.error(f"FLAC decode failed for {path}: {e}")
 		elif ext == 'mp3':
 			try:
-				_mp3_decode = mp3_decode
+				from . import mp3_decode
 				loaded = mp3_decode.decode_mp3_to_float(path)
 			except Exception as e:
 				log.error(f"MP3 decode failed for {path}: {e}")
 		elif ext == 'wav':
 			try:
-				_wav_decode = wav_decode
+				from . import wav_decode
 				loaded = wav_decode.decode_wav_to_float(path)
 				if loaded is None:
 					raise wave.Error("unsupported WAV format")
@@ -1355,27 +1062,10 @@ class UnspokenPlayer:
 			except Exception as e:
 				log.error(f"Failed to load {path}: {e}")
 
-		# A decoder whose library failed to load cannot decode one file better
-		# than another, so every file of that format used to come back as "could
-		# not be decoded" and the theme went silent with one sentence listing
-		# them all.  For that case FFmpeg is tried even when the user has not
-		# enabled it: a working binary is the difference between a theme and
-		# silence, and a missing one costs nothing.
-		native_missing = ext in NATIVE_DECODER_FORMATS and not native_decoder_available(ext)
-		if native_missing and ext not in _reported_missing_decoders:
-			_reported_missing_decoders.add(ext)
-			log.error(
-				"AudioThemes: the %s decoder is not available (its library did not "
-				"load); files of that format are tried through FFmpeg",
-				ext,
-			)
-		# Fall back to FFmpeg if native decode failed (when enabled, or when the
-		# native decoder for this format is not there at all)
-		if loaded is None and (
-			self._cached_config.get("enable_ffmpeg", False) or native_missing
-		):
+		# Fall back to FFmpeg if native decode failed (only if enabled)
+		if loaded is None and self._cached_config.get("enable_ffmpeg", False):
 			try:
-				_ffmpeg_utils = ffmpeg_utils
+				from . import ffmpeg_utils
 				loaded = ffmpeg_utils.decode_with_ffmpeg(path)
 			except Exception as e:
 				log.error(f"FFmpeg fallback decode failed for {path}: {e}")
@@ -1388,21 +1078,12 @@ class UnspokenPlayer:
 
 		# Normalize channel count: downstream assumes mono (1) or stereo (2).
 		if channels > 2:
-			_audio_filters = audio_filters
+			from . import audio_filters as _audio_filters
 			float_samples, channels = _audio_filters.fold_down_to_mono(float_samples, channels)
 
 		# Store raw float data; optional processing (trim, normalize, etc.)
 		# is deferred to first play via _ensure_processed().
-		result = {
-			"raw_data": float_samples,
-			"sample_rate": sample_rate,
-			"path": path,
-			"channels": channels,
-			"_processed": False,
-			# Built here so that _ensure_processed never has to create one:
-			# two threads racing to create it could each get their own.
-			"_lock": threading.Lock(),
-		}
+		result = {"raw_data": float_samples, "sample_rate": sample_rate, "path": path, "channels": channels, "_processed": False}
 
 		if use_cache:
 			with sounds_lock:
@@ -1431,7 +1112,7 @@ class UnspokenPlayer:
 	def _compute_volume(self, volume_override: float | None = None) -> float:
 		if volume_override is not None:
 			return clamp(volume_override, 0.0, 1.5)
-		_frenzy = _frenzy_module
+		from .. import frenzy as _frenzy
 		if not self.use_synth_volume:
 			base_vol = self.volume / 100.0
 		else:
@@ -1441,109 +1122,28 @@ class UnspokenPlayer:
 			if self._cached_config.get("HRTF", True):
 				base_vol += 0.25
 				
-		# Ducking is deliberately NOT applied here: this value is baked into the
-		# processed buffer and cached, so a sound kept the level it had when it
-		# was first played (a sound started before NVDA spoke was never ducked,
-		# one started during speech stayed at 30% for its whole length, and every
-		# state doubled the cache).  The worker applies the current ducking gain
-		# to the buffer it is about to feed (see _ducking_gain).
+		# Apply Audio Ducking if NVDA recently spoke
+		try:
+			base_vol *= _frenzy.get_ducking_factor("theme_sounds", self._cached_config)
+		except Exception:
+			log.debug("AudioThemes: swallowed Exception in unspoken._compute_volume")
 		return clamp(base_vol, 0.0, 1.5)
 
-	def _ducking_gain(self, category: Any) -> float:
-		"""The ducking gain for this category right now (1.0 when not ducking)."""
-		if not category:
-			return 1.0
-		try:
-			return float(_frenzy_module.get_ducking_factor(category, self._cached_config))
-		except Exception:
-			return 1.0
-
-	def _play_audio_data(
-		self,
-		audio_bytes: bytes,
-		player: Any = None,
-		lane: Any = None,
-		duration: float = 0.0,
-		duck_category: Any = None,
-	) -> None:
-		"""Queue processed audio data for the persistent worker thread."""
+	def _play_audio_data(self, audio_bytes: bytes) -> None:
+		"""Queue processed audio data for the persistent worker thread"""
 		with self._generation_lock:
 			gen = self._generation
 		try:
-			self._audio_queue.put_nowait(
-				(
-					player or self.wave_player,
-					audio_bytes,
-					gen,
-					lane,
-					duration,
-					duck_category,
-				)
-			)
+			self._audio_queue.put_nowait((self.wave_player, audio_bytes, gen))
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
 			# The single audio worker cannot keep up (or playback is stalled): the
 			# buffer is dropped.  Report it at WARNING so this never stays invisible.
 			try:
-				_at_utils = _utils_module
+				from .. import utils as _at_utils
 				_at_utils.report_dropped_task("AudioThemes audio queue", None, self._audio_queue)
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_audio_data")
-
-	def _choose_lane(self, audio_bytes: bytes) -> Any:
-		"""Pick the lane this sound plays on: (index, player, seconds), or None.
-
-		A lane is free once the sound it started has finished.  When both are
-		busy the oldest is stopped and reused, so two sounds overlap and the
-		third replaces the one that started first.
-
-		``seconds`` is measured on the buffer that is actually fed, so it covers
-		the HRTF block padding and any reverb tail the DLL appends to it.  The
-		busy mark set here is provisional - it assumes the sound starts now -
-		and the audio worker replaces it with the real start time when it feeds
-		the buffer (see _audio_worker).
-		"""
-		players = [self.wave_player] + list(getattr(self, "_lane_players", []) or [])
-		busy = getattr(self, "_lane_busy_until", None)
-		lock = getattr(self, "_lane_lock", None)
-		if not players or busy is None or lock is None or len(players) < 2:
-			return None
-		try:
-			# The playback format: _PLAYER_BYTES_PER_FRAME bytes per frame.
-			duration = max(0.05, len(audio_bytes) / float(_PLAYER_BYTES_PER_SECOND))
-			now = time.monotonic()
-			with lock:
-				free = [index for index, until in enumerate(busy) if until <= now]
-				if free:
-					index = free[0]
-				else:
-					index = min(range(len(busy)), key=lambda position: busy[position])
-					try:
-						players[index].stop()
-					except Exception:
-						log.debug("AudioThemes: could not stop the oldest sound lane")
-				busy[index] = now + duration
-			return (index, players[index], duration)
-		except Exception:
-			log.debug("AudioThemes: could not choose a sound lane", exc_info=True)
-			return None
-
-	def _dedup_key(self, obj_info: Any) -> Any:
-		"""What makes two sound requests the same request.
-
-		The element's identity when the caller has one (the snapshot carries
-		``obj_id``), otherwise its name, plus the role: the same element asking
-		for the same role twice within 50 ms is one event, while two different
-		elements are two sounds however they are named.
-		"""
-		if not isinstance(obj_info, dict):
-			return None
-		identity = obj_info.get("obj_id")
-		if identity is None:
-			identity = obj_info.get("name") or None
-		if identity is None:
-			return None
-		return (identity, obj_info.get("role", 0))
 
 	def play(self, obj_info: dict[str, Any], sound: dict[str, Any]) -> None:
 		"""
@@ -1553,11 +1153,6 @@ class UnspokenPlayer:
 		"""
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
-		# A device change mid-session: rebuild once, then carry on.
-		try:
-			self.check_output_device()
-		except Exception:
-			log.debug("AudioThemes: output device check failed", exc_info=True)
 		if not cfg.get("enable_audio_themes", True):
 			self._last_gate = "themes-disabled"
 			return
@@ -1580,24 +1175,12 @@ class UnspokenPlayer:
 			return
 
 		curtime = time.time()
-		# De-duplicate: the same element asking for the same role's sound within
-		# 50 ms is one event that fired twice.  The key is the element's identity
-		# and its role, not its accessible name: two different elements that share
-		# a name (two "OK" buttons, two cells reading "0", a row of identical
-		# links) are two sounds, and the old name key silently swallowed the
-		# second one whenever the user moved faster than 50 ms.
+		# De-duplicate: skip if same name played < 50ms ago, unless it's a progress bar updating
+		obj_name = obj_info.get("name", "") if isinstance(obj_info, dict) else ""
 		is_progress = "progress_angle" in obj_info if isinstance(obj_info, dict) else False
-		dedup_key = self._dedup_key(obj_info)
 		with self._last_played_lock:
-			if (
-				not is_progress
-				and self._last_played_object is not None
-				and dedup_key is not None
-				and dedup_key == getattr(self, "_last_played_key", None)
-				and (curtime - self._last_played_time < 0.05)
-			):
+			if not is_progress and self._last_played_object and (curtime - self._last_played_time < 0.05 and obj_name == self._last_played_object.get("name", "")):
 				return
-			self._last_played_key = dedup_key
 			self._last_played_object = obj_info
 			self._last_played_time = curtime
 		obj_location = obj_info.get("location") if isinstance(obj_info, dict) else None
@@ -1664,9 +1247,6 @@ class UnspokenPlayer:
 		# Adjust volume
 		volume_override = obj_info.get("volume_override") if isinstance(obj_info, dict) else None
 		volume = self._compute_volume(volume_override=volume_override)
-		# A volume override (system status sounds) was never ducked, and it still
-		# is not: no category means the worker leaves the buffer alone.
-		duck_category = None if volume_override is not None else "theme_sounds"
 		
 		# Pitch shifting based on progress (up to 2x pitch/speed at 100%)
 		pitch_factor: float = 1.0
@@ -1679,30 +1259,6 @@ class UnspokenPlayer:
 		reverb_on = cfg.get("UnspokenReverb", False)
 
 		if not isinstance(sound, dict) or "path" not in sound:
-			return
-		# Decode now if this sound is still lazy.  A theme is scanned without
-		# decoding (see handler._LazySound), so its dict holds only the path
-		# until something reads it.  The emptiness check below used to run
-		# first: it asked for "raw_data", which is absent before decoding, and
-		# then for "data", which materialising does not produce (processing is
-		# deferred to _ensure_processed).  The first play of every sound that
-		# had not been decoded yet therefore returned here in silence - no
-		# audio, and no gate recorded, so nothing in the log said why.  Reading
-		# the sound is what decodes it, so read it before asking whether it is
-		# empty.
-		materialise = getattr(sound, "materialise", None)
-		if materialise is not None:
-			try:
-				materialise()
-			except Exception:
-				log.debug(
-					"AudioThemes: could not decode a lazy sound before playing it",
-					exc_info=True,
-				)
-		# A theme sound whose file the decoder refused carries its path and
-		# nothing else.  Playing it used to raise KeyError("raw_data") out of
-		# every navigation event; there is simply nothing to play.
-		if "raw_data" not in sound and not sound.get("data"):
 			return
 
 		# Use an LRU cache for processed audio to reduce Steam Audio overhead.
@@ -1726,11 +1282,6 @@ class UnspokenPlayer:
 				self._play_cache.move_to_end(cache_key)
 
 		if final_audio is None:
-			# Decoding, processing and encoding are the expensive part of a play
-			# on a cache miss, and they run on whatever thread asked for the
-			# sound.  Timed so the diagnostic report can name them instead of
-			# leaving a stall as "during unknown".
-			_t_process = _diagnostics_module.now_ms() if _diagnostics_module is not None else 0.0
 			sound_data = self._ensure_processed(sound_data)
 			audio_data = sound_data["data"]
 			if pitch_factor != 1.0:
@@ -1755,18 +1306,7 @@ class UnspokenPlayer:
 				# go through _limit_peak first.  Doing it here too stops a boosted
 				# sound (volume above 100%, plus the 0.25 the HRTF option adds) from
 				# being clipped sample by sample inside the DLL.
-				#
-				# The peak of the processed buffer is measured once and cached,
-				# so the usual case (nothing to scale) costs nothing instead of a
-				# full rescan on every cache miss.  A pitch shift interpolates,
-				# which can only lower the peak, so the buffer is rescanned then
-				# to keep the factor exactly the one _limit_peak would pick.
-				peak = self._source_peak(sound_data) * volume
-				if peak > 1.0:
-					if pitch_factor == 1.0:
-						adjusted_audio = self._limit_with_peak(adjusted_audio, peak)
-					else:
-						adjusted_audio = _limit_peak(adjusted_audio)
+				adjusted_audio = _limit_peak(adjusted_audio)
 				# Steam Audio works in 1024-sample blocks.
 				padding = (-len(adjusted_audio)) % 1024
 				padded_audio = adjusted_audio
@@ -1814,12 +1354,6 @@ class UnspokenPlayer:
 			with self._play_cache_lock:
 				self._play_cache[cache_key] = final_audio
 				_trim_play_cache(self._play_cache)
-			if _diagnostics_module is not None:
-				_diagnostics_module.record(
-					"play: decode+process+encode",
-					_diagnostics_module.now_ms() - _t_process,
-					warn=False,
-				)
 
 		# Play the final audio
 		self._repair_player_if_needed()
@@ -1827,29 +1361,11 @@ class UnspokenPlayer:
 			# Nothing to feed.  check_playback_health() reports the stall.
 			self._last_gate = "no-player"
 			return
-		_t_feed = _diagnostics_module.now_ms() if _diagnostics_module is not None else 0.0
-		lane = self._choose_lane(final_audio)
-		if lane is None:
-			try:
-				self.wave_player.stop()
-			except Exception:
-				log.debug("AudioThemes: swallowed Exception in unspoken.play")
-			self._play_audio_data(final_audio, duck_category=duck_category)
-		else:
-			index, lane_player, duration = lane
-			self._play_audio_data(
-				final_audio,
-				player=lane_player,
-				lane=index,
-				duration=duration,
-				duck_category=duck_category,
-			)
-		if _diagnostics_module is not None:
-			_diagnostics_module.record(
-				"play: hand to the audio worker",
-				_diagnostics_module.now_ms() - _t_feed,
-				warn=False,
-			)
+		try:
+			self.wave_player.stop()
+		except Exception:
+			log.debug("AudioThemes: swallowed Exception in unspoken.play")
+		self._play_audio_data(final_audio)
 
 
 
@@ -1864,32 +1380,15 @@ class UnspokenPlayer:
 		angle_y: float = 0,
 		extended: Any = None,
 		preview: bool = False,
-		theme_sound: bool = False,
 	) -> None:
-		"""Play one audio file by path.
-
-		``volume`` marks a typing sound: absolute level, the typing velocity
-		modulation, dropped while the user types faster than one key per 40 ms,
-		and played on one of the typing players.
-
-		``theme_sound`` marks a theme sound requested by name (the audio beacon,
-		end of document, paragraph chime).  It keeps the caller's angle so the
-		spatial position reaches Steam Audio, takes its level from the theme
-		volume like every other theme sound, and takes a role-sound lane so it
-		neither stops the element's own sound nor is stopped by it.  It used to
-		be passed a volume, which silently turned it into a typing sound: the
-		angle was zeroed (so a beacon had no direction), the velocity multiplier
-		moved its level, a keystroke 40 ms earlier dropped it, and it played on a
-		typing player.
-		"""
 		cfg = self._cached_config
 		self._last_request_time = time.monotonic()
 		self._last_gate = ""
 		if not preview and self._preview_hold_active():
 			self._last_gate = "preview"
 			return
-		_frenzy = _frenzy_module
-		if volume is not None and not theme_sound:
+		from .. import frenzy as _frenzy
+		if volume is not None:
 			# Typing sounds use absolute volume
 			base_vol = clamp(volume / 100.0, 0.0, 1.0)
 			
@@ -1977,7 +1476,8 @@ class UnspokenPlayer:
 				player.stop()
 				self._play_typing_audio(player, final_audio)
 			else:
-				self._play_theme_or_preview_audio(final_audio, theme_sound)
+				self.wave_player.stop()
+				self._play_audio_data(final_audio)
 				if preview:
 					self.hold_for_preview(_preview_seconds(final_audio))
 			return
@@ -2006,11 +1506,7 @@ class UnspokenPlayer:
 			# and pad to the 1024-sample blocks the DLL is initialized with.  The
 			# theme path always did both; this one did neither, so a short typing
 			# sound handed the DLL a partial block.
-			# No pitch shift here, so the cached peak times the volume is the
-			# buffer's exact peak and no rescan is needed.
-			peak = self._source_peak(sound) * final_volume
-			if peak > 1.0:
-				adjusted_audio = self._limit_with_peak(adjusted_audio, peak)
+			adjusted_audio = _limit_peak(adjusted_audio)
 			padding = (-len(adjusted_audio)) % 1024
 			padded_audio = adjusted_audio
 			if padding:
@@ -2050,8 +1546,9 @@ class UnspokenPlayer:
 			final_audio = _downmix_to_mono_bytes(final_audio)
 
 		with self._cache_lock:
+			if len(self._play_file_cache) > 50:
+				self._play_file_cache.popitem(last=False)
 			self._play_file_cache[cache_key] = final_audio
-			_trim_play_file_cache(self._play_file_cache)
 
 		self._repair_player_if_needed()
 		if is_typing_sound:
@@ -2070,49 +1567,26 @@ class UnspokenPlayer:
 			if getattr(self, "wave_player", None) is None:
 				self._last_gate = "no-player"
 				return
-			self._play_theme_or_preview_audio(final_audio, theme_sound)
-			if preview:
-				self.hold_for_preview(_preview_seconds(final_audio))
-
-	def _play_theme_or_preview_audio(self, audio_bytes: bytes, theme_sound: bool) -> None:
-		"""Play a non-typing file: a theme sound on a lane, a preview on the main player.
-
-		A theme sound requested by name (the audio beacon) is one of the element's
-		sounds, so it takes a lane like every other theme sound.  A preview keeps
-		the old behaviour and takes the main player, because PreviewHold already
-		keeps navigation sounds out of its way (see PreviewHold).
-		"""
-		lane = self._choose_lane(audio_bytes) if theme_sound else None
-		if lane is None:
 			try:
 				self.wave_player.stop()
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken.play_file")
-			self._play_audio_data(audio_bytes, duck_category="theme_sounds")
-		else:
-			index, lane_player, duration = lane
-			self._play_audio_data(
-				audio_bytes,
-				player=lane_player,
-				lane=index,
-				duration=duration,
-				duck_category="theme_sounds",
-			)
+			self._play_audio_data(final_audio)
+			if preview:
+				self.hold_for_preview(_preview_seconds(final_audio))
 
 	def _play_typing_audio(self, player: Any, audio_bytes: bytes) -> None:
 		"""Queue typing audio data for the persistent worker thread"""
 		with self._generation_lock:
 			gen = self._generation
 		try:
-			self._audio_queue.put_nowait(
-				(player, audio_bytes, gen, None, 0.0, "typing_sounds")
-			)
+			self._audio_queue.put_nowait((player, audio_bytes, gen))
 			self._last_queue_time = time.monotonic()
 		except queue.Full:
 			# Same visibility rule as _play_audio_data: a dropped buffer must
 			# never be invisible at NVDA's default INFO log level.
 			try:
-				_at_utils = _utils_module
+				from .. import utils as _at_utils
 				_at_utils.report_dropped_task("AudioThemes audio queue", None, self._audio_queue)
 			except Exception:
 				log.debug("AudioThemes: swallowed Exception in unspoken._play_typing_audio")
@@ -2154,81 +1628,12 @@ class UnspokenPlayer:
 					p.close()
 				except Exception as e:
 				    log.error(f"AudioThemes Error: {e}", exc_info=True)
-		# The extra role-sound lanes hold their own native stream and thread:
-		# they were never closed here, so every unload, every synth change and
-		# every repair leaked one player for the life of the NVDA process.
-		if getattr(self, "_lane_players", None):
-			for p in self._lane_players:
-				try:
-					p.close()
-				except Exception as e:
-				    log.error(f"AudioThemes Error: {e}", exc_info=True)
 		# Cleanup Steam Audio
 		if getattr(self, "steam_audio", None) is not None:
 			try:
 				self.steam_audio.cleanup()
 			except Exception as e:
 				log.error(f"AudioThemes Error cleaning up Steam Audio: {e}", exc_info=True)
-
-	def refresh_output_device(self) -> bool:
-		"""Reopen the players when the configured output device has changed.
-
-		The players are opened once, on the device that was configured when they
-		were created, and nothing here used to notice a later change: a
-		synthesizer change rebuilds them and a failed feed rebuilds them, but
-		switching from speakers to headphones while both devices exist left the
-		speech on the new device and every theme sound on the old one.  The
-		BrowserNav beeper and quickJump already re-read the device
-		(refreshBeeperOutputDevice, refreshQjOutputDevice); this is the same rule
-		for the theme player.  Returns True when it reopened the players.
-		"""
-		if self._terminated:
-			return False
-		device = self._configured_output_device()
-		if device == getattr(self, "_output_device", None):
-			return False
-		# Wait before claiming the guard: _wait_for_feed_to_finish() takes the
-		# same non-reentrant lock (see on_synthChanged, which orders it the same
-		# way).  A worker inside feed() must finish before a player is closed.
-		fed = self._wait_for_feed_to_finish()
-		with self._playback_guard:
-			if self._repairing:
-				return False
-			self._repairing = True
-		old_device = getattr(self, "_output_device", None)
-		try:
-			for _name in ("wave_player", "typing_players", "_lane_players"):
-				players = getattr(self, _name, None)
-				if not players:
-					continue
-				if not isinstance(players, (list, tuple)):
-					players = [players]
-				for _p in players:
-					try:
-						_p.close()
-					except Exception:
-						log.debug("AudioThemes: swallowed Exception in unspoken.refresh_output_device")
-			self.create_wave_player()
-			log.info(
-				"AudioThemes: output device changed (%r -> %r); the theme sound "
-				"players were reopened" % (old_device, device)
-			)
-			if not fed:
-				log.warning(
-					"AudioThemes: a theme sound was still being written to the audio "
-					"device when the output device changed; the players were rebuilt anyway"
-				)
-			return True
-		except Exception:
-			log.error(
-				"AudioThemes: failed to reopen the theme sound players after an "
-				"output device change; theme sounds will stay silent",
-				exc_info=True,
-			)
-			return False
-		finally:
-			with self._playback_guard:
-				self._repairing = False
 
 	def _wait_for_feed_to_finish(self, timeout: float = 0.05) -> bool:
 		"""Wait (bounded) until the audio worker is out of ``feed()``.
@@ -2272,14 +1677,6 @@ class UnspokenPlayer:
 				log.error(f"AudioThemes Error closing wave player: {e}", exc_info=True)
 			if getattr(self, "typing_players", None):
 				for p in self.typing_players:
-					try: p.close()
-					except Exception as e:
-					    log.error(f"AudioThemes Error: {e}", exc_info=True)
-			# Same leak as terminate(): create_wave_player() builds a fresh lane
-			# list below, so the old lanes must be closed here or their streams
-			# outlive the change.
-			if getattr(self, "_lane_players", None):
-				for p in self._lane_players:
 					try: p.close()
 					except Exception as e:
 					    log.error(f"AudioThemes Error: {e}", exc_info=True)

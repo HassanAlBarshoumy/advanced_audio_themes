@@ -18,7 +18,7 @@
 """
 
 from __future__ import annotations
-from contextlib import contextmanager, suppress
+from contextlib import suppress
 from typing import TYPE_CHECKING, Any, Callable, ClassVar
 
 if TYPE_CHECKING:  # NVDA is only importable inside NVDA; these names are annotations only.
@@ -53,7 +53,6 @@ from .handler import (
     AudioThemesHandler,
     SpecialProps,
     role_int_to_name,
-    showInstallWarning,
     showPendingConflicts,
     STATE_OFFSET,
     state_sort_key,
@@ -62,17 +61,14 @@ from .handler import (
     conf_int,
     conf_toggle,
 )
-# The settings panel, the studio dialog and the update check are imported where
-# they are used, not here.  Importing them at module level cost 25 ms of NVDA's
-# startup (settings 17 ms, studio 3 ms, update_checker 5 ms) for dialogs the
-# user may never open and a network check that runs 15 seconds later.
+from .settings import AudioThemesSettingsPanel
+from .studio import AudioThemesStudioStartupDialog
+from .update_checker import check_for_updates_auto
 
 from . import phoneticPunctuation as pp
 from .phoneticPunctuation import is_emoji_suppress_role_flag_set
 from . import utils
-from . import diagnostics
 from .utils import is_sound_suppressed
-from .utils import write_theme_choice_to_base as _theme_choice
 from . import frenzy
 from .clipboard import ClipboardManager
 
@@ -109,29 +105,6 @@ _CONTAINER_ROLES = frenzy._CONTAINER_ROLES
 # dedupe: a role sound has no object, so without this every one of them looked
 # like the same sound and all but one within 50 ms were dropped.
 _role_sound_serial = itertools.count(1)
-
-# How long one element's role sound stays "already played" for the other path.
-# The event path (focus, navigator) and the speech path (the control-field
-# hook) both describe the same element, and each played its role sound, so a
-# focused button sounded twice.  300 ms is longer than the gap between the two
-# calls for one element and shorter than deliberate navigation.
-def _heading_role_values() -> frozenset:
-    """Every integer a heading role can arrive as, whatever the path."""
-    values = set()
-    try:
-        for member in controlTypes.Role:
-            if "heading" in str(getattr(member, "name", member)).lower():
-                values.add(getattr(member, "value", member))
-    except Exception:
-        log.debug("AudioThemes: could not enumerate the heading roles", exc_info=True)
-    return frozenset(values)
-
-
-_HEADING_ROLE_VALUES = _heading_role_values()
-
-_ROLE_SOUND_SHARED_WINDOW_S = 0.3
-_ROLE_SOUND_SHARED_LIMIT = 64
-_role_sound_shared_lock = threading.Lock()
 
 import api
 import winUser
@@ -192,57 +165,6 @@ def _role_name(role: Any) -> Any:
 # Pre-computed earcon angles (main thread) for worker thread access.
 _latest_earcon_angles: tuple[Any, Any] = (0.0, 0.0)
 
-@contextmanager
-def _shutdown_step() -> Any:
-    """One cleanup step in ``terminate``: a failure is logged, never swallowed.
-
-    ``terminate`` runs about twenty cleanups and any of them can fail on an NVDA
-    whose internals moved.  Swallowing that silently is how the add-on ends up
-    "disabled" with its hooks still in NVDA and nothing in the log to say so; the
-    traceback names the line that failed.
-    """
-    try:
-        yield
-    except Exception:
-        log.warning("AudioThemes: a shutdown step failed", exc_info=True)
-
-
-#: Names this module imports on first use: name -> (submodule, attribute).
-#: An empty attribute means the submodule itself is the value.
-_LAZY_ATTRIBUTES: dict[str, tuple[str, str]] = {
-    "AudioThemesSettingsPanel": (".settings", "AudioThemesSettingsPanel"),
-    "AudioThemesStudioStartupDialog": (".studio", "AudioThemesStudioStartupDialog"),
-    "check_for_updates_auto": (".update_checker", "check_for_updates_auto"),
-    "settings": (".settings", ""),
-    "studio": (".studio", ""),
-    "update_checker": (".update_checker", ""),
-}
-
-
-def __getattr__(name: str) -> Any:
-    """Import the heavy dialogs on first use, not at NVDA's startup.
-
-    The names used to be module-level imports, which is what put the settings
-    panel, the studio and the update checker in NVDA's import path for every
-    start.  They stay reachable as attributes of this module (that is how the
-    add-on's own entry points and its tests reach them), but the import only
-    happens when something asks for the name.
-
-    One table and one resolved value, so a name's type is not fixed by whichever
-    branch ran first: the three dialogs are a class, a function and a module.
-    """
-    target = _LAZY_ATTRIBUTES.get(name)
-    if target is None:
-        raise AttributeError(name)
-    module_name, attribute = target
-    import importlib
-
-    module = importlib.import_module(module_name, __name__)
-    resolved: Any = getattr(module, attribute) if attribute else module
-    globals()[name] = resolved
-    return resolved
-
-
 class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPluginHandler.GlobalPlugin):
 
     _instance_handler = None
@@ -287,13 +209,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.debug("AudioThemes: swallowed Exception in __init__._snapshot_obj")
 
         info: dict[str, Any] = {}
-        # The element's identity, so two different elements that share an
-        # accessible name are not mistaken for one element (see
-        # UnspokenPlayer._dedup_key and _role_sound_seen).
-        try:
-            info["obj_id"] = id(obj)
-        except Exception:
-            info["obj_id"] = None
         try:
             info["name"] = obj.name or ""
         except Exception:
@@ -493,36 +408,23 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         except Exception:
             _version = "?"
         log.info("Starting Advanced Audio Themes version %s" % _version)
-        _init_start = diagnostics.now_ms()
         utils.threadPool.restart()
-        # The handler's own configure() loads the active theme, opens the audio
-        # player (a DLL) and rescans the theme folder.  Measured in 10.17, it is
-        # the single largest block of work this add-on does, and it ran inside
-        # plugin init, on the main thread, before NVDA had finished starting.
-        # It is now deferred by one event-loop turn: same code, same result, but
-        # NVDA's startup is not held behind it.
-        with diagnostics.measure("handler build"):
-            self.handler = AudioThemesHandler(defer_configure=True)
+        self.handler = AudioThemesHandler()
         GlobalPlugin._instance_handler = self.handler
         from .utils import _set_handler_ref
         _set_handler_ref(self.handler)
         
         # Patch Quick Nav Interceptor
         try:
-            with diagnostics.measure("quicknav patch"):
-                self.quicknav_interceptor = quicknav.BrowseModeQuickNavInterceptor(self.handler)
-                self.quicknav_interceptor.patch()
+            self.quicknav_interceptor = quicknav.BrowseModeQuickNavInterceptor(self.handler)
+            self.quicknav_interceptor.patch()
         except Exception:
             log.error("AudioThemes: Failed to init quicknav interceptor", exc_info=True)
         
         try:
-            with diagnostics.measure("settings panel"):
-                with diagnostics.measure("dialog: settings panel build"):
-                    from .settings import AudioThemesSettingsPanel
-
-                gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(
-                    AudioThemesSettingsPanel
-                )
+            gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(
+                AudioThemesSettingsPanel
+            )
         except Exception:
             log.error("AudioThemes: Failed to add settings panel", exc_info=True)
         self._previous_mouse_object = None
@@ -580,7 +482,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
         # Auto-check for updates (runs in background thread, respects config)
         # Delayed 15 seconds to let the add-on fully initialize first
-        self._update_check_timer = wx.CallLater(15000, self._check_for_updates_auto)
+        self._update_check_timer = wx.CallLater(15000, check_for_updates_auto)
 
         # Browse-mode navigation: the primary source is now the vision
         # extension point `post_browseModeMove`, which NVDA fires on every
@@ -623,8 +525,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
         self._keyboard_hooked = False
         try:
-            with diagnostics.measure("keyboard hook"):
-                self._hook_keyboard()
+            self._hook_keyboard()
         except Exception:
             log.error("AudioThemes: Failed to hook keyboard", exc_info=True)
         
@@ -687,105 +588,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._config_save_action = None
             log.debug("AudioThemes: could not subscribe to config saves", exc_info=True)
         try:
-            wx.CallAfter(showPendingConflicts)
-        except Exception:
-            log.debug("AudioThemes: could not schedule the conflict notice", exc_info=True)
-        # The installer cannot speak: an installation that could not put the
-        # Default theme in place leaves a note, and this is where it is said.
-        try:
-            wx.CallAfter(showInstallWarning)
-        except Exception:
-            log.debug("AudioThemes: could not schedule the install warning", exc_info=True)
-        # The first-time setup guide opens after the plugin finished building,
-        # never during it: it is a modal dialog, and a dialog opened inside
-        # __init__ would hold up the plugin NVDA is still initialising.
-        try:
-            wx.CallAfter(self._show_first_run_guide)
-        except Exception:
-            log.debug("AudioThemes: could not schedule the setup guide", exc_info=True)
-        # Everything below this line is diagnostics, and it runs before the
-        # patches on purpose: NVDA only tracks a global plugin that finished
-        # constructing, so the last statement of __init__ must stay the hook
-        # installation.
-        # One line that answers, from the log alone, what this start cost and
-        # whether the keyboard hook is actually in place.
-        try:
-            diagnostics.phase("plugin init before speech patches", diagnostics.now_ms() - _init_start)
-            diagnostics.note(
-                "keyboard hook",
-                "registered" if self._keyboard_hooked else "NOT registered",
-            )
-            diagnostics.note(
-                "add-on enabled",
-                "yes" if getattr(self.handler, "enabled", True) else "no",
-            )
-            log.info(
-                "AUDIO_THEMES: startup v%s hook=%s init=%.0f ms"
-                % (
-                    _version,
-                    "registered" if self._keyboard_hooked else "NOT registered",
-                    diagnostics.now_ms() - _init_start,
-                )
-            )
-        except Exception:
-            log.debug("AudioThemes: could not write the startup summary", exc_info=True)
-        # The heartbeat starts a few seconds in, so its own first beats are not
-        # measured against the work of starting up.
-        try:
-            self._heartbeat_timer = wx.CallLater(5000, diagnostics.start_heartbeat)
-        except Exception:
-            self._heartbeat_timer = None
-        # Last statement of __init__, deliberately: NVDA only tracks a global
-        # plugin that finished constructing (globalPluginHandler.initialize adds
-        # it to runningPlugins after the call returns), so anything raising after
-        # these hooks are installed would leave them in NVDA with no terminate()
-        # to remove them.
-        try:
-            with diagnostics.measure("speech patches"):
-                self.injectMonkeyPatches()
+            self.injectMonkeyPatches()
         except Exception:
             log.error("AudioThemes: Failed to install speech patches", exc_info=True)
-
-    def _check_for_updates_auto(self) -> Any:
-        """The deferred update check, imported only when it runs."""
-        try:
-            from .update_checker import check_for_updates_auto
-        except Exception:
-            log.debug("AudioThemes: the update checker is not part of this build", exc_info=True)
-            return None
-        return check_for_updates_auto()
-
-    def _show_first_run_guide(self) -> Any:
-        """Open the setup guide once, on the first start after the add-on was installed.
-
-        The guide stores its own "already opened" flag before it builds, so a
-        user who closes it with Escape is not asked again; the settings panel's
-        button opens it whenever the user wants.
-        """
-        if getattr(self, "_terminated", False):
-            return None
-        try:
-            from .wizard import should_open as _guide_should_open
-            from .wizard import show_first_run_wizard
-
-            # Whether the guide takes the screen on this start is the one thing
-            # in this add-on that can hold a dialog over NVDA's own installer
-            # confirmation, so it is stated in the log rather than inferred.
-            _opens = bool(_guide_should_open())
-            diagnostics.note("setup guide opens on this start", "yes" if _opens else "no")
-            log.info(
-                "AUDIO_THEMES: setup guide opens on this start: %s"
-                % ("yes" if _opens else "no")
-            )
-        except Exception:
-            log.debug("AudioThemes: the setup guide is not part of this build", exc_info=True)
-            return None
-        with diagnostics.measure("dialog: setup guide build"):
-            return show_first_run_wizard()
+        wx.CallAfter(showPendingConflicts)
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
-        _theme_choice("enable_audio_themes", state)
+        config.conf["audiothemes"]["enable_audio_themes"] = state
         self.handler.configure()
         if hasattr(self, '_tray_toggle_item') and self._tray_toggle_item:
             self._tray_toggle_item.Check(state)
@@ -825,148 +635,9 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             )
             self._tray_toggle_item.Check(conf_bool(config.conf["audiothemes"], "enable_audio_themes", True))
             tray.Bind(wx.EVT_MENU, self._on_toggle_from_menu, self._tray_toggle_item)
-            self._tray_report_item = menu.Append(
-                wx.ID_ANY,
-                _("Copy &diagnostic report"),
-                _("Copy a report about this add-on's speed to the clipboard")
-            )
-            tray.Bind(wx.EVT_MENU, self.on_diagnostic_report_clicked, self._tray_report_item)
-            self._tray_trace_start_item = menu.Append(
-                wx.ID_ANY,
-                _("Start &key trace"),
-                _("Record the next five minutes of key presses for the developer"),
-            )
-            tray.Bind(wx.EVT_MENU, self.on_start_key_trace, self._tray_trace_start_item)
-            self._tray_trace_stop_item = menu.Append(
-                wx.ID_ANY,
-                _("Stop key &trace"),
-                _("Stop recording key presses"),
-            )
-            tray.Bind(wx.EVT_MENU, self.on_stop_key_trace, self._tray_trace_stop_item)
         except Exception:
             import logHandler
             logHandler.log.error("AudioThemes: Failed to add tray menu items", exc_info=True)
-
-    def on_diagnostic_report_clicked(self, event: Any = None) -> Any:
-        """Copy the diagnostic report to the clipboard and say so.
-
-        One command, no file dialog: the report is for someone who cannot see a
-        save-file window and should not have to walk one.
-        """
-        try:
-            text = diagnostics.build_report(extra=self._diagnostic_state())
-        except Exception:
-            log.error("AudioThemes: could not build the diagnostic report", exc_info=True)
-            try:
-                text = diagnostics.build_report()
-            except Exception:
-                text = "Advanced Audio Themes: the diagnostic report could not be built."
-        try:
-            api.copyToClip(text)
-            ui.message(_("Diagnostic report copied"))
-        except Exception:
-            log.error("AudioThemes: could not copy the diagnostic report", exc_info=True)
-        # The same text goes to a file, so it can be attached to a message even
-        # after the clipboard has been used for something else.  Writing it is
-        # best effort: the clipboard already carries it.
-        try:
-            import os
-
-            import globalVars
-
-            folder = os.path.join(globalVars.appArgs.configPath, "audio-themes")
-            os.makedirs(folder, exist_ok=True)
-            path = os.path.join(folder, "diagnostic-report.txt")
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(text)
-            log.info("AudioThemes: diagnostic report written to %s" % path)
-        except Exception:
-            log.debug("AudioThemes: could not write the diagnostic report", exc_info=True)
-        return text
-
-    def on_start_key_trace(self, event: Any = None) -> Any:
-        """Start the optional key trace, and say so once."""
-        try:
-            diagnostics.start_key_trace()
-            ui.message(_("Key trace started"))
-        except Exception:
-            log.error("AudioThemes: could not start the key trace", exc_info=True)
-        return True
-
-    def on_stop_key_trace(self, event: Any = None) -> Any:
-        """Stop the key trace, keeping what was recorded for the report."""
-        try:
-            diagnostics.stop_key_trace()
-            ui.message(_("Key trace stopped"))
-        except Exception:
-            log.error("AudioThemes: could not stop the key trace", exc_info=True)
-        return True
-
-    def _diagnostic_state(self) -> Any:
-        """The few facts about this run that the report cannot read for itself."""
-        state = {}
-        try:
-            state["keyboard hook"] = (
-                "registered" if self._keyboard_hooked else "NOT registered"
-            )
-        except Exception:
-            state["keyboard hook"] = "unknown"
-        try:
-            state["add-on enabled"] = (
-                "yes" if getattr(self.handler, "enabled", True) else "no"
-            )
-        except Exception:
-            log.debug("AudioThemes: could not read the enabled state", exc_info=True)
-        # Seen in a real user's log, next to our own numbers: another add-on
-        # importing heavy modules on the main thread while NVDA starts.  It is
-        # recorded, never touched - it is not ours to change.
-        try:
-            entries = len(diagnostics.key_trace_entries())
-            state["key trace"] = (
-                "%d events recorded" % entries if entries else "not recorded"
-            )
-        except Exception:
-            log.debug("AudioThemes: could not read the key trace", exc_info=True)
-        state["note: other add-ons on the main thread"] = (
-            "NVDAExtensionGlobalPlugin imports heavy modules in "
-            "handlePostNVDAStartup (speechEx -> sayError, audioCore.initialize); "
-            "NVDA's watchdog logged a 0.93 s freeze there. Not this add-on."
-        )
-        state["note: NVDA's own settings window"] = (
-            "opening NVDA's settings window cost 1441 ms on the main thread; "
-            "this add-on's panel measured 0 ms. Not this add-on."
-        )
-        try:
-            # How often configure() ran, and how many of those calls arrived
-            # while it was already running: the two numbers that show a loop.
-            sources = dict(getattr(self.handler, "_configure_sources", {}) or {})
-            state["configure calls"] = "%d (%d ignored as re-entrant)" % (
-                getattr(self.handler, "_configure_calls", 0),
-                getattr(self.handler, "_configure_reentrant", 0),
-            )
-            state["configure sources"] = ", ".join(
-                "%s=%d" % (name, count) for name, count in sorted(sources.items())
-            ) or "none recorded"
-        except Exception:
-            log.debug("AudioThemes: could not read the configure count", exc_info=True)
-        try:
-            state["active theme"] = (
-                "loaded" if getattr(self.handler, "active_theme", None) else "none"
-            )
-            state["audio player"] = (
-                "ready" if getattr(self.handler, "player", None) else "not created"
-            )
-        except Exception:
-            log.debug("AudioThemes: could not read the theme state", exc_info=True)
-        try:
-            from .wizard import should_open as _guide_should_open
-
-            state["setup guide opens on this start"] = (
-                "yes" if _guide_should_open() else "no"
-            )
-        except Exception:
-            log.debug("AudioThemes: could not read the setup guide decision", exc_info=True)
-        return state
 
     def on_packs_item_clicked(self, event: Any) -> None:
         import gui
@@ -982,14 +653,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             import gui
             tray = gui.mainFrame.sysTrayIcon
             if tray and tray.menu:
-                for attr in (
-                    "_tray_studio_item",
-                    "_tray_packs_item",
-                    "_tray_toggle_item",
-                    "_tray_report_item",
-                    "_tray_trace_start_item",
-                    "_tray_trace_stop_item",
-                ):
+                for attr in ("_tray_studio_item", "_tray_packs_item", "_tray_toggle_item"):
                     item = getattr(self, attr, None)
                     if item:
                         tray.menu.Remove(item)
@@ -1262,21 +926,14 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def terminate(self) -> Any:
         self._terminated = True
-        with _shutdown_step():
-            diagnostics.stop_heartbeat()
-        with _shutdown_step():
-            _heartbeat_timer = getattr(self, "_heartbeat_timer", None)
-            if _heartbeat_timer is not None:
-                _heartbeat_timer.Stop()
-            self._heartbeat_timer = None
-        with _shutdown_step():
+        with suppress(Exception):
             frenzy.set_role_sound_plugin(None)
-        with _shutdown_step():
+        with suppress(Exception):
             _health_timer: Any = getattr(self, "_health_check_timer", None)
             if _health_timer is not None:
                 _health_timer.Stop()
             self._health_check_timer = None
-        with _shutdown_step():
+        with suppress(Exception):
             if self._timer_dispatch_count:
                 log.info(
                     "AudioThemes: the navigation timer dispatched %d browse-mode "
@@ -1288,29 +945,24 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     "AudioThemes: the navigation timer dispatched nothing this "
                     "session; no browse-mode move was missed without an event."
                 )
-        with _shutdown_step():
-            # The panel is imported here, not at module import: the lazy table
-            # above keeps the settings dialog out of NVDA's start-up path, and a
-            # plain name lookup in a function does not go through __getattr__.
-            from .settings import AudioThemesSettingsPanel
-
+        with suppress(Exception):
             gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(
                 AudioThemesSettingsPanel
             )
-        with _shutdown_step():
+        with suppress(Exception):
             if getattr(self, "_config_save_action", None) is not None:
                 self._config_save_action.unregister(self._on_config_saved)
-        with _shutdown_step():
+        with suppress(Exception):
             self._remove_tray_menu_items()
-        with _shutdown_step():
+        with suppress(Exception):
             if self._tray_menu_timer is not None:
                 self._tray_menu_timer.Stop()
                 self._tray_menu_timer = None
-        with _shutdown_step():
+        with suppress(Exception):
             if self._update_check_timer is not None:
                 self._update_check_timer.Stop()
                 self._update_check_timer = None
-        with _shutdown_step():
+        with suppress(Exception):
             if self._init_browsernav_timer is not None:
                 self._init_browsernav_timer.Stop()
                 self._init_browsernav_timer = None
@@ -1322,50 +974,46 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._unhook_keyboard()
         except Exception:
             log.error("AudioThemes: _unhook_keyboard failed during shutdown", exc_info=True)
-        with _shutdown_step():
+        with suppress(Exception):
             if getattr(self, "_browse_move_ep", None) is not None and getattr(self, "_browse_move_handler", None) is not None:
                 self._browse_move_ep.unregister(self._browse_move_handler)
-        with _shutdown_step():
+        with suppress(Exception):
             if getattr(self, "_caret_move_ep", None) is not None and getattr(self, "_caret_move_handler", None) is not None:
                 self._caret_move_ep.unregister(self._caret_move_handler)
-        with _shutdown_step():
+        with suppress(Exception):
             self._navigation_timer.Stop()
-        with _shutdown_step():
+        with suppress(Exception):
             if self._mouse_hover_timer is not None:
                 self._mouse_hover_timer.Stop()
                 self._mouse_hover_timer = None
             self._mouse_hover_obj = None
-        with _shutdown_step():
+        with suppress(Exception):
             if self._pending_dispatch_timer is not None:
                 self._pending_dispatch_timer.Stop()
                 self._pending_dispatch_timer = None
             self._pending_dispatch_obj = None
             self._pending_dispatch_app = None
-        with _shutdown_step():
+        with suppress(Exception):
             self._stopNavLayerTimer()
-        with _shutdown_step():
+        with suppress(Exception):
             self._clipboard_mgr.terminate()
+        with suppress(Exception):
+            self.quicknav_interceptor.terminate()
         try:
             self.handler.close()
         except Exception:
             log.error("AudioThemes: handler.close failed during shutdown", exc_info=True)
         GlobalPlugin._instance_handler = None
-        with _shutdown_step():
+        with suppress(Exception):
             from .sentenceNavEngine import _unregister_sentence_nav_hooks
             _unregister_sentence_nav_hooks()
-        with _shutdown_step():
+        with suppress(Exception):
             utils.threadPool.shutdown(wait=False)
         # ── BrowserNav termination ──
-        with _shutdown_step():
-            self.removeBrowseModeKeystrokes()
-        with _shutdown_step():
+        with suppress(Exception):
             self.terminateBrowserNav()
-        # Last: the BrowserNav layer wraps this wrapper, so it has to be off
-        # NVDA's class before this one can be recognised and taken back.
-        with _shutdown_step():
-            self.quicknav_interceptor.terminate()
         # Ensure mixin classes (SentenceNavMixin, BrowserNavMixin) clean up properly.
-        with _shutdown_step():
+        with suppress(Exception):
             super().terminate()
 
     def injectMonkeyPatches(self) -> Any:
@@ -1411,8 +1059,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             obj_info = self._snapshot_obj(
                 obj, foreground_app=app, want_location=self._wants_location()
             )
-            with diagnostics.measure("event: focus queue"):
-                utils.threadPool.add_task(self.playObject, obj_info)
+            utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
             if self._audio_beacon_location:
@@ -1651,13 +1298,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 player.check_playback_health()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in check_playback_health dispatch")
-        try:
-            # Another add-on can wrap one of our speech hooks at any point in the
-            # session.  Checked here, while the add-on is still running, instead
-            # of only at unload, when telling the user is too late to help.
-            frenzy.notice_if_wrapped_on_top()
-        except Exception:
-            log.warning("AudioThemes: could not check the speech hooks", exc_info=True)
         self._schedule_health_check()
 
     # The navigation timer is the browse-mode fallback.  It is kept at 250 ms
@@ -1769,8 +1409,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 return
             except Exception:
                 self._studioDialog = None
-        from .studio import AudioThemesStudioStartupDialog
-
         with AudioThemesStudioStartupDialog(self, _("Audio Themes Studio")) as dlg:
             self._studioDialog = dlg
             dlg.Raise()
@@ -1782,12 +1420,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         def do_open() -> Any:
             try:
                 if hasattr(gui.mainFrame, "popupSettingsDialog"):
-                    from .settings import AudioThemesSettingsPanel
-
                     gui.mainFrame.popupSettingsDialog(AudioThemesSettingsPanel)
                 else:
-                    from .settings import AudioThemesSettingsPanel
-
                     gui.mainFrame._popupSettingsDialog(AudioThemesSettingsPanel)
             except Exception as e:
                 log.error(f"Failed to open Audio Themes settings: {e}", exc_info=True)
@@ -1882,12 +1516,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 self._last_focus_is_editable = self._is_editable(obj)
                 self._schedule_pending_dispatch(obj, self.handler._current_app_name)
                 return
-            with diagnostics.measure("event: focus snapshot"):
-                obj_info = self._snapshot_obj(
-                    obj,
-                    foreground_app=self.handler._current_app_name,
-                    want_location=self._wants_location(),
-                )
+            obj_info = self._snapshot_obj(
+                obj,
+                foreground_app=self.handler._current_app_name,
+                want_location=self._wants_location(),
+            )
             # Compute editable from snapshot dict instead of live COM object
             # (avoids redundant obj.role + obj.states COM accesses already done by _snapshot_obj)
             _r = obj_info.get("role", 0)
@@ -1897,12 +1530,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             self._pending_dispatch_obj = None
             if self._is_same_object_duplicate(obj):
                 return
-            # The marker is set whether or not "role sounds in documents" is on:
-            # the second path must know that the first already spoke for this
-            # element, and which option was on when it did is not its business.
-            obj_info["role_sound_seen"] = self._role_sound_seen(
-                obj_info.get("role", 0), obj_info.get("name"), id(obj)
-            )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -2052,12 +1679,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 want_location=self._wants_location(),
             )
             self._pending_dispatch_obj = None
-            # The marker is set whether or not "role sounds in documents" is on:
-            # the second path must know that the first already spoke for this
-            # element, and which option was on when it did is not its business.
-            obj_info["role_sound_seen"] = self._role_sound_seen(
-                obj_info.get("role", 0), obj_info.get("name"), id(obj)
-            )
             utils.threadPool.add_task(self.playObject, obj_info)
             # Only queue the beacon when one is actually placed: this avoids
             # spending a slot on the single shared audio worker for nothing.
@@ -2163,26 +1784,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             return
         import keyboardHandler
         import winInputHook
-        # Identity check before restoring: if another add-on wrapped the key
-        # handler after this one did, putting our original back would drop their
-        # wrapper silently - their sounds would stop with no error anywhere.
-        current_handler = getattr(keyboardHandler, "internal_keyDownEvent", None)
-        if getattr(current_handler, "__func__", current_handler) is not type(self)._new_keyDownEvent:
-            log.warning(
-                "AudioThemes: the keyboard handler was wrapped by another add-on "
-                "after this one; leaving the chain in place"
-            )
-            try:
-                # The low-level hook still points at whatever the chain now
-                # holds - which is the other add-on's wrapper, not ours.
-                winInputHook.setCallbacks(
-                    keyDown=keyboardHandler.internal_keyDownEvent,
-                    keyUp=keyboardHandler.internal_keyUpEvent,
-                )
-            except Exception:
-                log.debug("AudioThemes: could not restore the low-level hook", exc_info=True)
-            self._keyboard_hooked = False
-            return
         keyboardHandler.internal_keyDownEvent = self._original_keyDownEvent
         try:
             winInputHook.setCallbacks(keyDown=keyboardHandler.internal_keyDownEvent, keyUp=keyboardHandler.internal_keyUpEvent)
@@ -2192,77 +1793,12 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         self._keyboard_hooked = False
 
     def _new_keyDownEvent(self, vkCode: Any, scanCode: Any, extended: Any, injected: Any) -> Any:
-        """The low-level keyboard hook: look, queue, and get out of the way.
-
-        Two rules, both learned from a report of a dialog where the second Tab
-        never arrived:
-
-        1. Nothing here may decide that a key the add-on does not own is
-           consumed. Whatever happens above, the verdict is NVDA's - the hook
-           returns exactly what NVDA's own callback returns, and True when there
-           is no callback to ask (True is "pass it on": winInputHook's
-           keyboardHook returns 1 only when the callback returns False).
-        2. Nothing here may block. The sounds this feeds are queued to the main
-           thread, because a low-level hook that runs long is dropped by
-           Windows, and a dropped hook is not a lost sound - it is a keyboard
-           that stops answering.
-        """
-        if getattr(self, "_terminated", False):
-            # Same rule as the speech hook: if another add-on kept this wrapper
-            # in its chain after this one closed, it must pass the key straight
-            # through instead of running a terminated plugin's work.
-            original = getattr(self, "_original_keyDownEvent", None)
-            return original(vkCode, scanCode, extended, injected) if original is not None else True
-        try:
-            if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
-                self._last_vkCode = vkCode
-                self._last_extended = extended
-            self._queue_key_work(vkCode, extended, injected)
-        except Exception:
-            log.debug("AudioThemes: swallowed Exception in the keyboard hook", exc_info=True)
-        verdict = True
-        called_original = False
-        try:
-            original = self._original_keyDownEvent
-            if original is not None:
-                called_original = True
-                verdict = original(vkCode, scanCode, extended, injected)
-        except Exception:
-            log.error("AudioThemes: NVDA's key handler failed; passing the key on", exc_info=True)
-        finally:
-            # The optional key trace: one append of a plain tuple, no formatting
-            # and no window text here - a low-level hook that runs long is
-            # dropped by Windows.  Off unless the user started it.
-            try:
-                if diagnostics.key_trace_active():
-                    diagnostics.record_key(vkCode, verdict, called_original)
-            except Exception:
-                log.debug("AudioThemes: key trace write failed", exc_info=True)
-        return verdict
-
-    def _queue_key_work(self, vkCode: Any, extended: Any, injected: Any) -> None:
-        """Queue the optional work of one key press, off the hook thread."""
-        if injected:
-            return
-        handler = getattr(self, "handler", None)
-        cfg = handler._cached_config if handler is not None else {}
-        if not cfg:
-            return
-        wants = (
-            cfg.get("typing_sounds", False)
-            or cfg.get("clipboard_enabled", True)
-            or cfg.get("save_sound_enabled", True)
-        )
-        if not wants:
-            return
-        try:
-            wx.CallAfter(self._key_work, vkCode, extended, injected)
-        except Exception:
-            log.debug("AudioThemes: could not queue the key work", exc_info=True)
-
-    def _key_work(self, vkCode: Any, extended: Any, injected: Any) -> None:
-        """What one key press does for the add-on: typing, clipboard, save sounds."""
-        handler = getattr(self, "handler", None)
+        # Only record last vkCode/extended if it is not injected, and not a modifier key
+        if not injected and vkCode not in (16, 17, 18, 20, 91, 92, 144, 160, 161, 162, 163, 164, 165):
+            self._last_vkCode = vkCode
+            self._last_extended = extended
+        # Cache handler and config once (avoids duplicate hasattr + attribute lookups per keypress)
+        handler = getattr(self, 'handler', None)
         cfg = handler._cached_config if handler is not None else {}
         # Play advanced typing sounds for non-characters
         try:
@@ -2271,7 +1807,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 play = True
                 if cfg.get("typing_sounds_edit_only", True):
                     play = getattr(self, "_last_focus_is_editable", True)
-
+                
                 if play:
                     # Specific keys
                     if vkCode in (0x0D, 0x08, 0x10, 0x11, 0x12, 0x5B, 0x5C): # Enter, Backspace, Shift, Ctrl, Alt, Win
@@ -2300,7 +1836,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                         elif vkCode == 0x59:  # Y
                             self._clipboard_mgr.announce("redo")
             except Exception:
-                log.debug("AudioThemes: swallowed Exception in _key_work (clipboard)")
+                log.debug("AudioThemes: swallowed Exception in __init__._new_keyDownEvent")
         # Document save (Ctrl+S) sound
         if not injected and handler is not None:
             try:
@@ -2324,7 +1860,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                                     except Exception:
                                         log.debug("AudioThemes: swallowed Exception playing document_saved sound")
             except Exception:
-                log.debug("AudioThemes: swallowed Exception in _key_work (save)")
+                log.debug("AudioThemes: swallowed Exception in __init__._new_keyDownEvent (save)")
+        if self._original_keyDownEvent:
+            return self._original_keyDownEvent(vkCode, scanCode, extended, injected)
+        return True
 
     @staticmethod
     def _drop_snapshot(obj: Any) -> Any:
@@ -2378,7 +1917,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         idx = next((i for i, t in enumerate(themes) if t.folder == current_folder), -1)
         next_idx = (idx + 1) % len(themes)
         new_theme = themes[next_idx]
-        _theme_choice("active_theme", new_theme.folder)
+        config.conf["audiothemes"]["active_theme"] = new_theme.folder
         self.handler.configure()
         ui.message(new_theme.name)
 
@@ -2390,7 +1929,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         idx = next((i for i, t in enumerate(themes) if t.folder == current_folder), -1)
         prev_idx = (idx - 1) % len(themes)
         new_theme = themes[prev_idx]
-        _theme_choice("active_theme", new_theme.folder)
+        config.conf["audiothemes"]["active_theme"] = new_theme.folder
         self.handler.configure()
         ui.message(new_theme.name)
 
@@ -2635,11 +2174,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             ):
                 return
 
-            if obj_info.get("role_sound_seen"):
-                # The other path already played this element's role sound; the
-                # state sound above belongs to this path and stays.
-                return
-
             # --- Role-based sound (always played unless suppress_role + a state played) ---
             # A role sound that came from the speech path is a role sound only:
             # first/last detection must not rewrite it (a solo list item used to
@@ -2665,85 +2199,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             log.warning(f"playObject failed (theme sound dropped): {e}")
             return
 
-    def _role_sound_seen(self, role_val: Any, name: Any, obj_id: Any = None) -> bool:
-        """Whether this element's role sound was just played by the other path.
-
-        One element is described twice - by the focus or navigator event, and
-        by the control field the speech hook sees - and each path played its
-        role sound, so a focused button sounded twice.  The first path to ask
-        marks the element; the second sees it.
-
-        ``obj_id`` is the element's identity (``id(obj)``) when the caller has
-        one.  It is what makes an element with no accessible name matchable
-        across the two paths: without it two unnamed elements cannot be told
-        apart, and they both played.  The identity of the last element a marker
-        was set for is kept in ``_last_role_sound_obj_id`` so the speech path,
-        which never sees an object, can name the element it is describing.
-        """
-        now = time.monotonic()
-        # The event path carries the role object, the speech path its integer
-        # value; one key for both.  A heading is one kind of element whatever
-        # its level, so the level is not part of the key: the two paths can
-        # describe the same heading at different levels.
-        role_key = getattr(role_val, "value", role_val)
-        try:
-            # One key for every spelling of a heading: the speech path carries
-            # the integer, the event path the enum member, and the level is not
-            # part of the element.
-            if (
-                "heading" in str(getattr(role_val, "name", "")).lower()
-                or role_key in _HEADING_ROLE_VALUES
-            ):
-                role_key = "heading"
-        except Exception:
-            log.debug("AudioThemes: could not normalise a heading role", exc_info=True)
-        # A named element is identified by its role and its name.  An element
-        # with no accessible name is identified by the object it is: the same
-        # element described twice is one sound, and two different unnamed
-        # elements stay two sounds.  Without an identity there is nothing to
-        # match on, and the two paths both play (a lost sound is worse than a
-        # duplicate one).
-        key: tuple = (role_key, name)
-        if not isinstance(name, str) or not name:
-            if obj_id is None:
-                return False
-            key = (role_key, "object", obj_id)
-        try:
-            with _role_sound_shared_lock:
-                seen: dict = getattr(self, "_role_sound_seen_times", None) or {}
-                self._role_sound_seen_times = seen
-                last = seen.get(key)
-                if last is not None and (now - last) < _ROLE_SOUND_SHARED_WINDOW_S:
-                    # Consumed on the match: one duplicate is blocked, not every
-                    # repeat for the rest of the window.
-                    seen.pop(key, None)
-                    return True
-                if len(seen) >= _ROLE_SOUND_SHARED_LIMIT:
-                    # Constant-time eviction: dicts keep insertion order, so the
-                    # first key is the oldest.  Scanning for expired keys here
-                    # cost 80 us per field once the map was full.
-                    seen.pop(next(iter(seen)), None)
-                seen[key] = now
-                if obj_id is not None:
-                    # The speech path has no object of its own: remember which
-                    # element this marker belongs to (see _unspoken_play_role).
-                    self._last_role_sound_obj_id = obj_id
-        except Exception:
-            return False
-        return False
-
-    def _current_element_id(self) -> Any:
-        """Identity of the element the speech path is describing, or None.
-
-        The speech hook only sees a control field, never an object.  The field
-        belongs to the element whose marker was set last, which is the same
-        element the event path just played for - that is exactly the duplicate
-        being prevented.  Before any event path has run there is no identity and
-        no marker to match.
-        """
-        return getattr(self, "_last_role_sound_obj_id", None)
-
-    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None, name: Any=None) -> Any:
+    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None) -> Any:
         """Play a sound for a role encountered during speech output."""
         if getattr(self, "_terminated", False):
             return
@@ -2753,9 +2209,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 h_key = _HEADING_LEVEL_MAP.get(heading_level)
                 if h_key is not None:
                     role_val = h_key.value
-            if self._role_sound_seen(role_val, name, self._current_element_id()):
-                # The focus or navigator event already played this element.
-                return
             foreground_app = utils.getCurrentContext()[0]
             suppress_role = is_emoji_suppress_role_flag_set()
             obj_info = {
@@ -2986,7 +2439,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         next_idx = (current_idx + 1) % len(themes)
         next_theme = themes[next_idx]
 
-        _theme_choice("active_theme", next_theme.folder)
+        config.conf["audiothemes"]["active_theme"] = next_theme.folder
         self.handler.configure()
         ui.message(_("Audio theme: {theme}").format(theme=next_theme.name))
 
@@ -3182,7 +2635,6 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             except Exception:
                 self._studioDialog = None
         from .studio import AudioThemesStudioStartupDialog
-
         with AudioThemesStudioStartupDialog(self, _("Audio Themes Studio")) as dlg:
             self._studioDialog = dlg
             dlg.Raise()
@@ -3202,12 +2654,8 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         def do_open() -> Any:
             try:
                 if hasattr(mainFrame, "popupSettingsDialog"):
-                    from .settings import AudioThemesSettingsPanel
-
                     mainFrame.popupSettingsDialog(AudioThemesSettingsPanel)
                 else:
-                    from .settings import AudioThemesSettingsPanel
-
                     mainFrame._popupSettingsDialog(AudioThemesSettingsPanel)
             except Exception as e:
                 log.error(f"Failed to open Audio Themes settings: {e}", exc_info=True)

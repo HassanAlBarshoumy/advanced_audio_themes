@@ -1,4 +1,4 @@
-# Temi Audio Avanzati (Advanced Audio Themes)
+﻿# Temi Audio Avanzati (Advanced Audio Themes)
 
 Questo componente aggiuntivo offre un'esperienza audio immersiva per gli utenti dello screen reader NVDA riproducendo suoni per vari eventi dell'interfaccia utente. Consente la creazione, l'installazione e la personalizzazione di temi audio, migliorando il feedback uditivo dell'interfaccia utente.
 
@@ -70,88 +70,19 @@ Puoi abilitare o disabilitare la funzionalità dei temi audio nelle impostazioni
 
 Il pannello delle impostazioni Temi audio avanzati contiene diverse schede per personalizzare ogni aspetto dell'esperienza audio. Di seguito un approfondimento su ogni opzione disponibile:
 
-#### La scheda Base: la prima scheda
-
-È la scheda con cui si apre la finestra delle impostazioni. Contiene gli otto controlli che servono tutti i giorni, e nient'altro; le altre tredici schede restano come sono e contengono tutto il resto. Ogni controllo ha una riga che dice ciò che sentirai, e i controlli sono raggruppati per quando li senti, non per il nome della funzione che c'è dietro.
-
-- **Il suono nel suo insieme**
-  - **Abilita temi audio:** senza la spunta il componente aggiuntivo tace e NVDA parla solo con la propria voce.
-  - **Seleziona tema:** l'insieme di suoni che dà a ogni elemento la propria voce.
-  - **Volume temi audio:** quanto sono forti i suoni del componente, separatamente dalla voce; non ha effetto finché i suoni seguono il volume della voce.
-- **Ciò che senti mentre ti muovi**
-  - **Riproduci un suono per ogni ruolo all'interno di documenti e pagine web:** un suono diverso per ogni elemento: pulsante, collegamento, casella di controllo, intestazione.
-  - **Riproduci i suoni del tema durante la navigazione con le frecce:** un tono breve con ogni riga che attraversi con le frecce.
-  - **Riproduci i suoni del tema al passaggio del mouse:** un tono quando il mouse si ferma su un elemento, invece di leggerne il nome.
-- **Ciò che senti mentre leggi e scrivi**
-  - **Pronuncia ruoli durante il leggi tutto:** i suoni del tema continuano mentre NVDA legge una pagina da cima a fondo.
-  - **Abilita suoni di digitazione:** un clic leggero con ogni lettera e un tono diverso per Spazio e Invio.
-
-In cima alla scheda c'è una riga: «Otto opzioni, con una riga su ciò che sentirai. Tutto il resto è nelle schede successive.»
-
-La pagina non aggiunge nessuna impostazione propria: ogni controllo qui è la stessa impostazione di quello sulla sua scheda avanzata, con la stessa chiave di configurazione, lo stesso valore predefinito e lo stesso comportamento. Cambiare un valore qui lo cambia là, e la scheda avanzata mostra ciò che ha impostato la pagina base.
-
-In fondo alla pagina c'è il pulsante **Guida alla configurazione semplice**, e sotto una riga che dice che la guida pone una domanda su ciascuno di questi otto controlli e li imposta mentre rispondi.
-
-##### La guida alla configurazione semplice
-
-La guida è una finestra a sé, e il suo titolo è il nome del pulsante. Ti pone domande sugli otto controlli uno alla volta, nell'ordine in cui la scheda Base li mostra, e con parole che descrivono il suono che sentirai, non il nome dell'impostazione. Ogni risposta viene applicata nel momento in cui la scegli e senti il suono che quella risposta produce, così giudichi a orecchio invece che da una descrizione.
-
-Come si apre:
-
-1. Dal pulsante **Guida alla configurazione semplice**, in fondo alla scheda Base.
-2. Da sola, una volta, al primo avvio dopo l'installazione del componente, e mai più da sola. Il fatto che si sia aperta è memorizzato nella configurazione di base di NVDA, quindi cambiare profilo non la fa tornare.
-
-Quante domande fa:
-
-- Otto, una per ogni controllo. La domanda sul tema viene saltata quando è installato un solo tema, quindi la guida ne pone sette.
-- Se rispondi No a «Vuoi che il componente aggiuntivo produca suoni insieme a NVDA?», la guida si ferma a quella domanda e passa subito al riepilogo.
-
-Come ci si muove:
-
-- Il primo passo è un benvenuto che dice quante domande ci sono; premi **Inizia**.
-- Ogni domanda è un gruppo di scelte, e la domanda è l'etichetta del gruppo, così NVDA la legge quando il focus arriva sul gruppo. Le frecce Su e Giù si spostano fra le risposte, e sceglierne una la applica subito.
-- **Avanti** è il pulsante predefinito della finestra, quindi Invio prosegue da qualsiasi punto. **Indietro** torna a qualsiasi domanda precedente con la risposta che hai dato ancora selezionata.
-- Nell'ultimo passo **Fatto** salva e chiude, e **Apri impostazioni** salva, chiude e apre la finestra delle impostazioni del componente.
-
-Come si annulla e si riporta tutto indietro:
-
-- Esc, il pulsante **Annulla** o la chiusura della finestra riportano tutti e otto i valori a com'erano all'apertura della guida, e lo dicono. Nulla viene salvato prima di premere **Fatto** o **Apri impostazioni**.
-
-Che cosa dice il riepilogo:
-
-- Una riga per ciascuno degli otto controlli: il nome breve e il valore in vigore. Poi una riga che dice che questi sono gli otto controlli della scheda Base nelle impostazioni di NVDA, e che ognuno si può cambiare lì.
-
-Da sapere:
-
-- La domanda sul volume offre quattro gradi: Molto basso, Basso, Media e Forte. Se il cursore sta fra due gradi, il passo dice il valore attuale su 100 e indica il grado più vicino.
-- Quando una risposta spegne un suono, la guida dice ciò che non sentirai.
-- Se il tema attivo non ha il file per il suono che un'anteprima dovrebbe riprodurre, la guida lo dice, e la risposta viene applicata lo stesso.
-- Se la configurazione non si può salvare, la guida resta sul riepilogo e dice che non è cambiato nulla.
-
-#### 1. Scheda Generale
-- **Attiva i temi audio:** L'interruttore principale del motore dei temi audio.
-- **Seleziona tema:** Un elenco per scegliere il tema audio attivo tra quelli installati.
-- **Suoni opzionali:** Apre i pacchetti sonori opzionali scaricabili per questo componente e indica quanti sono disponibili.
-- **Qualità audio:** Uno di tre gradi di elaborazione. «Leggera» disattiva audio 3D, riverbero, volume intelligente, inviluppo morbido, noise gate, enfasi dei bassi e taglio del silenzio, ed è la più leggera sui computer lenti. «Media» attiva volume intelligente, inviluppo morbido e taglio del silenzio. «Completa» attiva tutto, compresi audio 3D e riverbero.
-- **Scorciatoia del segnale audio:** Quale tasto imposta un segnale: NVDA+Alt+B, che lascia NVDA+Shift+B al rapporto batteria; NVDA+Shift+B al posto di quel rapporto; oppure nessuna scorciatoia, e allora lo imposta il livello comandi.
-- **Informazioni / Rimuovi / Aggiungi nuovo:** Gestisci i temi e installane uno nuovo da un file .atp o .zip.
-- **Negozio dei temi:** Apre il negozio integrato per scaricare i temi della comunità.
-- **Studio dei temi:** Apre lo studio per modificare o rimescolare il tema selezionato.
-- **Anteprima:** Riproduce una sequenza di suoni di esempio del tema attivo.
-- **Riproduci i suoni in modalità 3D:** Attiva l'elaborazione spaziale dell'audio.
-- **Annuncia i ruoli:** Se NVDA annuncia ruoli come «pulsante» e «collegamento».
-- **Annuncia i ruoli durante la lettura continua:** Se i ruoli vengono annunciati durante la lettura continua; il pulsante «Seleziona ruoli...» decide quali.
-- **Usa il volume del sintetizzatore vocale:** Collega il volume dei temi a quello della voce di NVDA; senza la spunta si regola a mano.
-- **Attenuazione audio:** Abbassa il volume dei temi mentre NVDA parla. Puoi scegliere le categorie e la percentuale.
-- **Comportamento alternativo:** Che cosa succede quando manca il suono per un ruolo o per il primo o ultimo elemento: silenzio, un suono proprio o il primo suono disponibile.
-- **I suoni di stato sopprimono il suono del ruolo:** Se un elemento ha un suono di stato, come una casella selezionata, il suono del ruolo non viene riprodotto, per non accumulare suoni.
-- **Riproduci un suono per ogni ruolo dentro documenti e pagine web:** Disattivato per impostazione predefinita. Se attivo, ogni ruolo che NVDA annuncia dentro un documento o una pagina web riproduce il suo suono del tema, non solo le intestazioni. Un ruolo senza file proprio prende il suono della sua famiglia, quindi un pulsante di attivazione suona come pulsante; i ruoli senza famiglia, come il testo statico, le tabelle e le regioni, restano silenziosi, e il rapporto del tema dice quanti sono. I ruoli contenitore, come documento, paragrafo, sezione, cornice di testo, riquadro, finestra, applicazione e sconosciuto, seguono «Silenzia i suoni del tema per gli elementi contenitore», attivo per impostazione predefinita, e non suonano. Elenchi, tabelle, gruppi, regioni, articoli, punti di riferimento, moduli, menu e finestre di dialogo non sono contenitori e mantengono il loro suono. L'opzione funziona con il motore Earcons and Speech Rules attivo o disattivo, e la modifica vale dal successivo elemento senza riavviare NVDA.
-- **Elenco delle applicazioni disattivate:** Nomi di eseguibili separati da virgole in cui i temi audio sono del tutto spenti; puoi anche scegliere quali categorie di suono silenziare lì.
-- **Ricarica un suono del tema quando il file cambia:** Un suono sostituito o eliminato nella cartella del tema cambia o si ferma in un paio di secondi, senza riavviare NVDA.
-- **Prepara i suoni del tema in background:** Decodifica i suoni subito dopo il caricamento del tema, su un thread dedicato, così il primo suono non attende il decodificatore.
-- **Converti in WAV o FLAC i suoni che richiedono FFmpeg:** Riscrive nella cartella del tema i suoni che solo FFmpeg può decodificare, così dopo suonano senza FFmpeg. La conversione stessa richiede ancora FFmpeg.
-- **Suoni di digitazione:** Suoni di macchina da scrivere o di tastiera meccanica: digitazione spaziale, mappatura intelligente, limitazione ai campi di modifica, scelta del pacchetto e volume. **Origine dei suoni di digitazione:** il pacchetto scelto (predefinito), i suoni del tema stesso, oppure prima i suoni del tema e poi il pacchetto. I pacchetti importati sono salvati in audio-themes-typing-sounds nella cartella di configurazione di NVDA e sopravvivono agli aggiornamenti.
-- **Gestione della configurazione:** Cerca aggiornamenti, includi le versioni beta ed esporta o importa tutta la configurazione, temi, regole e suoni, in un unico file .atcfg.
+#### 1. Livello di navigazione (Navigation Layer)
+- **Scorciatoia:** `NVDA+Win+N`
+- **Descrizione:** Un ambiente di navigazione altamente ottimizzato e isolato progettato per accelerare la lettura del testo e la navigazione web. Una volta entrato, non è più necessario tenere premuti i tasti modificatori come `Alt` o `Shift`. Puoi navigare comodamente usando solo i tasti freccia.
+- **Come usare (mentre sei nel livello):**
+  - **Frecce Sinistra / Destra:** Passa tra **27 diverse modalità di navigazione** (Carattere, Parola, Riga, Frase, Paragrafo e elementi web come Intestazioni, Link, Pulsanti, Campi di modifica, Tabelle, Elenchi, Grafica, Punti di riferimento e altro).
+  - **Frecce Su / Giù:** Salta all'elemento precedente o successivo in base alla modalità attualmente selezionata.
+  - **Premi `C`:** Copia istantaneamente il testo dell'unità corrente negli appunti.
+  - **Premi `S`:** Compita il testo dell'unità corrente.
+  - **Premi `Escape`:** Esce dal livello e torna al normale funzionamento.
+- **Funzioni intelligenti e personalizzazione:**
+  - **Uscita automatica (Timeout):** Se lasciato inattivo per 10 secondi, il livello si disattiva automaticamente con un leggero segnale acustico in modo da non rimanere mai bloccati all'interno.
+  - **Pass-through dei tasti:** Premendo un tasto non associato al livello si uscirà immediatamente dal livello e l'input verrà passato al sistema operativo senza interruzioni.
+  - **Personalizzazione completa (Scheda impostazioni 6):** Puoi abilitare o disabilitare ciascuna delle 27 modalità per mantenere pulita la tua navigazione, regolare il timeout del livello e configurare i suoni delle azioni.
 
 ### 2. Scheda Motore Audio
 - **Normalizzazione intelligente del volume:** Regola dinamicamente i suoni deboli e forti a un livello costante.
@@ -175,7 +106,6 @@ Simula l'acustica ambientale per far sembrare i suoni riprodotti in una stanza f
 #### 4. Scheda Formati Audio
 - **Usa FFmpeg:** Abilita il supporto per formati audio compressi come MP3, FLAC, M4A e OGG.
 - **Stato FFmpeg:** Mostra se FFmpeg è installato. In caso contrario, viene fornito un pulsante per scaricarlo ed estrarlo automaticamente (~12 MB).
-- **Converti i suoni del tema:** I tre controlli sotto FFmpeg. **Formato di destinazione** sceglie WAV, che suona ovunque, o FLAC, senza perdita e più piccolo. **Converti ora tutti i suoni del tema** riscrive ogni suono della cartella che richiede FFmpeg. Il testo sotto elenca i formati nativi (WAV, OGG, MP3 e FLAC) e quelli che richiedono FFmpeg (M4A, AAC, OPUS, WMA, MP2 e AC3).
 
 #### 5. Scheda Earcons & Regole di Pronuncia
 Un potente motore di regole per la pronuncia fonetica e i suoni di stato personalizzati.
@@ -194,8 +124,6 @@ Configurazione avanzata per i moduli di navigazione.
 - **Navigazione del testo (Alt+Maiusc+Frecce):** Regola il volume del crepitio e configura i comportamenti del segnale acustico di fine testo.
 - **Navigazione web avanzata (BrowserNav):** Regola il volume del crepitio e dei segnali acustici durante la navigazione QuickSearch, e imposta il volume del segnale per saltare il disordine (Skip Clutter).
 - **Livello di navigazione (NVDA+Win+N):** Configura i timeout di uscita automatica, i suoni delle azioni del livello, i tasti pass-through (ignora tasto) e attiva o disattiva modalità di navigazione specifiche.
-- **Motore di navigazione del browser:** Come vengono attivati i suoni della modalità lettura. **Basato su eventi** (predefinito) suona quando avviene lo spostamento. **Timer di polling** è il modo precedente e controlla la posizione a intervalli.
-- **Soppressione dello stesso elemento:** Per quanti millisecondi lo stesso elemento non riproduce il suo suono (0 disattiva), per le pagine che annunciano due volte lo stesso elemento.
 
 #### 7. Scheda Ordine di Lettura
 - **Formato di annuncio globale:** Cambia il modo in cui NVDA legge gli elementi a livello globale (es. Predefinito: Nome -> Ruolo -> Stato, o Stato -> Ruolo -> Nome).
@@ -272,50 +200,6 @@ In questo componente aggiuntivo sono integrate una serie di funzionalità altame
   - Premi `S` per sillabare l'elemento corrente.
   - Premi `R` per leggere tutto partendo dall'elemento corrente.
   - Premi `Esc` per uscire dal livello.
-
-  - **Uscita automatica:** Se il livello resta dieci secondi senza tasti, si chiude con un avviso sonoro.
-  - **Passaggio dei tasti:** Un tasto che non appartiene al livello lo chiude e passa a Windows.
-  - **Personalizzazione:** Nelle impostazioni, scheda «Varie», si attivano o disattivano i modi e si regolano suoni e tempo limite.
-
-#### Tutti e 27 i modi di navigazione
-
-I 27 modi sono divisi in due gruppi: **modi di testo** (si naviga per unità di lettura) e **modi per elementi web** (si salta a elementi HTML specifici). Con le frecce sinistra e destra si passa tra tutti i modi attivi.
-
-**Modi di testo (si spostano con le frecce su e giù):**
-
-1. **Carattere** — Spostarsi carattere per carattere (le frecce su e giù inviano le frecce sinistra e destra)
-2. **Parola** — Spostarsi parola per parola
-3. **Righe** — Spostarsi riga per riga
-4. **Frase** — Spostarsi frase per frase
-5. **Paragrafo** — Spostarsi paragrafo per paragrafo
-
-**Modi per elementi web (le frecce su e giù inviano il tasto di navigazione rapida di NVDA):**
-
-6. **Intestazioni** (`H`) — Saltare tra le intestazioni di ogni livello
-7. **Link** (`K`) — Saltare tra i link
-8. **Link non visitati** (`U`) — Saltare solo tra i link non visitati
-9. **Link visitati** (`V`) — Saltare solo tra i link visitati
-10. **Campi modulo** (`F`) — Saltare tra i campi modulo (input, select, textarea)
-11. **Pulsanti** (`B`) — Saltare tra i pulsanti
-12. **Campi di modifica** (`E`) — Saltare tra i campi di modifica
-13. **Caselle di controllo** (`X`) — Saltare tra le caselle di controllo
-14. **Caselle combinate** (`C`) — Saltare tra le caselle combinate e gli elenchi a discesa
-15. **Pulsanti di opzione** (`R`) — Saltare tra i pulsanti di opzione
-16. **Immagini** (`G`) — Saltare tra immagini e grafica
-17. **Elenchi** (`L`) — Saltare tra gli elenchi HTML
-18. **Elementi elenco** (`I`) — Saltare tra i singoli elementi elenco
-19. **Tabelle** (`T`) — Saltare tra le tabelle HTML
-20. **Frame** (`M`) — Saltare tra i frame e i frame incorporati (iframe)
-21. **Articoli** (`A`) — Saltare tra gli articoli
-22. **Punti di riferimento** (`D`) — Saltare tra i punti di riferimento ARIA
-23. **Separatori** (`S`) — Saltare tra separatori e linee orizzontali
-24. **Virgolette** (`Q`) — Saltare tra le citazioni in blocco
-25. **Oggetti** (`O`) — Saltare tra gli oggetti incorporati (Flash, Java ecc.)
-26. **Blocchi di testo** (`N`) — Saltare tra i blocchi di testo
-27. **Ricerche** (`F3`) — Saltare tra i campi di ricerca e la ricerca nella pagina
-
-> **Nota:** Quando è selezionato un modo per elementi web, le frecce su e giù inviano il tasto di navigazione rapida corrispondente (per esempio `H` per le intestazioni o `K` per i link) e NVDA salta all'elemento precedente o successivo corrispondente nella pagina. È come premere quegli stessi tasti nella modalità esplorazione di NVDA, ma senza bisogno di un tasto modificatore.
-
 
 ### 2. Sonar Audio
 - **Scorciatoia:** `NVDA+Alt+R` (o `NVDA+Maiusc+A` poi `r`)
@@ -399,58 +283,6 @@ You can view the source code, report issues, or contribute to the project on Git
 
 ## Change Log
 
-### Version 10.0 - 10.22
-
-- **Versione 10.22–10.15:** Il componente aggiuntivo non inghiotte più un tasto e non si blocca più dentro l'hook della tastiera: passa il verdetto di NVDA, e il secondo Tab di una finestra di dialogo arriva di nuovo. La patch che recupera il gestore dei gesti di NVDA è sistemata insieme.
-- **Versione 10.14:** Un aggiornamento non cancella più il tuo lavoro: l'attività di disinstallazione che girava a ogni aggiornamento eliminava l'intera cartella dei temi audio, e con essa i temi creati o scaricati e i pacchetti importati. Temi, pacchetti sonori e impostazioni ora restano dove sono.
-- **Versione 10.13:** La scheda «Generale» delle impostazioni si apre di nuovo. La guida e la pagina conservavano il valore restituito da addonHandler.initTranslation(), cioè None, invece della funzione che installa, quindi ogni richiesta di testo sollevava TypeError.
-- **Versione 10.12:** La guida di configurazione sta in uno schermo piccolo o con il testo molto ingrandito: le parole di un passo scorrono e i pulsanti restano sotto, così «Fine» è sempre raggiungibile.
-- **Versione 10.11:** Il download torna più leggero: il pacchetto non contiene più gli script di strumenti del repository, e il componente installato non cambia.
-- **Versione 10.10:** La guida di configurazione legge ogni passo dopo che il focus si è spostato, così il benvenuto e il riepilogo non vengono più tagliati dopo la prima riga, e un salvataggio fallito ti lascia sul riepilogo invece che in mezzo alle domande.
-- **Versione 10.9:** Una versione pubblicata non viene mai ricostruita, così il checksum che lo store dei componenti verifica corrisponde sempre al file pubblicato.
-- **Versione 10.8:** Il controllo della cartella che ricarica un tema quando cambiano i suoi suoni ora nota anche su Windows un suono aggiunto o rimosso.
-- **Versione 10.7:** Una nuova guida di configurazione percorre gli otto controlli della scheda «Generale» una domanda alla volta, con parole tue: ogni risposta si applica subito e senti il suono che produce, basta la tastiera, Escape rimette ogni impostazione al suo posto e un riepilogo finale dice cosa è stato impostato.
-- **Versione 10.3:** Disattivare o ricaricare il componente non lascia più NVDA con tastiera o voce che non rispondono: ogni patch viene ritirata per conto suo, e una patch che non si riesce a ripristinare viene segnalata.
-- **Versione 10.2:** «Riproduci un suono per ogni ruolo all'interno di documenti e pagine web» ora funziona sia con il motore Earcons e regole vocali acceso sia spento, e una modifica ha effetto sull'elemento successivo senza riavviare NVDA.
-- **Versione 10.1:** La conversione audio è fedele bit per bit: un file FLAC che superava 1,0 viene riscritto nel range valido, e la perdita di un passo su ogni file convertito è sparita.
-- **Versione 10.0:** Il motore audio è compilato dal codice di Steam Audio con le sole funzioni usate da questo componente: phonon.dll scende da 50,50 MiB a 5,56 MiB e il suono resta identico.
-
-### Versione 9.49
-
-- **Versione 9.49:** Sicurezza e stabilità: il download di FFmpeg controlla l'archivio prima di estrarlo, disattivare il componente annulla tutto il lavoro programmato, i suoni di temi, appunti, digitazione e stato del sistema creano da soli il proprio lettore, e con la punteggiatura fonetica attiva un passaggio di voce non solleva più un errore.
-
-### Versione 9.48
-
-- **Versione 9.48:** Installazione riparata: ogni installazione e ogni aggiornamento falliva perché l'installer controllava una proprietà che NVDA non fornisce ai componenti (`isPendingRemove`). La migrazione dei temi durante l'installazione è protetta, e l'avviso sui componenti in conflitto con il pulsante «Rimuovi selezionati» funziona di nuovo.
-
-### Versione 9.46
-
-- **Versione 9.46:** Pulizia: corretti un modello obsoleto nella punteggiatura fonetica e un confronto di versioni che leggeva `9.46-beta` come la più vecchia; rimossi oltre cinquanta importazioni, variabili e rami mai eseguiti, e i valori predefiniti inclusi corrispondono alla specifica.
-
-### Versione 9.45
-
-- **Versione 9.45:** Errori d'uso corretti: l'importazione di cartelle nello Studio, l'attivazione dal menu o dalla tray e l'apertura e il salvataggio delle impostazioni, che riportava cinque impostazioni ai valori predefiniti senza dirlo. Il pacchetto è il 51,7 % più piccolo e il sonar 3D non occupa più il thread del suono.
-
-### Versione 9.44
-
-- **Versione 9.44:** Suono e importazione: i suoni dei temi e della digitazione si decodificano in modo nativo a qualsiasi frequenza e profondità di bit, è supportato FLAC, il riverbero non perde più la posizione stereo, i suoni di navigazione rapida corrispondono all'elemento su cui si atterra, i suoni suonano durante «Leggi tutto», e le importazioni sono protette da percorsi malevoli e bombe zip.
-
-### Versione 9.40
-
-- **Versione 9.40:** Avvio e velocità: corretto un gestore di eventi che poteva registrarsi più di una volta per sessione, e stato del sistema, voce e suoni leggono le impostazioni dalla cache invece di toccare il file a ogni evento.
-
-### Versione 9.39
-
-- **Versione 9.39:** Livello comandi e arresti anomali: F1 apre la guida nella lingua dell'utente, H elenca tutti i comandi del livello, corretti tre errori nelle raccolte di regole e un descrittore di file lasciato aperto con le onde fonetiche, e la digitazione suona più rapida.
-
-### Versione 9.38
-
-- **Versione 9.38:** Convivenza: risolto il conflitto con NVDAExtensionGlobalPlugin, la regola RIGA VUOTA funziona anche con la navigazione a frecce, la freccia su nella modalità frase si muove di nuovo, ed Emoji e Appunti hanno scorciatoie proprie (NVDA+Alt+E e NVDA+Alt+C).
-
-### Versione 9.34
-
-- **Versione 9.34:** Scorciatoie: aprendo e chiudendo i gesti di immissione si perdevano tutte le scorciatoie assegnate dall'utente; ora no. Il livello di navigazione ha in questo manuale la tabella di tutti i tasti e l'elenco dei 27 modi.
-
 ### Version 9.33
 - **Motore Emoji:** Nuovo motore di elaborazione emoji per migliorare la pronuncia e la gestione degli emoji.
 - **Annunci Appunti:** Segnali audio durante le operazioni di copia, taglio e incollaggio.
@@ -461,7 +293,7 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Gesti di input:** Nuovi gesti di input e miglioramenti nell'assegnazione delle scorciatoie da tastiera.
 
 ### Version 9.32
-- **Suoni di stato del sistema:** Added a completely new module to monitor and play sounds for system-level events (USB plug/unplug, AC power changes, battery status, network connectivity, and system wake/sleep) using native Windows notifications for zero lag.
+- **Suoni di stato del sistema: Added a completely new module to monitor and play sounds for system-level events (USB plug/unplug, AC power changes, battery status, network connectivity, and system wake/sleep) using native Windows notifications for zero lag.
 - **Audio DSP Enhancements:** Completely rewrote the Bass Boost (Low-shelf filter) and Noise Gate algorithms to support correct attack/release times and improved sound quality. Added a full UI in the settings panel to control these DSP effects.
 - **3D Spatial Audio Fixes:** Resolved an issue causing lag in 3D audio playback for progress bars.
 
@@ -478,6 +310,32 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Sentence Navigation Fixes:** Fixed a bug causing NVDA to endlessly repeat sentences when reading Arabic text in VirtualBuffers.
 - **NVDA 2026.2 Compatibility:** Migrated to the new `NVDAHelper.localLib.generateBeep` API to resolve deprecation warnings and ensure stability on future NVDA versions.
 - **Auto-Update Fix:** Resolved a critical freeze in NVDA during the auto-update download process.
+
+## Novità
+
+### Versione 9.33
+- **Motore Emoji:** Nuovo motore di elaborazione emoji.
+- **Annunci Appunti:** Segnali audio per le operazioni degli appunti.
+- **Nuovo Tema:** HAS Future Sound incluso di serie.
+- **Correzione ZIP:** Risolto problema di importazione temi ZIP.
+- **Rafforzamento stato sistema:** Maggiore stabilità dello stato del sistema.
+- **Prestazioni:** Ottimizzazione generale del motore audio.
+- **Gesti di input:** Nuovi gesti di input.
+
+### Versione 9.32
+- **Suoni di stato del sistema:** Nuovo motore di monitoraggio per batteria, USB, rete e alimentazione.
+- **Miglioramenti DSP:** Filtri Bass Boost e Noise Gate riscritti.
+- **Audio 3D:** Risolti i ritardi nelle barre di avanzamento.
+
+### Versione 9.30 - 9.31
+- **Identificazione universale:** Rilevazione del primo/ultimo elemento per tutti i ruoli.
+
+### Versione 9.27 - 9.28
+- **Suoni di riserva:** Aggiunti suoni di riserva.
+- **Intestazioni:** Supporto per intestazioni di livello 7, 8 e 9.
+
+### Versione 9.23 - 9.26
+- **Correzioni:** Correzione di bug nella navigazione e compatibilità con NVDA 2026.2.
 
 ### Versione 9.21 - 9.22
 - **Miglioramenti dell'Importazione:** Aggiunto il supporto per l'importazione di cartelle non compresse come temi e una finestra di dialogo per scegliere tra l'importazione di una cartella o di un file ZIP/.atp.

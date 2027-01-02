@@ -1,6 +1,5 @@
 import os
 import shutil
-import time
 import globalVars
 import addonHandler
 import config
@@ -20,11 +19,6 @@ TYPING_SOUNDS_DIR = os.path.join(
 	globalVars.appArgs.configPath, "audio-themes-typing-sounds"
 )
 CONFLICT_PENDING_FILE = os.path.join(THEMES_DIR, ".pending_conflict.json")
-# Written when this install could not put the Default theme in place: the
-# add-on then has no sounds at all, and the only place that can say so is the
-# plugin, on the next start.  onInstall runs inside NVDA's installer, where
-# nothing this add-on says would be heard.
-INSTALL_WARNING_FILE = os.path.join(THEMES_DIR, ".install_warning.json")
 
 
 def _isPendingRemove(addon):
@@ -58,46 +52,16 @@ def _writeConflictFile(found):
 		log.debug("AudioThemes: could not write the pending conflict file", exc_info=True)
 
 
-def _writeInstallWarning(reason):
-	"""Leave a note for the plugin to read on the next start.
-
-	Best-effort like the conflict file: a read-only configuration folder must
-	never turn into an onInstall failure, which NVDA answers by rolling the
-	whole add-on back.
-	"""
-	try:
-		os.makedirs(THEMES_DIR, exist_ok=True)
-		with open(INSTALL_WARNING_FILE, "w") as f:
-			json.dump({"reason": reason}, f)
-	except Exception:
-		log.debug("AudioThemes: could not write the install warning", exc_info=True)
-
-
 def _checkConflictingAddons():
 	try:
 		conflicting_ids = (
 			"navSounds", "SentenceNav", "browserNav",
 			"phoneticPunctuation", "audiothemes", "audio_themes_NG",
 		)
-		# Share the speech functions but are not part of this add-on: reported,
-		# never removed, because removing an add-on a user relies on over a
-		# conflict that may not show is worse than the conflict.  Their code is
-		# not in this package, so they are not "included" in it either.
-		shared_ids = ("WorldVoice", "NVDAExtensionGlobalPlugin", "translate")
-		addons = addonHandler.getAvailableAddons()
 		found = [
-			addon.name for addon in addons
+			addon.name for addon in addonHandler.getAvailableAddons()
 			if addon.name in conflicting_ids and not _isPendingRemove(addon)
 		]
-		shared = [
-			addon.name for addon in addons
-			if addon.name in shared_ids and not _isPendingRemove(addon)
-		]
-		if shared:
-			log.warning(
-				"AudioThemes: these add-ons share speech functions with this one and are "
-				"kept: %s" % ", ".join(shared)
-			)
 	except Exception:
 		# A failure while enumerating add-ons must never abort the install.
 		return
@@ -162,6 +126,36 @@ def _migrateTypingSoundPacks():
 			", ".join(copied),
 		)
 	return copied
+
+
+def _removeTree(path, label):
+	"""Delete a folder the add-on owns, without ever raising."""
+	try:
+		if os.path.isdir(path):
+			shutil.rmtree(path, ignore_errors=True)
+			log.info("AudioThemes: removed the %s folder %s", label, path)
+	except OSError:
+		log.debug("AudioThemes: could not remove %s", path, exc_info=True)
+
+
+def _removeConfigSection():
+	"""Delete the add-on's [audiothemes] section from nvda.ini."""
+	try:
+		base = config.conf.profiles[0]
+	except (AttributeError, IndexError):
+		log.debug("AudioThemes: no base configuration to clean", exc_info=True)
+		return
+	if "audiothemes" not in base:
+		return
+	try:
+		del base["audiothemes"]
+	except (KeyError, TypeError):
+		log.debug("AudioThemes: could not delete the audiothemes section", exc_info=True)
+		return
+	try:
+		config.conf.save()
+	except Exception:
+		log.debug("AudioThemes: could not save the configuration after cleanup", exc_info=True)
 
 
 # Audio files a theme can use for typing sounds (the extensions the add-on
@@ -232,33 +226,20 @@ def _migrateTypingSoundSource():
 
 
 def onUninstall():
-	"""Leave the user's themes, sound packs and settings where they are.
+	"""Remove what the add-on left in the user configuration folder.
 
-	NVDA runs this on an upgrade too, not only when the add-on is removed: an
-	upgrade marks the installed copy for removal, and that removal runs
-	onUninstall at the next start. NVDA's own Addon.requestRemove names that
-	case "Upgrade to existing add-on", and nvaccess/nvda#7658 describes the
-	same order. Deleting the audio-themes folder here therefore deleted every
-	theme the user had built or downloaded, and every pack they had imported,
-	on every update.
-
-	What goes is what this add-on wrote for itself and nothing else: the
-	pending conflict file. The themes folder, the typing packs and the
-	[audiothemes] section are the user's. They survive an update, and they
-	survive a removal, so a reinstall finds the themes and the settings again.
+	NVDA deletes only the add-on folder itself, so without this the themes
+	folder, the typing sound packs, the pending conflict file and the
+	[audiothemes] section of nvda.ini stayed behind for good.
 	"""
-	start = time.monotonic()
+	_removeTree(THEMES_DIR, "audio themes")
+	_removeTree(TYPING_SOUNDS_DIR, "typing sound packs")
 	try:
 		if os.path.isfile(CONFLICT_PENDING_FILE):
 			os.remove(CONFLICT_PENDING_FILE)
 	except OSError:
 		log.debug("AudioThemes: could not remove the pending conflict file", exc_info=True)
-	# NVDA runs this on the main thread during an upgrade, so the cost belongs
-	# in the log next to the rest of the startup numbers.
-	log.info(
-		"AUDIO_THEMES: onUninstall took %.0f ms",
-		(time.monotonic() - start) * 1000.0,
-	)
+	_removeConfigSection()
 
 
 def onInstall():
@@ -266,17 +247,6 @@ def onInstall():
 	# rolls the add-on back (addonHandler.installAddonBundle calls
 	# completeRemove on failure). Migrating themes is best-effort, so every
 	# filesystem operation is guarded and the conflict check always runs.
-	#
-	# This runs on NVDA's main thread while the user is still in the installer,
-	# so each step is timed: the copy of the Default theme and of any old theme
-	# folder is the only part that can take real time, and it only happens when
-	# the destination is missing.
-	_started = time.monotonic()
-	_phases = []
-
-	def _mark(name):
-		_phases.append((name, (time.monotonic() - _started) * 1000.0))
-
 	try:
 		old_paths = [
 			os.path.join(globalVars.appArgs.configPath, "addons", "audiothemes", "globalPlugins", "audiothemes", "Themes"),
@@ -324,49 +294,25 @@ def onInstall():
 					shutil.copytree(addon_default_theme_path, dest_default_theme_path)
 				except (OSError, shutil.Error):
 					log.debug("AudioThemes: could not copy the Default theme", exc_info=True)
-					_writeInstallWarning("default_theme")
-		else:
-			# A package without the Default theme cannot make a sound at all.
-			log.error("AudioThemes: the package carries no Default theme")
-			_writeInstallWarning("default_theme")
 
 		# If the active theme in config doesn't exist, reset to Default
 		active = config.conf.get("audiothemes", {}).get("active_theme", "Default")
 		if active and not os.path.exists(os.path.join(new_path, active)):
-			# A plain aggregate write on purpose: onInstall runs inside NVDA's
-			# installer, where no configuration profile is active, so this lands
-			# in nvda.ini.  Every write the running add-on makes goes through
-			# utils.write_theme_choice_to_base() instead - NVDA's
-			# AggregatedSection._getUpdateSection() would put it in the active
-			# profile otherwise.
 			config.conf["audiothemes"]["active_theme"] = "Default"
 	except Exception:
 		log.debug("AudioThemes: install-time theme migration failed", exc_info=True)
-
-	_mark("themes")
 
 	try:
 		_migrateTypingSoundPacks()
 	except Exception:
 		log.debug("AudioThemes: typing sound pack migration failed", exc_info=True)
-	_mark("typing packs")
 
 	try:
 		_migrateTypingSoundSource()
 	except Exception:
 		log.debug("AudioThemes: typing sound source migration failed", exc_info=True)
-	_mark("typing source")
 
 	try:
 		_checkConflictingAddons()
 	except Exception:
 		log.debug("AudioThemes: conflict check failed in installTasks", exc_info=True)
-	_mark("conflict check")
-	try:
-		log.info(
-			"AUDIO_THEMES: onInstall took %.0f ms (%s)",
-			_phases[-1][1] if _phases else 0.0,
-			", ".join("%s by %.0f" % (name, at) for name, at in _phases),
-		)
-	except Exception:
-		log.debug("AudioThemes: could not write the install timing", exc_info=True)

@@ -119,84 +119,6 @@ def guarded_fallback_lines(scope):
     return lines
 
 
-def _is_attribute_error(handler):
-    test = handler.type
-    if isinstance(test, ast.Name):
-        return test.id == "AttributeError"
-    return isinstance(test, ast.Tuple) and any(
-        isinstance(item, ast.Name) and item.id == "AttributeError" for item in test.elts
-    )
-
-
-def _is_init_translation(node):
-    """``addonHandler.initTranslation()``: the translation function itself."""
-    return (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "initTranslation"
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == "addonHandler"
-    )
-
-
-def _is_the_installed_builtin(node):
-    """``builtins._``, or ``getattr(builtins, "_")``: the catalogue just installed."""
-    if (
-        isinstance(node, ast.Attribute)
-        and node.attr == "_"
-        and isinstance(node.value, ast.Name)
-        and node.value.id == "builtins"
-    ):
-        return True
-    return (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "getattr"
-        and len(node.args) == 2
-        and isinstance(node.args[0], ast.Name)
-        and node.args[0].id == "builtins"
-        and isinstance(node.args[1], ast.Constant)
-        and node.args[1].value == "_"
-    )
-
-
-def sanctioned_bindings(scope):
-    """The two ways a module may keep the translation function for itself.
-
-    ``_ = builtins._`` right after ``addonHandler.initTranslation()`` takes the
-    catalogue that call has just installed, so another add-on replacing the
-    builtin later cannot take this module's strings away. That, and the
-    ``except`` fallback beside it, are the only allowed bindings; ``_ =
-    something else`` stays a defect.
-    """
-    lines = []
-    for node in ast.walk(scope):
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            target = node.targets[0]
-            if (
-                isinstance(target, ast.Name)
-                and target.id == "_"
-                and (
-                    _is_init_translation(node.value)
-                    or _is_the_installed_builtin(node.value)
-                )
-            ):
-                lines.append(node.lineno)
-        elif isinstance(node, ast.Try):
-            for handler in node.handlers:
-                if not _is_attribute_error(handler):
-                    continue
-                for statement in handler.body:
-                    if (
-                        isinstance(statement, ast.Assign)
-                        and len(statement.targets) == 1
-                        and isinstance(statement.targets[0], ast.Name)
-                        and statement.targets[0].id == "_"
-                    ):
-                        lines.append(statement.lineno)
-    return lines
-
-
 def calls_underscore(scope):
     """Line numbers of ``_()`` calls anywhere inside this scope."""
     return [
@@ -228,9 +150,7 @@ class TestTranslationShadowing(unittest.TestCase):
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for label, node in scopes_of(tree):
-                allowed = set(guarded_fallback_lines(node)) | set(
-                    sanctioned_bindings(node)
-                )
+                allowed = set(guarded_fallback_lines(node))
                 bindings = [line for line in bound_underscore(node) if line not in allowed]
                 if not bindings:
                     continue

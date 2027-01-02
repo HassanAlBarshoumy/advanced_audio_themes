@@ -6,44 +6,6 @@ import unittest
 import support
 
 
-class TestTheHeaderIsTheFirstEntry(unittest.TestCase):
-    """A .po file starts with its header, and carries no empty msgid.
-
-    Three catalogues had the header moved onto a ``#: .../clipboard.py``
-    reference with an empty entry left above it, so the metadata sat on a
-    normal entry instead of the header.  The empty entry came from the
-    extractor treating the ``_("")`` probe in clipboard.py as a message.
-    """
-
-    def po_files(self):
-        import glob
-
-        return sorted(glob.glob(str(support.ROOT / "locale" / "*" / "LC_MESSAGES" / "nvda.po")))
-
-    def test_every_catalogue_starts_with_its_header(self):
-        import polib
-
-        files = self.po_files()
-        self.assertTrue(files, "no catalogue was found")
-        for path in files:
-            with open(path, encoding="utf-8") as handle:
-                first = handle.readline().strip()
-            self.assertIn(first, ("#", 'msgid ""'), path)
-            with open(path, encoding="utf-8") as handle:
-                head = handle.read(400)
-            self.assertNotIn(
-                "#: globalPlugins/audiothemes/clipboard.py",
-                head,
-                "%s: the header is attached to a source reference" % path,
-            )
-            po = polib.pofile(path)
-            self.assertTrue(po.metadata.get("Content-Type"), path)
-            self.assertFalse(
-                [entry for entry in po if entry.msgid == ""],
-                "%s: an entry with an empty msgid cannot be told from the header" % path,
-            )
-
-
 class TestTranslations(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

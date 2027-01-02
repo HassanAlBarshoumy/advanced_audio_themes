@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -62,24 +62,20 @@ a:focus, a:hover {outline: solid}
 <h2>Development &amp; Credits</h2>
 <p>The development and consolidation of this add-on began in early May (specifically May 3, 2026) exclusively by <strong>Hassan AlBarshoumy</strong>.</p>
 <p>All code refactoring, structural consolidations, and GUI integrations (including the Audio Themes Studio V2 and unified Settings dialogs) were performed to ensure maximum stability and compatibility with NVDA 2026.1+.</p>
-<p><strong>Main Developer and Consolidator:</strong></p>
-<ul>
-<li>Hassan AlBarshoumy</li>
-</ul>
+<p><strong>Main Developer and Consolidator:</strong>
+* Hassan AlBarshoumy</p>
 <p><strong>Credits &amp; Acknowledgments:</strong>
-This add-on heavily benefited from the merging and development of previous open-source projects in the NVDA community. Special thanks to the original developers:</p>
-<ul>
-<li><strong>Ahmed Sami:</strong> Original developer of the navSounds (Navigation Sound Effects) add-on and for his contributions.</li>
-<li><strong>Musharraf Omer:</strong> Original developer of the Audio Themes 3D add-on.</li>
-<li><strong>Tony Malykh:</strong> Original developer of the Earcons and Speech Rules, BrowserNav, SentenceNav, and TextNav add-ons.</li>
-<li><strong>Austin Hicks &amp; Bryan Smart:</strong> Original developers of the Unspoken add-on.</li>
-</ul>
+This add-on heavily benefited from the merging and development of previous open-source projects in the NVDA community. Special thanks to the original developers:
+* <strong>Ahmed Sami:</strong> Original developer of the navSounds (Navigation Sound Effects) add-on and for his contributions.
+* <strong>Musharraf Omer:</strong> Original developer of the Audio Themes 3D add-on.
+* <strong>Tony Malykh:</strong> Original developer of the Earcons and Speech Rules, BrowserNav, SentenceNav, and TextNav add-ons.
+* <strong>Austin Hicks &amp; Bryan Smart:</strong> Original developers of the Unspoken add-on.</p>
 <p><strong>Contact &amp; Updates:</strong> <a href="https://t.me/HassanAlBarshoumy">https://t.me/HassanAlBarshoumy</a></p>
 <h2>Installation</h2>
 <ol>
 <li>Download the latest release of the add-on from Hassan's official channel.</li>
 <li>Open the downloaded <code>.nvda-addon</code> file.</li>
-<li>NVDA will ask you to confirm the installation. Choose &quot;Yes&quot;.</li>
+<li>NVDA will ask you to confirm the installation. Choose "Yes".</li>
 <li>Restart NVDA to complete the installation.</li>
 </ol>
 <h2>How to Use</h2>
@@ -87,99 +83,32 @@ This add-on heavily benefited from the merging and development of previous open-
 <p>You can enable or disable the audio themes feature in NVDA's settings:</p>
 <ol>
 <li>Open the NVDA menu (NVDA+N).</li>
-<li>Go to &quot;Preferences&quot; -&gt; &quot;Settings&quot;.</li>
-<li>In the settings dialog, select the &quot;Audio Themes&quot; category.</li>
-<li>Check or uncheck the &quot;Enable audio themes&quot; checkbox.</li>
+<li>Go to "Preferences" -&gt; "Settings".</li>
+<li>In the settings dialog, select the "Audio Themes" category.</li>
+<li>Check or uncheck the "Enable audio themes" checkbox.</li>
 </ol>
 <h3>Selecting and Managing Themes</h3>
 <ul>
-<li><strong>About a theme:</strong> Click the &quot;About&quot; button to see information about the selected theme.</li>
+<li><strong>About a theme:</strong> Click the "About" button to see information about the selected theme.</li>
 </ul>
 <h3>Settings Tabs Overview</h3>
-<p>The Advanced Audio Themes settings panel contains several tabs to customize every aspect of the audio experience. The first tab, <strong>Basic</strong>, is described first below; the tabs after it are the advanced tabs of the add-on. Below is a deep dive into every available option:</p>
-<h4>The Basic tab: the first tab</h4>
-<p>This is the tab the settings dialog opens on. It holds the eight controls most days need, and nothing else; the other thirteen tabs are unchanged and hold everything else. Every control carries one line saying what you will hear, and the controls are grouped by when you hear them, not by the name of the feature behind them.</p>
-<ul>
-<li><strong>The sound as a whole</strong>
-<ul>
-<li><strong>Enable audio themes:</strong> unchecked, the add-on goes silent and NVDA speaks with its own voice alone.</li>
-<li><strong>Select theme:</strong> the set of sounds that gives every element its own voice.</li>
-<li><strong>Audio themes volume:</strong> how loud the add-on's sounds are, apart from the speech; it does nothing while the sounds follow the speech volume.</li>
-</ul>
-</li>
-<li><strong>What you hear while you move</strong>
-<ul>
-<li><strong>Play a sound for every role inside documents and web pages:</strong> a different sound for each element: button, link, check box, heading.</li>
-<li><strong>Play theme sounds during arrow navigation:</strong> a short tone with every line you move through with the arrow keys.</li>
-<li><strong>Play theme sounds when hovering with the mouse:</strong> a tone when the mouse rests on an element, instead of reading its name.</li>
-</ul>
-</li>
-<li><strong>What you hear while you read and write</strong>
-<ul>
-<li><strong>Speak roles during say all:</strong> theme sounds keep playing while NVDA reads a page straight through.</li>
-<li><strong>Enable typing sounds:</strong> a soft click with every letter, and a different tone for Space and Enter.</li>
-</ul>
-</li>
-</ul>
-<p>At the top of the tab there is one line: &quot;Eight controls, one line each on what you will hear. Everything else is in the tabs that follow.&quot;</p>
-<p>The page adds no setting of its own: every control here is the same setting as the one on its advanced tab, with the same configuration key, the same default and the same behaviour. Changing a value here changes it there, and the advanced tab shows what the basic page set.</p>
-<p>At the end of the page there is a <strong>Simple setup guide</strong> button, and under it one line saying that the guide asks one question about each of these eight controls and sets them as you answer.</p>
-<h5>The simple setup guide</h5>
-<p>The guide is a dialog of its own, and its title is the button's name. It asks you about the eight controls one at a time, in the order the Basic tab shows them, and in words about the sound you will hear rather than the name of the setting. Each answer is applied the moment you choose it, and you hear the sound that answer produces, so you judge it by ear instead of by description.</p>
-<p>How it opens:</p>
-<ol>
-<li>From the <strong>Simple setup guide</strong> button at the end of the Basic tab.</li>
-<li>By itself, once, on the first start after the add-on is installed, and never again on its own. The fact that it opened is stored in NVDA's base configuration, so switching to another profile does not bring it back.</li>
-</ol>
-<p>How many questions it asks:</p>
-<ul>
-<li>Eight, one for each control. The theme question is skipped when only one theme is installed, so the guide asks seven.</li>
-<li>If you answer No to &quot;Do you want the add-on to make sounds alongside NVDA?&quot;, the guide stops at that question and goes straight to the summary.</li>
-</ul>
-<p>How you move through it:</p>
-<ul>
-<li>The first step is a welcome that says how many questions there are; press <strong>Start</strong>.</li>
-<li>Every question is a group of choices, and the question is the group's label, so NVDA reads it when the focus lands on the group. The Up and Down arrows move between the answers, and choosing one applies it at once.</li>
-<li><strong>Next</strong> is the dialog's default button, so Enter moves on from anywhere. <strong>Back</strong> returns to any earlier question with the answer you gave still chosen.</li>
-<li>On the last step <strong>Done</strong> saves and closes, and <strong>Open settings</strong> saves, closes and opens the add-on's settings dialog.</li>
-</ul>
-<p>How you cancel and put everything back:</p>
-<ul>
-<li>Escape, the <strong>Cancel</strong> button, or closing the window puts all eight values back to what they were when the guide opened, and says so. Nothing is saved until you press <strong>Done</strong> or <strong>Open settings</strong>.</li>
-</ul>
-<p>What the summary says:</p>
-<ul>
-<li>One line for each of the eight controls: its short name and the value in effect. Then a line saying that these are the eight controls of the Basic tab in NVDA's settings, and that any of them can be changed there.</li>
-</ul>
-<p>Worth knowing:</p>
-<ul>
-<li>The volume question offers four degrees: Very quiet, Quiet, Medium and Loud. If the slider sits between two of them, the step tells you the current value out of 100 and points at the nearest degree.</li>
-<li>When an answer turns a sound off, the guide says what you will not hear.</li>
-<li>If the active theme has no file for the sound a preview should play, the guide says so, and the answer is applied all the same.</li>
-<li>If the settings cannot be saved, the guide stays on the summary and says that nothing was changed.</li>
-</ul>
+<p>The Advanced Audio Themes settings panel contains several tabs to customize every aspect of the audio experience. Below is a deep dive into every available option:</p>
 <h4>1. General Tab</h4>
 <ul>
 <li><strong>Enable audio themes:</strong> Master toggle to turn the audio themes engine on or off.</li>
-<li><strong>Optional sounds:</strong> Opens the optional sound packs that can be downloaded for this add-on, and says how many are available.</li>
-<li><strong>Audio quality:</strong> One of three presets for the processing a theme's sounds go through. <strong>Light</strong> turns 3D audio, reverb, smart volume, smooth envelope, noise gate, bass boost and silence trimming off, which is the lightest on a slow machine. <strong>Medium</strong> turns smart volume, smooth envelope and silence trimming on. <strong>Full</strong> turns everything on, including 3D audio and reverb.</li>
-<li><strong>Audio beacon shortcut:</strong> Which key sets an audio beacon: NVDA+Alt+B, which keeps NVDA+Shift+B for NVDA's battery report; NVDA+Shift+B, which replaces the battery report; or no shortcut, in which case the command layer sets the beacon.</li>
 <li><strong>Select theme:</strong> Dropdown to choose the active audio theme from installed themes.</li>
 <li><strong>About / Remove / Add New:</strong> Manage your themes. You can install new themes from <code>.atp</code> or <code>.zip</code> files.</li>
 <li><strong>Theme Store:</strong> Opens the built-in store to download community-created themes.</li>
 <li><strong>Theme Studio:</strong> Opens the studio to edit or remix the currently selected theme.</li>
 <li><strong>Preview:</strong> Plays a sequence of sample sounds from the active theme.</li>
 <li><strong>Play sounds in 3D mode:</strong> Enables spatial audio processing.</li>
-<li><strong>Speak roles:</strong> Toggle whether NVDA speaks control roles (like &quot;button&quot;, &quot;link&quot;).</li>
-<li><strong>Speak roles during say all:</strong> Toggle role speaking during continuous reading. You can use the &quot;Select Roles...&quot; button to specify exactly which roles to speak.</li>
+<li><strong>Speak roles:</strong> Toggle whether NVDA speaks control roles (like "button", "link").</li>
+<li><strong>Speak roles during say all:</strong> Toggle role speaking during continuous reading. You can use the "Select Roles..." button to specify exactly which roles to speak.</li>
 <li><strong>Use speech synthesizer volume:</strong> Links the theme volume to NVDA's voice volume. Disable this to use the manual slider.</li>
 <li><strong>Audio Ducking:</strong> Lowers the volume of background audio when NVDA speaks. You can choose which categories of sound to duck and set the ducked volume percentage.</li>
 <li><strong>Fallback behaviors:</strong> Define what happens when a sound is missing for a specific role or a first/last item (e.g., play silence, play a custom sound, or play the first available sound).</li>
 <li><strong>State sounds suppress the role sound:</strong> If an element has a state sound (e.g., checked box), it will prevent the role sound from playing to avoid audio clutter.</li>
-<li><strong>Play a sound for every role inside documents and web pages:</strong> Off by default. When it is on, every control role NVDA announces inside a document or a web page plays its theme sound, not only headings. A role the theme has no file for borrows its family's sound (a toggle button plays the button sound); roles with no family, such as static text, tables and regions, stay silent, and the theme report says how many there are. The container roles (document, paragraph, section, text frame, pane, window, application and unknown) follow &quot;Silence theme sounds for container elements&quot;: with that option on, which is the default, they make no sound. Lists, tables, groups, regions, articles, landmarks, forms, menus and dialogs are not containers and keep their own sound. The option works whether the &quot;Earcons and Speech Rules&quot; engine is on or off, and a change takes effect on the next element without restarting NVDA.</li>
-<li><strong>Reload a theme sound when its file changes on disk:</strong> A sound you replace or delete in the theme folder stops or changes within a couple of seconds, without restarting NVDA.</li>
-<li><strong>Prepare theme sounds in the background after a theme is loaded:</strong> Decodes the theme's sounds right after the theme loads, on its own thread, so the first sound you hear does not wait for the decoder.</li>
-<li><strong>Convert theme sounds that need FFmpeg into WAV or FLAC files on disk:</strong> Rewrites the sounds in the theme folder that only FFmpeg can decode into WAV or FLAC, so they play without FFmpeg from then on. The conversion itself still needs FFmpeg.</li>
+<li><strong>Play a sound for every role inside documents and web pages:</strong> Off by default. When it is on, every control role NVDA announces inside a document or a web page plays its theme sound, not only headings. A role the theme has no file for borrows its family's sound (a toggle button plays the button sound); roles with no family, such as static text, tables and regions, stay silent, and the theme report says how many there are. The container roles (document, paragraph, section, text frame, pane, window, application and unknown) follow "Silence theme sounds for container elements": with that option on, which is the default, they make no sound. Lists, tables, groups, regions, articles, landmarks, forms, menus and dialogs are not containers and keep their own sound. The option works whether the "Earcons and Speech Rules" engine is on or off, and a change takes effect on the next element without restarting NVDA.</li>
 <li><strong>Application Blacklist:</strong> A comma-separated list of application executables where audio themes should be completely disabled. You can also customize which specific sound categories are suppressed in these apps.</li>
 <li><strong>Typing Sounds:</strong> Enable typewriter or mechanical keyboard sounds. Options include spatial typing (simulating physical keyboard positions), smart spatial mapping, restricting sounds to edit boxes, selecting sound packs, and adjusting volume. <strong>Typing sound source:</strong> pick what plays: the selected pack (the default), the theme's own typing sounds, or theme sounds first with the pack filling the rest. Imported packs are stored in <code>audio-themes-typing-sounds</code> inside your NVDA configuration folder, so they survive add-on updates.</li>
 <li><strong>Configuration Management:</strong> Check for updates, include beta releases, and Export/Import your entire configuration (including themes, rules, and sounds) to a single <code>.atcfg</code> file.</li>
@@ -194,48 +123,36 @@ This add-on heavily benefited from the merging and development of previous open-
 <li><strong>Noise Gate:</strong> Eliminates low-level background hiss from poorly recorded audio themes. Includes Threshold, Attack, and Release sliders.</li>
 <li><strong>Bass Boost:</strong> Enhances low frequencies to give sounds more punch. Includes Gain and Cutoff frequency sliders.</li>
 <li><strong>Audio Output Mode:</strong> Switch between full 3D Spatial (Stereo) and Centered (Mono) audio.</li>
-<li><strong>Progress Bar Spatial Audio:</strong> Choose whether progress bars pan from left to right based on their progress percentage, or based on their physical location on the screen. Also includes a toggle to shift the pitch higher as the progress increases, and a <strong>pan range</strong> slider that sets how far the sound travels across the stereo field.</li>
+<li><strong>Progress Bar Spatial Audio:</strong> Choose whether progress bars pan from left to right based on their progress percentage, or based on their physical location on the screen. Also includes a toggle to shift the pitch higher as the progress increases.</li>
 </ul>
 <h4>3. Reverb Tab</h4>
-<p>Simulates environmental acoustics to make sounds feel like they are played in a physical room.</p>
-<ul>
-<li><strong>Enable Reverb:</strong> Master toggle for environmental effects.</li>
-<li><strong>Room Size:</strong> Adjusts the perceived size of the virtual room.</li>
-<li><strong>Damping:</strong> Controls how quickly high frequencies are absorbed (simulating soft vs. hard walls).</li>
-<li><strong>Wet Level / Dry Level:</strong> Balances the amount of processed reverb vs the original clean sound.</li>
-<li><strong>Width:</strong> Adjusts the stereo spread of the reverb tail.</li>
-</ul>
+<p>Simulates environmental acoustics to make sounds feel like they are played in a physical room.
+- <strong>Enable Reverb:</strong> Master toggle for environmental effects.
+- <strong>Room Size:</strong> Adjusts the perceived size of the virtual room.
+- <strong>Damping:</strong> Controls how quickly high frequencies are absorbed (simulating soft vs. hard walls).
+- <strong>Wet Level / Dry Level:</strong> Balances the amount of processed reverb vs the original clean sound.
+- <strong>Width:</strong> Adjusts the stereo spread of the reverb tail.</p>
 <h4>4. Audio Formats Tab</h4>
 <ul>
 <li><strong>Use FFmpeg:</strong> Enables support for compressed audio formats like MP3, FLAC, M4A, and OGG.</li>
-<li><strong>Convert theme sounds:</strong> The three controls under FFmpeg. <strong>Target format</strong> chooses WAV, which plays everywhere, or FLAC, which is lossless and smaller. <strong>Convert all theme sounds now</strong> rewrites every sound in the theme folder that needs FFmpeg. The text under them says which formats play natively (WAV, OGG, MP3 and FLAC) and which need FFmpeg (M4A, AAC, OPUS, WMA, MP2 and AC3), and that a converted file is rewritten inside its theme folder, so FFmpeg is no longer needed for it.</li>
 <li><strong>FFmpeg Status:</strong> Shows if FFmpeg is installed. If not, a button is provided to automatically download and extract it (~110MB).</li>
 </ul>
 <h4>5. Earcons &amp; Speech Rules Tab</h4>
-<p>A powerful rules engine for phonetic pronunciation and custom state sounds.</p>
-<ul>
-<li><strong>Rules List:</strong> Displays all active rules filtered by category (Role, State, Text, Character, etc.).</li>
-<li><strong>Rule Editor:</strong> When adding or editing a rule, you can define:
-<ul>
-<li><strong>Pattern / Frenzy Value:</strong> The regex pattern, role, or state to match.</li>
-<li><strong>Action Type:</strong> Choose to play a built-in wave, a custom wav file, a beep, adjust prosody (pitch/rate), replace text, or do nothing.</li>
-<li><strong>Speech Action:</strong> Decide whether NVDA should keep the original text, edit the spoken text, or be completely silenced when the rule matches.</li>
-<li><strong>Audio Adjustments:</strong> Volume slider, start/end trim offsets (in milliseconds), tone/duration for beeps.</li>
-<li><strong>Filters:</strong> Restrict the rule to specific applications, window titles, or website URLs (Regex supported).</li>
-</ul>
-</li>
-<li><strong>Batch Operations:</strong> Export/Import rule dictionaries, enable/disable all rules, or test rules directly from the interface.</li>
-</ul>
+<p>A powerful rules engine for phonetic pronunciation and custom state sounds.
+- <strong>Rules List:</strong> Displays all active rules filtered by category (Role, State, Text, Character, etc.).
+- <strong>Rule Editor:</strong> When adding or editing a rule, you can define:
+  - <strong>Pattern / Frenzy Value:</strong> The regex pattern, role, or state to match.
+  - <strong>Action Type:</strong> Choose to play a built-in wave, a custom wav file, a beep, adjust prosody (pitch/rate), replace text, or do nothing.
+  - <strong>Speech Action:</strong> Decide whether NVDA should keep the original text, edit the spoken text, or be completely silenced when the rule matches.
+  - <strong>Audio Adjustments:</strong> Volume slider, start/end trim offsets (in milliseconds), tone/duration for beeps.
+  - <strong>Filters:</strong> Restrict the rule to specific applications, window titles, or website URLs (Regex supported).
+- <strong>Batch Operations:</strong> Export/Import rule dictionaries, enable/disable all rules, or test rules directly from the interface.</p>
 <h4>6. Miscellaneous Tab</h4>
-<p>Advanced configuration for navigation modules.</p>
-<ul>
-<li><strong>Sentence Navigation (Alt+Arrows):</strong> Adjust chime volumes for paragraph boundaries, toggle formatting announcements, configure Wikipedia reference skipping, adjust sentence reconstruction across paragraphs, and define custom sentence/phrase breaking punctuation characters.</li>
-<li><strong>Text Navigation (Alt+Shift+Arrows):</strong> Adjust crackle volume and configure end-of-text chime behaviors.</li>
-<li><strong>Browser navigation engine:</strong> How the sounds of Browse mode are triggered. <strong>Event-driven</strong> plays the sound when the move happens, and is the default. <strong>Polling timer</strong> is the older way, which checks the position on a timer.</li>
-<li><strong>Same-element sound suppression:</strong> How long, in milliseconds, the same element is kept from playing its sound again (0 turns it off), for a page that announces the same element twice.</li>
-<li><strong>Advanced Browser Navigation (BrowserNav):</strong> Adjust crackling and beeping volumes during QuickSearch navigation, and skip clutter chime volume.</li>
-<li><strong>Navigation Layer (NVDA+Windows+N):</strong> Configure auto-exit timeouts, layer action sounds, pass-through keys, and toggle specific navigation modes on or off.</li>
-</ul>
+<p>Advanced configuration for navigation modules.
+- <strong>Sentence Navigation (Alt+Arrows):</strong> Adjust chime volumes for paragraph boundaries, toggle formatting announcements, configure Wikipedia reference skipping, adjust sentence reconstruction across paragraphs, and define custom sentence/phrase breaking punctuation characters.
+- <strong>Text Navigation (Alt+Shift+Arrows):</strong> Adjust crackle volume and configure end-of-text chime behaviors.
+- <strong>Advanced Browser Navigation (BrowserNav):</strong> Adjust crackling and beeping volumes during QuickSearch navigation, and skip clutter chime volume.
+- <strong>Navigation Layer (NVDA+Windows+N):</strong> Configure auto-exit timeouts, layer action sounds, pass-through keys, and toggle specific navigation modes on or off.</p>
 <h4>7. Speech Order Tab</h4>
 <ul>
 <li><strong>Global announcement format:</strong> Change how NVDA reads elements globally (e.g., Default: Name -&gt; Role -&gt; State, or State -&gt; Role -&gt; Name).</li>
@@ -266,7 +183,7 @@ This add-on heavily benefited from the merging and development of previous open-
 <h4>12. Clipboard Tab</h4>
 <ul>
 <li><strong>Enable clipboard announcements:</strong> Master toggle for audio and speech feedback on clipboard actions.</li>
-<li><strong>Announcement Mode:</strong> Choose between &quot;Speech and Sound&quot;, &quot;Speech only&quot;, or &quot;Sound only&quot;.</li>
+<li><strong>Announcement Mode:</strong> Choose between "Speech and Sound", "Speech only", or "Sound only".</li>
 <li><strong>Sound volume:</strong> Adjust the volume of clipboard action sounds.</li>
 <li><strong>Announcement delay (ms):</strong> Fine-tune the delay before the announcement plays (0-500ms).</li>
 <li><strong>Per-Action Settings:</strong> A detailed list of all clipboard actions (Copy, Cut, Paste, Select All, Undo, Redo, Paste Plain Text, Alternate Redo) where you can individually enable/disable each action, toggle its sound, toggle its speech, and set custom announcement text.</li>
@@ -274,24 +191,18 @@ This add-on heavily benefited from the merging and development of previous open-
 <h4>13. Emoji Tab</h4>
 <ul>
 <li><strong>Enable emoji sounds and speech prefix:</strong> Master toggle for the entire emoji enhancement system.</li>
-<li><strong>Sound Settings:</strong>
-<ul>
+<li><strong>Sound Settings:</strong></li>
 <li><strong>Play sound when emoji is encountered:</strong> Toggle emoji sounds.</li>
 <li><strong>Sound position:</strong> Choose when the sound plays: Before emoji, After emoji, Before and after, or No sound.</li>
 <li><strong>Sound repeat:</strong> Play the sound once per individual emoji character, or once per text block.</li>
 <li><strong>Volume:</strong> Adjust emoji sound volume (0-100%).</li>
 <li><strong>Delay before/after sound (ms):</strong> Fine-tune timing of emoji sounds.</li>
-</ul>
-</li>
-<li><strong>Speech Prefix Settings:</strong>
-<ul>
+<li><strong>Speech Prefix Settings:</strong></li>
 <li><strong>Speak prefix text before emoji descriptions:</strong> Toggle the spoken prefix.</li>
-<li><strong>Prefix text:</strong> The word spoken before the emoji description (default: &quot;emoji&quot;).</li>
+<li><strong>Prefix text:</strong> The word spoken before the emoji description (default: "emoji").</li>
 <li><strong>Suffix text:</strong> The word spoken after the emoji description.</li>
 <li><strong>Prefix position:</strong> Choose where the prefix appears: Before, After, Both, or None.</li>
 <li><strong>Prefix repeat:</strong> Speak once per emoji character, or once per text block.</li>
-</ul>
-</li>
 <li><strong>Category-based sounds:</strong> Each of the 9 CLDR emoji categories (Smileys, People, Animals, Food, Travel, Activities, Objects, Symbols, Flags) has its own toggle and can have a unique sound file in your theme folder.</li>
 <li><strong>Suppress role sound when emoji is present:</strong> Prevents the UI role sound from playing when the focused element contains emojis.</li>
 <li><strong>Emoji blacklist:</strong> Exclude specific emojis from triggering sounds.</li>
@@ -301,7 +212,7 @@ This add-on heavily benefited from the merging and development of previous open-
 <p>The Audio Themes Studio allows you to create and edit audio themes. To open the studio:</p>
 <ol>
 <li>Open the NVDA menu (NVDA+N).</li>
-<li>Select &quot;Audio Themes Studio&quot;.</li>
+<li>Select "Audio Themes Studio".</li>
 </ol>
 <p>In the studio, you can:</p>
 <ul>
@@ -323,127 +234,47 @@ This add-on heavily benefited from the merging and development of previous open-
 <li>The rules are saved in a file called <code>earconsAndSpeechRules.json</code> in your NVDA user configuration directory.</li>
 </ol>
 <h3>State Verbosity</h3>
-<p>The add-on includes a feature that allows you to mute and hide the speech or sounds for states that might cause constant annoyance (e.g., the &quot;expanded&quot; or &quot;not selected&quot; states).
-To utilize this feature:</p>
-<ol>
-<li>Go to the Speech Rules settings and edit the state you wish to mute.</li>
-<li>Check the option labeled <strong>&quot;Suppress state clutter&quot;</strong>.</li>
-<li>Now you can use the quick shortcut to toggle the verbosity level whenever you want.</li>
-</ol>
-<ul>
-<li>You can toggle this option either via the layer shortcut <strong>(NVDA+Shift+A then s)</strong> or via the direct shortcut <strong>(NVDA+Alt+[)</strong>.</li>
-<li>When you reduce the verbosity, any state for which you have enabled this option will be muted. When you increase the verbosity back, the add-on will return to reading all states normally.</li>
-</ul>
+<p>The add-on includes a feature that allows you to mute and hide the speech or sounds for states that might cause constant annoyance (e.g., the "expanded" or "not selected" states).
+To utilize this feature:
+1. Go to the Speech Rules settings and edit the state you wish to mute.
+2. Check the option labeled <strong>"Suppress state clutter"</strong>.
+3. Now you can use the quick shortcut to toggle the verbosity level whenever you want.
+* You can toggle this option either via the layer shortcut <strong>(NVDA+Shift+A then s)</strong> or via the direct shortcut <strong>(NVDA+Alt+[)</strong>.
+* When you reduce the verbosity, any state for which you have enabled this option will be muted. When you increase the verbosity back, the add-on will return to reading all states normally.</p>
 <h2>Advanced Features &amp; Secrets</h2>
 <p>A set of highly advanced features are integrated into this add-on which might not be obvious at first glance:</p>
 <h3>1. Navigation Layer</h3>
 <ul>
 <li><strong>Shortcut:</strong> <code>NVDA+Win+N</code></li>
 <li><strong>Description:</strong> A highly optimized, isolated navigation environment designed to accelerate text and web browsing. Once entered, you are freed from holding modifier keys like <code>Alt</code> or <code>Shift</code>. You can navigate effortlessly using just the arrow keys, reducing finger strain and speeding up your workflow.</li>
-</ul>
-<h4>Layer Controls</h4>
-<table>
-<thead>
-<tr>
-<th>Key</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Left Arrow</strong></td>
-<td>Previous navigation mode</td>
-</tr>
-<tr>
-<td><strong>Right Arrow</strong></td>
-<td>Next navigation mode</td>
-</tr>
-<tr>
-<td><strong>Up Arrow</strong></td>
-<td>Move to previous item in current mode</td>
-</tr>
-<tr>
-<td><strong>Down Arrow</strong></td>
-<td>Move to next item in current mode</td>
-</tr>
-<tr>
-<td><strong>C</strong></td>
-<td>Copy the text of the current unit to the clipboard</td>
-</tr>
-<tr>
-<td><strong>S</strong></td>
-<td>Spell out the text of the current unit letter by letter</td>
-</tr>
-<tr>
-<td><strong>Escape</strong></td>
-<td>Exit the navigation layer and return to normal operation</td>
-</tr>
-</tbody>
-</table>
-<h4>All 27 Navigation Modes</h4>
-<p>The 27 modes are split into two groups: <strong>text modes</strong> (navigate by reading units) and <strong>web element modes</strong> (jump to specific HTML elements). You cycle through all enabled modes using Left/Right arrows.</p>
-<p><strong>Text Modes (move with Up and Down):</strong></p>
-<ol>
-<li><strong>Character</strong> — Navigate one character at a time (left/right arrows)</li>
-<li><strong>Word</strong> — Navigate one word at a time</li>
-<li><strong>Line</strong> — Navigate one line at a time</li>
-<li><strong>Sentence</strong> — Navigate one sentence at a time</li>
-<li><strong>Paragraph</strong> — Navigate one paragraph at a time</li>
-</ol>
-<p><strong>Web Element Modes (Up and Down send NVDA's quick-nav key):</strong></p>
-<ol start="6">
-<li><strong>Heading</strong> (<code>H</code>) — Jump between headings of all levels</li>
-<li><strong>Link</strong> (<code>K</code>) — Jump between links</li>
-<li><strong>Unvisited Link</strong> (<code>U</code>) — Jump between unvisited links only</li>
-<li><strong>Visited Link</strong> (<code>V</code>) — Jump between visited links only</li>
-<li><strong>Form Field</strong> (<code>F</code>) — Jump between form fields (input, select, textarea)</li>
-<li><strong>Button</strong> (<code>B</code>) — Jump between buttons</li>
-<li><strong>Edit Field</strong> (<code>E</code>) — Jump between editable text fields</li>
-<li><strong>Check Box</strong> (<code>X</code>) — Jump between check boxes</li>
-<li><strong>Combo Box</strong> (<code>C</code>) — Jump between combo boxes / drop-down lists</li>
-<li><strong>Radio Button</strong> (<code>R</code>) — Jump between radio buttons</li>
-<li><strong>Image</strong> (<code>G</code>) — Jump between images and graphics</li>
-<li><strong>List</strong> (<code>L</code>) — Jump between HTML lists</li>
-<li><strong>List Item</strong> (<code>I</code>) — Jump between individual list items</li>
-<li><strong>Table</strong> (<code>T</code>) — Jump between HTML tables</li>
-<li><strong>Frame</strong> (<code>M</code>) — Jump between frames and iframes</li>
-<li><strong>Article</strong> (<code>A</code>) — Jump between article elements</li>
-<li><strong>Landmark</strong> (<code>D</code>) — Jump between ARIA landmark regions</li>
-<li><strong>Separator</strong> (<code>S</code>) — Jump between separators / horizontal rules</li>
-<li><strong>Quote</strong> (<code>Q</code>) — Jump between block quotes</li>
-<li><strong>Object</strong> (<code>O</code>) — Jump between embedded objects (Flash, Java, etc.)</li>
-<li><strong>Text Block</strong> (<code>N</code>) — Jump between text blocks</li>
-<li><strong>Search</strong> (<code>F3</code>) — Jump between search / find-in-page inputs</li>
-</ol>
-<blockquote>
-<p><strong>Note:</strong> When a web element mode is selected, pressing Up/Down arrows sends the corresponding quick-nav key (e.g. <code>H</code> for headings, <code>K</code> for links), causing NVDA to jump to the previous/next matching element in the page. This is identical to pressing those keys in NVDA's browse mode, but without needing to hold a modifier.</p>
-</blockquote>
-<h4>Smart Features &amp; Customization</h4>
-<ul>
+<li><strong>How to use (while in the layer):</strong></li>
+<li><strong>Left / Right Arrows:</strong> Cycle through <strong>27 different navigation modes</strong> (Character, Word, Line, Sentence, Paragraph, and web elements like Headings, Links, Buttons, Edit fields, Tables, Lists, Graphics, Landmarks, and more).</li>
+<li><strong>Up / Down Arrows:</strong> Jump to the previous or next item based on your currently selected mode.</li>
+<li><strong>Press <code>C</code>:</strong> Instantly copy the text of the current unit to your clipboard.</li>
+<li><strong>Press <code>S</code>:</strong> Spell out the text of the current unit.</li>
+<li><strong>Press <code>Escape</code>:</strong> Exit the layer and return to normal operation.</li>
+<li><strong>Smart Features &amp; Customization:</strong></li>
 <li><strong>Auto-Exit (Timeout):</strong> If left idle for 10 seconds, the layer automatically exits with a soft audio cue so you are never trapped inside.</li>
 <li><strong>Key Pass-through:</strong> Pressing any key not bound to the layer (e.g., Windows key) will immediately exit the layer and pass the keypress to the OS seamlessly.</li>
-<li><strong>Full Customization (the Miscellaneous tab in settings):</strong> You can enable or disable any of the 27 modes to keep your mode-cycling clutter-free, adjust layer timeout, and configure action sounds.</li>
+<li><strong>Full Customization (Settings Tab 6):</strong> You can enable or disable any of the 27 modes to keep your mode-cycling clutter-free, adjust layer timeout, and configure action sounds.</li>
 </ul>
 <h3>2. Audio Sonar</h3>
 <ul>
 <li><strong>Shortcut:</strong> <code>NVDA+Alt+R</code> (or <code>NVDA+Shift+A</code> then <code>r</code>)</li>
-<li><strong>Description:</strong> An incredible feature that sweeps the entire active window, collects all controls inside it (buttons, lists, texts), and rapidly plays their associated sounds from left to right in 3D space. This gives you a sonic &quot;picture&quot; of the window's layout and how populated it is!</li>
+<li><strong>Description:</strong> An incredible feature that sweeps the entire active window, collects all controls inside it (buttons, lists, texts), and rapidly plays their associated sounds from left to right in 3D space. This gives you a sonic "picture" of the window's layout and how populated it is!</li>
 </ul>
 <h3>3. Audio Beacon</h3>
 <ul>
-<li><strong>Shortcut:</strong> <code>NVDA+Shift+B</code> (or <code>NVDA+Shift+A</code> then <code>a</code>)</li>
-</ul>
-<blockquote>
+<li><strong>Shortcut:</strong> <code>NVDA+Shift+B</code> (or <code>NVDA+Shift+A</code> then <code>a</code>)<blockquote>
 <p><strong>Note:</strong> <code>NVDA+Shift+B</code> is NVDA's standard battery status command in all keyboard layouts. If you use this shortcut for battery announcements, use the alternative sequence <code>NVDA+Shift+A</code> then <code>a</code> to activate the beacon instead.</p>
 </blockquote>
-<ul>
-<li><strong>Description:</strong> You can &quot;drop&quot; an audio beacon at the current navigator object's location. This is useful to mark an object and track it contextually during an Audio Sonar sweep.</li>
+</li>
+<li><strong>Description:</strong> You can "drop" an audio beacon at the current navigator object's location. This is useful to mark an object and track it contextually during an Audio Sonar sweep.</li>
 </ul>
 <h3>4. Audio Themes Command Layer</h3>
 <ul>
 <li><strong>Shortcut:</strong> <code>NVDA+Shift+A</code></li>
-<li><strong>Description:</strong> Instead of memorizing dozens of shortcuts, enter this layer and press a single key to execute a command:
-<ul>
+<li><strong>Description:</strong> Instead of memorizing dozens of shortcuts, enter this layer and press a single key to execute a command:</li>
 <li><code>t</code> : Toggle Audio Themes on/off.</li>
 <li><code>p</code> : Toggle Earcons &amp; Speech Rules.</li>
 <li><code>n</code> and <code>b</code> : Next/Previous Theme.</li>
@@ -456,8 +287,6 @@ To utilize this feature:</p>
 <li><code>u</code> : Toggle typing sounds.</li>
 <li><code>h</code> : Help.</li>
 </ul>
-</li>
-</ul>
 <h3>5. 3D Object Reporting</h3>
 <ul>
 <li><strong>Shortcut:</strong> <code>NVDA+Tab</code></li>
@@ -465,24 +294,21 @@ To utilize this feature:</p>
 </ul>
 <h3>6. System Tray Integration</h3>
 <ul>
-<li><strong>Description:</strong> The add-on injects quick-access options directly into NVDA's System Tray menu. You can right-click the NVDA icon next to the clock on your taskbar to instantly access the &quot;Audio Themes Studio&quot; or toggle the themes on/off without needing to open the full preferences dialog.</li>
+<li><strong>Description:</strong> The add-on injects quick-access options directly into NVDA's System Tray menu. You can right-click the NVDA icon next to the clock on your taskbar to instantly access the "Audio Themes Studio" or toggle the themes on/off without needing to open the full preferences dialog.</li>
 </ul>
 <h3>7. System Status Sounds</h3>
 <ul>
 <li><strong>Description:</strong> Plays audio cues for system-level events such as USB device plug/unplug, AC power changes, battery status, network connectivity, and system sleep/wake. All events are monitored through Windows native notifications (no polling).</li>
-<li><strong>Events:</strong>
-<ul>
+<li><strong>Events:</strong></li>
 <li><strong>AC Power Connected/Disconnected:</strong> Plays a sound when you plug or unplug your laptop power cord.</li>
 <li><strong>Battery Low/Critical/Full:</strong> Plays threshold-based alerts when battery level drops below configurable percentages, or when fully charged.</li>
 <li><strong>USB Device Plug/Unplug:</strong> Detects any USB device connection or removal (keyboards, mice, flash drives, etc.).</li>
 <li><strong>Storage Volume Mount/Unmount:</strong> Detects drive letter assignment for flash drives, external hard drives, and SD cards.</li>
 <li><strong>Network Connect/Disconnect:</strong> Checks connectivity status at configurable intervals and plays sound on state changes.</li>
 <li><strong>System Wake/Sleep:</strong> Plays sounds when the computer resumes from or enters sleep mode.</li>
-</ul>
-</li>
 <li><strong>Custom Sounds:</strong> Place <code>.wav</code> files in your theme folder with these names:
-<code>sys_ac_plug.wav</code>, <code>sys_ac_unplug.wav</code>, <code>sys_battery_low.wav</code>, <code>sys_battery_critical.wav</code>, <code>sys_battery_full.wav</code>, <code>sys_usb_plug.wav</code>, <code>sys_usb_unplug.wav</code>, <code>sys_volume_plug.wav</code>, <code>sys_volume_unplug.wav</code>, <code>sys_network_connect.wav</code>, <code>sys_network_disconnect.wav</code>, <code>sys_wake.wav</code>, <code>sys_sleep.wav</code></li>
-<li><strong>Configuration:</strong> Open NVDA Settings -&gt; Advanced Audio Themes -&gt; &quot;System Status&quot; tab to enable/disable individual events, adjust volume, and set battery thresholds.</li>
+  <code>sys_ac_plug.wav</code>, <code>sys_ac_unplug.wav</code>, <code>sys_battery_low.wav</code>, <code>sys_battery_critical.wav</code>, <code>sys_battery_full.wav</code>, <code>sys_usb_plug.wav</code>, <code>sys_usb_unplug.wav</code>, <code>sys_volume_plug.wav</code>, <code>sys_volume_unplug.wav</code>, <code>sys_network_connect.wav</code>, <code>sys_network_disconnect.wav</code>, <code>sys_wake.wav</code>, <code>sys_sleep.wav</code></li>
+<li><strong>Configuration:</strong> Open NVDA Settings -&gt; Advanced Audio Themes -&gt; "System Status" tab to enable/disable individual events, adjust volume, and set battery thresholds.</li>
 </ul>
 <h2>Keyboard Shortcuts</h2>
 <table>
@@ -597,102 +423,11 @@ To utilize this feature:</p>
 <p>You can view the source code, report issues, or contribute to the project on GitHub:
 <a href="https://github.com/HassanAlBarshoumy/advanced_audio_themes">Advanced Audio Themes Repository</a></p>
 <h2>Change Log</h2>
-<h3>Version 10.0 to 10.22</h3>
-<ul>
-<li><strong>Version 10.22 to 10.15:</strong> The add-on no longer swallows a key and no longer blocks inside the keyboard hook: NVDA's own verdict passes through, and a dialog's second Tab arrives again. The patch that recovers NVDA's gesture handler is fixed with it.</li>
-<li><strong>Version 10.14:</strong> An update no longer deletes your work: the uninstall task that ran on every upgrade removed the whole audio-themes folder, so themes you built or downloaded and packs you imported went with it. Your themes, sound packs and settings now stay where they are.</li>
-<li><strong>Version 10.13:</strong> The Basic tab of the settings opens again. The guide and the page kept the value addonHandler.initTranslation() returns, which is None, instead of the translation function it installs, so asking for a string raised TypeError.</li>
-<li><strong>Version 10.12:</strong> The setup guide fits on a small screen or at a large text scale: the words of a step scroll and the buttons stay below them, so Done is always reachable.</li>
-<li><strong>Version 10.11:</strong> The download is smaller again: the package no longer carries the repository's own tooling scripts, and the installed add-on is unchanged.</li>
-<li><strong>Version 10.10:</strong> The setup guide speaks each step after the focus has moved, so the welcome and the summary are no longer cut off after their first line, and a save that fails leaves you on the summary instead of the middle of the questions.</li>
-<li><strong>Version 10.9:</strong> A published version is never rebuilt, so the checksum the add-on store verifies always matches the file that was published.</li>
-<li><strong>Version 10.8:</strong> The folder watch that reloads a theme when its sounds change now notices a new or removed sound on Windows too.</li>
-<li><strong>Version 10.7:</strong> A new setup guide walks the eight controls of the Basic tab one question at a time, in your own words: each answer is applied at once and you hear the sound it produces, the keyboard is enough, Escape puts every setting back, and a summary at the end says what was set.</li>
-<li><strong>Version 10.3:</strong> Disabling or reloading the add-on no longer leaves NVDA with a keyboard or speech that stopped responding: each patch is now put back on its own, and a patch that cannot be restored is reported.</li>
-<li><strong>Version 10.2:</strong> &quot;Play a sound for every role inside documents and web pages&quot; now works with the Earcons and Speech Rules engine on as well as off, and a change takes effect on the next element without restarting NVDA.</li>
-<li><strong>Version 10.1:</strong> Audio conversion is bit-faithful: a FLAC file that peaked above 1.0 is written back inside the valid range, and the one-step loss on every converted file is gone.</li>
-<li><strong>Version 10.0:</strong> The audio engine is built from the Steam Audio source with only the functions this add-on uses: phonon.dll drops from 50.50 MiB to 5.56 MiB, and the sound is unchanged.</li>
-</ul>
-<h3>Version 9.49</h3>
-<ul>
-<li><strong>Speech Compatibility Fix:</strong> Fixed an error that could stop speech when another NVDA component or add-on triggered speech while phonetic punctuation was active. The speech pass-through passed the symbol level in a way that conflicts with NVDA's own function signature, which raised an error instead of speaking. The symbol level is now passed positionally, exactly as NVDA expects.</li>
-<li><strong>Sound Reliability Fix:</strong> The theme, clipboard, typing and system-status sounds now create the audio player on demand, just like the main navigation sounds. If the player had not been created yet (for example when the add-on loaded without an active theme, or after the audio device had to be rebuilt), these four sounds stayed silent until a navigation sound happened to occur. Each of them now starts the player itself.</li>
-<li><strong>Removal Safety:</strong> Turning the add-on off now cancels every piece of work it had scheduled. Three timers (the navigation layer timeout, the deferred system-status monitor and the delayed clipboard announcement) could previously still fire after the add-on was unloaded, which could produce a late sound or message, or restart the system-status monitor after it had been stopped. They are all cancelled on unload, and the navigation-layer timer no longer keeps NVDA alive while it waits.</li>
-<li><strong>Security Fix:</strong> The FFmpeg download now validates the downloaded archive before extracting it, using the same protection as theme and sound-pack installation. A tampered archive could previously write files outside the download folder or fill the disk. It is now rejected.</li>
-<li><strong>Cleanup:</strong> Removed two unused imports from the installer. No feature or gesture was removed.</li>
-</ul>
-<h3>Version 9.48</h3>
-<ul>
-<li><strong>Critical Install Fix:</strong> Fixed a crash that occurred during every installation and update. The installer checked a property that NVDA does not provide on add-ons (<code>isPendingRemove</code>), which raised an error. NVDA treats any such error as a failed installation and removes the add-on again, so the add-on could be uninstalled immediately after being installed. The check now uses the supported API and can never abort an install.</li>
-<li><strong>Install Robustness:</strong> Theme migration during installation is now fully protected. An unreadable theme folder, a read-only configuration directory or a failure while listing add-ons can no longer make the installation fail and undo itself.</li>
-<li><strong>Conflict Detection Restored:</strong> The add-on conflict warning (Navigation Sound Effects, SentenceNav, BrowserNav, Earcons and Speech Rules, and older Audio Themes versions) now works again, including the &quot;Remove selected&quot; button, which had been silently inactive.</li>
-<li><strong>Cleanup:</strong> Removed an unused import, an unused global declaration and a stray text-formatting prefix. No feature or gesture was removed.</li>
-</ul>
-<h3>Version 9.46</h3>
-<ul>
-<li><strong>Crash Fixes:</strong> Fixed the phonetic-punctuation pass-through regex cache, which kept a stale pattern after loading rules; the update check, which compared version tags containing non-numeric parts (such as <code>9.46-beta</code>) as the oldest possible version and could pick an older release; and the pronunciation sound player, which could fail on a malformed request.</li>
-<li><strong>Dead Code Removed:</strong> Removed more than fifty unused imports, unused local variables and unused exception bindings, plus ten never-executed code branches, two unreachable dialog methods and one unused Windows UI Automation import in advanced browser navigation. No feature or gesture was removed.</li>
-<li><strong>Default Settings:</strong> The configuration defaults shipped with the add-on now match the configuration specification exactly: volumes, audio ducking, typing-sound options, category lists, first/last detection roles and the reverb defaults.</li>
-<li><strong>Build and Release:</strong> Builds run only on demand from GitHub Actions and always publish their own GitHub Release, and unused build files no longer ship inside the package.</li>
-</ul>
-<h3>Version 9.45</h3>
-<ul>
-<li><strong>Studio &quot;Import Folder&quot; Fixed:</strong> Importing a folder of sounds into the Audio Themes Studio did nothing - the handler raised <code>NameError</code> on the first file whose name matched a known role. The role name lookup is now imported correctly.</li>
-<li><strong>Menu/Tray Toggle Fixed:</strong> Turning the add-on on from its menu or tray item raised an error before the confirmation was spoken. Enabling and disabling now both announce correctly.</li>
-<li><strong>Settings Data Loss Fixed:</strong> Opening and saving the settings dialog silently reset five settings to their defaults: audio-ducking categories, disabled-apps suppressed categories, first/last detection roles, role announcement formats and app profiles. All five now keep the values you saved.</li>
-<li><strong>Default Settings:</strong> The configuration defaults shipped with the add-on now match the maintainer's tuned setup: volumes, audio ducking off by default, reverb defaults, typing-sound options and category lists.</li>
-<li><strong>Smaller Download:</strong> The add-on package is 51.7% smaller (30.6 MiB), thanks to LZMA compression, de-duplicated wave packs and removal of the unused 32-bit audio engine. No feature or sound was removed.</li>
-<li><strong>Performance:</strong> The 3D sonar sweep now runs on its own short-lived thread instead of occupying the only sound worker, so theme sounds are no longer delayed or dropped while a sweep is running.</li>
-<li><strong>Build and Release:</strong> Builds run only on GitHub Actions (the build script refuses to run locally), and every build on <code>master</code> publishes or refreshes its own GitHub Release automatically.</li>
-</ul>
-<h3>Version 9.44</h3>
-<ul>
-<li><strong>Native WAV Decoding for Every Format:</strong> Theme and typing sounds now decode natively at any sample rate (11025, 22050, 48000, 96000 Hz) and any bit depth (8/16/24/32-bit PCM, IEEE float, MS ADPCM, A-law, mu-law). Before, only 16-bit 44100 Hz files played and every other file was silent.</li>
-<li><strong>FLAC Support:</strong> Any theme sound can be converted to FLAC or WAV from the Audio Formats tab, FLAC files play natively, and the settings previews handle FLAC too.</li>
-<li><strong>Stereo and Reverb Fixed:</strong> Enabling reverb no longer collapses sounds to the centre; left/right placement is preserved, and mono output mode now applies to the dry signal only, leaving the reverb stereo.</li>
-<li><strong>Quick Navigation Sounds:</strong> Quick-navigation sounds now match the element navigation actually lands on. E and F play the sound of the real landed control (search field, editable combo box, checkbox), B distinguishes toggle, menu, split and drop-down buttons, and the previously silent unvisited-link, non-heading, quote and annotation keys now play.</li>
-<li><strong>Navigation Sounds (borrowed from NavigationSounds):</strong> Added mouse-hover sounds with an adjustable delay, an arrow-navigation sound toggle, &quot;speak states&quot; suppression (a state that has its own sound is not also spoken) and event-driven browse-mode sounds played as you move, without the previous 250 ms polling delay.</li>
-<li><strong>Say All:</strong> Theme sounds now play during Say All, controlled by the &quot;Speak roles during say all&quot; option.</li>
-<li><strong>Import Hardening:</strong> Importing a theme, typing-sound pack or <code>.atcfg</code> configuration is now protected against path traversal and zip bombs (entry count, total size and per-file size limits).</li>
-<li><strong>Emoji:</strong> Emoji detection now covers basic-plane emoji such as the sun and heart symbols, custom per-emoji descriptions are applied again, and emoji-in-name role suppression works.</li>
-<li><strong>Resilience:</strong> Focus sounds are no longer lost when another add-on briefly stalls NVDA's main thread, and menu buttons keep their sound after such a stall.</li>
-<li><strong>Configuration Robustness:</strong> Settings edited outside the dialog (raw &quot;True&quot;/&quot;False&quot; strings, missing keys) no longer break or reset add-on options, and the advanced browser navigation (BrowserNav) volumes in the Misc tab are retained when the dialog is reopened.</li>
-<li><strong>Build and Release:</strong> The add-on is built on GitHub Actions and published as a GitHub Release from a single command.</li>
-</ul>
-<h3>Version 9.40</h3>
-<ul>
-<li><strong>Startup Stability:</strong> Fixed an event handler registered at <code>postNvdaStartup</code> that could be registered more than once per session.</li>
-<li><strong>Configuration Caching:</strong> The system status monitor and the speech and sound hot paths now read cached configuration instead of touching the config file on every event.</li>
-<li><strong>Performance and Thread Safety:</strong> Cached the blacklisted-roles list, added locks around the typing-sound, audio-ducking and suppressed-category caches, cached the beeper output device, and cached the sentence-navigation chime volumes.</li>
-</ul>
-<h3>Version 9.39</h3>
-<ul>
-<li><strong>Command Layer Help:</strong> Added (F1) to open the help file in the user's own language and (h) to list every command available in the command layer, plus an introductory message when the layer opens.</li>
-<li><strong>Crash Fixes:</strong> Fixed three failures where the format, role and &quot;other&quot; rule collections were treated as a single rule object instead of a list.</li>
-<li><strong>File Handle Leak:</strong> Fixed a leaked file handle when playing phonetic and pronunciation wave files.</li>
-<li><strong>Typing Sounds:</strong> Sped up typing-sound playback by caching the directory check and bounding the typing-sound cache.</li>
-<li><strong>Performance and Stability:</strong> A broad pass of hot-path caching, thread-safety, queueing and memory fixes.</li>
-</ul>
-<h3>Version 9.38</h3>
-<ul>
-<li><strong>NVDAExtensionGlobalPlugin Compatibility:</strong> Resolved the &quot;inputCore.manager.executeGesture manager has also been patched&quot; warning by deferring the <code>executeGesture</code> patch to <code>postNVDAStartup</code>, so both add-ons coexist without conflict. Also patched <code>NVDAExtensionGlobalPlugin.speechEx._myGetTextInfoSpeech</code> and <code>SayAllHandler._getTextInfoSpeech</code> for blank detection during arrow-key and SayAll navigation.</li>
-<li><strong>Blank Rule Fix:</strong> Fixed the BLANK announcement rule (<code>OtherRule.BLANK</code> with <code>builtInWave</code>) to work during arrow-key text navigation in addition to Tab navigation. The comparison-based blank detection now properly identifies blank lines via <code>suppressBlanks=True/False</code> comparison instead of simple string stripping.</li>
-<li><strong>Navigation Layer Sentence Fix:</strong> Fixed the up-arrow in sentence navigation mode — <code>_suppressAllGestures</code> was blocking <code>getScript</code> from finding the sentence movement script during <code>_sendNormalKey</code>.</li>
-<li><strong>BrowserNav Crash Guard:</strong> Wrapped the <code>self.selection = selection</code> call in <code>caretMovementWithAutoSkip</code> in a <code>try/except RuntimeError</code> to prevent crashes when the underlying IAccessible object becomes invalid during DOM updates.</li>
-<li><strong>Input Gestures:</strong> Added direct keyboard shortcuts for Emoji toggle (<code>NVDA+Alt+E</code>) and Clipboard toggle (<code>NVDA+Alt+C</code>) — previously only accessible through the Audio Themes Command Layer.</li>
-<li><strong>Performance:</strong> Removed all debug logging from <code>commands.py</code> (PpWaveFileCommand/PpChainCommand) and <code>frenzy.py</code> (blank detection), eliminating WARNING-level spam from the NVDA log during normal usage.</li>
-</ul>
-<h3>Version 9.34</h3>
-<ul>
-<li><strong>Critical Bug Fix — Gesture Binding Corruption:</strong> Fixed a severe issue where all addon and user-assigned keyboard shortcuts (e.g. <code>NVDA+Alt+P</code> from NVDAExtensionGlobalPlugin) would break and disappear from the Input Gestures dialog after opening and closing either the Audio Themes Command Layer (<code>NVDA+Shift+A</code>) or the Navigation Layer (<code>NVDA+Win+N</code>). The root cause was <code>clearGestureBindings()</code> + <code>_rebindInstanceGestures()</code> being called on every layer deactivation, which wiped all entries from NVDA's internal <code>boundGestures</code> map. Replaced with targeted <code>removeGestureBinding()</code> calls per-layer and a suppression flag for gesture execution — <code>boundGestures</code> is never touched during layer open/close cycles.</li>
-<li><strong>Navigation Layer Documentation:</strong> Expanded the Navigation Layer section in this readme to include a complete reference table of all layer controls and a detailed list of all 27 navigation modes with descriptions.</li>
-<li><strong>Startup Logging:</strong> Added an INFO-level log entry at add-on initialization to record the loaded version in the NVDA log.</li>
-</ul>
 <h3>Version 9.33</h3>
 <ul>
-<li><strong>Emoji Enhancement Engine:</strong> A brand-new emoji detection and enhancement system powered by Unicode CLDR data. Emojis are automatically detected in speech and can play unique sounds per category (Smileys, People, Animals, Food, Travel, Activities, Objects, Symbols, Flags). Includes configurable speech prefix/suffix, per-emoji or per-block repeat, volume control, delay timing, category-based toggles, blacklisting, custom descriptions, and role sound suppression. Full settings GUI with a dedicated &quot;Emoji&quot; tab.</li>
-<li><strong>Clipboard Announcements:</strong> A new clipboard feedback system that plays sounds and speaks confirmations for Copy, Cut, Paste, Select All, Undo, Redo, and Paste Plain Text. Each action can be individually configured with custom announcement text, toggled sound/speech, and adjustable delay. Full settings GUI with a dedicated &quot;Clipboard&quot; tab.</li>
-<li><strong>New Built-in Theme:</strong> Added the &quot;HAS Future Sound&quot; audio theme with a fresh set of modern sounds.</li>
+<li><strong>Emoji Enhancement Engine:</strong> A brand-new emoji detection and enhancement system powered by Unicode CLDR data. Emojis are automatically detected in speech and can play unique sounds per category (Smileys, People, Animals, Food, Travel, Activities, Objects, Symbols, Flags). Includes configurable speech prefix/suffix, per-emoji or per-block repeat, volume control, delay timing, category-based toggles, blacklisting, custom descriptions, and role sound suppression. Full settings GUI with a dedicated "Emoji" tab.</li>
+<li><strong>Clipboard Announcements:</strong> A new clipboard feedback system that plays sounds and speaks confirmations for Copy, Cut, Paste, Select All, Undo, Redo, and Paste Plain Text. Each action can be individually configured with custom announcement text, toggled sound/speech, and adjustable delay. Full settings GUI with a dedicated "Clipboard" tab.</li>
+<li><strong>New Built-in Theme:</strong> Added the "HAS Future Sound" audio theme with a fresh set of modern sounds.</li>
 <li><strong>ZIP Theme Import Fix:</strong> Fixed a bug where importing a ZIP theme without an <code>info.json</code> file would leave a UUID-named folder instead of using the theme's filename.</li>
 <li><strong>System Status Hardening:</strong> Extensive Win32 fixes for 64-bit systems including proper <code>argtypes</code> for all user32 functions, correct <code>DEV_BROADCAST_VOLUME</code> struct usage, and reliable device notification registration.</li>
 <li><strong>Performance:</strong> Optimized emoji and symbol processing with CLDR index caching for near-zero overhead.</li>
@@ -711,7 +446,7 @@ To utilize this feature:</p>
 </ul>
 <h3>Version 9.27 - 9.28</h3>
 <ul>
-<li><strong>Role vs State Sounds Priority:</strong> Fixed an issue where state sounds (like &quot;checked&quot;) were wrongly suppressing role sounds (like &quot;checkbox&quot;).</li>
+<li><strong>Role vs State Sounds Priority:</strong> Fixed an issue where state sounds (like "checked") were wrongly suppressing role sounds (like "checkbox").</li>
 <li><strong>Fallback Behaviors:</strong> Added custom fallback settings for first/last item sounds, allowing users to select custom sounds or bypass missing roles.</li>
 <li><strong>Heading Support:</strong> Added support for Heading levels 7, 8, and 9.</li>
 </ul>

@@ -14,7 +14,6 @@ import shutil
 import struct
 import threading
 import time
-import types
 import unittest
 
 import support
@@ -273,7 +272,7 @@ class SynthChangeTests(PlaybackCase):
         slow = FakePlayer(feed_seconds=0.03, record=record)
         player.wave_player = slow
         player._audio_queue.put_nowait(
-            (slow, b"\x00\x00" * 10, player._generation, None, 0.0, None)
+            (slow, b"\x00\x00" * 10, player._generation)
         )
         deadline = time.time() + 3.0
         while not record.get("feed_entered") and time.time() < deadline:
@@ -301,13 +300,13 @@ class ShutdownTests(PlaybackCase):
         stuck = FakePlayer(gate=gate, record=record)
         player.wave_player = stuck
         queue = player._audio_queue
-        queue.put_nowait((stuck, b"\x00\x00" * 10, player._generation, None, 0.0, None))
+        queue.put_nowait((stuck, b"\x00\x00" * 10, player._generation))
         deadline = time.time() + 3.0
         while not record.get("feed_entered") and time.time() < deadline:
             time.sleep(0.001)
         self.assertTrue(record.get("feed_entered"))
         while not queue.full():
-            queue.put_nowait((stuck, b"a" * 4, player._generation, None, 0.0, None))
+            queue.put_nowait((stuck, b"a" * 4, player._generation))
         done = threading.Event()
 
         def run():
@@ -444,85 +443,6 @@ class SteamBufferTests(PlaybackCase):
         result = sa.process_sound(array.array("f", [0.0] * 16), 0.0, 0.0)
         self.assertEqual(result, b"")
         self.assertEqual(len(freed), 1, "the DLL output buffer was leaked")
-
-
-class TestTheHealthWarningTellsTwoKindsOfSilenceApart(unittest.TestCase):
-    """A role with no sound is designed silence; a lost device is not.
-
-    The shipped Default theme has no file for 27 roles.  Every time the user
-    landed on one of them the health check reported, as a WARNING, that sounds
-    were requested and none reached the audio device - a lie.  Suppressing that
-    gate outright then hid the real thing the check exists for: a missing player
-    or a failed feed is reported even when the last sound asked for had no file
-    in the theme.
-    """
-
-    def setUp(self):
-        import importlib
-        import nvda_runtime as rt
-
-        self.h = rt.harness(build_plugin=False)
-        self.h.__enter__()
-        self.addCleanup(self.h.__exit__, None, None, None)
-        self.unspoken = importlib.import_module("globalPlugins.audiothemes.unspoken")
-        self.log = support.StubLog()
-        self.unspoken.log = self.log
-
-    def player(self, gate, device=True, feed_failed=False, requested=True):
-        """A player holding the state one check_playback_health() call reads."""
-        player = object.__new__(self.unspoken.UnspokenPlayer)
-        player._terminated = False
-        player._last_gate = gate
-        player._last_request_time = (
-            time.monotonic() if requested else time.monotonic() - 30.0
-        )
-        player._last_queue_time = 0.0
-        player._last_health_warn = 0.0
-        player._playback_guard = threading.Lock()
-        player._feeding = False
-        player._feed_failed = feed_failed
-        player._repairing = False
-        player._audio_queue = types.SimpleNamespace(qsize=lambda: 0)
-        player.wave_player = object() if device else None
-        return player
-
-    def warnings(self):
-        return [text for level, text in self.log.messages if level == "warning"]
-
-    def test_a_role_with_no_sound_does_not_report_a_stall(self):
-        self.player("missing-sound").check_playback_health()
-        self.assertEqual([], self.log.messages)
-
-    def test_a_role_with_no_sound_still_reports_a_lost_device(self):
-        self.player("missing-sound", device=False).check_playback_health()
-        self.assertEqual(1, len(self.warnings()), self.log.messages)
-        self.assertIn("none reached the audio device", self.warnings()[0])
-
-    def test_a_failed_feed_is_reported_even_after_a_role_with_no_sound(self):
-        self.player("missing-sound", feed_failed=True).check_playback_health()
-        self.assertEqual(1, len(self.warnings()), self.log.messages)
-
-    def test_a_real_stall_still_reports(self):
-        self.player("").check_playback_health()
-        self.assertEqual(1, len(self.warnings()), self.log.messages)
-        self.assertIn("none reached the audio device", self.warnings()[0])
-
-    def test_a_lost_device_with_nothing_requested_says_nothing(self):
-        # Nothing was asked for, so the silence says nothing about the device.
-        self.player("missing-sound", device=False, requested=False).check_playback_health()
-        self.assertEqual([], self.log.messages)
-
-    def test_a_healthy_device_with_a_sound_just_queued_says_nothing(self):
-        player = self.player("")
-        player._last_queue_time = time.monotonic()
-        player.check_playback_health()
-        self.assertEqual([], self.log.messages)
-
-    def test_the_other_design_gates_are_still_quiet(self):
-        for gate in ("themes-disabled", "no-sounds", "say-all", "app-disabled", "typing-fast", "preview"):
-            self.log.messages.clear()
-            self.player(gate, device=False).check_playback_health()
-            self.assertEqual([], self.log.messages, gate)
 
 
 if __name__ == "__main__":

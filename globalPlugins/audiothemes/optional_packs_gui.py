@@ -56,13 +56,8 @@ def _error_text(code: str, detail: str = "") -> str:
 
 
 class OptionalPacksDialog(wx.Dialog):
-    def __init__(self, parent: Any, defer_quality_save: bool = False) -> None:
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, title=_("Optional sounds"))
-        # The chosen quality is held here and written when the dialog closes.
-        # A caller that has its own Cancel button (the settings panel) asks for
-        # the write to wait until its own OK, so its Cancel can drop it.
-        self._defer_quality_save = defer_quality_save
-        self.chosen_quality = packs.global_quality()
         self._closed = False
         self._cancelled = False
         self._busy = False
@@ -218,9 +213,10 @@ class OptionalPacksDialog(wx.Dialog):
 
     def onQualityChanged(self, event: Any) -> None:
         quality = self._selected_quality()
-        # Held, not saved: see _defer_quality_save.  The list and the buttons
-        # below already read the choice, so the sizes follow it at once.
-        self.chosen_quality = quality
+        try:
+            packs.set_global_quality(quality)
+        except Exception:
+            log.debug("AudioThemes: could not save the optional quality", exc_info=True)
         self.refreshList()
         self.refreshButtons()
         self._speak_quality_total()
@@ -242,11 +238,6 @@ class OptionalPacksDialog(wx.Dialog):
     def onClose(self, event: Any) -> None:
         if self._busy:
             self._cancelled = True
-        if not self._defer_quality_save:
-            try:
-                packs.set_global_quality(self.chosen_quality)
-            except Exception:
-                log.debug("AudioThemes: could not save the optional quality", exc_info=True)
         self._closed = True
         self.Destroy()
 

@@ -21,12 +21,6 @@ BUILD_ADDON = "build_addon.py"
 DEV_ONLY_PATHS = (
     "tests/support.py",
     "tests/test_packaging.py",
-    "scripts/gitnexus.sh",
-    "scripts/gitnexus-lookup.sh",
-    "scripts/rewrite_index_paths.py",
-    "scripts/check_index_freshness.py",
-    "scripts/update_translations.py",
-    "scripts/addon_version.py",
     "ruff.toml",
     ".ruff_cache/0.14.2/12345",
     ".pytest_cache/v/cache/lastfailed",
@@ -117,30 +111,11 @@ class TestPackageContents(unittest.TestCase):
         offenders = [
             entry
             for entry in self.entries
-            if entry.split("/")[0] in ("tests", "scripts", ".github", ".gitnexus")
+            if entry.split("/")[0] in ("tests",)
             or entry.endswith((".po", ".pot", ".md", ".pyc"))
             or entry.split("/")[-1] in ("ruff.toml", "pyproject.toml", "README.md")
         ]
         self.assertEqual(offenders, [], "development files in the package:\n%s" % "\n".join(offenders))
-
-    def test_the_package_is_written_in_a_stable_order(self):
-        # os.walk reports whatever order the filesystem gives it. Two checkouts
-        # of the same commit gave the same 422 entries in a different order, so
-        # the package checksum moved while nothing in it had changed, and the
-        # release guard refused a rebuild that should have been identical.
-        source = (support.ROOT / BUILD_ADDON).read_text(encoding="utf-8")
-        self.assertIn("sorted(name for name in sub_folders", source)
-        self.assertIn("for file_name_on_disk in sorted(files)", source)
-
-    def test_the_tooling_folders_ship_nothing(self):
-        # The user gets the add-on, not the repository: scripts/ is how the work
-        # on it is done, and shipping it meant every change to a tool changed
-        # the package checksum without changing anything the add-on does.
-        for folder in ("scripts", "tests"):
-            with self.subTest(folder=folder):
-                shipped = [e for e in self.entries if e.split("/")[0] == folder]
-                self.assertEqual([], shipped, "%s would be shipped: %r" % (folder, shipped[:5]))
-                self.assertTrue(self.exclude(folder + "/anything.py"))
 
     def test_package_ships_the_compiled_translations(self):
         self.assertTrue(

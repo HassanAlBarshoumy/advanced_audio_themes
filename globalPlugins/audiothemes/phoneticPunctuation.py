@@ -38,18 +38,6 @@ import languageHandler
 import shutil
 from typing import Any
 
-# This module installs the add-on's own catalogue: ``initTranslation`` puts the
-# translation function in ``builtins``, where every add-on that calls it later
-# replaces that one name for the whole process.  A module that only reads ``_``
-# gets whichever add-on installed it last, and its strings come out in English.
-import addonHandler
-
-try:
-	addonHandler.initTranslation()
-except AttributeError:
-	log.debug("AudioThemes: swallowed AttributeError in phoneticPunctuation.py")
-
-
 
 # audioRuleTypes and audioRule* constants are imported from .common via wildcard import above.
 # Do NOT redefine them here — common.py has the complete list including numericProsody, textSubstitution, and noop.
@@ -361,91 +349,39 @@ rulesFileName = os.path.join(globalVars.appArgs.configPath, "earconsAndSpeechRul
 ppRulesFileName = os.path.join(globalVars.appArgs.configPath, "phoneticPunctuationRules.json")
 defaultRulesFileName = os.path.join(os.path.dirname(__file__), "defaultEarconsAndSpeechRules.json")
 _rules_lock = threading.Lock()
-#: Set once the damaged rules file has been reported, so one bad file cannot
-#: put a dialog on the screen on every reload.
-_rules_error_reported = False
-
-
-def _report_rules_file_error() -> None:
-    """Say, once per session, that the rules file could not be read."""
-    global _rules_error_reported
-    if _rules_error_reported:
-        return
-    _rules_error_reported = True
-    try:
-        wx.CallAfter(
-            gui.messageBox,
-            _("File does not contain a valid rules list"),
-            _("Earcons and Speech Rules"),
-            wx.OK | wx.ICON_WARNING,
-        )
-    except Exception:
-        log.debug("AudioThemes: could not report the damaged rules file", exc_info=True)
-
-
 def reloadRules() -> Any:
-    """Load the rules file into memory; True when the rules were loaded.
-
-    A damaged file used to raise JSONDecodeError out of every caller: the
-    settings panel could not be built at all, and at start-up the rules stayed
-    empty for the rest of the session with nothing said. The file is now
-    reported once, the rules already in memory are kept, and False is returned
-    so the caller knows the file still needs fixing.
-    """
     global rulesByFrenzy, characterRules, allProsodies, cached_passThrough_regex
     if not os.path.exists(rulesFileName):
-        try:
-            if os.path.exists(ppRulesFileName):
-                # Copy, never rename: the user's old rules file stays exactly where
-                # it is (the add-on does not move or rename a user's file), and the
-                # migration cannot repeat because rulesFileName now exists.
-                shutil.copy(ppRulesFileName, rulesFileName)
-                wx.CallAfter(
-                    gui.messageBox,
-                    _(
-                        "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
-                        "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
-                        "Please feel free to explore add-on settings to discover new features.\n"
-                    ),
-                    _("Earcons and Speech Rules add-on"),
-                    wx.OK|wx.ICON_INFORMATION,
-                )
-            else:
-                shutil.copy(defaultRulesFileName, rulesFileName)
-        except OSError:
-            # No permission in the config folder, a full disk, a locked file:
-            # there is nothing to load and nothing to overwrite.
-            log.error("AudioThemes: could not create the rules file", exc_info=True)
-            _report_rules_file_error()
-            return False
-
+        if os.path.exists(ppRulesFileName):
+            # Copy, never rename: the user's old rules file stays exactly where
+            # it is (the add-on does not move or rename a user's file), and the
+            # migration cannot repeat because rulesFileName now exists.
+            shutil.copy(ppRulesFileName, rulesFileName)
+            wx.CallAfter(
+                gui.messageBox,
+                _(
+                    "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+                    "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
+                    "Please feel free to explore add-on settings to discover new features.\n"
+                ),
+                _("Earcons and Speech Rules add-on"),
+                wx.OK|wx.ICON_INFORMATION,
+            )
+        else:
+            shutil.copy(defaultRulesFileName, rulesFileName)
+        
     try:
         with open(rulesFileName, "r", encoding="utf-8") as f:
             rulesConfig = f.read()
     except (OSError, IOError):
-        log.error("AudioThemes: could not read the rules file", exc_info=True)
-        _report_rules_file_error()
-        return False
-    try:
-        rulesList = json.loads(rulesConfig)
-    except ValueError as error:
-        log.error("AudioThemes: the rules file is not valid JSON: %s", error, exc_info=True)
-        _report_rules_file_error()
-        return False
-    if not isinstance(rulesList, list):
-        log.error(
-            "AudioThemes: the rules file holds %s, not a list of rules",
-            type(rulesList).__name__,
-        )
-        _report_rules_file_error()
-        return False
+        return
     newRulesByFrenzy: dict[Any, Any] = {
         frenzy: []
         for frenzy in FrenzyType
     }
     newAllProsodies = set()
     errors = []
-    for ruleDict in rulesList:
+    for ruleDict in json.loads(rulesConfig):
         try:
             rule = AudioRule(**ruleDict)
         except Exception as e:
@@ -500,7 +436,6 @@ def reloadRules() -> Any:
     _prosody_setting_cache.clear()
 
     frenzy.updateRules()
-    return True
 
 #: Whether the start-up work (rules + extension-plugin hooks) has run yet.
 _rules_loaded_once = False
@@ -527,28 +462,22 @@ def _ensure_startup_work(createRulesFile: bool = True) -> None:
     global _rules_loaded_once
     if not _rules_loaded_once:
         # Deferred reloadRules from module-level __init__ to avoid blocking startup.
-        loaded = True
         if createRulesFile or os.path.exists(rulesFileName):
             try:
-                loaded = reloadRules() is not False
+                reloadRules()
             except Exception:
-                loaded = False
                 log.error("AudioThemes: Failed to reload rules at startup", exc_info=True)
-        # Only a load that worked counts as done: a damaged or unreadable file
-        # is retried on the next call (the settings panel reloads it too)
-        # instead of leaving the rules empty for the whole session.
-        if loaded:
-            _rules_loaded_once = True
+        _rules_loaded_once = True
         if rulesByFrenzy and any([len(rule.urlRegex) > 0 for rule in rulesByFrenzy.get(FrenzyType.TEXT, [])]) and not isURLResolutionAvailable():
-            log.warning(
-                "AudioThemes: the page address could not be read, so the text rules with a "
-                "URL filter are disabled"
-            )
+            log.warning("BrowserNav not available; text rules with URL filter will be disabled")
             wx.CallAfter(
                 gui.messageBox,
                 _(
-                    "Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
-                    "Reading the address needs no other add-on.\n"
+                    "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
+                    "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
+                    "However it is either not installed, or failed to initialize.\n"
+                    "Please install the latest BrowserNav add-on from add-on store and restart NVDA.\n"
+                    "In the mean time all text rules with URL filter will be disabled.\n"
                 ),
                 _("Earcons and speech rules add-on Error"),
                 wx.ICON_ERROR | wx.OK,
@@ -611,19 +540,9 @@ def _emoji_feature_enabled() -> bool:
         return False
 
 
-# Imported once, at package import: this runs on a background thread, and a
-# thread must never be the first importer of a submodule (that deadlocks
-# against the thread still importing the package).
-try:
-    from . import emoji_cldr_data
-except Exception:  # pragma: no cover
-    emoji_cldr_data = None  # type: ignore[assignment]
-
-
 def _load_cldr_emoji_data() -> Any:
-    if emoji_cldr_data is None:
-        return None
-    return emoji_cldr_data.load()
+    from . import emoji_cldr_data
+    emoji_cldr_data.load()
 
 _pp_post_startup_handler = core.postNvdaStartup.register(onPostNvdaStartup)
 
@@ -671,20 +590,8 @@ def _call_original_speak(speechSequence: Any, symbolLevel: Any, args: Any, kwarg
     return originalSpeechSpeechSpeak(speechSequence, symbolLevel, *args, **kwargs)
 
 
-#: True while this module's hooks are installed.
-#:
-#: Another add-on can wrap our functions and keep the wrapper installed after
-#: this one is unloaded.  Such a wrapper still calls the function it captured,
-#: so that function has to go quiet by itself instead of keeping the rules
-#: alive for a disabled add-on.
-_patch_active = False
-
-
 def preSpeak(speechSequence: Any, symbolLevel: Any=None, *args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
-    if not _patch_active:
-        level, rest = _absorb_positional_symbolLevel(symbolLevel, args)
-        return _call_original_speak(speechSequence, level, rest, kwargs)
     try:
         _utils_mod._reset_pp_enabled_cache()
     except Exception:
@@ -987,10 +894,6 @@ def is_emoji_suppress_role_flag_set() -> Any:
 
 def preCancelSpeech(*args: Any, **kwargs: Any) -> Any:
     global speechCancelledFlag
-    if not _patch_active:
-        if originalSpeechCancel is not None:
-            return originalSpeechCancel(*args, **kwargs)
-        return None
     speechCancelledFlag = True
     _utils_mod._reset_pp_enabled_cache()
     try:
@@ -1055,8 +958,7 @@ def _patch_target(owner: Any, name: str, patched: Any) -> Any:
         patched._aat_replaced = current
         setattr(owner, name, patched)
     except Exception:
-        # A patch that did not go in is a feature that is silently missing.
-        log.warning(f"AudioThemes: could not patch {name}", exc_info=True)
+        log.debug(f"AudioThemes: could not patch {name}", exc_info=True)
         return None
     return current
 
@@ -1065,80 +967,28 @@ def _restore_target(owner: Any, name: str, original: Any, patched: Any) -> None:
     """Put ``original`` back, only when ``patched`` is what is installed now.
 
     Never writes ``None`` over a live NVDA function, and never overwrites a
-    patch another add-on installed after ours.  A failure here leaves our
-    wrapper in NVDA with the add-on disabled, which is the failure mode nobody
-    ever notices, so it is a warning rather than a debug line.
+    patch another add-on installed after ours.
     """
     if original is None:
         return
     try:
-        current = getattr(owner, name, None)
-        if _same_function(current, original):
-            # Already restored: a repeat restore is not a conflict.
-            return
-        if not _same_function(current, patched):
-            log.warning(
-                f"AudioThemes: {name} was wrapped by another add-on after this one; "
-                "leaving the chain in place"
-            )
+        if getattr(owner, name, None) is not patched:
             return
         setattr(owner, name, original)
     except Exception:
-        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
-
-
-def _same_function(left: Any, right: Any) -> bool:
-    """Whether two references point at the same function.
-
-    ``is`` on a bound method is always False: Python builds a new one on every
-    access, so the comparison is made on the function behind the method.
-    """
-    return getattr(left, "__func__", left) is getattr(right, "__func__", right)
-
-
-def _restore_instance_attribute(owner: Any, name: str, original: Any, patched: Any) -> None:
-    """Put ``original`` back on an instance, only when ``patched`` is there now.
-
-    The Say All object is shared: NVDA keeps a single ``speechWithoutPausesInstance``
-    and every add-on that wants to see Say All speech wraps the same attribute.
-    Writing our original back over a wrapper another add-on installed after ours
-    switches its feature off until NVDA restarts, with nothing in the log, so the
-    chain is left alone and the fact is recorded instead.
-    """
-    if original is None or patched is None:
-        return
-    try:
-        if not _same_function(getattr(owner, name, None), patched):
-            log.warning(
-                f"AudioThemes: {name} was wrapped by another add-on after this one; "
-                "leaving the chain in place"
-            )
-            return
-        setattr(owner, name, original)
-    except Exception:
-        log.warning(f"AudioThemes: could not restore {name}", exc_info=True)
+        log.debug(f"AudioThemes: could not restore {name}", exc_info=True)
 
 
 def injectMonkeyPatches() -> Any:
     global originalSpeechSpeechSpeak, originalSpeechCancel, originalProcessSpeechSymbols
     global original_processSpeechSymbol, original_getIndentationSpeech, original_getSelectionMessageSpeech
-    global _patch_active
 
     replaced = _patch_target(speech.speech, "speak", preSpeak)
     if originalSpeechSpeechSpeak is None:
         originalSpeechSpeechSpeak = replaced
-        # Somebody else's wrapper already on ``speak`` is chained, not dropped:
-        # the user is told once, by name, and the log has the function.
-        frenzy.note_foreign_origin("speak", replaced)
-    installed_speak = speech.speech.speak
-    speech.speak = installed_speak
-    # Recorded so the restore can tell this patch from one another add-on puts
-    # on the same Say All object later.  It is the function actually installed,
-    # not the one we meant to install: ``_patch_target`` can decline.
-    global _sayAllPatchedSpeak
-    _sayAllPatchedSpeak = installed_speak
+    speech.speak = speech.speech.speak
     try:
-        speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = installed_speak
+        speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = speech.speech.speak
     except Exception:
         log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.injectMonkeyPatches")
 
@@ -1180,7 +1030,6 @@ def injectMonkeyPatches() -> Any:
     # core.postNvdaStartup fires once per NVDA run: when the add-on is enabled
     # without a restart, the handler registered for it never runs and the rules
     # would stay empty.  The deferred call below is a no-op on the normal path.
-    _patch_active = True
     try:
         import wx
         wx.CallAfter(_ensure_startup_work, False)
@@ -1189,10 +1038,6 @@ def injectMonkeyPatches() -> Any:
 
 
 def restoreMonkeyPatches() -> None:
-    global _patch_active
-    # First, so a wrapper another add-on kept cannot run our rules while the
-    # rest of the hooks are being removed.
-    _patch_active = False
     # CRITICAL: frenzy.monkeyUnpatch() must run BEFORE we restore speak,
     # because frenzy.monkeyUnpatch() sets speech.speech.speak = _original_speak,
     # which was captured as preSpeak (our function), not the real NVDA original.
@@ -1204,14 +1049,11 @@ def restoreMonkeyPatches() -> None:
         log.error("AudioThemes: frenzy.monkeyUnpatch() failed", exc_info=True)
     _restore_target(speech.speech, "speak", originalSpeechSpeechSpeak, preSpeak)
     _restore_target(speech, "speak", originalSpeechSpeechSpeak, preSpeak)
-    global _sayAllPatchedSpeak
-    _restore_instance_attribute(
-        speech.sayAll.SayAllHandler.speechWithoutPausesInstance,
-        "speak",
-        originalSpeechSpeechSpeak,
-        _sayAllPatchedSpeak,
-    )
-    _sayAllPatchedSpeak = None
+    if originalSpeechSpeechSpeak is not None:
+        try:
+            speech.sayAll.SayAllHandler.speechWithoutPausesInstance.speak = originalSpeechSpeechSpeak
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception in phoneticPunctuation.restoreMonkeyPatches")
     _restore_target(speech.speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
     _restore_target(speech, "cancelSpeech", originalSpeechCancel, preCancelSpeech)
     _restore_target(characterProcessing, "processSpeechSymbols", originalProcessSpeechSymbols, preProcessSpeechSymbols)
@@ -1248,14 +1090,6 @@ def restoreMonkeyPatches() -> None:
         config.post_configProfileSwitch.unregister(reloadRules)
     except (AttributeError, ValueError):
         log.debug("AudioThemes: swallowed AttributeError|ValueError in phoneticPunctuation.restoreMonkeyPatches")
-    try:
-        # The flag lives on NVDA's Action object, which outlives this module: it
-        # is the same object after a disable and a re-enable.  Left set, the
-        # inject above would skip registering the reload again, and the rules
-        # would stop following a profile switch until NVDA restarted.
-        config.post_configProfileSwitch._atm_reload_registered = False
-    except (AttributeError, TypeError):
-        log.debug("AudioThemes: could not clear the profile-switch flag")
     from core import postNvdaStartup
     try:
         postNvdaStartup.unregister(onPostNvdaStartup)
@@ -1451,10 +1285,6 @@ _original_ext_speechEx: Any = None
 _original_ext_sayAll: Any = None
 #: The wrapper this module installed on NVDAExtensionGlobalPlugin, if any.
 _ext_patched_myGet: Any = None
-
-#: What ``injectMonkeyPatches`` put on the Say All object, so the restore knows
-#: whether that attribute still holds our patch or another add-on's.
-_sayAllPatchedSpeak: Any = None
 
 @lru_cache(maxsize=256)
 def _cached_native_symbol(locale: Any, symbol: Any, level: Any) -> Any:

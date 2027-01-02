@@ -1,20 +1,3 @@
-## قاعدة إلزامية: كل تعديل كود يبدأ من فهرس GitNexus
-## Mandatory rule: every code change starts from the GitNexus index
-
-هذا ليس تفضيلًا. أي وكيل أو إنسان يعدّل رمزًا يمر بهذه الخطوات بالترتيب:
-Every change to a symbol goes through these steps, in order:
-
-1. حدّث الفهرس: `bash scripts/gitnexus.sh index` (يستخدم الفهرس المنشور على tag `codemap-index`، ويفهرس محليًا لو مفيش نت).
-2. استعلم عن الرمز قبل أن تلمسه: `bash scripts/gitnexus-lookup.sh <symbol> --file <path>`.
-3. اقرأ الناتج: عدد المتأثرين، النداءات المباشرة، التدفقات، و`risk`. لو `HIGH` أو `CRITICAL` أو `UNKNOWN`، راجع النداءات بنفسك وأكّد بـ`grep -rn` قبل التعديل.
-4. سجّل سطر `record: ...` في وصف التغيير أو رسالة الكوميت.
-
-ممنوع تعديل أو حذف أو إعادة تسمية رمز قبل تشغيل الخطوة 2.
-ممنوع الاستنتاج من `impact` وحده أن رمزًا غير مستخدم: الفهرس يُسقط النداءات التي لا يعرف نوع مستقبِلها، والأداة تقول ذلك في `caveat`.
-لو الفهرس أو الأداة غير متاحة، قل ذلك صراحة في وصف التغيير قبل أن تعدّل، ولا تعدّل على أساس تخمين.
-
-Why this is a step and not advice: `handler.py` is 224 KB and `settings.py` 237 KB. `grep` finds the name; it does not find the flows that reach it. `impact` does, and the `record:` line is the proof it ran.
-
 # Non-negotiable user rules
 
 ## Rule 1 - Never build the add-on locally, now or in the future (permanent)
@@ -22,25 +5,12 @@ User statement: «لا اريد اي بناء للاضافة يتم محليا �
 Meaning: every build of this add-on happens on GitHub Actions only. Never build locally, never package a `.nvda-addon` on this machine, never treat a locally produced package as usable.
 
 - `build_addon.py` enforces this itself: it refuses to run unless `GITHUB_ACTIONS=true` (the environment GitHub sets inside every workflow job) and exits with code 2 plus a clear message otherwise. No local override flag was added on purpose.
-- To release: run it by hand — `Actions -> Build add-on -> Run workflow` on `master`, or `gh workflow run build.yml --ref master`. **A release is never produced automatically**: a push to `master` and a pull request start CI, which checks, tests and builds an artifact, and stops there (no release, no tag, no upload). This is deliberate (user rule).
+- To build: run it by hand — `Actions -> Build add-on -> Run workflow` on `master`, or `gh workflow run build.yml --ref master`. NOTHING builds automatically: a push to `master` and a pull request trigger NOTHING (no build, no release). This is deliberate (user rule).
 - To download the built package: `gh run download <run-id> -n advanced_audio_themes-<version>`.
 - There is NO build without a release: every manual run of `build.yml` on `master` builds and then creates the GitHub Release `v<version>`, attaching the `.nvda-addon` and its `.sha256` (same run). A published version is NEVER rebuilt: when the release already carries the package, the run stops unless the fresh build is byte-identical, because NVDA's add-on store pins the SHA-256 of the file it accepted and a rebuild under the same tag breaks every install with "checksum failed". A changed package needs a new version, cut by `release.yml`. A run from any branch other than `master` is skipped by the job's `if`, so a package can never be produced without a release.
 - To release a NEW version: `gh workflow run release.yml` (bumps `manifest.ini` + `buildVars.py`, tags, builds, publishes) or push a `v<x.y>` tag. See `.github/workflows/release.yml`.
 - Never commit a built package: `.nvda-addon`, `.sha256`, `dist/`, `build/` stay untracked (`.gitignore`).
 - Do not write any new script whose purpose is to build locally.
-
-## Automation (what runs by itself, and what never does)
-
-| Trigger | What runs | Where it stops |
-| --- | --- | --- |
-| push to `master`, any pull request | `ci.yml`: syntax (`compileall`), `ruff`, `mypy`, then the test suite, then the translation catalogue check, then a build | The package is uploaded as a workflow artifact for 14 days. No release, no tag, no upload anywhere else. |
-| a release is published | `store-submit.yml` | In dry-run mode it only prints the submission document and keeps it as an artifact. A real submission needs `ADDON_DATASTORE_TOKEN` and a person watching the first run. |
-| a release is published | `gitnexus-index.yml` (GitNexus) | Publishes the code index as an asset on a moving `codemap-index` release. That tag is an index, **not an add-on release**: it never carries a `.nvda-addon` and never changes `manifest.ini`. |
-| monthly | Dependabot, `github-actions` only, grouped into one pull request | Nothing merges by itself. |
-
-- Publishing stays manual: `build.yml` and `release.yml` are the only workflows that create a release, and both are started by hand.
-- One command keeps the translations honest: `python scripts/update_translations.py check` (what CI runs) and `... update` (rebuilds the template, merges it into the eight catalogues, recompiles every `.mo`). A string in the code that is in no catalogue fails the build.
-- The workflows are written but have never run: this machine has no GitHub credentials and no network access to Actions. Their YAML is validated, their scripts run locally, and that is the whole of the evidence until the first push.
 
 # Summary
 
@@ -72,49 +42,54 @@ All known issues fixed (rounds 1-83). No known remaining bugs. The released vers
 - The say-all staleness window, the trimming-disabled effect players and the player self-repair are deliberate; do not "simplify" them (Round 60).
 
 <!-- gitnexus:start -->
-# GitNexus: the code graph (indexed; use it before you edit)
+# GitNexus — Code Intelligence
 
-All commands below go through `scripts/gitnexus.sh`, which is the only entry point. It installs nothing globally, indexes on demand, and never touches this section.
+This project is indexed by GitNexus as **advanced_audio_themes** (18354 symbols, 58770 relationships, 541 execution flows).
 
-## Use GitNexus when the question is "who touches this symbol?"
+> Index stale? Run `node ../../../../Local/Temp/opencode/gitnexus-storage/advanced_audio_themes-0287f4702a14/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `../../../../Local/Temp/opencode/gitnexus-storage/advanced_audio_themes-0287f4702a14/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
-| Question | Command |
+## Always Do
+
+- **MUST run impact before editing.** Use `impact({target: "symbolName", direction: "upstream"})` or `node ../../../../Local/Temp/opencode/gitnexus-storage/advanced_audio_themes-0287f4702a14/run.cjs impact "symbolName" --direction upstream --repo .`; report callers, processes, and risk. Never substitute grep for graph analysis. For unified PDG impact, add `mode: "pdg"` with optional `line: <N>` — it returns statement-level `affectedStatements` over CDG + REACHING_DEF and inter-procedural symbols in `interproceduralByDepth`/`byDepth`; no-layer/degraded PDG results are UNKNOWN-risk notes (`--pdg` layer). CLI equivalent: `node ../../../../Local/Temp/opencode/gitnexus-storage/advanced_audio_themes-0287f4702a14/run.cjs impact "symbolName" --direction upstream --mode pdg --line <N> --repo .`.
+- **MUST analyze graph changes before committing.** Use `detect_changes({scope: "all"})` (MCP) or `node ../../../../Local/Temp/opencode/gitnexus-storage/advanced_audio_themes-0287f4702a14/run.cjs detect-changes --scope all --repo .` (CLI fallback). `partial: true` or `truncated: true` is not a clean check — a zero means unseen, not unaffected; re-run it. For regression review: `detect_changes({scope: "compare", base_ref: "main"})` or `node ../../../../Local/Temp/opencode/gitnexus-storage/advanced_audio_themes-0287f4702a14/run.cjs detect-changes --scope compare --base-ref "main" --repo .`.
+- MUST warn on HIGH/CRITICAL `risk` pre-edit; never use `riskSharedAxes` to waive a HIGH/CRITICAL `risk` warning. Compare File/symbol: MCP File omits axes; Graph-RAG expands File.
+- **MUST treat `risk: UNKNOWN` as unresolved, not as low.** An empty caller set is not evidence the symbol is unused — it can also mean the callers are not resolvable by the index (plain-object property access, dynamic dispatch, cross-language calls). `impact` pairs `UNKNOWN` with a `riskNote` saying so. Confirm with a text search before treating the symbol as safe to change or delete; do not proceed on the strength of a zero.
+- **MUST use `query({search_query: "concept"})` for concepts/flows, `context({name: "symbolName"})` for a named symbol, or `impact` for blast radius, on read-only callers, dependencies, imports, or execution flow.** Graph first; text search only for empty/`UNKNOWN`/literals.
+- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
+- For control/data dependence, `pdg_query({mode: "controls", target: "fileOrSymbol"})` answers "under what condition does X run?" (CDG, incl. guard clauses) and `pdg_query({mode: "flows", target, variable})` traces "where does variable Y flow?" (REACHING_DEF). `--pdg` layer.
+
+## Never Do
+
+- NEVER edit a function, class, or method before MCP/CLI impact analysis.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis, and never read `UNKNOWN` as an all-clear — it means the walk could not answer, which is the one verdict that requires confirming by other means.
+- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
+- NEVER commit before MCP/CLI graph change analysis.
+
+## Resources
+
+| Resource | Use for |
 | --- | --- |
-| What breaks if I change `X`? | `./scripts/gitnexus.sh impact X --direction upstream` |
-| Who calls `X`, what does it call, which flows run through it? | `./scripts/gitnexus.sh context X --file <path>` |
-| Is there a call path from `A` to `B`? | `./scripts/gitnexus.sh trace A B --from-file <path> --to-uid <uid>` |
-| What does my working diff touch? (before a commit) | `./scripts/gitnexus.sh detect-changes --scope unstaged` |
-| Is the index current with HEAD? | `./scripts/gitnexus.sh status` |
+| `gitnexus://repo/advanced_audio_themes/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/advanced_audio_themes/clusters` | All functional areas |
+| `gitnexus://repo/advanced_audio_themes/processes` | All execution flows |
+| `gitnexus://repo/advanced_audio_themes/process/{name}` | Step-by-step execution trace |
 
-Rules that follow from how it behaves:
+## CLI
 
-- Run `impact` before editing a function that other code calls. `risk: HIGH` or `CRITICAL` means read the listed callers first.
-- `risk: UNKNOWN`, an empty caller list, or `epistemic: lower-bound` is **not** "nothing uses it". GitNexus drops call sites whose receiver type it cannot resolve, and says so in `boundaries`. Follow up with `grep -rn` before deleting or renaming anything.
-- Ambiguous names are normal here (`play`, `play_theme_sound`, `on_toggle_item_clicked`). `context`/`impact`/`trace` will list candidates and refuse; add `--file` or `--uid` and rerun. This is not an error.
-- Re-run `./scripts/gitnexus.sh` after pulling or switching branches; a stale index answers about code that no longer exists.
+| Task | Read this skill file |
+| --- | --- |
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
+| Work in the Audiothemes area (521 symbols) | `.claude/skills/gitnexus-area-audiothemes/SKILL.md` |
+| Work in the BrowserNavEngine area (326 symbols) | `.claude/skills/gitnexus-area-browsernavengine/SKILL.md` |
+| Work in the Unspoken area (74 symbols) | `.claude/skills/gitnexus-area-unspoken/SKILL.md` |
+| Work in the Studio area (44 symbols) | `.claude/skills/gitnexus-area-studio/SKILL.md` |
+| Work in the Scripts area (13 symbols) | `.claude/skills/gitnexus-area-scripts/SKILL.md` |
+| Work in the Cluster_9 area (7 symbols) | `.claude/skills/gitnexus-area-cluster-9/SKILL.md` |
+| Work in the Cluster_100 area (4 symbols) | `.claude/skills/gitnexus-area-cluster-100/SKILL.md` |
 
-## Do not use GitNexus for these (it has no model for them)
-
-- **Config keys** (`conf_bool`, `conf_int`, the `handler.py` config spec, `enable_audio_themes`, `use_in_say_all`): config access is a dict lookup, invisible to the graph. Read `handler.py` (the spec is the single source of truth) and `grep -rn '"key_name"'`.
-- **NVDA hooks** (`event_gainFocus`, `script_*`, `event_*`, speech/braille hooks): the graph stops where NVDA calls into the add-on. `trace event_gainFocus play` returns `no_path` on the real path (verified at 9a7a1e7). Never read `no_path` as "no path exists".
-- **Threads, worker dispatch, timers, disk writes**: not modelled. `grep` plus `AGENTS-HISTORY.md`.
-- **Strings, messages, log lines, literal lookups**: `grep`.
-- **Anything spanning the add-on and NVDA itself**: the graph only sees this repo.
-
-There is no `doc/codemap` in this tree. Until one exists, the fallback for every item above is targeted `grep` on the two big files (`globalPlugins/audiothemes/handler.py`, `settings.py`, `__init__.py`) plus `AGENTS-HISTORY.md`. Do not cite a map that is not there.
-
-## Where it actually earns its keep
-
-The three files that matter are 150-240 KB each (`handler.py` 224 KB, `settings.py` 237 KB, `__init__.py` 152 KB). `grep` answers "where is this name"; it cannot answer "which of the 12 execution flows reaching `conf_bool` do I break", and that is exactly what `impact` and `detect-changes` answer, with the flow names. That is the one job worth the setup: blast radius on the shared helpers (`conf_bool`, `play`, `play_theme_sound`, `_ensure_player`) before a change, and a diff-to-flow check before a commit.
-
-## Facts about the index
-
-- It lives in `.gitnexus/` in the checkout root (~80 MB) and is **never committed** (`.gitignore`).
-- A ready index is built on GitHub (`.github/workflows/gitnexus-index.yml`) and published as two assets on the rolling release tag `codemap-index`: `gitnexus-index.tar.gz` and `gitnexus-index.json` (commit, date, sha256). The repo is public, so downloading needs no token.
-- `./scripts/gitnexus.sh` downloads that index when it matches `HEAD` and only indexes locally when it does not or when there is no network. To force a local build: `./scripts/gitnexus.sh --no-fetch`.
-- The published index is rebuilt on every push to `main` that touches `globalPlugins/`, `scripts/`, `tests/`, or the workflow, on manual dispatch, and weekly. It lags `main` by the workflow run time; `status` shows the indexed commit, and a mismatch just means run the script again.
-- First run on a machine downloads the CLI once (npx, ~1 min) and then indexes in under a minute at 9a7a1e7: 7,080 nodes, 15,650 edges, 607 flows.
-- The index is per checkout, not per clone: a fresh clone has none until `./scripts/gitnexus.sh` runs.
-- Keyword search (`query`) needs the LadybugDB `fts` extension. When it is missing, `query` returns empty results and says so; use `context`/`impact`/`grep` instead. The script prints the warning once.
-- Do not let `gitnexus analyze` rewrite this block: `scripts/gitnexus.sh` always passes `--skip-agents-md --skip-skills`.
 <!-- gitnexus:end -->

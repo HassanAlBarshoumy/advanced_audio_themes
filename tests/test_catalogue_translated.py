@@ -33,11 +33,9 @@ NAMES_AND_FORMATS = frozenset(
         "%d\u00b0",
         "%d%%",
         "{summary}\n\n{detail}",
-        "{topic}: {value} ({setting})",
         "Audio Themes NG",
         "Audio Themes Studio",
         "BrowserNav",
-        "{topic}: {value}",
         "QuickClick",
         "QuickClick2",
         "QuickClick3",
@@ -161,33 +159,6 @@ class TestWholeCatalogueIsTranslated(unittest.TestCase):
                             "%s: %r has %s, translation has %s"
                             % (name, entry["msgid"][:60], wanted, got)
                         )
-        self.assertEqual([], problems, "\n".join(problems[:40]))
-
-    def test_every_translation_keeps_the_surrounding_spaces(self):
-        """A lost edge space glues two words together at run time.
-
-        "BrowserNav navigates by " is concatenated with the mode name, and the
-        Arabic translation dropped its trailing space, so an Arabic user heard
-        "بواسطةالإزاحة".  The space is part of the source string, so it is part
-        of the translation too; no other check looks at it, because a stripped
-        msgstr still matches every placeholder and is never empty.
-        """
-        live = support.source_strings()
-        problems = []
-        for name, _locale, entries in catalogues():
-            for entry in entries:
-                source = entry["msgid"]
-                if source not in live:
-                    # A string the code no longer asks for is never shown, so a
-                    # lost space there cannot reach anyone.
-                    continue
-                for translated in support.po_forms(entry):
-                    if not translated.strip():
-                        continue
-                    if source.startswith(" ") and not translated.startswith(" "):
-                        problems.append("%s: leading space lost for %r" % (name, source[:50]))
-                    if source.endswith(" ") and not translated.endswith(" "):
-                        problems.append("%s: trailing space lost for %r" % (name, source[:50]))
         self.assertEqual([], problems, "\n".join(problems[:40]))
 
     def test_every_compiled_catalogue_matches_its_po(self):

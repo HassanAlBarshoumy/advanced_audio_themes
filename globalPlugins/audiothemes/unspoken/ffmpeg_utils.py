@@ -14,30 +14,6 @@ from typing import Any
 
 from logHandler import log
 
-# This module installs the add-on's own catalogue: ``initTranslation`` puts the
-# translation function in ``builtins``, where every add-on that calls it later
-# replaces that one name for the whole process.  A module that only reads ``_``
-# gets whichever add-on installed it last, and its strings come out in English.
-import addonHandler
-
-try:
-	addonHandler.initTranslation()
-except AttributeError:
-	log.debug("AudioThemes: swallowed AttributeError in ffmpeg_utils.py")
-
-# Bound at import time, never imported inside decode_with_ffmpeg(): that
-# function runs on the theme prefetch thread and on the play thread, and a
-# relative import there is a first import of the package on that thread.  Two
-# prefetch threads doing it at once deadlock on the package's module lock and
-# NVDA stops (Round 96 in AGENTS-HISTORY.md; the FFmpeg fallback made it
-# common, because every Ogg file took that path when the native decoder was
-# unavailable).
-try:
-	from . import wav_decode as _wav_decode
-except Exception:  # pragma: no cover - only a half-imported package
-	_wav_decode = None  # type: ignore[assignment]
-
-
 FFMPEG_DOWNLOAD_URL = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
 # The build site publishes the SHA-256 of every package next to it, as a bare
 # 64-character digest.
@@ -217,10 +193,8 @@ def decode_with_ffmpeg(path: str) -> tuple[array.array[float], int, int] | None:
         raw = result.get("out") or b""
         if not raw:
             return None
-        if _wav_decode is None:
-            log.error("AudioThemes: the WAV decoder is not available for the FFmpeg output")
-            return None
-        decoded = _wav_decode.decode_wav_bytes_to_float(raw)
+        from . import wav_decode
+        decoded = wav_decode.decode_wav_bytes_to_float(raw)
         if decoded is None:
             return None
         samples, rate, channels = decoded

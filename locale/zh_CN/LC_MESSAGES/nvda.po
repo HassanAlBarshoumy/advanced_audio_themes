@@ -12,442 +12,318 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " - 副本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&About"
 msgstr "关于(&A)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Add"
 msgstr "添加(&A)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Add Profile"
 msgstr "添加配置(&A)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Add..."
 msgstr "添加(&A)..."
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Attributes (space separated list):"
 msgstr "属性（以空格分隔的列表）(&A)："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "&Audio Themes Studio"
 msgstr "音效主题工作室(&A)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Beep"
 msgstr "嘟嘟声 (&B)"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "&Bookmark"
 msgstr "书签(&B)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Bookmarks"
 msgstr "书签(&B)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Browse"
 msgstr "浏览(&B)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Browse..."
 msgstr "浏览 (&B)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Built in wave"
 msgstr "内置音效 (&B)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Category:"
 msgstr "分类 (&C)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Change..."
 msgstr "更改(&C)..."
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/studio/__init__.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Close"
 msgstr "关闭(&C)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Comment"
 msgstr "注释 (&C)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Display name (optional)"
 msgstr "显示名称（可选）(&D)"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Download & Install"
 msgstr "下载并安装(&D)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Edit"
 msgstr "编辑 (&E)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Edit site"
 msgstr "编辑网站(&E)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Focus mode"
 msgstr "焦点模式(&F)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Import website from file"
 msgstr "从文件导入网站(&I)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Keep original"
 msgstr "保持原样(&L)"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Live Preview"
 msgstr "实时预览(&L)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Live region mode"
 msgstr "动态区域模式(&L)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Match type"
 msgstr "匹配类型(&M)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Pattern"
 msgstr "模式 (&P)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Preview"
 msgstr "预览(&P)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Prosody"
 msgstr "韵律 (&P)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Prosody name:"
 msgstr "韵律名称(&P)"
 
 msgid "&Record from Microphone"
 msgstr "从麦克风录音(&R)"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "&Refresh"
 msgstr "刷新(&R)"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/settings.py
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Remove"
 msgstr "移除(&R)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Remove Profile"
 msgstr "移除配置(&R)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Remove bookmark"
 msgstr "移除书签(&R)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Remove site"
 msgstr "移除网站(&R)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Replacement pattern"
 msgstr "替换模式(&R)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Rules"
 msgstr "规则 (&R)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "&Save"
 msgstr "保存(&S)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Search rules:"
 msgstr "搜索规则(&S)："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Site this bookmark belongs to:"
 msgstr "此书签所属的网站(&S)："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Sites"
 msgstr "网站(&S)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Sort"
 msgstr "排序(&S)"
 
 msgid "&Stop Recording"
 msgstr "停止录音(&S)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Test, press twice for repeated sound"
 msgstr "测试，连按两次可重复发出声音 (&T)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Text"
 msgstr "文本(&T)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Tone"
 msgstr "音调 (&T)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Type"
 msgstr "类型 (&T)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&URL"
 msgstr "&URL"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Version (optional for exported bookmarks)"
 msgstr "版本（导出书签时可选）(&V)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Wave file"
 msgstr "Wav 文件 (&W)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Wave:"
 msgstr "内置音效 (&W)"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "&Website"
 msgstr "网站(&W)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Website name"
 msgstr "网站名称(&W)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "&Websites"
 msgstr "网站(&W)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "3D Spatial (Stereo)"
 msgstr "3D空间（立体声）"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "A pattern is required."
 msgstr "此方案名称无效，请重新输入。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "About Audio Theme"
 msgstr "关于音效主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Add &New..."
 msgstr "添加新项(&N)..."
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Add &audio rule"
 msgstr "添加声音规则 (&A)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Add App Profile"
 msgstr "添加应用程序配置"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Add Sound"
 msgstr "添加声音"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Add audio rule"
 msgstr "添加声音规则"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Added '{item} to matched attributes edit box.'"
 msgstr "已将 '{item}' 添加到匹配属性编辑框中。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Adjusts BrowserNav rotor"
 msgstr "调整 BrowserNav 转子"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Advanced Audio Themes"
 msgstr "高级音频主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Advanced Browser Navigation (BrowserNav)"
 msgstr "高级浏览器导航 (BrowserNav)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "All Supported Audio Formats"
 msgstr "所有支持的音频格式"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "All of the fields are required. Exiting..."
 msgstr "所有字段均为必填项。正在退出..."
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "All rules disabled"
 msgstr "所有规则已禁用"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "All rules enabled"
 msgstr "所有规则已启用"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Always"
 msgstr "始终"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Another website with this name already exists. Please choose a different "
 "name."
 msgstr "已存在同名的网站。请选择其他名称。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "App Profiles"
 msgstr "应用程序配置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Application (e.g. chrome.exe)"
 msgstr "应用程序 (例如：chrome.exe)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Application executable name (e.g. notepad.exe):"
 msgstr "应用程序可执行文件名称 (例如：notepad.exe)："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Ducking (lower volume when NVDA speaks)"
 msgstr "音频闪避 (当 NVDA 朗读时降低音量)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Engine"
 msgstr "音频引擎"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Output Mode:"
 msgstr "音频输出模式："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio Sonar"
 msgstr "音频声纳"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Audio Sonar: Sweeps the active window to create an audio map of its "
 "elements."
 msgstr "音频声呐：扫描当前活动窗口，为其元素建立音频地图。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme"
 msgstr "音效主题"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Audio Theme Package (*.atp)|*.atp"
 msgstr "音效主题包 (*.atp)|*.atp"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme Packages"
 msgstr "音效主题包"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme:"
 msgstr "音效主题："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio Themes Commands"
 msgstr "音效主题命令"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Themes Configuration (*.atcfg)|*.atcfg"
 msgstr "音效主题配置 (*.atcfg)|*.atcfg"
 
 msgid "Audio Themes NG"
 msgstr "Audio Themes NG"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio Themes Studio"
 msgstr "音效主题工作室"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio Themes: Earcons & Speech Rules"
 msgstr "音效主题：提示音和语音规则"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio beacon dropped at current location"
 msgstr "已在当前位置放置音频信标"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio beacon removed"
 msgstr "已移除音频信标"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio beacon shortcut"
 msgstr "音频信标快捷键"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio beacon shortcut:"
 msgstr "音频信标快捷键："
 
 msgid "Audio preview failed."
 msgstr "音频预览失败。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio quality"
 msgstr "音频质量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio quality:"
 msgstr "音频质量："
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio rule Error"
 msgstr "声音规则错误"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "Audio theme successfully installed. You can now select it from the themes "
 "menu."
 msgstr "音频主题安装成功。您现在可以从主题菜单中选择它。"
 
-#: globalPlugins/audiothemes/handler.py
-msgid "Audio theme {name} is still active; its stored name was corrected."
-msgstr "音频主题 {name} 仍然处于活动状态；已修正保存的名称。"
-
-#: globalPlugins/audiothemes/handler.py
-msgid ""
-"Audio theme {name} is not installed any more. The Default theme is now "
-"active."
-msgstr "音频主题 {name} 已不再安装。当前已启用默认主题。"
-
-#: globalPlugins/audiothemes/handler.py
 msgid "Audio theme {name}: {count} roles have no sound ({roles})."
 msgstr "音频主题 {name}：有 {count} 个角色没有声音（{roles}）。"
 
-#: globalPlugins/audiothemes/handler.py
-msgid ""
-"Audio theme {name}: {count} sound files could not be decoded and are skipped"
-" ({files})."
-msgstr "音频主题 {name}：有 {count} 个声音文件无法解码，已跳过（{files}）。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"Audio theme {name}: the folder could not be deleted. Its files may be in "
-"use, or you may not have permission to delete them."
+msgid "Audio theme {name}: the folder could not be deleted. Its files may be in use, or you may not have permission to delete them."
 msgstr "音频主题 {name}：无法删除文件夹。文件可能正在使用中，或者您没有删除权限。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid ""
 "Audio theme {name}: {count} sound files use a format this build cannot play "
 "({files}). Enable FFmpeg in the Audio Themes settings or convert them."
@@ -455,159 +331,123 @@ msgstr ""
 "音频主题 {name}：有 {count} 个声音文件使用了此版本无法播放的格式（{files}）。请在音频主题设置中启用 "
 "FFmpeg，或转换这些文件。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio theme: {theme}"
 msgstr "音效主题：{theme}"
 
-#: globalPlugins/audiothemes/studio/__init__.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Audio themes"
 msgstr "音效主题"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Audio themes command layer. Press this then a command key (e.g. h for help)."
 msgstr "音频主题命令层。按此键后再按命令键（例如 h 表示帮助）。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio themes disabled"
 msgstr "音效主题已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio themes enabled"
 msgstr "音效主题已启用"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume"
 msgstr "音效主题音量"
 
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio themes volume:"
 msgstr "音效主题音量："
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "AutoClick  according to BrowserNav AutoClick bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr "按 BrowserNav AutoClick 书签执行自动点击；书签列表请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "AutoClick  according to BrowserNav AutoClick2 bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr "按 BrowserNav AutoClick2 书签执行自动点击；书签列表请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "AutoClick  according to BrowserNav AutoClick3 bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr "按 BrowserNav AutoClick3 书签执行自动点击；书签列表请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "AutoSpeak disabled"
 msgstr "自动朗读已禁用"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "AutoSpeak mode"
 msgstr "自动朗读模式"
 
 msgid "Automatically detect and speak changes to this bookmark"
 msgstr "自动检测并朗读此书签的更改"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Available BrowserNav websites"
 msgstr "可用的 BrowserNav 网站"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Available attributes in current paragraph (press space to add to current "
 "bookmark):"
 msgstr "当前段落中可用的属性（按空格键添加到当前书签）："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Beep on every focus event"
 msgstr "每次焦点事件都发出提示音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Beep on every successful autoClick"
 msgstr "每次成功自动点击都发出提示音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Beep on every update from live region"
 msgstr "每次动态区域更新都发出提示音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Beeping sound volume:"
 msgstr "提示音量:"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Beeping volume (Beeping)"
 msgstr "提示音量 (Beeping)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Blacklist applications for sentence navigation (comma separated):"
 msgstr "禁用句子导航的应用程序黑名单（以逗号分隔）："
 
-#: globalPlugins/audiothemes/common.py
 msgid "Blank announcement"
 msgstr "空白提示"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Bold"
 msgstr "粗体"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Entry Error"
 msgstr "书签条目错误"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Entry error"
 msgstr "书签条目错误"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Entry warning"
 msgstr "书签条目警告"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark Error"
 msgstr "书签错误"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark enabled"
 msgstr "书签已启用"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark entry error"
 msgstr "书签条目错误"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark points to non-focusable NVDA object, cannot click it."
 msgstr "书签指向无法获取焦点的 NVDA 对象，无法点击。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Bookmark store communication error"
 msgstr "书签存储通信错误"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Bookmarks that span across paragraphs is not supported by BrowserNav. Please"
 " clear the selection or select something within a single paragraph."
 msgstr "BrowserNav 不支持跨段落的书签。请清除选择，或仅在一个段落内选择内容。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Both hierarchical and numeric script bookmarks are configured for this "
 "website. This is not supported; please disable either hierarchical or "
 "numeric script bookmarks."
 msgstr "此网站同时配置了层级书签和数字脚本书签。这不被支持；请禁用其中一种。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Browser state has changed. Different element on the page is now focused."
 msgstr "浏览器状态已改变。页面上现在聚焦的是另一个元素。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Browser state has changed. Focused element is not an edit box. Role: %d."
 msgstr "浏览器状态已改变。聚焦的元素不是编辑框。角色：%d。"
@@ -615,104 +455,78 @@ msgstr "浏览器状态已改变。聚焦的元素不是编辑框。角色：%d�
 msgid "BrowserNav"
 msgstr "BrowserNav"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "BrowserNav QuickSearch websites and bookmarks"
 msgstr "BrowserNav 快速搜索网站和书签"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "BrowserNav Settings"
 msgstr "BrowserNav设置"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "BrowserNav error: inconsistent indents in the document. Recomputing indents,"
 " please try again."
 msgstr "BrowserNav 错误：文档中的缩进不一致。正在重新计算缩进，请重试。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "BrowserNav navigates by "
 msgstr "BrowserNav 导航方式 "
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "BrowserNav temporary action configured only for this website."
 msgstr "BrowserNav 临时操作仅为此网站配置。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "BrowserNav warning: Two or more sites matching this URL are configured to "
 "perform autoClick on load. This is not supported."
 msgstr "BrowserNav 警告：有两个或更多匹配此网址的网站被设置为加载时自动点击。这不被支持。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "BrowserNav website import conflict"
 msgstr "BrowserNav 网站导入冲突"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "C&hime:"
 msgstr "提示音(&H)："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/studio/themes_blender.py
-#: globalPlugins/audiothemes/wizard.py
 msgid "Cancel"
 msgstr "取消"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Cannot combine tilde with digits for numeric script!"
 msgstr "数字脚本不能将波浪号与数字组合使用！"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Cannot copy text out of edit box. Please make sure edit box is not empty and"
 " not read-only!"
 msgstr "无法从编辑框复制文本。请确认编辑框不为空且不是只读！"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Cannot edit in this window."
 msgstr "无法在此窗口中编辑。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Cannot go back any more"
 msgstr "无法再后退"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Capital letters (no spaces):"
 msgstr "大写字母（无空格）："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Category"
 msgstr "类别"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Centered (Mono)"
 msgstr "居中（单声道）"
 
-#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/navLayer.py
 msgid "Character"
 msgstr "字符"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Characters"
 msgstr "符号"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Chime &category:"
 msgstr "提示音类别(&C)："
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Choose an audio file"
 msgstr "选择一个音频文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Choose an audio theme package"
 msgstr "选择一个音效主题包"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Clicked {n} objects."
 msgstr "已点击 {n} 个对象。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Comprehensive export completed successfully!\n"
 "Includes: settings, rules, themes, typing sounds, and earcon sounds."
@@ -720,440 +534,326 @@ msgstr ""
 "完整导出已成功完成！\n"
 "包含：设置、规则、主题、打字音效和提示音。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Comprehensive import completed successfully!"
 msgstr "全面导入成功完成！"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Concise state reporting"
 msgstr "简洁状态朗读"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Configure specific audio themes to automatically activate when certain "
 "applications are focused."
 msgstr "设置特定音频主题，使其在特定应用程序获得焦点时自动启用。"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Confirm Quit"
 msgstr "确认退出"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Connecting to store..."
 msgstr "正在连接到商店..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Convert theme sounds that need FFmpeg into WAV or FLAC files on disk"
 msgstr "将需要 FFmpeg 的主题声音在磁盘上转换为 WAV 或 FLAC 文件"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Copied to clipboard: {}"
 msgstr "已复制到剪贴板：{}"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Copy the last text from semi-accessible edit box to clipboard."
 msgstr "将半无障碍编辑框中的最后文本复制到剪贴板。"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Could not copy file {src} to directory {dst}."
 msgstr "无法将文件 {src} 复制到目录 {dst}。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Could not load website from {}: {}"
 msgstr "无法从 {}: {} 加载网站"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Could not save website to {}: {}"
 msgstr "无法将网站保存到 {}: {}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Crackling sound volume (during navigation):"
 msgstr "导航时的噼啪声提示音量:"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Crackling volume"
 msgstr "噼啪声提示音量"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Create &New Audio Theme"
 msgstr "创建新音效主题(&N)"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Create a new audio theme package from scratch"
 msgstr "从头开始创建一个新的音效主题包"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Create new bookmark from current paragraph for site {site}"
 msgstr "从当前段落为网站 {site} 创建新书签"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Create new website for domain %s"
 msgstr "为域名 %s 创建新网站"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Create new website with custom URL matching options"
 msgstr "创建具有自定义 URL 匹配选项的新网站"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Creating New Theme - {name}"
 msgstr "正在创建新主题 - {name}"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Current object has no location"
 msgstr "当前对象没有位置"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Current selection spans across multiple paragraphs."
 msgstr "当前选择跨越多个段落。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Custom &Keystroke"
 msgstr "自定义快捷键(&K)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Custom &Keystroke: %s"
 msgstr "自定义快捷键(&K): %s"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Custom Display Name (optional)"
 msgstr "自定义显示名称（可选）"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Custom Text"
 msgstr "自定义文本"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Customize &Existing Audio Theme"
 msgstr "自定义现有音效主题(&E)"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Customize an installed audio theme with your prefered  sounds."
 msgstr "使用您喜欢的声音自定义已安装的音效主题。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Customize announcement format per role:"
 msgstr "自定义每个角色的朗读格式："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Cycle Audio Themes"
 msgstr "切换音效主题"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Cycle Typing Sounds"
 msgstr "切换打字音效"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Cycles through available audio themes."
 msgstr "在可用的音效主题之间循环切换。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Cycles through available typing sound packs."
 msgstr "在可用的打字音效包之间循环切换。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "D&uplicate"
 msgstr "重复(&U)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Damping"
 msgstr "阻尼"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Damping:"
 msgstr "阻尼："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Debug &beep mode"
 msgstr "调试提示音模式(&B)"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Decrease Audio Themes Volume"
 msgstr "减小音效主题音量"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Decreases the audio themes volume by 5 percent."
 msgstr "将音效主题音量减小 5%。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Default &Keystroke: %s"
 msgstr "默认快捷键(&K)：%s"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Default (name, role then state)"
 msgstr "默认 (名称，然后是角色，然后是状态)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Delay before initial autoClick in milliseconds:"
 msgstr "初始自动点击前的延迟 (毫秒)："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Delay between recurring autoClicks  in milliseconds:"
 msgstr "重复自动点击之间的延迟 (毫秒)："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Deselect All"
 msgstr "取消全选"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Dictionary Entry Error"
 msgstr "字典输入错误"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disable (&toggle)"
 msgstr "禁用 (&T)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disable A&ll"
 msgstr "全部禁用(&L)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Disable Audio Themes in these applications (comma separated):"
 msgstr "在这些应用程序中禁用音效主题（以逗号分隔）："
 
 msgid "Disable PhoneticPuntuation in applications (comma-separated list)"
 msgstr "在以下应用程序中禁用语音规则（以逗号分隔）"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Disable audio themes"
 msgstr "禁用音效主题"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Disable typing sounds"
 msgstr "禁用打字音效"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disabled"
 msgstr "禁用"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Do not speak anything"
 msgstr "不朗读任何内容"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Domain"
 msgstr "域名"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Done."
 msgstr "完成。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Download failed."
 msgstr "下载失败。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading audio preview..."
 msgstr "正在下载音频预览..."
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading... Please wait"
 msgstr "正在下载... 请稍候"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Dry Level"
 msgstr "干音电平"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Dry Level:"
 msgstr "干音电平："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Ducked Volume (%):"
 msgstr "闪避音量 (%)："
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Duration in milliseconds:"
 msgstr "持续时间(毫秒)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "E&xport Configuration..."
 msgstr "导出配置(&X)..."
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "E&xport as .atp..."
 msgstr "导出为 .atp(&X)..."
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "E&xport site and all bookmarks"
 msgstr "导出网站和所有书签(&X)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Earcons & Speech Rules"
 msgstr "提示音和语音规则"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "Earcons and Speech Rules add-on"
 msgstr "耳标和语音规则插件"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Earcons and Speech Rules off"
 msgstr "关闭耳标和语音规则"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Earcons and Speech Rules on"
 msgstr "开启耳标和语音规则"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Earcons and speech rules add-on Error"
 msgstr "耳标和语音规则插件错误"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &Description"
 msgstr "编辑描述(&D)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &bookmarks"
 msgstr "编辑书签(&B)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit &script in new window; press Control+Enter when Done."
 msgstr "在新窗口中编辑脚本(&S)；完成后按 Control+Enter。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Edit audio rule"
 msgstr "编辑声音规则"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Edit bookmark {bookmark} of category {category} that doesn't match "
 "formatting for current paragraph from site {site}"
 msgstr "编辑来自网站 {site} 的类别 {category} 中与当前段落格式不匹配的书签 {bookmark}"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit bookmarks for %s"
 msgstr "编辑 %s 的书签"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit browserNav bookmark"
 msgstr "编辑 BrowserNav 书签"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit existing website %s"
 msgstr "编辑现有网站 %s"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Edit perfect match bookmark {bookmark} of category {category} from site "
 "{site}"
 msgstr "编辑来自网站 {site} 的类别 {category} 中完全匹配的书签 {bookmark}"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Edit semi-accessible edit box."
 msgstr "编辑半无障碍编辑框。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit site configuration"
 msgstr "编辑网站配置"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Edit site description"
 msgstr "编辑网站描述"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Edit spoken text"
 msgstr "编辑朗读文本"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Edit text"
 msgstr "编辑文本"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Editing Audio Theme: {name}"
 msgstr "正在编辑音效主题：{name}"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Editing script for %s"
 msgstr "正在编辑 %s 的脚本"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Effect"
 msgstr "音效文件"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Enable (&toggle)"
 msgstr "启用 (&T)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Enable A&ll"
 msgstr "全部启用(&L)"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Enable Audio Themes"
 msgstr "启用音效主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable RAM Caching (Improves performance and latency)"
 msgstr "启用内存缓存（提高性能并降低延迟）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable Reverb"
 msgstr "启用混响"
 
-#: globalPlugins/audiothemes/__init__.py
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable audio themes"
 msgstr "启用音效主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable experimental support for Word and WordPad"
 msgstr "启用对 Word 和写字板的实验性支持"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Enable recurrent auto click"
 msgstr "启用重复自动点击"
 
 msgid "Enable recurrent auto speak of "
 msgstr "启用重复自动朗读 "
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable spatial typing sounds (simulates a physical keyboard)"
 msgstr "启用空间打字音效（模拟物理键盘）"
 
-#: globalPlugins/audiothemes/__init__.py
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable typing sounds"
 msgstr "启用打字音效"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Enabled"
 msgstr "启用"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "End adjustment in millis - positive for early cut off, negative for extra "
 "pause in the end"
 msgstr "播放结束时调整（以毫秒为单位的时长）：正值表示提前停止，负值表示延时停止"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "End adjustment must be a number."
 msgstr "结束时调整必须是一个数字。"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Enter Theme Information"
 msgstr "输入主题信息"
 
-#: globalPlugins/audiothemes/settings.py
-#: globalPlugins/audiothemes/studio/__init__.py
-#: globalPlugins/audiothemes/studio/themes_blender.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Error"
 msgstr "错误"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Error during installation."
 msgstr "安装过程中出错。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Error during switch to window stage, focused element role is %d"
 msgstr "切换到窗口阶段期间出错，聚焦元素角色为 %d"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error exporting configuration:\n"
 "{}"
@@ -1161,7 +861,6 @@ msgstr ""
 "导出配置时出错：\n"
 "{}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error importing configuration:\n"
 "{}"
@@ -1169,7 +868,6 @@ msgstr ""
 "导入配置时出错：\n"
 "{}"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Error initializing some text rules of Earcons and Speech Rules add-on since they contain URL filter.\n"
 "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
@@ -1181,7 +879,6 @@ msgstr ""
 "URL检测功能需安装BrowserNav v2.6.2或更高版本插件，但当前未检测到该插件或其初始化失败。\n"
 "请从插件商店安装最新版BrowserNav插件并重启NVDA。在此期间，所有含URL匹配的文本规则将被禁用。\n"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 "Please check your Internet connectivity and try again.\n"
@@ -1189,20 +886,17 @@ msgstr ""
 "获取 BrowserNav 书签存储内容时出错：{}。\n"
 "请检查网络连接后重试。\n"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Error! Focused element on the page has changed while pasting updated text. "
 "Possibly content of a different edit box has changed. Please inspect edit "
 "boxes manually and undo if needed."
 msgstr "错误！粘贴更新后的文本时，页面上聚焦的元素已改变。可能是另一个编辑框的内容被修改了。请手动检查各编辑框，必要时撤销。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Error! When switching back to browser window, a different edit box is "
 "focused."
 msgstr "错误！切回浏览器窗口时，聚焦的是另一个编辑框。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Error: you have entered URL filter for this rule.\n"
 "URL detection feature requires BrowserNav v2.6.2 or later add-on to be installed.\n"
@@ -1213,200 +907,152 @@ msgstr ""
 "错误\n"
 " ：当前规则已设置URL匹配。 URL检测功能需要安装BrowserNav v2.6.2或更新版本插件，但该插件未安装或初始化失败。 请从插件商店安装最新版BrowserNav插件并重启NVDA，或清空URL正则表达式字段以在所有网站启用此规则。\n"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Exact URL match"
 msgstr "精确 URL 匹配"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Exact paragraph match"
 msgstr "精确段落匹配"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Exceptional abbreviations (space separated):"
 msgstr "例外缩写（以空格分隔）："
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Experimental: go back to the previous location of cursor in current document"
 msgstr "实验性：返回当前文档中光标的上一个位置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Export Audio Themes Configuration"
 msgstr "导出音效主题配置"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Failed to compile regular expression: %s"
 msgstr "编译正则表达式失败：%s"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Failed to connect to store. Check your internet connection."
 msgstr "连接商店失败。请检查您的网络连接。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Failed to open settings. Please open through NVDA Preferences."
 msgstr "打开设置失败。请通过 NVDA 首选项打开。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Failed to read clipboard data. Please make sure clipboard is not empty - "
 "copy some text to clipboard."
 msgstr "无法读取剪贴板数据。请确认剪贴板不为空——先复制一些文本到剪贴板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "File exists"
 msgstr "文件已存在"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "File {} already exists. Would you like to replace it?"
 msgstr "文件 {} 已存在。您要替换它吗？"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Filter URL regex"
 msgstr "正则表达式匹配 URL"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Filter applications regex"
 msgstr "正则表达式匹配应用名称"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Filter window title regex"
 msgstr "正则表达式匹配窗口标题"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "First Item"
 msgstr "第一项"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Font size"
 msgstr "字体大小"
 
-#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Format"
 msgstr "格式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Full"
 msgstr "完整"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Full width phrase breakers:"
 msgstr "全角短语分隔符："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Full width sentence breakers:"
 msgstr "全角句子分隔符："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "General"
 msgstr "常规"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Global announcement format for all elements:"
 msgstr "所有元素的全局朗读格式："
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Go to line"
 msgstr "转到行"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Go to line:"
 msgstr "转到行："
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading"
 msgstr "标题"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level"
 msgstr "标题级别"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level 1"
 msgstr "1级标题"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level 2"
 msgstr "2级标题"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level 3"
 msgstr "3级标题"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level 4"
 msgstr "4级标题"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level 5"
 msgstr "5级标题"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Heading level 6"
 msgstr "6级标题"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Hello"
 msgstr "你好"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Hierarchical quick jump"
 msgstr "分层快速跳转"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Highlighted"
 msgstr "高亮"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "I&mport Configuration..."
 msgstr "导入配置(&M)..."
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Ignore all focus events - good for websites that misuse focus events"
 msgstr "忽略所有焦点事件 - 适用于滥用焦点事件的网站"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Import Audio Themes Configuration"
 msgstr "导入音效主题配置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Import Themes"
 msgstr "导入主题"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Import website from bookmar&k store"
 msgstr "从书签存储导入网站(&K)"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Increase Audio Themes Volume"
 msgstr "增大音效主题音量"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Increases the audio themes volume by 5 percent."
 msgstr "将音效主题音量增大 5%。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Installation successful!"
 msgstr "安装成功！"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Invalid keystroke %s: Cannot use keystrokes with shift modifier for "
 "quickJump bookmarks!"
 msgstr "无效的按键 %s：quickJump 书签不能使用带 Shift 修饰键的按键！"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Invalid keystroke %s: cannot overload essential  NVDA keystrokes!"
 msgstr "无效快捷键 %s：无法重载必要的 NVDA 快捷键！"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Invalid level for numeric script: '{level}'"
 msgstr "数字脚本的无效级别：'{level}'"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Invalid regular expression"
 msgstr "无效的正则表达式"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Invalid regular expression."
 msgstr "正则表达式无效。"
 
@@ -1420,170 +1066,128 @@ msgstr ""
 msgid "Invalid wav file."
 msgstr "wav 文件无效。"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Italic"
 msgstr "斜体"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Jump to next hierarchical bookmark {levelStr}; please check browserNav "
 "configuration panel for hierarchical bookmark configuration."
 msgstr "跳到下一个层级书签 {levelStr}；层级书签的配置请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Jump to previous hierarchical bookmark {levelStr}; please check browserNav "
 "configuration panel for hierarchical bookmark configuration."
 msgstr "跳到上一个层级书签 {levelStr}；层级书签的配置请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keep default NVDA focus behavior"
 msgstr "保持默认 NVDA 焦点行为"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keep existing website definition, but overwrite all &bookmarks"
 msgstr "保留现有网站定义，但覆盖所有书签(&B)"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Keep original text"
 msgstr "保留原始文本"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Keystroke reset to default"
 msgstr "快捷键已重置为默认值"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Last Item"
 msgstr "最后一项"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Last Jupyter text has been copied to clipboard."
 msgstr "最后一次的 Jupyter 文本已复制到剪贴板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Last edited text has been copied to the clipboard."
 msgstr "上次编辑的文本已复制到剪贴板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Level {announceLevel}"
 msgstr "级别 {announceLevel}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Light"
 msgstr "轻"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Line number must be a positive integer!"
 msgstr "行号必须是正整数！"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Lower case letters (no spaces):"
 msgstr "小写字母（无空格）："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match all sites (domain field ignored) "
 msgstr "匹配所有网站（忽略域名部分） "
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain and its subdomains"
 msgstr "匹配域名及其子域名"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain name"
 msgstr "匹配域名"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match empty URL only, that is pages without URL"
 msgstr "仅匹配空 URL，即没有 URL 的页面"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match substring in URL"
 msgstr "匹配 URL 中的子字符串"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match type"
 msgstr "匹配类型"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Maximum font size or heading level"
 msgstr "最大字号或标题级别"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Maximum prosody offset"
 msgstr "最大韵律偏移"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Medium"
 msgstr "中"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Minimum font size or heading level"
 msgstr "最小字号或标题级别"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Minimum numeric value must be strictly less than maximum numeric value."
 msgstr "最小值必须严格小于最大值。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Minimum prosody offset"
 msgstr "最小韵律偏移"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Miscellaneous"
 msgstr "杂项"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Move &down"
 msgstr "下移 (&D)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Move &up"
 msgstr "上移 (&U)"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to next paragraph containing text."
 msgstr "移至下一个包含文本的段落。"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous paragraph containing text."
 msgstr "移至上一个包含文本的段落。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to next child in browser"
 msgstr "在浏览器中移至下一个子元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to next parent in browser"
 msgstr "在浏览器中移至下一个父元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to next sibling in browser"
 msgstr "在浏览器中移至下一个同级元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to previous child in browser"
 msgstr "在浏览器中移至上一个子元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Moves to previous sibling in browser"
 msgstr "在浏览器中移至上一个同级元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Mute live regions"
 msgstr "静音动态区域"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "NVDA+Alt+B (keeps NVDA+Shift+B for the battery report)"
 msgstr "NVDA+Alt+B（保留 NVDA+Shift+B 用于电池报告）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "NVDA+Shift+B (replaces NVDA's battery report)"
 msgstr "NVDA+Shift+B（取代 NVDA 的电池报告）"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Name"
 msgstr "名称"
 
@@ -1598,70 +1202,54 @@ msgstr ""
 "\n"
 "{summary}"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Navigate to table cells by pressing T and Shift+T"
 msgstr "通过按T和Shift+T导航到表格单元格"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Negative state"
 msgstr "否定状态"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Negative states"
 msgstr "否定状态"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Never"
 msgstr "从不"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "New Notification Sound"
 msgstr "新通知声音"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Next Audio Theme"
 msgstr "下一个音效主题"
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid ""
 "Next paragraph not found: current position is at the end of the document."
 msgstr "未找到下一段落：当前位置在文档末尾。"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "No Audio Themes"
 msgstr "没有音效主题"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No URL"
 msgstr "无 URL"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "No audio themes available"
 msgstr "没有可用的音效主题"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No beeps"
 msgstr "无提示音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No bookmarks matched!"
 msgstr "没有匹配的书签！"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No cursor history available"
 msgstr "没有可用的光标历史记录"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "No heading level information"
 msgstr "没有标题级别信息"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No hierarchical quickJump bookmarks configured for current website. Please "
 "add QuickJump bookmarks in BrowserNav settings in NVDA settings window."
 msgstr "当前网站未配置层级 quickJump 书签。请在 NVDA 设置窗口的 BrowserNav 设置中添加 QuickJump 书签。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No hierarchical quickJump bookmarks or numeric script bookmarks configured "
 "for current website. Please add QuickJump bookmarks in BrowserNav settings "
@@ -1670,207 +1258,158 @@ msgstr ""
 "当前网站既未配置层级 quickJump 书签，也未配置数字脚本书签。请在 NVDA 设置窗口的 BrowserNav 设置中添加 QuickJump "
 "书签。"
 
-#: globalPlugins/audiothemes/common.py
 msgid "No indent announcement"
 msgstr "无缩进提示"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No last Jupyter text., or last Jupyter text is empty."
 msgstr "没有最后的 Jupyter 文本，或者最后的 Jupyter 文本为空。"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "No match!"
 msgstr "无匹配！"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No more sentences chime volume:"
 msgstr "没有更多句子时的提示音音量："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No more text units chime volume:"
 msgstr "没有更多文本单元时的提示音音量："
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No next QuickJump result. To configure QuickJump rules, please go to "
 "BrowserNav settings in NVDA configuration window."
 msgstr "没有下一个 QuickJump 结果。要配置 QuickJump 规则，请打开 NVDA 设置窗口中的 BrowserNav 设置。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next format change!"
 msgstr "没有下一个格式更改！"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next hierarchical bookmark {levelStr}"
 msgstr "没有下一个分层书签 {levelStr}"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next paragraph  with {qualifier} {mode} in the document"
 msgstr "文档中没有带有 {qualifier} {mode} 的下一个段落"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No next paragraph with text"
 msgstr "没有下一个带文本的段落"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No next paragraph with the same {mode} in the document"
 msgstr "文档中没有具有相同 {mode} 的下一个段落"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No next phrase"
 msgstr "没有下一个短语"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No next sentence"
 msgstr "没有下一个句子"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No previous hierarchical bookmark {levelStr}"
 msgstr "没有上一个分层书签 {levelStr}"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No previous paragraph  with {qualifier} {mode} in the document"
 msgstr "文档中没有带有 {qualifier} {mode} 的上一个段落"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No previous paragraph with text"
 msgstr "没有上一个带文本的段落"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No previous paragraph with the same {mode} in the document"
 msgstr "文档中没有具有相同 {mode} 的上一个段落"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No previous phrase"
 msgstr "没有上一个短语"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "No previous sentence"
 msgstr "没有上一个句子"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No quickJump bookmarks configured for current website. Please add QuickJump "
 "bookmarks in BrowserNav settings in NVDA settings window."
 msgstr "当前网站未配置 quickJump 书签。请在 NVDA 设置窗口的 BrowserNav 设置中添加 QuickJump 书签。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No shortcut (use the command layer, NVDA+Shift+A then a)"
 msgstr "无快捷键（使用命令层：NVDA+Shift+A 然后 a）"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "No sites are configured for current URL."
 msgstr "当前 URL 未配置任何网站。"
 
-#: globalPlugins/audiothemes/__init__.py globalPlugins/audiothemes/handler.py
 msgid "No typing sound packs available"
 msgstr "没有可用的打字音效包"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "No {category} bookmarks configured for current website. Please add "
 "{category} bookmarks in BrowserNav settings in NVDA settings window."
 msgstr "当前网站未配置 {category} 书签。请在 NVDA 设置窗口的 BrowserNav 设置中添加 {category} 书签。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Not editable"
 msgstr "不可编辑"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Note: These settings adjust the audio feedback for SentenceNav, TextNav, and"
 " BrowserNav integrations."
 msgstr "注意：这些设置用于调整 SentenceNav、TextNav 和 BrowserNav 集成的音频反馈。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Numeric Script"
 msgstr "数字脚本"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Numeric Script - script that can consume a numeric argument by pressing "
 "Alt+digits"
 msgstr "数字脚本——按下 Alt+数字即可传入数字参数的脚本"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Numeric format"
 msgstr "数值格式"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Numeric text formatting"
 msgstr "数值格式"
 
-#: globalPlugins/audiothemes/settings.py
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "OK"
 msgstr "OK"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Offset in paragraphs - select a value to place the cursor on following or "
 "preceding paragraph from the bookmark match:"
 msgstr "段落偏移——选择一个值，将光标放在书签匹配处之后或之前的段落上："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Ogg audio files"
 msgstr "Ogg 音频文件"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Other audio rule"
 msgstr "其他声音规则"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Other audio rules"
 msgstr "其他声音规则"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Out of container"
 msgstr "离开容器"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Over&write existing website definition"
 msgstr "覆盖现有网站定义(&W)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "P&review"
 msgstr "预览(&R)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph boundary chime volume:"
 msgstr "段落边界提示音音量："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph crackle volume:"
 msgstr "段落断裂提示音音量："
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Pass raw text through to synth. Typically you want to enable this only for "
 "punctuation marks and disable for all other rules."
 msgstr "将原文本传递给合成器。通常而言，您可能只希望为标点符号启用此功能，而对于其他规则都可以禁用。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Pattern"
 msgstr "模式"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Pattern &match type:"
 msgstr "模式匹配类型(&M)："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Pattern cannot be empty!"
 msgstr "模式不能为空！"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Perform autoClick on page load automatically:"
 msgstr "页面加载时自动执行自动点击："
 
 msgid "Perform autoSpeak (live region) for:"
 msgstr "执行自动朗读（动态区域）："
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
 "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
@@ -1882,48 +1421,36 @@ msgstr ""
 "\n"
 "请随意探索插件设置以发现更多新功能。\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Phrase breakers:"
 msgstr "短语分隔符："
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "Plain text not found: tried to search for '{text}' {direction}."
 msgstr "未找到纯文本：试图搜索 '{text}' {direction}。"
 
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Play a sound for every role inside documents and web pages"
 msgstr "为文档和网页中的每个角色播放声音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Play chime when bookmark appears on the page"
 msgstr "当书签出现在页面上时播放提示音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Play chime when bookmark disappears from the page"
 msgstr "当书签从页面上消失时播放提示音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Play chime when text matched by bookmark changes"
 msgstr "当书签匹配的文本发生变化时播放提示音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play sounds in 3D mode"
 msgstr "在 3D 模式下播放声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play typing sounds only in edit boxes"
 msgstr "仅在编辑框中播放打字音效"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Please create a new site configuration in site submenu."
 msgstr "请在网站子菜单中创建新的网站配置。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Please enter a single character as pattern."
 msgstr "请输入单字符。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Please enter a version in order to  export this website.\n"
 "We recommend to use date-based versions, like v2025.01.31.\n"
@@ -1931,641 +1458,481 @@ msgstr ""
 "请输入版本号以便导出此网站。\n"
 "建议使用基于日期的版本号，例如 v2025.01.31。\n"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Please enter website name in order to export it."
 msgstr "请输入网站名称以便导出。"
 
-#: globalPlugins/audiothemes/settings.py
-msgid "Prepare theme sounds in the background after a theme is loaded"
-msgstr "加载主题后在后台准备主题声音"
-
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Press desired keystroke now"
 msgstr "请立即按下所需的快捷键"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Pressing it once toggles audio themes on and off. Pressing twice toggles "
 "typing sounds."
 msgstr "按一次可开关音频主题。按两次可开关打字音效。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Preview finished."
 msgstr "预览完成。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Previous Audio Theme"
 msgstr "上一个音效主题"
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid ""
 "Previous paragraph not found: current position is at the beginning of the "
 "document."
 msgstr "未找到上一段落：当前位置在文档开头。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Prosody offset cannot be zero."
 msgstr "韵律偏移不能为 0。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Prosody offset:"
 msgstr "韵律偏移："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Protected Edit Field"
 msgstr "受保护的编辑字段"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Quick speak"
 msgstr "快速朗读"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Quick speak 2"
 msgstr "快速朗读 2"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickClick"
 msgstr "QuickClick"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickClick2"
 msgstr "QuickClick2"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickClick3"
 msgstr "QuickClick3"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump"
 msgstr "QuickJump"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump - assigned to J by default"
 msgstr "QuickJump - 默认分配给 J"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "QuickJump back according to BrowserNav QuickJump bookmarks; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr "按 BrowserNav QuickJump 书签向后跳转；书签列表请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "QuickJump forward according to BrowserNav QuickJump bookmarks; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr "按 BrowserNav QuickJump 书签向前跳转；书签列表请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump2"
 msgstr "QuickJump2"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "QuickJump3"
 msgstr "QuickJump3"
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "QuickNav item not found: tried to search for '{text}' {direction}."
 msgstr "未找到 QuickNav 项：试图搜索 '{text}' {direction}。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "QuickSearch & Bookmarks"
 msgstr "快速搜索和书签"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "QuickSpeak  according to BrowserNav QuickSpeak bookmark; please check "
 "browserNav configuration panel for the list of bookmarks."
 msgstr "按 BrowserNav QuickSpeak 书签快速朗读；书签列表请查看 BrowserNav 配置面板。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Re&move rule"
 msgstr "删除 (&M)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "React to focus event, but prevent entering focus mode"
 msgstr "对焦点事件做出反应，但防止进入焦点模式"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Read an error message instead of playing a chime"
 msgstr "读取错误消息而不是播放提示音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Reconstruct sentences across paragraphs:"
 msgstr "跨段落重建句子："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Regex match of URL"
 msgstr "URL 的正则表达式匹配"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Regex paragraph match"
 msgstr "正则表达式段落匹配"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Regex search"
 msgstr "正则表达式搜索"
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "Regexp text not found: tried to search for '{text}' {direction}."
 msgstr "未找到正则表达式文本：试图搜索 '{text}' {direction}。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Regular expression pattern matches empty string. This is not allowed. Please"
 " change the pattern."
 msgstr "正则表达式不允许匹配空字符串，请更改。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Reload a theme sound when its file changes on disk"
 msgstr "当磁盘上的文件更改时重新加载主题声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Remove Audio Theme"
 msgstr "移除音效主题"
 
-#: globalPlugins/audiothemes/handler.py
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Replace installed item?"
 msgstr "替换已安装的项目？"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Report the object under the cursor with full 3D audio coordinates."
 msgstr "报告光标下对象的完整 3D 音频坐标。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Reverb"
 msgstr "混响"
 
-#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Role"
 msgstr "角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Role and state, then name"
 msgstr "角色和状态，然后是名称"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Role and state, then name (Role State Label)"
 msgstr "角色和状态，然后是名称 (角色 状态 标签)"
 
-#: globalPlugins/audiothemes/common.py globalPlugins/audiothemes/settings.py
 msgid "Roles"
 msgstr "角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Room Size"
 msgstr "房间大小"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Room Size:"
 msgstr "房间大小："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Rotate global speech order"
 msgstr "轮换全局语音顺序"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Rotates the global speech order format."
 msgstr "轮换全局语音顺序格式。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rule disabled"
 msgstr "规则已禁用"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rule enabled"
 msgstr "启用该规则"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Same indent and style"
 msgstr "相同的缩进和样式"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Save Audio Theme Package"
 msgstr "保存音效主题包"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Save this website under a different &name"
 msgstr "将此网站另存为其他名称(&N)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script"
 msgstr "脚本"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script compilation failed "
 msgstr "脚本编译失败 "
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script: runs a custom Python script"
 msgstr "脚本：运行自定义 Python 脚本"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scroll to all possible elements backward"
 msgstr "向后滚动到所有可能的元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scroll to all possible elements forward"
 msgstr "向前滚动到所有可能的元素"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scrolling backward. This may load more elements on the page."
 msgstr "向后滚动。这可能会加载页面上的更多元素。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Scrolling forward. This may load more elements on the page."
 msgstr "向前滚动。这可能会加载页面上的更多元素。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Search for a role:"
 msgstr "搜索角色："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select All"
 msgstr "全选"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Select An Audio Theme"
 msgstr "选择音效主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select Roles..."
 msgstr "选择角色..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select Spoken Roles"
 msgstr "选择要朗读的角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select a theme to edit or remix:"
 msgstr "选择要编辑或重新混合的主题："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Select an audio themes command to execute:"
 msgstr "选择要执行的音效主题命令："
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Select the roles you want NVDA to speak (if the global speak roles setting "
 "is enabled):"
 msgstr "选择希望 NVDA 朗读的角色（需已启用全局朗读角色设置）："
 
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Select theme:"
 msgstr "选择主题："
 
 msgid "Select wav file:"
 msgstr "选择 Wav 文件："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sentence Navigation (Alt+Arrows)"
 msgstr "句子导航 (Alt+方向键)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sentence breakers:"
 msgstr "句子分隔符："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid ""
 "Sets an audio beacon at the current navigator object. Navigate around to "
 "hear a sonar ping relative to this beacon."
 msgstr "在当前导航器对象处设置音频信标。四处移动即可听到相对该信标的声呐提示音。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Show BrowserNav popup menu."
 msgstr "显示 BrowserNav 弹出菜单。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Shows audio themes commands help."
 msgstr "显示音效主题命令帮助。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Site Entry Error"
 msgstr "网站条目错误"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Skip Clutter chime volume:"
 msgstr "跳过杂乱提示音音量："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Skip Wikipedia references in sentence endings"
 msgstr "跳过句子末尾的维基百科参考文献"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter off for line navigation"
 msgstr "行导航时关闭跳过杂乱"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter off for paragraph navigation"
 msgstr "段落导航时关闭跳过杂乱"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter on for line navigation"
 msgstr "行导航时开启跳过杂乱"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Skip clutter on for paragraph navigation"
 msgstr "段落导航时开启跳过杂乱"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "SkipClutter"
 msgstr "跳过杂乱(SkipClutter)"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "SkipClutter - will automatically skip this paragraph or line when navigating"
 " via Control+Up/Down or Up/Down keystrokes; must match the whole paragraph. "
 "or "
 msgstr "跳过杂乱内容（SkipClutter）——使用 Control+上/下 或 上/下 键导航时会自动跳过此段落或行；必须与整个段落匹配。或 "
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation:"
 msgstr "可跳过的标点符号："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Smart Volume Normalization"
 msgstr "智能音量标准化"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Smart spatial positioning (maps characters to their exact physical keys)"
 msgstr "智能空间定位（将字符映射到其实际的物理按键）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Smooth 3D Panning (Glide effect for moving objects)"
 msgstr "平滑 3D 声像（移动对象的滑音效果）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Smooth Envelope (Fade In/Out to prevent popping)"
 msgstr "平滑包络（淡入/淡出以防止爆音）"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Sound For:"
 msgstr "声音用于："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speak Object 3D Coordinates"
 msgstr "朗读对象 3D 坐标"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak background color"
 msgstr "朗读背景颜色"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak bold and italic text"
 msgstr "朗读粗体和斜体文本"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Speak changed paragraphs"
 msgstr "朗读更改的段落"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak current URL."
 msgstr "朗读当前 URL。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speak current heading level"
 msgstr "朗读当前标题级别"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speak current heading level."
 msgstr "读出当前标题级别。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak font color"
 msgstr "朗读字体颜色"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Speak font family"
 msgstr "朗读字体系列"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak formatted text"
 msgstr "朗读带格式的文本"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Speak live regions"
 msgstr "朗读动态区域"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak message when no more text units found"
 msgstr "找不到更多文本单元时朗读消息"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Speak only changed words (diff)"
 msgstr "仅朗读更改的单词 (diff)"
 
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak roles during say all"
 msgstr "在全部朗读时朗读角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak roles such as button, edit box, link, etc."
 msgstr "朗读角色，如按钮、编辑框、链接等。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Speech Action"
 msgstr "语音操作"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speech Order"
 msgstr "语音顺序"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: Default (Name, Role, State)"
 msgstr "语音顺序：默认 (名称，角色，状态)"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: Role, State, Name"
 msgstr "语音顺序：角色，状态，名称"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speech order: State, Name"
 msgstr "语音顺序：状态，名称"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Spoken &message when bookmark is found:"
 msgstr "找到书签时朗读的消息(&M)："
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Start adjustment in millis - positive to cut off start, negative for extra "
 "pause in the beginning."
 msgstr "开始实调整（以毫秒为单位的时长）-正值表示截断播放，负值表示延时播放，0为不调整。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Start adjustment must be a number."
 msgstr "开始时调整必须是一个数字。"
 
-#: globalPlugins/audiothemes/common.py
 msgid "State"
 msgstr "状态"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "State, then name"
 msgstr "状态，然后是名称"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "State, then name (State Label)"
 msgstr "状态，然后是名称 (状态 标签)"
 
-#: globalPlugins/audiothemes/common.py
 msgid "States"
 msgstr "状态"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Status"
 msgstr "状态"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Store URL:"
 msgstr "商店网址:"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Strikethrough"
 msgstr "删除线"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Substring paragraph match"
 msgstr "子字符串段落匹配"
 
-#: globalPlugins/audiothemes/settings.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Success"
 msgstr "成功"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress aria label announcements for landmarks and regions"
 msgstr "禁止地标和区域的 aria 标签朗读"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress aria name announcements for editables and combo boxes"
 msgstr "禁止编辑框和组合框的 aria 名称朗读"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress aria role text announcements"
 msgstr "禁止 aria 角色文本朗读"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress descriptions"
 msgstr "禁止描述"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Suppress this state in non-verbose mode."
 msgstr "在非详细状态模式下禁止读出该状态。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Suppress tree level announcements"
 msgstr "禁止树级别朗读"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Switches to the next audio theme."
 msgstr "切换到下一个音效主题。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Switches to the previous audio theme."
 msgstr "切换到上一个音效主题。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "T&est rule"
 msgstr "测试规则(&E)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Text Navigation (Alt+Shift+Arrows)"
 msgstr "文本导航 (Alt+Shift+方向键)"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Text formatting"
 msgstr "文本格式"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Text regular expression pattern"
 msgstr "匹配的正则表达式"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Text regular expressions"
 msgstr "文本正则表达式"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "TextNav error: Infinite loop"
 msgstr "TextNav 错误：无限循环"
 
-#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The FFmpeg archive is larger than the allowed size."
 msgstr "FFmpeg 压缩包大于允许的大小。"
 
-#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The FFmpeg download address is not HTTPS."
 msgstr "FFmpeg 下载地址不是 HTTPS。"
 
-#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The downloaded FFmpeg archive failed its integrity check."
 msgstr "下载的 FFmpeg 压缩包未通过完整性校验。"
 
-#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid "The extracted ffmpeg.exe is not a valid Windows program."
 msgstr "解压出的 ffmpeg.exe 不是有效的 Windows 程序。"
 
-#: globalPlugins/audiothemes/unspoken/ffmpeg_utils.py
 msgid ""
 "The published FFmpeg checksum could not be read, so the download was "
 "refused."
 msgstr "无法读取已发布的 FFmpeg 校验值，因此下载被拒绝。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "The selected typing sound pack"
 msgstr "所选的打字音效包"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "The theme's own typing sounds"
 msgstr "主题自带的打字音效"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Theme Author"
 msgstr "主题作者"
 
-#: globalPlugins/audiothemes/studio/__init__.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Theme Description"
 msgstr "主题描述"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid "Theme Name"
 msgstr "主题名称"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Theme Sounds"
 msgstr "主题声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Theme Studio"
 msgstr "主题工作室"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Theme Studio - "
 msgstr "主题工作室 - "
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Theme sounds first, then the pack"
 msgstr "先主题音效，再音效包"
 
-#: globalPlugins/audiothemes/settings.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Themes Store"
 msgstr "主题商店"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Themes successfully fetched. Select a theme:"
 msgstr "主题获取成功。请选择一个主题:"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "There is already a website with this name. Please enter a different name."
 msgstr "已存在同名网站。请输入其他名称。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "This can not be undone.\n"
 "Are you sure you want to remove audio theme {name}?"
@@ -2573,7 +1940,6 @@ msgstr ""
 "此操作无法撤销。\n"
 "确定要删除音频主题 {name} 吗？"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "This package contains audio themes.\n"
 "Do you want to overwrite existing themes with the same name?"
@@ -2581,7 +1947,6 @@ msgstr ""
 "此包中包含音频主题。\n"
 "是否覆盖同名的现有主题？"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "This release does not publish a checksum, so the update cannot be verified and will not be installed.\n"
 "\n"
@@ -2591,215 +1956,162 @@ msgstr ""
 "\n"
 "如果你信任来源，请从发布页面手动下载。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "This site is a duplicate of another existing site %s"
 msgstr "此网站是另一个现有网站 %s 的副本"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "This theme has no typing sounds. Using {fallback} instead."
 msgstr "此主题没有打字音效。改用 {fallback}。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "This typing sound pack is not installed."
 msgstr "此打字音效包未安装。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "This value is already used in another rule."
 msgstr ""
 "此值已在另一个规则中使用。错误\n"
 " ：该值已被其他规则使用。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "This website doesn't have a name. Cannot import it."
 msgstr "此网站没有名称。无法导入。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "This website doesn't have a version. Cannot import it."
 msgstr "此网站没有版本。无法导入。"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timed out during release modifiers stage"
 msgstr "释放修饰符阶段超时"
 
 msgid "Timed out during single-character control+C stage"
 msgstr "单字符 control+C 阶段超时"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timed out during switch to browser window stage"
 msgstr "切换到浏览器窗口阶段超时"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timed out during switch to window stage"
 msgstr "切换到窗口阶段超时"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Timeout while trying to focus current edit box."
 msgstr "尝试将焦点放在当前编辑框上时超时。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Toggle"
 msgstr "切换(&t)"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Audio Beacon"
 msgstr "切换音频信标"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Audio Themes"
 msgstr "切换音效主题"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Earcons and Speech Rules"
 msgstr "切换提示音和语音规则"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Earcons and Speech Rules."
 msgstr "耳标和语音规则切换。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Typing Sounds"
 msgstr "切换打字音效"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Toggle skip clutter for line navigation"
 msgstr "切换行导航的跳过杂乱"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Toggle skip clutter for paragraph navigation"
 msgstr "切换段落导航的跳过杂乱"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle state verbosity"
 msgstr "切换状态详细程度"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle state verbosity reporting."
 msgstr "详细状态朗读切换。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles typing sounds on and off."
 msgstr "打开和关闭打字音效。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Total: {total} | Enabled: {enabled} | Disabled: {disabled}"
 msgstr "总计：{total} | 已启用：{enabled} | 已禁用：{disabled}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Trim silence from beginning and end of sounds"
 msgstr "修剪声音开头和结尾的静音"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Type"
 msgstr "类型"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing Sound Pack"
 msgstr "打字音效包"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing Sound Pack (optional):"
 msgstr "打字音效包 (可选)："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing Sounds"
 msgstr "打字音效"
 
-#: globalPlugins/audiothemes/handler.py
 msgid ""
 "Typing sound pack {pack} is not installed. Using the theme's typing sounds "
 "instead."
 msgstr "打字音效包 {pack} 未安装。改用主题自带的打字音效。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Typing sound pack {pack} is not installed. Using {fallback} instead."
 msgstr "打字音效包 {pack} 未安装。改用 {fallback}。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound pack:"
 msgstr "打字音效包："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound source"
 msgstr "打字音效来源"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound source:"
 msgstr "打字音效来源："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Typing sound source: {source}"
 msgstr "打字音效来源：{source}"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds disabled"
 msgstr "打字音效已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds enabled"
 msgstr "打字音效已启用"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing sounds volume:"
 msgstr "打字音效音量："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Typing sounds: {pack}"
 msgstr "打字音效：{pack}"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "URL"
 msgstr "URL"
 
-#: globalPlugins/audiothemes/common.py
 msgid "Underline"
 msgstr "下划线"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Use global setting"
 msgstr "使用全局设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Use speech synthesizer volume"
 msgstr "使用语音合成器音量"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Verbose state reporting"
 msgstr "详细状态朗读"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Version"
 msgstr "版本"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Vertical margin between paragraphs"
 msgstr "段落之间的垂直边距"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
-#: globalPlugins/audiothemes/wizard.py
 msgid "Volume"
 msgstr "音量"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Volume of Skip Clutter (skipClutter) chime"
 msgstr "跳过杂乱 (skipClutter) 提示音量"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Volume of the No Next Text chime"
 msgstr "没有下一个文本提示音的音量"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Volume {vol}"
 msgstr "音量 {vol}"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid ""
 "Warning! While copying text out of edit box, focused elementon the page has "
 "changed. Please try again."
 msgstr "警告！从编辑框复制文本时，页面上聚焦的元素已改变。请重试。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Warning: you are about to create or update a skip clutter bookmark. If your "
 "pattern is too generic, it might hide significant part of your website. For "
@@ -2810,40 +2122,33 @@ msgid ""
 msgstr ""
 "警告：您将要创建或更新一个跳过杂乱内容的书签。如果模式过于宽泛，可能会隐藏网站的重要部分。例如，若将单个空白字符设为模式并使用子串匹配，则所有包含至少一个空白字符的段落都会消失。请确保您了解跳过杂乱内容的工作方式，以及必要时如何撤销此更改。是否继续？"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Warning: you are about to move this bookmark to site %(new_site)s. This "
 "bookmark will disappear from the old site %(old_site)s. Would you like to "
 "proceed?"
 msgstr "警告：您将要此把书签移动到网站 %(new_site)s。该书签将从原网站 %(old_site)s 中消失。是否继续？"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "Warning: you are trying to  move this bookmark to site %(new_site)s. However"
 " it already contains a bookmark with the same UUID. This is not supported. "
 "Please create a new bookmark instead."
 msgstr "警告：您试图将此把书签移动到网站 %(new_site)s。但该网站已包含 UUID 相同的书签。这不被支持。请改为新建一个书签。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Wav file"
 msgstr "Wave文件"
 
 msgid "Wav file not found."
 msgstr "Wav 文件不存在。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Wave audio files"
 msgstr "Wave 音频文件"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Web Page Loaded"
 msgstr "网页已加载"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Website export Error"
 msgstr "网站导出错误"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid ""
 "Welcome To The Audio Themes Studio:\n"
 "Here you can create new audio themes and package them for sharing with others.\n"
@@ -2853,35 +2158,27 @@ msgstr ""
 "您可以在这里创建新的音频主题并打包与他人分享。\n"
 "也可以用自己录制的声音自定义任何已安装的音频主题。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Wet Level"
 msgstr "湿音电平"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Wet Level:"
 msgstr "湿音电平："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Width"
 msgstr "宽度"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Width:"
 msgstr "宽度："
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Wrong domain format. An example is: en.wikipedia.com "
 msgstr "错误的域名格式。示例：en.wikipedia.com "
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Wrong line number"
 msgstr "错误的行号"
 
-#: globalPlugins/audiothemes/browserNavEngine/editor.py
 msgid "Wrong regex"
 msgstr "错误的正则表达式"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid ""
 "You already have website {} in your BrowserNav configuration.\n"
 "Existing site version: {}.\n"
@@ -2893,7 +2190,6 @@ msgstr ""
 "待导入的网站版本：{}。\n"
 "您想怎么做？"
 
-#: globalPlugins/audiothemes/studio/__init__.py
 msgid ""
 "You do not have any audio themes installed.\n"
 "Please install or create an audio theme first."
@@ -2901,19 +2197,15 @@ msgstr ""
 "您还没有安装任何音频主题。\n"
 "请先安装或创建一个音频主题。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "You must specify blank domain for this match option."
 msgstr "您必须为此匹配选项指定空白域名。"
 
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "You must specify non-empty string as domain"
 msgstr "您必须指定非空字符串作为域名"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "You must specify prosody offset."
 msgstr "必须输入韵律偏移值。"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "You will lose all of the changes you have made.\n"
 "Are you sure you want to quit this dialog?"
@@ -2921,94 +2213,71 @@ msgstr ""
 "您所做的所有更改都将丢失。\n"
 "确定要退出此对话框吗？"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "and {count} more"
 msgstr "以及另外 {count} 项"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "at level {level}"
 msgstr "在级别 {level}"
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "backward"
 msgstr "向后"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "duration must be an integer between 0 and 60000"
 msgstr "持续时间必须是 0 到 60000 之间的整数"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "font size"
 msgstr "字号"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "font size and same style"
 msgstr "字号和相同样式"
 
-#: globalPlugins/audiothemes/browserNavEngine/paragraph.py
 msgid "forward"
 msgstr "向前"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "greater"
 msgstr "大于"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "horizontal offset"
 msgstr "水平偏移"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "no indent"
 msgstr "无缩进"
 
-#: globalPlugins/audiothemes/frenzy.py
 msgid "out of"
 msgstr "离开"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "prosody offset must be an integer between -100 and 100"
 msgstr "韵律偏移必须是 0 到 100 之间的整数"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "smaller"
 msgstr "小于"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "tone must be an integer between 0 and 50000"
 msgstr "音调必须是 0 到 50000 之间的整数"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "world"
 msgstr "世界"
 
-#: globalPlugins/audiothemes/handler.py
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "{name} is already installed. Replacing it removes the installed copy. "
 "Continue?"
 msgstr "{name} 已安装。替换将移除已安装的副本。是否继续？"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "{roleText} level {level}"
 msgstr "{roleText} 级别 {level}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Check for &Updates..."
 msgstr "检查更新(&U)..."
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Could not check for updates. Please check your internet connection."
 msgstr "无法检查更新。请检查您的互联网连接。"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Update Check"
 msgstr "更新检查"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "You are already running the latest version ({version})."
 msgstr "您已在使用最新版本 ({version})。"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "A new version is available: {tag}\n"
 "\n"
@@ -3022,55 +2291,42 @@ msgstr ""
 "\n"
 "您想下载并安装更新吗？"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Update Available"
 msgstr "有可用更新"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Download complete. The add-on installation dialog will now open."
 msgstr "下载完成。附加组件安装对话框现在将打开。"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Failed to download the update: {error}"
 msgstr "下载更新失败：{error}"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Unknown error"
 msgstr "未知错误"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Contact on Telegram"
 msgstr "在 Telegram 上联系"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to next sentence."
 msgstr "移动到下一句。"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous sentence."
 msgstr "移动到上一句。"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Speak current sentence."
 msgstr "朗读当前句子。"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to next phrase."
 msgstr "移动到下一词组。"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Move to previous phrase."
 msgstr "移动到上一词组。"
 
-#: globalPlugins/audiothemes/sentenceNavEngine.py
 msgid "Speak current phrase."
 msgstr "朗读当前词组。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Conflicting Add-ons"
 msgstr "冲突的附加组件"
 
-#: globalPlugins/audiothemes/handler.py
 msgid ""
 "The following add-ons are now included in Advanced Audio Themes.\n"
 "Select the ones you want to remove to prevent conflicts:"
@@ -3081,776 +2337,586 @@ msgstr ""
 msgid "Remove checked"
 msgstr "移除已勾选的"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Skip"
 msgstr "跳过"
 
 msgid "Do not show this dialog again"
 msgstr "不再显示此对话框"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "(Plays 3D sound even if 3D mode is disabled)"
 msgstr "(即使3D模式禁用也播放3D声音)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "About Typing Sound Pack"
 msgstr "关于打字音效包"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Unknown"
 msgstr "未知"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "First/Last Item"
 msgstr "第一项/最后一项"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "When no sound for first/last item:"
 msgstr "当第一项/最后一项没有声音时："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "First/Last item fallback"
 msgstr "第一项/最后一项的后备声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "First item sound:"
 msgstr "第一项的声音："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "First item fallback role"
 msgstr "第一项后备角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Last item sound:"
 msgstr "最后一项的声音："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Last item fallback role"
 msgstr "最后一项后备角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable first/last item detection"
 msgstr "启用第一项/最后一项检测"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Detect as first item"
 msgstr "检测为第一项"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Detect as last item"
 msgstr "检测为最后一项"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select the roles that should have first/last item detection:"
 msgstr "选择需要第一项/最后一项检测的角色："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Solo item behavior"
 msgstr "孤立项的行为"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Note: Fallback behavior when no first/last sound exists can be configured in"
 " the General tab under \"When no sound for first/last item\"."
 msgstr "注意：当没有第一项/最后一项声音时，可以在“常规”选项卡中的“当第一项/最后一项没有声音时”下配置后备行为。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Detection scope"
 msgstr "检测范围"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Apply to all roles"
 msgstr "应用于所有角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Apply to selected roles only"
 msgstr "仅应用于选定的角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select roles..."
 msgstr "选择角色..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Solo items"
 msgstr "孤立项"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Solo items are items that have no siblings of the same type."
 msgstr "孤立项是没有相同类型的相邻元素的项。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Behavior:"
 msgstr "行为："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Don't detect solo items"
 msgstr "不检测孤立项"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select roles for first/last detection"
 msgstr "选择用于第一项/最后一项检测的角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "%d Hz"
 msgstr "%d 赫兹"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "%d dB"
 msgstr "%d 分贝"
 
 msgid "%d°"
 msgstr "%d°"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "&Cancel"
 msgstr "取消(&C)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Download and Install FFmpeg"
 msgstr "下载并安装 FFmpeg(&D)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "0 (off)"
 msgstr "0 (关闭)"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "AAC audio files"
 msgstr "AAC 音频文件"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "AAC/M4A audio files"
 msgstr "AAC/M4A 音频文件"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "AC3 audio files"
 msgstr "AC3 音频文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Active Navigation Modes:"
 msgstr "活动导航模式："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Add Audio Theme"
 msgstr "添加音频主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Announcement format"
 msgstr "朗读格式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Application Profiles"
 msgstr "应用程序配置文件"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Articles"
 msgstr "文章"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Attack (ms):"
 msgstr "起音（毫秒）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Ducking Categories"
 msgstr "音频闪避类别"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Formats"
 msgstr "音频格式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Output Mode"
 msgstr "音频输出模式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Auto-exit layer after 10 seconds of inactivity"
 msgstr "闲置 10 秒后自动退出层"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Bass Boost"
 msgstr "低音增强"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Bass boost cutoff"
 msgstr "低音增强截止频率"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Bass boost gain"
 msgstr "低音增强增益"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Beeping sound volume"
 msgstr "提示音音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Blacklist applications"
 msgstr "黑名单应用程序"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Break sentences at element boundaries (links, separators, etc.)"
 msgstr "在元素边界（链接、分隔符等）断句"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "BrowserNav sounds (indentation, navigation)"
 msgstr "BrowserNav 声音（缩进，导航）"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Buttons"
 msgstr "按钮"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Capital letters"
 msgstr "大写字母"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Categories to Suppress in Disabled Apps"
 msgstr "在禁用的应用中抑制的类别"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Categories to suppress in disabled apps..."
 msgstr "在禁用的应用中抑制的类别..."
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Check boxes"
 msgstr "复选框"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Check for updates &automatically"
 msgstr "自动检查更新(&A)"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Checking for updates..."
 msgstr "正在检查更新..."
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Choose a folder containing audio files to import"
 msgstr "选择包含要导入的音频文件的文件夹"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Choose a folder containing audio theme files"
 msgstr "选择包含音频主题文件的文件夹"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Combo boxes"
 msgstr "组合框"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Conflicting add-ons"
 msgstr "冲突的附加组件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Crackling sound volume"
 msgstr "劈啪声提示音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Cutoff (Hz):"
 msgstr "截止频率 (Hz):"
 
 msgid "Default (%s)"
 msgstr "默认 (%s)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Disable in applications"
 msgstr "在应用程序中禁用"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Don't play any sound"
 msgstr "不播放任何声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Don't show this dialog again"
 msgstr "不再显示此对话框"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Downloading Update"
 msgstr "正在下载更新"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading preview... {}%"
 msgstr "正在下载预览... {}%"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Downloading the latest version..."
 msgstr "正在下载最新版本..."
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Downloading..."
 msgstr "正在下载..."
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Downloading... {}%"
 msgstr "正在下载... {}%"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Ducked Volume"
 msgstr "闪避音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Ducking categories..."
 msgstr "闪避类别..."
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Edit fields"
 msgstr "编辑区"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable Bass Boost (enhance low frequencies)"
 msgstr "启用低音增强（增强低频）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable Noise Gate (remove quiet background noise)"
 msgstr "启用噪声门（去除安静的背景噪音）"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Enters the navigation layer to move by various text and web units."
 msgstr "进入导航层，按各种文本和 Web 单元进行移动。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Exceptional abbreviations"
 msgstr "特殊缩写"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Exited navigation layer"
 msgstr "退出导航层"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg download failed."
 msgstr "FFmpeg 下载失败。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg status: checking..."
 msgstr "FFmpeg 状态：检查中..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg: available at {path}"
 msgstr "FFmpeg: 可用于 {path}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg: not available"
 msgstr "FFmpeg: 不可用"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "FFmpeg: not installed"
 msgstr "FFmpeg: 未安装"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "FLAC audio files"
 msgstr "FLAC 音频文件"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Failed to open the update file: {error}"
 msgstr "无法打开更新文件：{error}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Fallback sound:"
 msgstr "后备声音："
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Form fields"
 msgstr "表单区域"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Frames"
 msgstr "框架"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Full width phrase breakers"
 msgstr "全角短语分隔符"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Full width sentence breakers"
 msgstr "全角句子分隔符"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Gain (dB):"
 msgstr "增益 (dB)："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "General fallback"
 msgstr "常规后备"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "General fallback role"
 msgstr "常规后备角色"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 7"
 msgstr "标题 7 级"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 8"
 msgstr "标题 8 级"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 9"
 msgstr "标题 9 级"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Headings"
 msgstr "标题"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Images"
 msgstr "图像"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Import &Folder..."
 msgstr "导入文件夹(&F)..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Import &ZIP or .atp file..."
 msgstr "导入 &ZIP 或 .atp 文件..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Import &folder..."
 msgstr "导入文件夹(&F)..."
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Import Folder"
 msgstr "导入文件夹"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Include &pre-release (beta) versions"
 msgstr "包含预发布 (beta) 版本(&P)"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "Jupyter cell update in progress!"
 msgstr "Jupyter 单元格更新正在进行中！"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Landmarks"
 msgstr "地标"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Lines"
 msgstr "行"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Links"
 msgstr "链接"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "List items"
 msgstr "列表项"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Lists"
 msgstr "列表"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Lower case letters"
 msgstr "小写字母"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "MP2 audio files"
 msgstr "MP2 音频文件"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "MPEG audio files"
 msgstr "MPEG 音频文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Navigation Layer (NVDA+Windows+N)"
 msgstr "导航层 (NVDA+Windows+N)"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "No matching audio files found in the selected folder."
 msgstr "在选定的文件夹中未找到匹配的音频文件。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No more sentences chime volume"
 msgstr "没有更多句子提示音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No more text units chime volume"
 msgstr "没有更多文本单元提示音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Noise Gate"
 msgstr "噪声门"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Noise gate attack"
 msgstr "噪声门起音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Noise gate release"
 msgstr "噪声门释放"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Noise gate threshold"
 msgstr "噪声门阈值"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Not supported here"
 msgstr "此处不支持"
 
-#: globalPlugins/audiothemes/navLayer.py globalPlugins/audiothemes/settings.py
 msgid "Objects"
 msgstr "对象"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Open the Audio Theme Studio to create and edit themes"
 msgstr "打开音频主题工作室以创建和编辑主题"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Opus audio files"
 msgstr "Opus 音频文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Pan Mode:"
 msgstr "声像模式："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Pan Range:"
 msgstr "声像范围："
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Paragraph"
 msgstr "段落"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph boundary chime volume"
 msgstr "段落边界提示音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Paragraph crackle volume"
 msgstr "段落劈啪声提示音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Pass-through unknown keys (Auto-exit on typing)"
 msgstr "传递未知按键（键入时自动退出）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Phonetic punctuation earcons (Alt+P)"
 msgstr "语音标点符号提示音 (Alt+P)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Phrase breakers"
 msgstr "短语分隔符"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Pitch shift with progress (higher pitch = more progress)"
 msgstr "随着进度改变音调（音调越高 = 进度越多）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play sounds for layer actions"
 msgstr "播放图层操作的声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play the first available sound"
 msgstr "播放第一个可用的声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play the item's role sound"
 msgstr "播放该项的角色声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play the object's role sound"
 msgstr "播放对象的角色声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Progress Bar Spatial Audio"
 msgstr "进度条空间音频"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Progress Pan Mode"
 msgstr "进度声像模式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Progress pan range"
 msgstr "进度声像范围"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Progress-based (left to right)"
 msgstr "基于进度（从左到右）"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Quotes"
 msgstr "引号"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Radio buttons"
 msgstr "单选按钮"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Reconstruct sentences across paragraphs"
 msgstr "跨段落重建句子"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Release (ms):"
 msgstr "释放（毫秒）："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Remove selected"
 msgstr "删除所选"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Restart Required"
 msgstr "需要重启"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Screen position (bar location on screen)"
 msgstr "屏幕位置（屏幕上进度条的位置）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Search for a role"
 msgstr "搜索角色"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Search:"
 msgstr "搜索："
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Searches"
 msgstr "搜索"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select theme"
 msgstr "选择主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Select which sound categories should be ducked when NVDA speaks:"
 msgstr "选择在 NVDA 说话时应闪避哪些声音类别："
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Select which sound categories to suppress when the foreground app is in the "
 "disabled list:"
 msgstr "选择当前台应用程序在禁用列表中时要抑制的声音类别："
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Sentence"
 msgstr "句子"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sentence breakers"
 msgstr "句子分隔符"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "SentenceNav sounds (Alt+Up/Down)"
 msgstr "SentenceNav 声音 (Alt+Up/Down)"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Separators"
 msgstr "分隔符"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Skip Clutter chime volume"
 msgstr "跳过杂乱提示音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Skippable punctuation"
 msgstr "可跳过的标点符号"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid "Sound For"
 msgstr "声音用于"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "State sounds suppress the role sound"
 msgstr "状态声音抑制角色声音"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Tables"
 msgstr "表格"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "TextNav sounds (Alt+Shift+Up/Down)"
 msgstr "TextNav 声音 (Alt+Shift+Up/Down)"
 
-#: globalPlugins/audiothemes/handler.py
 msgid ""
 "The following add-ons are now included in Advanced Audio Themes. Select the "
 "ones you want to remove to prevent conflicts:"
 msgstr "以下附加组件现已包含在 Advanced Audio Themes 中。选择您想要删除的组件以防止冲突："
 
-#: globalPlugins/audiothemes/handler.py
 msgid ""
 "The selected conflicting add-ons will be removed after you restart NVDA."
 msgstr "重启 NVDA 后，所选的冲突附加组件将被删除。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Theme sounds (roles, states, focus)"
 msgstr "主题声音（角色，状态，焦点）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Threshold:"
 msgstr "阈值："
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle audio themes on or off"
 msgstr "开启或关闭音频主题"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Trim silence threshold"
 msgstr "修剪静音阈值"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Typing pack installation successful!"
 msgstr "打字声音包安装成功！"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing sound pack"
 msgstr "打字声音包"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Typing sound pack successfully installed."
 msgstr "打字声音包成功安装。"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
 msgid "Typing sounds"
 msgstr "打字声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Typing sounds volume"
 msgstr "打字声音音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "UI feedback beeps (layer, error, beacon)"
 msgstr "UI 界面反馈音（层，错误，信标）"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Unvisited links"
 msgstr "未访问的链接"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid "Update Error"
 msgstr "更新错误"
 
 msgid "Use FFmpeg for additional audio formats (MP3, FLAC, M4A, etc.)"
 msgstr "使用 FFmpeg 支持其他音频格式（MP3、FLAC、M4A 等）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Use custom role sound"
 msgstr "使用自定义角色声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Use custom role sounds"
 msgstr "使用自定义角色声音"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Visited links"
 msgstr "已访问的链接"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "WMA audio files"
 msgstr "WMA 音频文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "When no sound is found for a role or state:"
 msgstr "当没有找到角色或状态的声音时："
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Word"
 msgstr "单词"
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "text blocks"
 msgstr "文本块"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "\n"
 "Do you want to import them?"
@@ -3861,175 +2927,133 @@ msgstr ""
 msgid "Found {count} matching file(s):\n"
 msgstr "找到 {count} 个匹配的文件：\n"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "AC Power Connected"
 msgstr "交流电源已连接"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "AC Power Disconnected"
 msgstr "交流电源已断开"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "AC power connected/disconnected"
 msgstr "交流电源连接/断开"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Battery check interval (seconds):"
 msgstr "电池检查间隔（秒）："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Battery Critical"
 msgstr "电池严重不足"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Battery Fully Charged"
 msgstr "电池已充满"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Battery Low"
 msgstr "电池电量低"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Battery level changes (low, critical, full)"
 msgstr "电池电量变化（低、严重、满）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Battery Thresholds"
 msgstr "电池阈值"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Check Intervals"
 msgstr "检查间隔"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Critical battery threshold (%):"
 msgstr "电池严重不足阈值（%）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Custom Sound Files"
 msgstr "自定义声音文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable system status sounds"
 msgstr "启用系统状态声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Events"
 msgstr "事件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Low battery threshold (%):"
 msgstr "电池电量低阈值（%）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Monitor all USB devices (keyboard, mouse, storage, etc.)"
 msgstr "监视所有 USB 设备（键盘、鼠标、存储等）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Network check interval (seconds):"
 msgstr "网络检查间隔（秒）："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Network Connected"
 msgstr "网络已连接"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Network connect/disconnect"
 msgstr "网络连接/断开"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Network Disconnected"
 msgstr "网络已断开"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Storage Volume Mounted"
 msgstr "存储卷已装载"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Storage volume mount/unmount"
 msgstr "存储卷装载/卸载"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Storage Volume Unmounted"
 msgstr "存储卷已卸载"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "System Sleep"
 msgstr "系统睡眠"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "System Status"
 msgstr "系统状态"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "System status sounds volume:"
 msgstr "系统状态声音音量："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "System Wake"
 msgstr "系统唤醒"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "System wake/sleep"
 msgstr "系统唤醒/睡眠"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "USB Device Plugged"
 msgstr "USB 设备已插入"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "USB device plug/unplug"
 msgstr "USB 设备插入/拔出"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "USB Device Unplugged"
 msgstr "USB 设备已拔出"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "USB Monitoring"
 msgstr "USB 监视"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Detection mode"
 msgstr "检测模式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Controls how first/last items are identified."
 msgstr "控制如何识别第一个/最后一个项目。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Smart (Recommended) – ignore separators, fall back to any adjacent item"
 msgstr "智能（推荐）– 忽略分隔符，回退到任何相邻项目"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Strict – same role only"
 msgstr "严格 – 仅相同角色"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Any adjacent item – standard"
 msgstr "任何相邻项目 – 标准"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Action"
 msgstr "操作"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "All selected"
 msgstr "已全选"
 
 msgid "Alternate redo."
 msgstr "替代重做。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Announcement Mode"
 msgstr "公告模式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Announcement delay (ms):"
 msgstr "公告延迟（毫秒）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
 "Place sound files named clipboard_copy.wav, clipboard_cut.wav, etc.\n"
@@ -4039,82 +3063,63 @@ msgstr ""
 "将名为 clipboard_copy.wav、clipboard_cut.wav 等的音频文件\n"
 "放在您的主题文件夹中，或使用工作室分配任何音频文件。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Alternate Redo"
 msgstr "剪贴板替代重做"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Copy"
 msgstr "剪贴板复制"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Cut"
 msgstr "剪贴板剪切"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Paste"
 msgstr "剪贴板粘贴"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Paste Plain Text"
 msgstr "剪贴板粘贴纯文本"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Redo"
 msgstr "剪贴板重做"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Select All"
 msgstr "剪贴板全选"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Clipboard Undo"
 msgstr "剪贴板撤销"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard actions"
 msgstr "剪贴板操作"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard announcement delay"
 msgstr "剪贴板公告延迟"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard announcement mode"
 msgstr "剪贴板公告模式"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard sound volume"
 msgstr "剪贴板声音音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Configure each clipboard action individually:"
 msgstr "单独配置每个剪贴板操作："
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
 msgid "Copy selected text to clipboard."
 msgstr "将所选文本复制到剪贴板。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Custom Clipboard Speech Text"
 msgstr "自定义剪贴板语音文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Custom Sounds"
 msgstr "自定义声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Custom text for %s"
 msgstr "%s 的自定义文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Customize speech text..."
 msgstr "自定义语音文本..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Customize what NVDA speaks for each clipboard action.\n"
 "Leave empty to use defaults."
@@ -4125,15 +3130,12 @@ msgstr ""
 msgid "Cut selected text to clipboard."
 msgstr "将所选文本剪切到剪贴板。"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "Cut to clipboard"
 msgstr "已剪切到剪贴板"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Edit per-action settings..."
 msgstr "编辑每项操作设置..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable clipboard announcements"
 msgstr "启用剪贴板公告"
 
@@ -4143,244 +3145,186 @@ msgstr "从剪贴板粘贴文本。"
 msgid "Paste unformatted text from clipboard."
 msgstr "从剪贴板粘贴无格式文本。"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted as plain text"
 msgstr "已粘贴为纯文本"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "Pasted from clipboard"
 msgstr "已从剪贴板粘贴"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per-Action Clipboard Settings"
 msgstr "每项剪贴板操作设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per-Action Settings"
 msgstr "每项操作设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play Sound"
 msgstr "播放声音"
 
 msgid "Redo last undone action."
 msgstr "重做上一个已撤销的操作。"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "Redone"
 msgstr "已重做"
 
 msgid "Select all content."
 msgstr "全选内容。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound"
 msgstr "声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound only"
 msgstr "仅声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound volume:"
 msgstr "声音音量："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak Message"
 msgstr "朗读消息"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speech"
 msgstr "语音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speech and Sound"
 msgstr "语音和声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speech only"
 msgstr "仅语音"
 
 msgid "Undo last action."
 msgstr "撤销上一个操作。"
 
-#: globalPlugins/audiothemes/clipboard.py
 msgid "Undone"
 msgstr "已撤销"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles audio ducking on and off."
 msgstr "切换音频闪避功能的开与关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles emoji enhancement sounds on and off."
 msgstr "切换表情符号增强音效的开与关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles app-specific audio profiles on and off."
 msgstr "切换特定应用程序音频配置文件的开关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles 3D spatial audio mode on and off."
 msgstr "切换3D空间音频模式的开关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles clipboard announcement sounds on and off."
 msgstr "切换剪贴板通知音效的开关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles system status monitoring sounds on and off."
 msgstr "切换系统状态监控音效的开关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Opens the Audio Themes Studio to create and edit themes."
 msgstr "打开音频主题工作室以创建和编辑主题。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggles speaking of object roles on and off."
 msgstr "切换朗读对象角色的开关。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Opens the Audio Themes settings panel."
 msgstr "打开音频主题设置面板。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Cycles the audio output mode between stereo and mono."
 msgstr "在立体声和单声道之间循环切换音频输出模式。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Reports current system power status (battery and AC)."
 msgstr "报告当前系统电源状态（电池和交流电）。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio ducking enabled"
 msgstr "音频闪避已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Audio ducking disabled"
 msgstr "音频闪避已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Emoji sounds enabled"
 msgstr "表情符号音效已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Emoji sounds disabled"
 msgstr "表情符号音效已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "App profiles enabled"
 msgstr "应用程序配置文件已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "App profiles disabled"
 msgstr "应用程序配置文件已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "3D audio enabled"
 msgstr "3D音频已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "3D audio disabled"
 msgstr "3D音频已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Clipboard announcements enabled"
 msgstr "剪贴板通知已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Clipboard announcements disabled"
 msgstr "剪贴板通知已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "System status sounds enabled"
 msgstr "系统状态音效已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "System status sounds disabled"
 msgstr "系统状态音效已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speak roles enabled"
 msgstr "朗读角色已启用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speak roles disabled"
 msgstr "朗读角色已禁用"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Output mode: {mode}"
 msgstr "输出模式：{mode}"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Plugged in"
 msgstr "已接通电源"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "On battery"
 msgstr "使用电池"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "System status: {ac}, battery status unknown"
 msgstr "系统状态：{ac}，电池状态未知"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "System status: {ac}, battery {percent}%"
 msgstr "系统状态：{ac}，电池{percent}%"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Unable to retrieve system power status"
 msgstr "无法获取系统电源状态"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Audio Ducking"
 msgstr "切换音频闪避"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Emoji Sounds"
 msgstr "切换表情符号音效"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle App Profiles"
 msgstr "切换应用程序配置文件"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle 3D Audio"
 msgstr "切换3D音频"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Speak Current URL"
 msgstr "朗读当前URL"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Clipboard Announcements"
 msgstr "切换剪贴板通知"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle System Status Sounds"
 msgstr "切换系统状态音效"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Open Audio Themes Studio"
 msgstr "打开音频主题工作室"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Speak Roles"
 msgstr "切换朗读角色"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Open Audio Themes Settings"
 msgstr "打开音频主题设置"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Toggle Output Mode (Stereo/Mono)"
 msgstr "切换输出模式（立体声/单声道）"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Report System Power Status"
 msgstr "报告系统电源状态"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Navigation Layer (arrows, s=spell, r=read all, c=copy)"
 msgstr "导航层（方向键，s=拼读，r=朗读全部，c=复制）"
 
@@ -4393,124 +3337,94 @@ msgstr "复制当前单元"
 msgid "Read All"
 msgstr "朗读全部"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Command layer. Press h for commands list, F1 for help."
 msgstr "命令层。按 h 查看命令列表，F1 获取帮助。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Opens the add-on help file for your language."
 msgstr "以您的语言打开插件的帮助文件。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Open Help File"
 msgstr "打开帮助文件"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Help file not found."
 msgstr "未找到帮助文件。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 1"
 msgstr "标题级别 1"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 2"
 msgstr "标题级别 2"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 3"
 msgstr "标题级别 3"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 4"
 msgstr "标题级别 4"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 5"
 msgstr "标题级别 5"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Heading Level 6"
 msgstr "标题级别 6"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Document Saved"
 msgstr "文档已保存"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No theme found."
 msgstr "未找到主题。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Theme folder missing."
 msgstr "主题文件夹缺失。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "All roles/states have a sound."
 msgstr "所有角色/状态都有声音。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "The following roles/states have no sound in theme '{name}':"
 msgstr "以下角色/状态在主题 '{name}' 中没有声音："
 
-#: globalPlugins/audiothemes/settings.py
 msgid " (and {n} more)"
-msgstr " （还有 {n} 个）"
+msgstr "（还有 {n} 个）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Missing sounds"
 msgstr "缺失的声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"
 msgstr "每应用声音覆盖 (JSON: {app: {sound_key: target_key_or_name}})"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"
 msgstr "播放文档保存 (Ctrl+S) 声音的应用 (JSON: {app: true/false})"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Report roles/states without a sound"
 msgstr "报告没有声音的角色/状态"
 
-#: globalPlugins/audiothemes/settings.py
 msgid " (and {n} more; see the NVDA log)"
 msgstr " (以及另外 {n} 项；请查看 NVDA 日志)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "%d%%"
 msgstr "%d%%"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Case sensitive pattern matching"
 msgstr "区分大小写匹配(&C)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Convert all theme sounds now"
 msgstr "立即转换所有主题声音(&C)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Export emoji settings..."
 msgstr "导出表情符号设置(&E)..."
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Export rules"
 msgstr "导出规则(&E)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Import emoji settings..."
 msgstr "导入表情符号设置(&I)..."
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "&Import rules"
 msgstr "导入规则(&I)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "&Test"
 msgstr "测试(&T)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "{summary}\n"
 "\n"
@@ -4520,78 +3434,60 @@ msgstr ""
 "\n"
 "{detail}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Activities"
 msgstr "活动"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Advanced Settings"
 msgstr "高级设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "After"
 msgstr "之后"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "After emoji"
 msgstr "表情符号之后"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "All files"
 msgstr "所有文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Animals & Nature"
 msgstr "动物与自然"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Annotation"
 msgstr "注释"
 
 msgid "Assign sounds for clipboard actions in the Audio Themes Studio.\n"
 msgstr "在音效主题工作室中为剪贴板操作分配声音。\n"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio file not found."
 msgstr "未找到音频文件。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Audio files"
 msgstr "音频文件"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Audio Theme Conversion"
 msgstr "音效主题转换"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Battery check interval"
 msgstr "电池检查间隔"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Before"
 msgstr "之前"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Before and after"
 msgstr "之前和之后"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Before emoji"
 msgstr "表情符号之前"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Browser navigation engine"
 msgstr "浏览器导航引擎"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Browser navigation engine:"
 msgstr "浏览器导航引擎："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Caret move sounds"
 msgstr "光标移动声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Clipboard"
 msgstr "剪贴板"
 
@@ -4604,127 +3500,96 @@ msgstr "转换完成：已转换 {converted} 个，已跳过 {skipped} 个，"
 msgid "Conversion finished: {converted} converted, {skipped} skipped, "
 msgstr "转换结束：已转换 {converted} 个，已跳过 {skipped} 个，"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Convert theme sounds:"
 msgstr "转换主题声音："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Converting theme sounds to {target}..."
 msgstr "正在将主题声音转换为 {target}..."
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Converting theme sounds..."
 msgstr "正在转换主题声音..."
 
-#: globalPlugins/audiothemes/navLayer.py
 msgid "Copied"
 msgstr "已复制"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Copy"
 msgstr "复制"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Critical battery threshold"
 msgstr "电池严重不足阈值"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Custom descriptions (JSON format, e.g. {\"😊\": \"face smile\"}):"
 msgstr "自定义描述（JSON 格式，例如 {\"😊\": \"笑脸\"}）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Custom emoji descriptions"
 msgstr "自定义表情符号描述"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Cut"
 msgstr "剪切"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Delay after emoji sound"
 msgstr "表情符号声音后延迟"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Delay after sound (ms):"
 msgstr "声音后延迟（毫秒）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Delay before emoji sound"
 msgstr "表情符号声音前延迟"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Delay before sound (ms):"
 msgstr "声音前延迟（毫秒）："
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Disable PhoneticPunctuation in applications (comma-separated list)"
 msgstr "在这些应用程序中禁用 PhoneticPunctuation（以逗号分隔的列表）"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid "Earcons and Speech Rules"
 msgstr "提示音和语音规则"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji"
 msgstr "表情符号"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Activities Sound"
 msgstr "表情符号活动声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji After Sound"
 msgstr "表情符号之后声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Animals Sound"
 msgstr "表情符号动物声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Before Sound"
 msgstr "表情符号之前声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji blacklist"
 msgstr "表情符号黑名单"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji blacklist (type or paste emoji characters to exclude):"
 msgstr "表情符号黑名单（输入或粘贴要排除的表情符号字符）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji Categories"
 msgstr "表情符号类别"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Flags Sound"
 msgstr "表情符号旗帜声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Food Sound"
 msgstr "表情符号食物声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Objects Sound"
 msgstr "表情符号物品声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji People Sound"
 msgstr "表情符号人物声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji prefix repeat"
 msgstr "表情符号前缀重复"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji prefix text"
 msgstr "表情符号前缀文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji settings exported successfully."
 msgstr "表情符号设置导出成功。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Emoji settings imported successfully.\n"
 "Close and reopen settings to see changes."
@@ -4732,46 +3597,36 @@ msgstr ""
 "表情符号设置导入成功。\n"
 "关闭并重新打开设置以查看更改。"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Smileys Sound"
 msgstr "表情符号笑脸声音"
 
-#: globalPlugins/audiothemes/handler.py globalPlugins/audiothemes/settings.py
 msgid "Emoji Sound"
 msgstr "表情符号声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji sound position"
 msgstr "表情符号声音位置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji sound repeat"
 msgstr "表情符号声音重复"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji sound volume"
 msgstr "表情符号声音音量"
 
 msgid "Emoji sounds can be assigned in your theme by creating sound files\n"
 msgstr "可以通过创建声音文件在主题中分配表情符号声音\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Emoji suffix text"
 msgstr "表情符号后缀文本"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Symbols Sound"
 msgstr "表情符号符号声音"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Emoji Travel Sound"
 msgstr "表情符号旅行声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Enable emoji sounds and speech prefix"
 msgstr "启用表情符号声音和语音前缀"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error exporting emoji settings:\n"
 "%s"
@@ -4779,7 +3634,6 @@ msgstr ""
 "导出表情符号设置时出错：\n"
 "%s"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Error importing emoji settings:\n"
 "%s"
@@ -4795,38 +3649,30 @@ msgstr "由于包含 URL 过滤器，无法初始化提示音和语音规则插�
 msgid "Error retrieving contents of BrowserNav bookmark store: {}.\n"
 msgstr "获取 BrowserNav 书签存储内容时出错：{}。\n"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Error saving rules. Check file permissions."
 msgstr "保存规则时出错。请检查文件权限。"
 
 msgid "Error: you have entered URL filter for this rule.\n"
 msgstr "错误：您为此规则输入了 URL 过滤器。\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Event-driven (recommended)"
 msgstr "事件驱动（推荐）"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Export Earcons & Speech Rules"
 msgstr "导出提示音和语音规则"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Export Emoji Settings"
 msgstr "导出表情符号设置"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Export Error"
 msgstr "导出错误"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Failed to export rules: {}"
 msgstr "导出规则失败：{}"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Failed to import rules: {}"
 msgstr "导入规则失败：{}"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Failed to load {count} audio rule(s). They may have invalid fields or be corrupted.\n"
 "Check the NVDA log for details."
@@ -4834,11 +3680,9 @@ msgstr ""
 "无法加载 {count} 个音频规则。它们可能包含无效字段或已损坏。\n"
 "请查看 NVDA 日志了解详情。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Failed to test rule: {}"
 msgstr "测试规则失败：{}"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "FFmpeg is required to play {ext} files but is not installed.\n"
 "Please install FFmpeg from the Audio Themes settings, or convert the file to WAV/MP3/OGG/FLAC."
@@ -4846,29 +3690,21 @@ msgstr ""
 "播放 {ext} 文件需要 FFmpeg，但未安装。\n"
 "请从音效主题设置中安装 FFmpeg，或将文件转换为 WAV/MP3/OGG/FLAC。"
 
-#: globalPlugins/audiothemes/phoneticPunctuation.py
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
-#: globalPlugins/audiothemes/settings.py
 msgid "File does not contain a valid rules list"
 msgstr "文件不包含有效的规则列表"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "FLAC (lossless, smaller)"
 msgstr "FLAC（无损，更小）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Flags"
 msgstr "旗帜"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Food & Drink"
 msgstr "食物与饮品"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Format not found."
 msgstr "未找到格式。"
 
-#: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "Found {count} matching file(s):\n"
 "\n"
@@ -4876,31 +3712,24 @@ msgstr ""
 "找到 {count} 个匹配的文件：\n"
 "\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Hello 😊 world 🌍!"
 msgstr "你好 😊 世界 🌍！"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Import Earcons & Speech Rules"
 msgstr "导入提示音和语音规则"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Import Emoji Settings"
 msgstr "导入表情符号设置"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Import Error"
 msgstr "导入错误"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Import Rules"
 msgstr "导入规则"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "Installation failed."
 msgstr "安装失败。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "Invalid replacement pattern: {}\n"
 "Please use curly braces {} as a format placeholder; please don't use any other curly braces in replacement string."
@@ -4908,27 +3737,21 @@ msgstr ""
 "无效的替换模式：{}\n"
 "请使用花括号 {} 作为格式占位符；请勿在替换字符串中使用其他花括号。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Invalid WAV file."
 msgstr "无效的 WAV 文件。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "JSON files (*.json)|*.json"
 msgstr "JSON 文件 (*.json)|*.json"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Low battery threshold"
 msgstr "电池电量低阈值"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Mouse hover delay"
 msgstr "鼠标悬停延迟"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Mouse hover delay (ms):"
 msgstr "鼠标悬停延迟（毫秒）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Name: {name}\n"
 "Author: {author}\n"
@@ -4942,7 +3765,6 @@ msgstr ""
 "\n"
 "{summary}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Name: {name}\n"
 "Author: {author}\n"
@@ -4954,75 +3776,57 @@ msgstr ""
 "声音数量：{count}\n"
 "位置：{path}"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Network check interval"
 msgstr "网络检查间隔"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No"
 msgstr "否"
 
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
 msgid "No focused application."
 msgstr "没有聚焦的应用程序。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No prefix"
 msgstr "无前缀"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No sound"
 msgstr "无声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "No theme selected"
 msgstr "未选择主题"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Non-Heading Element"
 msgstr "非标题元素"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Note"
 msgstr "注意"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Off"
 msgstr "关闭"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Once per emoji character"
 msgstr "每个表情符号字符一次"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Once per text block"
 msgstr "每个文本块一次"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Paste"
 msgstr "粘贴"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Paste Plain"
 msgstr "粘贴为纯文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "People & Body"
 msgstr "人物与身体"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per field"
 msgstr "每个字段"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per field and line"
 msgstr "每个字段和行"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per-Category Emoji Settings"
 msgstr "按类别的表情符号设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Per-category prefix text, sound position, and volume..."
 msgstr "按类别的前缀文本、声音位置和音量..."
 
@@ -5033,185 +3837,139 @@ msgstr "语音标点插件已重命名为提示音和语音规则。\n"
 msgid "Place .wav files in your theme folder with these names:\n"
 msgstr "将具有这些名称的 .wav 文件放入主题文件夹：\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Play sound when emoji is encountered"
 msgstr "遇到表情符号时播放声音"
 
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds during arrow navigation"
 msgstr "使用方向键导航时播放主题声音"
 
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
 msgid "Play theme sounds when hovering with the mouse"
 msgstr "鼠标悬停时播放主题声音"
 
 msgid "Please enter a version in order to  export this website.\n"
 msgstr "请输入版本以便导出此网站。\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Polling timer (legacy)"
 msgstr "轮询计时器（旧版）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Prefix position"
 msgstr "前缀位置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Prefix position:"
 msgstr "前缀位置："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Prefix repeat:"
 msgstr "前缀重复："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Prefix Text"
 msgstr "前缀文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Prefix text for %s"
 msgstr "%s 的前缀文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Prefix text:"
 msgstr "前缀文本："
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Quotation"
 msgstr "引用"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Redo"
 msgstr "重做"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Redo (Alt)"
 msgstr "重做（Alt）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Report"
 msgstr "报告"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Role not found."
 msgstr "未找到角色。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rule not found."
 msgstr "未找到规则。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rules exported to {}"
 msgstr "规则已导出到 {}"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Rules imported successfully"
 msgstr "规则导入成功"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Same-element sound suppression"
 msgstr "同一元素声音抑制"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Select audio file:"
 msgstr "选择音频文件："
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Silence theme sounds for container elements (documents, panes, windows)"
 msgstr "对容器元素（文档、窗格、窗口）静音主题声音"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Silence theme sounds while selecting text (Shift + arrow keys)"
 msgstr "选择文本时静音主题声音（Shift + 方向键）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Smileys & Emotion"
 msgstr "笑脸与情感"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound Position"
 msgstr "声音位置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound position for %s"
 msgstr "%s 的声音位置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound position:"
 msgstr "声音位置："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound repeat:"
 msgstr "声音重复："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sound Settings"
 msgstr "声音设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Sounds when the caret moves in text fields:"
 msgstr "文本字段中光标移动时的声音："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak prefix text before emoji descriptions"
 msgstr "在表情符号描述前朗读前缀文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speak states such as checked, expanded, selected etc."
 msgstr "朗读诸如已选中、已展开、已选择等状态。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Speech Prefix Settings"
 msgstr "语音前缀设置"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Suffix Text"
 msgstr "后缀文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Suffix text for %s"
 msgstr "%s 的后缀文本"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Suffix text:"
 msgstr "后缀文本："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Suppress repeated sounds for the same element (ms, 0 = off):"
 msgstr "抑制同一元素的重复声音（毫秒，0 = 关闭）："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Suppress role sound (e.g. \"list item\") when emoji is present"
 msgstr "存在表情符号时抑制角色声音（例如 \"列表项\"）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Symbols"
 msgstr "符号"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "System status sounds volume"
 msgstr "系统状态声音音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Target format:"
 msgstr "目标格式："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Test Emoji Processing"
 msgstr "测试表情符号处理"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Test emoji text"
 msgstr "测试表情符号文本"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "Test Rule"
 msgstr "测试规则"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "The downloaded audio theme could not be installed.\n"
 "It may be corrupted, unsafe, or not a valid theme package."
@@ -5219,7 +3977,6 @@ msgstr ""
 "无法安装下载的音效主题。\n"
 "它可能已损坏、不安全或不是有效的主题包。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "The downloaded typing sound pack could not be installed.\n"
 "It may be corrupted, unsafe, or not a valid typing pack."
@@ -5230,7 +3987,6 @@ msgstr ""
 msgid "The following add-ons are now included in Advanced Audio Themes.\n"
 msgstr "以下插件现已包含在高级音频主题中。\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "The selected file could not be installed as an audio theme.\n"
 "It may be corrupted, unsafe, or not a valid theme package."
@@ -5238,11 +3994,9 @@ msgstr ""
 "无法将所选文件安装为音效主题。\n"
 "它可能已损坏、不安全或不是有效的主题包。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "This rule type cannot be tested in isolation."
 msgstr "此规则类型无法单独测试。"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid ""
 "This will replace ALL current rules with the imported rules.\n"
 "A backup of your current rules will be saved.\n"
@@ -5254,36 +4008,28 @@ msgstr ""
 "\n"
 "继续？"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Travel & Places"
 msgstr "旅行与地点"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Type text with emoji to preview:"
 msgstr "输入包含表情符号的文本以预览："
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Undo"
 msgstr "撤销"
 
-#: globalPlugins/audiothemes/handler.py
 msgid "Unvisited Link"
 msgstr "未访问的链接"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Use FFmpeg to play additional audio formats (M4A, AAC, OPUS, WMA, MP2, AC3)"
 msgstr "使用 FFmpeg 播放其他音频格式（M4A、AAC、OPUS、WMA、MP2、AC3）"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Volume (0-100)"
 msgstr "音量 (0-100)"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Volume for %s"
 msgstr "%s 的音量"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Volume:"
 msgstr "音量："
 
@@ -5293,11 +4039,9 @@ msgstr "警告：您即将将此书签移动到网站 %(new_site)s。 "
 msgid "Warning: you are trying to  move this bookmark to site %(new_site)s. "
 msgstr "警告：您正尝试将此书签移动到网站 %(new_site)s。 "
 
-#: globalPlugins/audiothemes/settings.py
 msgid "WAV (compatible with everything)"
 msgstr "WAV（兼容所有格式）"
 
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid "WAV files"
 msgstr "WAV 文件"
 
@@ -5307,14 +4051,12 @@ msgstr "原生支持 WAV、OGG、MP3 和 FLAC。\n"
 msgid "Welcome To The Audio Themes Studio:\n"
 msgstr "欢迎使用音效主题工作室：\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Yes"
 msgstr "是"
 
 msgid "You already have website {} in your BrowserNav configuration.\n"
 msgstr "您的 BrowserNav 配置中已有网站 {}。\n"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Configure per-category prefix text, sound position, and volume.\n"
 "Leave a field empty to use the global setting."
@@ -5322,24 +4064,20 @@ msgstr ""
 "按类别设置前缀文本、声音位置和音量。\n"
 "将字段留空则使用全局设置。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Conversion done: {converted} converted, {skipped} skipped, {failed} failed."
 msgstr "转换完成：已转换 {converted} 个，已跳过 {skipped} 个，失败 {failed} 个。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Conversion done: {converted} converted, {skipped} skipped, {failed} failed. "
 "Details in the NVDA log."
 msgstr "转换完成：已转换 {converted} 个，已跳过 {skipped} 个，失败 {failed} 个。详情见 NVDA 日志。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Conversion finished: {converted} converted, {skipped} skipped, {failed} "
 "failed."
 msgstr "转换结束：已转换 {converted} 个，已跳过 {skipped} 个，失败 {failed} 个。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Emoji sounds can be assigned in your theme by creating sound files\n"
 "named emoji.wav, emoji_smileys.wav, emoji_people.wav, etc.\n"
@@ -5349,7 +4087,6 @@ msgstr ""
 "声音文件来指定表情符号音效。\n"
 "分类文件的优先级高于通用的 emoji.wav。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "Place .wav files in your theme folder with these names:\n"
 "sys_ac_plug.wav, sys_ac_unplug.wav, sys_battery_low.wav,\n"
@@ -5394,12 +4131,9 @@ msgstr ""
 "\n"
 "超越传统屏幕朗读，为日常任务开启一片令人惊叹的听觉维度！\n"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
-#: globalPlugins/audiothemes/update_checker.py
 msgid "The downloaded file failed its integrity check."
 msgstr "下载的文件未通过完整性检查。"
 
-#: globalPlugins/audiothemes/update_checker.py
 msgid ""
 "The installed version could not be determined.\n"
 "The latest published version is {tag}."
@@ -5410,15 +4144,12 @@ msgstr ""
 msgid "The published checksum could not be read."
 msgstr "无法读取已发布的校验和。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "The store address must start with https://"
 msgstr "商店地址必须以 https:// 开头"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "This theme has an invalid download link."
 msgstr "此主题的下载链接无效。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid ""
 "WAV, OGG, MP3, and FLAC are supported natively.\n"
 "M4A, AAC, OPUS, WMA, MP2, and AC3 require FFmpeg to play.\n"
@@ -5434,33 +4165,26 @@ msgstr ""
 "转换时仍需要 FFmpeg 来解码源文件。\n"
 "下载大小：约 110 MB；仅保留 ffmpeg.exe。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "Check your internet connection and try again, or download the theme from the"
 " store and try its sounds after installing it."
 msgstr "请检查网络连接后重试，或从商店下载该主题，安装后再试听其音效。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid ""
 "Check your internet connection and try again. If the problem continues, "
 "download the file from the store page in your browser and install it from "
 "the Add Audio Theme button."
 msgstr "请检查网络连接后重试。若问题仍然存在，请在浏览器中从商店页面下载该文件，然后用“添加音频主题”按钮安装。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "The download failed for an unexpected reason."
 msgstr "下载因意外原因失败。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "The theme package is larger than the allowed size."
 msgstr "主题包超过了允许的大小。"
 
-#: globalPlugins/audiothemes/studio/themes_store.py
 msgid "This theme is no longer available in the store."
 msgstr "此主题在商店中已不再提供。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "%(name)s is installed at %(old)s quality and takes %(oldsize)s on disk. "
 "Downloading %(new)s replaces it and takes %(newsize)s on disk. Continue?"
@@ -5468,1191 +4192,135 @@ msgstr ""
 "%(name)s 已按 %(old)s 质量安装，占用磁盘 %(oldsize)s。下载 %(new)s 会替换它，并占用磁盘 "
 "%(newsize)s。是否继续？"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%(name)s is installed, %(quality)s, %(size)s on disk."
 msgstr "%(name)s 已安装，%(quality)s，占用磁盘 %(size)s。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%(quality)s: %(size)s on disk for every pack."
 msgstr "%(quality)s：每个音效包占用磁盘 %(size)s。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%s percent"
 msgstr "%s 百分比"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "%s was removed."
 msgstr "%s 已被删除。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Download"
 msgstr "下载(&D)"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Quality:"
 msgstr "质量(&Q)："
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Reinstall"
 msgstr "重新安装(&R)"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "&Replace with this quality"
 msgstr "用此质量替换(&R)"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "A second audio theme, by Hamza Abou Sleema."
 msgstr "第二个音频主题，作者 Hamza Abou Sleema。"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "A second set of browser navigation sounds."
 msgstr "第二套浏览器导航音效。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Cancelled. Nothing was changed."
 msgstr "已取消。未做任何更改。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Cancelling the download."
 msgstr "正在取消下载。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Change the quality"
 msgstr "更改质量"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "Could not reach the download server. Check your internet connection and try "
 "again."
 msgstr "无法连接下载服务器。请检查网络连接后重试。"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Download extra themes and sound packs"
 msgstr "下载更多主题和音效包"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Downloading %s."
 msgstr "正在下载 %s。"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "HAS Future theme"
 msgstr "HAS Future 主题"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "High quality"
 msgstr "高质量"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Installed."
 msgstr "已安装。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Installing..."
 msgstr "正在安装..."
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "Lossless, the same as the original"
 msgstr "无损，与原文件相同"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "No optional sounds are available."
 msgstr "没有可用的附加音效。"
 
-#: globalPlugins/audiothemes/settings.py
 msgid "Optional &sounds"
 msgstr "附加音效(&S)"
 
-#: globalPlugins/audiothemes/__init__.py
 msgid "Optional &sounds..."
 msgstr "附加音效(&S)..."
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Optional sounds"
 msgstr "附加音效"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid ""
 "Optional sounds. %(count)s packs can be downloaded, %(missing)s of them are "
 "not downloaded yet. Selected quality: %(quality)s."
 msgstr "附加音效。可下载 %(count)s 个音效包，其中 %(missing)s 个尚未下载。所选质量：%(quality)s。"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "Pan Chimes sounds"
 msgstr "Pan Chimes 音效"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "Quality"
 msgstr "质量"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "Ringtones"
 msgstr "铃声"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "Space saving"
 msgstr "节省空间"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The download address is not valid."
 msgstr "下载地址无效。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The download is larger than the allowed size."
 msgstr "下载内容超过允许的大小。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The downloaded file is damaged. Nothing was changed; try again."
 msgstr "下载的文件已损坏。未做任何更改；请重试。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "The downloaded pack could not be unpacked. Nothing was changed."
 msgstr "无法解压下载的音效包。未做任何更改。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "This pack is in use, so it cannot be removed now."
 msgstr "此音效包正在使用中，因此现在无法删除。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "This pack is not available for download yet."
 msgstr "此音效包暂时无法下载。"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "Two ringtone sounds for the built-in sound picker."
 msgstr "两个用于内置声音选择器的铃声。"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "installed, %s, %s on disk"
 msgstr "已安装，%s，占用磁盘 %s"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "not downloaded, %s on disk when installed"
 msgstr "未下载，安装后占用磁盘 %s"
 
-#: globalPlugins/audiothemes/optional_packs_gui.py
 msgid "unknown quality"
 msgstr "未知质量"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "unknown size"
 msgstr "未知大小"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "{size} kilobytes"
 msgstr "{size} 千字节"
 
-#: globalPlugins/audiothemes/optional_packs.py
 msgid "{size} megabytes"
 msgstr "{size} 兆字节"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "A different sound for each element: button, link, check box, heading."
-msgstr "每种元素都有不同的声音：按钮、链接、复选框、标题。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "A short tone with every line you move through with the arrow keys."
-msgstr "用方向键经过每一行时发出的一声短音。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid ""
-"A soft click with every letter, and a different tone for Space and Enter."
-msgstr "每输入一个字母都有轻微的按键声，空格和回车另有不同音调。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid ""
-"A tone when the mouse rests on an element, instead of reading its name."
-msgstr "鼠标停在某个元素上时发出提示音，而不朗读其名称。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Basic"
-msgstr "基本"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"Eight controls, one line each on what you will hear. Everything else is in "
-"the tabs that follow."
-msgstr "八项设置，每项附一行说明你会听到什么。其余内容在后面的选项卡中。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid ""
-"How loud the add-on's sounds are, apart from the speech; it does nothing "
-"while the sounds follow the speech volume."
-msgstr "本附加组件声音的音量，与语音朗读分开；当声音跟随语音音量时，此项不起作用。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Run the voice guide"
-msgstr "启动语音向导"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "The set of sounds that gives every element its own voice."
-msgstr "这组声音让每个元素都有属于自己的声音。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "The sound as a whole"
-msgstr "整体声音"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"The voice guide will ask three questions and set these eight controls for "
-"you. It is not available in this version yet."
-msgstr "语音向导会提出三个问题，并据此设置这八项。本版本中尚不可用。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "Theme sounds keep playing while NVDA reads a page straight through."
-msgstr "NVDA 连续朗读页面时，主题声音继续播放。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid ""
-"Unchecked, the add-on goes silent and NVDA speaks with its own voice alone."
-msgstr "取消勾选后，本附加组件完全静音，NVDA 只用自身语音朗读。"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "What you hear while you move"
-msgstr "移动时听到的声音"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid "What you hear while you read and write"
-msgstr "阅读和输入时听到的声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "&Back"
-msgstr "&上一步"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "&Done"
-msgstr "&完成"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "&Next"
-msgstr "&下一步"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D audio"
-msgstr "3D 音频"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D effects"
-msgstr "3D 效果"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D sound"
-msgstr "3D 声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "3D with spatial typing"
-msgstr "3D 与空间打字"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Arrow navigation sounds"
-msgstr "方向键导航声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Audible alerts"
-msgstr "声音提示"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Audio ducking"
-msgstr "音频闪避"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Back"
-msgstr "上一步"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Balanced"
-msgstr "均衡"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Beacon and sonar"
-msgstr "信标与声呐"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Beacon shortcut"
-msgstr "信标快捷键"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Calm"
-msgstr "安静"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Caret sounds in text fields"
-msgstr "文本框中的光标声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Choices"
-msgstr "选项"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Choose a level. Use the arrow keys to hear each level, then press Enter to "
-"accept it."
-msgstr "选择一个级别。用方向键听取每个级别，然后按回车键接受。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Choose the six main groups yourself, one group at a time."
-msgstr "自行选择六个主要组，每次一组。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Clipboard and save only"
-msgstr "仅剪贴板和保存"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Clipboard announcements"
-msgstr "剪贴板提示"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Confirm the change"
-msgstr "确认更改"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Current: {choice}"
-msgstr "当前：{choice}"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Custom"
-msgstr "自定义"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Done"
-msgstr "完成"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Everything"
-msgstr "全部"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Everything on: role sounds inside documents, typing sounds everywhere, "
-"system alerts, and 3D audio."
-msgstr "全部开启：文档中的角色声音、各处的打字声音、系统提示和 3D 音频。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Everywhere"
-msgstr "所有位置"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "First and last item sounds"
-msgstr "首项和末项声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "First-time setup guide"
-msgstr "首次设置向导"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Group {number} of {total}: {name}."
-msgstr "第 {number} 组，共 {total} 组：{name}。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "How much sound do you want"
-msgstr "您想要多少声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "In edit boxes only"
-msgstr "仅在编辑框中"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Inside documents too"
-msgstr "文档内也启用"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Mouse hover sounds"
-msgstr "鼠标悬停声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Navigation sounds"
-msgstr "导航声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Next"
-msgstr "下一步"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No choice on this step"
-msgstr "此步骤没有选项"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No shortcut"
-msgstr "无快捷键"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Nothing chosen yet"
-msgstr "尚未选择"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Nothing is saved until you press Done."
-msgstr "在按下“完成”之前不会保存任何内容。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Nothing will change: the add-on is already set this way."
-msgstr "不会发生任何更改：此附加组件已经是这样设置的。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Outside documents only"
-msgstr "仅在文档外"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Press Done to save, Back to change something, or Escape to close without "
-"changing any setting."
-msgstr "按“完成”保存，按“上一步”更改，或按 Esc 关闭而不更改任何设置。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Press Escape at any time to close the guide without changing any setting."
-msgstr "随时按 Esc 可关闭向导而不更改任何设置。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Role sounds"
-msgstr "角色声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Role sounds during say all"
-msgstr "连续朗读时的角色声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Role sounds inside documents"
-msgstr "文档内的角色声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Save sound"
-msgstr "保存声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Setup is complete, and the add-on now uses the level you chose. You can "
-"change any option later in NVDA's settings, Advanced Audio Themes."
-msgstr "设置已完成，附加组件现在使用您选择的级别。您稍后可以在 NVDA 设置的 Advanced Audio Themes 中更改任何选项。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Smart spatial typing"
-msgstr "智能空间打字"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Spatial typing sounds"
-msgstr "空间打字声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Speak role names"
-msgstr "朗读角色名称"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Speak states"
-msgstr "朗读状态"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Standard"
-msgstr "标准"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Step text"
-msgstr "步骤文本"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Step title"
-msgstr "步骤标题"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Step {number} of {total}: {title}"
-msgstr "第 {number} 步，共 {total} 步：{title}"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "System status sounds"
-msgstr "系统状态声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"The add-on's own defaults: role sounds, arrow and mouse sounds, clipboard "
-"and save sounds, and no 3D."
-msgstr "附加组件自身的默认设置：角色声音、方向键和鼠标声音、剪贴板和保存声音，不含 3D。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"The quietest level: half the volume, no arrow or mouse sounds, no typing or "
-"alert sounds, and no 3D."
-msgstr "最安静的级别：一半音量，不含方向键和鼠标声音，不含打字或提示声音，也不含 3D。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "The settings could not be saved, and nothing was changed."
-msgstr "无法保存设置，且未做任何更改。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"The voice guide asks how much sound you want, then sets these eight controls"
-" for you."
-msgstr "语音向导会询问你想要多少声音，然后为你设置这八项。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "These settings will change:"
-msgstr "这些设置将会更改："
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This guide sets up Advanced Audio Themes in a few steps. Every step is "
-"spoken, and the keyboard is enough: Tab moves between the choices, the arrow"
-" keys pick one, and Enter goes on."
-msgstr ""
-"本向导用几个步骤设置 Advanced Audio Themes。每个步骤都会朗读，键盘足够使用：Tab 在选项之间移动，方向键选择一个，回车键继续。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This guide will not open on its own again. To open it again, press the "
-"button Run the voice guide on the Basic tab of those settings."
-msgstr "本向导不会再自动打开。如需再次打开，请在这些设置的“基本”选项卡中按下“启动语音向导”按钮。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Typing sounds in edit boxes only"
-msgstr "仅在编辑框中的打字声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Use the arrow keys to hear the choices, then press Enter to go on."
-msgstr "用方向键听取选项，然后按回车键继续。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Welcome"
-msgstr "欢迎"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Without the spoken role names"
-msgstr "不朗读角色名称"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "no shortcut"
-msgstr "无快捷键"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "off"
-msgstr "关闭"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "on"
-msgstr "开启"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "per field"
-msgstr "每个字段"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "per field and line"
-msgstr "每个字段和每一行"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "{setting}: from {old} to {new}"
-msgstr "{setting}：从 {old} 改为 {new}"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "&Open settings"
-msgstr "&打开设置"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "&Start"
-msgstr "&开始"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Add-on sounds"
-msgstr "插件声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Answer yes and the add-on's sounds play; answer no and it stays silent and "
-"NVDA speaks on its own."
-msgstr "选择“是”，插件会发出声音；选择“否”，插件保持静音，只由 NVDA 朗读。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Answer yes and the element sounds keep playing while NVDA reads the page "
-"straight through."
-msgstr "选择“是”，NVDA 连续朗读整页时，元素声音会继续播放。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Answer yes and you hear a click, then the tones for Space and Enter."
-msgstr "选择“是”，你会听到一声轻响，然后是空格和回车的提示音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Answer yes and you hear the tone the add-on plays for the element under the "
-"pointer."
-msgstr "选择“是”，你会听到插件为指针所指元素播放的提示音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Answer yes and you hear the tone the add-on plays when you move to a line."
-msgstr "选择“是”，你会听到插件在切换到某一行时播放的提示音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Answer yes and you hear three sounds in a row: a button, a link, then a "
-"heading."
-msgstr "选择“是”，你会连续听到三个声音：按钮、链接，然后是标题。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Arrow navigation"
-msgstr "方向键导航"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Choose a degree and you hear one of the sounds at that loudness."
-msgstr "选择一档，你就会以该音量听到其中一个声音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Choose a set and you hear one of its sounds straight away."
-msgstr "选择一套声音，你会立刻听到其中的一个声音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Do you want the add-on to make sounds alongside NVDA?"
-msgstr "你希望插件和 NVDA 一起发出声音吗？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Element sounds"
-msgstr "元素声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Element sounds are off: you will not hear a sound when you move between "
-"elements."
-msgstr "元素声音已关闭：在元素之间移动时不会发出声音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "How loud should the add-on's sounds be?"
-msgstr "你希望插件的音量有多大？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Line sounds are off: you will not hear a tone when you move between lines."
-msgstr "行提示音已关闭：在行之间移动时不会发出提示音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Loud"
-msgstr "响亮"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Mouse pointer"
-msgstr "鼠标指针"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No, NVDA on its own"
-msgstr "否，只用 NVDA"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No, silence during say all"
-msgstr "否，连续朗读时保持安静"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No, without a pointer sound"
-msgstr "否，不要指针提示音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No, without element sounds"
-msgstr "否，不要元素声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No, without line sounds"
-msgstr "否，不要行提示音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "No, without typing sounds"
-msgstr "否，不要打字声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Open settings"
-msgstr "打开设置"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Question {number} of {total}"
-msgstr "第 {number} 个问题，共 {total} 个"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Quiet"
-msgstr "轻柔"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Say all"
-msgstr "连续朗读"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Simple setup guide"
-msgstr "简单设置向导"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Sound set"
-msgstr "声音套件"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Summary"
-msgstr "摘要"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"The add-on's sounds are off, and there is nothing left to set up. The "
-"summary shows every option as it is."
-msgstr "插件声音已关闭，没有需要设置的内容。摘要会按当前状态显示每个选项。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "The element sounds will stop while NVDA reads a page straight through."
-msgstr "NVDA 连续朗读整页时，元素声音会停止。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "The guide is cancelled and every setting is back as it was."
-msgstr "向导已取消，所有设置都已恢复原样。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "The pointer sound is off."
-msgstr "指针提示音已关闭。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"The simple setup guide asks one question about each of these eight controls,"
-" and sets them as you answer."
-msgstr "简单设置向导会就这八个控件各提一个问题，并在你回答时完成设置。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"These are the eight controls of the Basic tab in NVDA's settings, and you "
-"can change any of them there."
-msgstr "这就是 NVDA 设置中“基本”选项卡的八个控件，你可以在那里修改其中任何一个。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This guide asks eight short questions about the sounds you will hear. Every "
-"answer is applied at once and you hear the result straight away. You can go "
-"back to any question with the Back button, and you can press Escape at any "
-"time to cancel the guide and put every setting back as it was."
-msgstr ""
-"本向导会就你将听到的声音提八个简短问题。每个回答立即生效，你会马上听到结果。你可以用“后退”按钮回到任何问题，也可以随时按 Escape "
-"取消向导并把所有设置恢复原样。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Typing sounds are off: you will not hear a click while you type."
-msgstr "打字声音已关闭：打字时不会听到轻响。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Very quiet"
-msgstr "非常轻柔"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"When NVDA reads a whole page straight through, do you want the element "
-"sounds to keep playing while it reads?"
-msgstr "NVDA 连续朗读整页时，元素声音要一直播放吗？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"When the mouse pointer rests on an element, do you want a tone that points "
-"to it?"
-msgstr "鼠标指针停在某个元素上时，要发出提示音吗？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"When you move between elements on a page, do you want a different sound for "
-"each one: a button, a link, a heading?"
-msgstr "在页面元素之间移动时，每个元素要有不同的声音吗：按钮、链接、标题？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"When you move between lines with the arrow keys, do you want a short tone "
-"with every line?"
-msgstr "用方向键在行之间移动时，每一行都要有一声短提示音吗？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"When you type, do you want a soft click with every letter, and a different "
-"tone for Space and Enter?"
-msgstr "打字时，每个字母都要有一声轻响，空格和回车用不同的提示音吗？"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"Which set of sounds do you want? Each set gives every element its own voice."
-msgstr "你想要哪一套声音？每一套都给每个元素自己的声音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Yes, I want the sounds"
-msgstr "是，我要这些声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Yes, a click with every letter"
-msgstr "是，每个字母一声轻响"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Yes, a sound for every element"
-msgstr "是，每个元素都有声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Yes, a tone for the element under the pointer"
-msgstr "是，指针所指元素有提示音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Yes, a tone with every line"
-msgstr "是，每一行都有提示音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Yes, keep the sounds while it reads"
-msgstr "是，朗读时保留声音"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "{topic}: {value} ({setting})"
-msgstr "{topic}: {value} ({setting})"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "{value} of 100"
-msgstr "{value} / 100"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This guide asks {number} short questions about the sounds you will hear. "
-"Every answer is applied at once and you hear the result straight away. You "
-"can go back to any question with the Back button, and you can press Escape "
-"at any time to cancel the guide and put every setting back as it was."
-msgstr ""
-"本向导会问你 {number} "
-"个简短问题，都是关于你将听到的声音。每个回答都会立即生效，并马上让你听到结果。你可以用“后退”按钮回到任何问题，也可以随时按 Esc "
-"取消向导，把所有设置恢复原样。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"It is at {value} of 100 now, so none of the four degrees below is the value "
-"in effect."
-msgstr "当前为 100 中的 {value}，因此下面四档都不是正在生效的数值。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "{topic}: {value}"
-msgstr "{topic}：{value}"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This theme has no sound for this preview, so you will hear nothing. The "
-"answer is applied all the same."
-msgstr "这个主题没有可用于此预览的声音，所以你不会听到任何声音。回答仍会照常生效。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"That is an element sound: it is the kind you will hear while NVDA reads a "
-"page straight through."
-msgstr "这是元素提示音：NVDA 连续朗读整页时，你听到的就是这种声音。"
-
-#: globalPlugins/audiothemes/sentenceNavEngine.py
-msgid "Couldn't compile regular expression for phrases"
-msgstr "无法编译用于短语的正则表达式"
-
-#: globalPlugins/audiothemes/sentenceNavEngine.py
-msgid "Couldn't compile regular expression for sentences"
-msgstr "无法编译用于句子的正则表达式"
-
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
-msgid ""
-"Failed to copy text from semi-accessible edit-box. Please make sure edit box"
-" is not empty."
-msgstr "无法从半可访问的编辑框中复制文本。请确保编辑框不为空。"
-
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
-msgid ""
-"Warning! While copying text out of edit box, focused element on the page has"
-" changed. Please try again."
-msgstr "警告！从编辑框复制文本时，页面上获得焦点的元素已更改。请重试。"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Copy &diagnostic report"
-msgstr "复制诊断报告(&D)"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Copy a report about this add-on's speed to the clipboard"
-msgstr "将此附加组件速度报告复制到剪贴板"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Diagnostic report copied"
-msgstr "诊断报告已复制"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Key trace started"
-msgstr "按键记录已开始"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Key trace stopped"
-msgstr "按键记录已停止"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Record the next five minutes of key presses for the developer"
-msgstr "为开发者记录接下来五分钟的按键"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Start &key trace"
-msgstr "开始按键记录(&K)"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Stop key &trace"
-msgstr "停止按键记录(&T)"
-
-#: globalPlugins/audiothemes/__init__.py
-msgid "Stop recording key presses"
-msgstr "停止记录按键"
-
-#: globalPlugins/audiothemes/browserNavEngine/__init__.py
-msgid "BrowserNav navigates by {mode}"
-msgstr "BrowserNav 按 {mode} 导航"
-
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-msgid "Cannot parse attribute: {error}"
-msgstr "无法解析属性：{error}"
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Copy current unit."
-msgstr "复制当前单位。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Downloading... {progress}%"
-msgstr "正在下载... {progress}%"
-
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-msgid "Enter New Name"
-msgstr "输入新名称"
-
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
-msgid "Error creating audio rule: {error}"
-msgstr "创建音频规则时出错：{error}"
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Exit navigation layer."
-msgstr "退出导航层。"
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Move to next unit in navigation layer."
-msgstr "移动到导航层中的下一个单位。"
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Move to previous unit in navigation layer."
-msgstr "移动到导航层中的上一个单位。"
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Next navigation mode."
-msgstr "下一个导航模式。"
-
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-msgid "Please enter a new name:"
-msgstr "请输入新名称："
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Previous navigation mode."
-msgstr "上一个导航模式。"
-
-#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
-msgid "Select a directory and enter a filename"
-msgstr "选择文件夹并输入文件名"
-
-#: globalPlugins/audiothemes/navLayer.py
-msgid "Spell current unit."
-msgstr "拼读当前单位。"
-
-#: globalPlugins/audiothemes/phoneticPunctuation.py
-msgid ""
-"Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"
-"Reading the address needs no other add-on.\n"
-msgstr ""
-"部分语音规则按页面地址过滤，但本次未能读取地址，因此这些规则在重启 NVDA 之前处于关闭状态。\n"
-"读取地址不需要其他附加组件。\n"
-
-#: globalPlugins/audiothemes/phoneticPunctuationGui.py
-msgid ""
-"This rule filters on the address of the page, and it could not be read.\n"
-"Clear the URL filter to apply the rule on every web site, or restart NVDA and try again.\n"
-msgstr ""
-"该规则按页面地址过滤，但未能读取地址。\n"
-"请清空 URL 过滤条件以便在所有网站应用该规则，或重启 NVDA 后重试。\n"
-
-#: globalPlugins/audiothemes/handler.py
-msgid "Add-ons sharing the speech functions"
-msgstr "共用语音函数的附加组件"
-
-#: globalPlugins/audiothemes/frenzy.py
-msgid ""
-"An add-on wrapped a speech function of Advanced Audio Themes after it "
-"started: {addon}. It stays on top until NVDA restarts. The NVDA log names "
-"each function."
-msgstr ""
-"某个附加组件在 Advanced Audio Themes 启动后包装了它的一个语音函数：{addon}。该包装会一直保留在最外层，直到重启 "
-"NVDA。NVDA 日志会列出每个函数。"
-
-#: globalPlugins/audiothemes/frenzy.py
-msgid ""
-"Another add-on works on the same speech functions as Advanced Audio Themes: "
-"{addon}. The two may not work together. The NVDA log names each function."
-msgstr ""
-"另一个附加组件与 Advanced Audio Themes 使用相同的语音函数：{addon}。两者可能无法同时工作。NVDA 日志会列出每个函数。"
-
-#: globalPlugins/audiothemes/handler.py
-msgid ""
-"These add-ons share the same speech functions and are kept: {addons}.\n"
-"Both can still work; the NVDA log says if they do not."
-msgstr ""
-"这些附加组件共用相同的语音函数，已保留：{addons}。\n"
-"两者通常可以同时工作；如果不行，NVDA 日志会说明。"
-
-#: globalPlugins/audiothemes/frenzy.py
-msgid "another add-on"
-msgstr "另一个附加组件"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
-msgstr "已跳过 {count} 个无法读取的声音文件；它们位于 {folder}。"
-
-#: globalPlugins/audiothemes/handler.py
-msgid ""
-"Audio theme {name}: the decoder for {formats} is not available, so those "
-"files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
-"Themes settings."
-msgstr "音频主题 {name}：{formats} 的解码器不可用，因此这些文件被跳过。请重新安装插件，或在音频主题设置中启用 FFmpeg。"
-
-#: globalPlugins/audiothemes/handler.py
-msgid "{count} {format} files"
-msgstr "{count} 个 {format} 文件"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "&Repeat question"
-msgstr "重复问题(&R)"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid ""
-"A tone when the mouse rests on an element, in addition to NVDA reading its "
-"name."
-msgstr "鼠标停在某个元素上时发出提示音，NVDA 仍会朗读该元素的名称。"
-
-#: globalPlugins/audiothemes/handler.py
-msgid "Advanced Audio Themes could not finish setting up its sounds."
-msgstr "Advanced Audio Themes 未能完成声音设置。"
-
-#: globalPlugins/audiothemes/handler.py
-msgid ""
-"Advanced Audio Themes has no sounds: the Default theme could not be copied "
-"when the add-on was installed. Add a theme in the add-on's settings, or "
-"reinstall the add-on."
-msgstr ""
-"Advanced Audio Themes 没有声音：安装加载项时无法复制“Default”主题。请在加载项设置中添加主题，或重新安装加载项。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Advanced Audio Themes is installed and its sounds are off."
-msgstr "Advanced Audio Themes 已安装，其声音已关闭。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Advanced Audio Themes is installed and its sounds are on."
-msgstr "Advanced Audio Themes 已安装，其声音已开启。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Advanced Audio Themes settings saved."
-msgstr "Advanced Audio Themes 设置已保存。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Advanced Audio Themes setup guide"
-msgstr "Advanced Audio Themes 设置指南"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Audio theme {name} was added."
-msgstr "已添加音频主题 {name}。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Audio theme {name} was removed."
-msgstr "已删除音频主题 {name}。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"Audio themes are off. The other settings have no effect until you turn them "
-"on."
-msgstr "音频主题已关闭。其他设置在你开启它之前不会生效。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Downloading FFmpeg. This can take a few minutes."
-msgstr "正在下载 FFmpeg。这可能需要几分钟。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Downloading... {percent}%"
-msgstr "正在下载……{percent}%"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"Error: {fields}. That value is not valid JSON, so the previous value was "
-"kept and the rest of the settings were saved. Correct the field and save "
-"again."
-msgstr "错误：{fields}。该值不是有效的 JSON，因此保留了原来的值，其余设置已保存。请修正该字段后重新保存。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "FFmpeg download: {percent}%"
-msgstr "FFmpeg 下载：{percent}%"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "FFmpeg is installed."
-msgstr "FFmpeg 已安装。"
-
-#: globalPlugins/audiothemes/basicPage.py
-#: globalPlugins/audiothemes/settings.py
-msgid "Keep roles and theme sounds during say all"
-msgstr "连续朗读时保留角色提示和主题声音"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "Loading the {tab} tab. It opens in a moment."
-msgstr "正在加载“{tab}”选项卡，稍后打开。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Repeat question"
-msgstr "重复问题"
-
-#: globalPlugins/audiothemes/basicPage.py
-msgid ""
-"Role names and element sounds both keep going while NVDA reads a page "
-"straight through."
-msgstr "NVDA 连续朗读整个页面时，角色名称和元素声音都会继续。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "That answer could not be applied, so nothing was changed."
-msgstr "无法应用该回答，因此没有做任何更改。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid ""
-"The FFmpeg download failed. Check the internet connection and try again."
-msgstr "FFmpeg 下载失败。请检查网络连接后重试。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "The active theme is now {name}."
-msgstr "当前主题现在是 {name}。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "The answer is applied, but the sound could not be played here."
-msgstr "回答已应用，但此处无法播放声音。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"The guide is cancelled and every setting is back as it was. You can open it "
-"again from the Basic tab of NVDA's settings, with the Simple setup guide "
-"button."
-msgstr "指南已取消，所有设置已恢复原样。你可以从 NVDA 设置的“基本”选项卡中，用“简单设置指南”按钮再次打开它。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"The settings are saved. You will find the eight controls on the Basic tab of"
-" NVDA's settings."
-msgstr "设置已保存。你会在 NVDA 设置的“基本”选项卡中找到这八个控件。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "The theme was installed."
-msgstr "主题已安装。"
-
-#: globalPlugins/audiothemes/settings.py
-msgid "The {tab} tab is ready."
-msgstr "“{tab}”选项卡已就绪。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid ""
-"This guide asks {number} short questions about the sounds you will hear. Use"
-" the arrow keys to choose an answer: the answer is applied at once and you "
-"hear the result straight away. Press Enter to move on to the next question. "
-"You can go back to any question with the Back button, and you can press "
-"Escape at any time to cancel the guide and put every setting back as it was."
-msgstr ""
-"本指南会就你将听到的声音提出 {number} 个简短问题。用方向键选择答案：答案会立即应用，你会马上听到结果。按 Enter "
-"进入下一个问题。你可以用“后退”按钮回到任何问题，也可以随时按 Escape 取消指南并将每项设置恢复原状。"
-
-#: globalPlugins/audiothemes/wizard.py
-msgid "Volume: {degree}"
-msgstr "音量：{degree}"
-
-#: globalPlugins/audiothemes/frenzy.py
-msgid ""
-"Another add-on works on the same speech functions as Advanced Audio Themes: "
-"{addon}. The two may not work together, and both can stay installed. The "
-"NVDA log names each function."
-msgstr ""
-"另一个附加组件与 Advanced Audio Themes 使用相同的语音函数：{addon}。两者可能无法一起工作，但都可以保持安装。NVDA "
-"日志会列出每个函数。"

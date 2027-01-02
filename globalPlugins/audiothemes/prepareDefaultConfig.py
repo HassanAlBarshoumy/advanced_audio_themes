@@ -16,17 +16,7 @@ unescapePatterns = [
     for c in '.,!?'
 ]
 
-_RULES_PATH = os.path.join(os.environ.get("USERPROFILE", ""), "AppData", "Roaming", "nvda", "phoneticPunctuationRules.json")
-# This module is shipped inside the package and can be imported on a machine
-# that has no rules file yet (a fresh NVDA, or a test runner). It used to raise
-# FileNotFoundError at import time; an empty rule list is the honest answer
-# there, and the file is read again by whoever runs the script for real.
-try:
-    with open(_RULES_PATH, 'r', encoding='utf-8') as _rules_file:
-        j = json.loads(_rules_file.read())
-except (OSError, ValueError):
-    print("prepareDefaultConfig: no readable rules file at %s; nothing to prepare" % _RULES_PATH)
-    j = []
+j = json.loads(open(os.path.join(os.environ.get("USERPROFILE", ""), "AppData", "Roaming", "nvda", "phoneticPunctuationRules.json"), 'r', encoding='utf-8').read())
 d = []
 for rule in j:
     if (

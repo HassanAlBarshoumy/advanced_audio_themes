@@ -4,7 +4,6 @@
 # This file is covered by the GNU General Public License.
 
 from __future__ import annotations
-import builtins
 import wx
 import os
 import json
@@ -20,7 +19,7 @@ import config
 import nvwave
 import ui
 
-from .handler import AudioThemesHandler, notify_theme_changed, THEMES_DIR, _get_blacklisted_roles, theme_roles, role_int_to_name, SpecialProps, SUPPORTED_FILE_TYPES, conf_str, validate_archive, safe_extract_archive, ARCHIVE_CONFIG_MAX_ENTRIES, ARCHIVE_CONFIG_MAX_TOTAL_BYTES, ARCHIVE_MAX_FILE_BYTES
+from .handler import AudioThemesHandler, audiotheme_changed, THEMES_DIR, _get_blacklisted_roles, theme_roles, role_int_to_name, SpecialProps, SUPPORTED_FILE_TYPES, conf_str, validate_archive, safe_extract_archive, ARCHIVE_CONFIG_MAX_ENTRIES, ARCHIVE_CONFIG_MAX_TOTAL_BYTES, ARCHIVE_MAX_FILE_BYTES
 from .handler import (
 	BUNDLED_TYPING_SOUNDS_DIR,
 	DEFAULT_TYPING_PACK,
@@ -39,7 +38,6 @@ from .handler import (
 )
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
-from .utils import write_theme_choice_to_base as _theme_choice
 log = logging.getLogger(__name__)
 
 import addonHandler
@@ -48,15 +46,6 @@ try:
 except AttributeError:
     log.debug("AudioThemes: swallowed AttributeError in settings")
 
-# ``initTranslation`` installs the catalogue function in ``builtins``, not in this
-# module, so a module-level ``_`` is bound here once.  The settings labels are
-# built when the panel opens, but the same name must also resolve inside every
-# method, and a later add-on replacing the builtin must not take them away.
-if not hasattr(builtins, "_"):
-    def _(message: str) -> str:
-        return message
-else:
-    _ = getattr(builtins, "_")
 from gui.settingsDialogs import SettingsPanel
 
 # One label for "the theme's own typing sounds", shared by the global mode
@@ -71,43 +60,6 @@ _PREVIEW_STEMS = ("button", "link", "checkbox")
 _PREVIEW_EXT_PRIORITY = {ext: i for i, ext in enumerate(
     ("wav", "flac", "ogg", "mp3", "m4a", "aac", "opus", "wma", "mp2", "ac3")
 )}
-
-
-def _replace_rules_file_from_package(data: bytes, rules_path: str) -> None:
-    """Put an imported rules file in place without risking the user's own.
-
-    A package that carries a damaged rules file used to overwrite the working
-    rules with it: the bytes went straight over the file, before anything had
-    checked that they were a rules list at all. The content is validated
-    first, the file that is there is kept as <name>.backup, and the new bytes
-    are written beside it and swapped in, so a failed write leaves the
-    original exactly as it was.
-
-    Raises ValueError with a translatable message when the package's rules are
-    not a rules list, and OSError when the file cannot be backed up or written.
-    """
-    try:
-        parsed = json.loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as error:
-        raise ValueError(_("File does not contain a valid rules list")) from error
-    if not isinstance(parsed, list):
-        raise ValueError(_("File does not contain a valid rules list"))
-    if os.path.exists(rules_path):
-        with open(rules_path, "rb") as source, open(rules_path + ".backup", "wb") as target:
-            target.write(source.read())
-    temp_path = rules_path + ".tmp-import"
-    try:
-        with open(temp_path, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temp_path, rules_path)
-    except OSError:
-        try:
-            os.remove(temp_path)
-        except OSError:
-            log.debug("AudioThemes: could not remove %s", temp_path, exc_info=True)
-        raise
 
 
 def _pick_preview_file(theme_dir: str) -> Any:
@@ -286,20 +238,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
     title = _("Advanced Audio Themes")
 
     def makeSettings(self, settingsSizer: Any) -> None:
-        # The values the dialog opened with: postSave compares against these.
-        self._settings_signature = None
         self.notebook = wx.Notebook(self)
-
-        # Tab 0: Basic — the eight controls most days need, and the page the
-        # dialog opens on.  The page itself is filled in last (setupBasicPage),
-        # because each of its controls drives the control of the same setting
-        # on an advanced tab, so those have to exist first.
-        self.basicPage = wx.ScrolledWindow(
-            self.notebook, style=wx.VSCROLL | wx.TAB_TRAVERSAL
-        )
-        self.basicPage.SetScrollRate(0, 20)
-        # Translators: title of the first tab, the one with the basic controls.
-        self.notebook.AddPage(self.basicPage, _("Basic"))
 
         # Tab 1: General Settings
         self.generalPage = wx.Panel(self.notebook)
@@ -375,202 +314,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.setupEmojiPage(self.emojiPage)
         self.notebook.AddPage(self.emojiPage, _("Emoji"))
 
-        self.setupBasicPage(self.basicPage)
-
         settingsSizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 5)
 
         self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._onLazyLoadTab)
 
         self._initialize_at_state()
         self._maintain_state()
-        # The values the dialog opened with, taken after every page is built:
-        # postSave compares against these and does nothing when they are the
-        # same, so opening and confirming the dialog no longer re-applies the
-        # whole configuration.
-        self._settings_signature = self._settings_signature_now()
-
-    # ── Basic tab ────────────────────────────────────────────────────────
-    #
-    # The page is a view over settings that already exist: every control here
-    # moves the control of the same setting on an advanced tab, and the
-    # advanced tabs stay the single source of truth.  See basicPage.py for why
-    # the page is grouped by what the user hears.
-
-    def setupBasicPage(self, page: Any) -> None:
-        """Tab 0: the eight controls most days need, grouped by what is heard."""
-        from .basicPage import basic_page_groups, voice_guide_available
-
-        sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(
-            # Translators: the first line of the basic settings page.
-            wx.StaticText(page, -1, _(
-                "Eight controls, one line each on what you will hear. "
-                "Everything else is in the tabs that follow."
-            )),
-            0, wx.ALL, 10,
-        )
-        for group in basic_page_groups():
-            groupBox = wx.StaticBox(page, -1, group.title)
-            groupSizer = wx.StaticBoxSizer(groupBox, wx.VERTICAL)
-            for option in group.options:
-                self._build_basic_option(page, groupSizer, option)
-            sizer.Add(groupSizer, 0, wx.EXPAND | wx.ALL, 10)
-
-        # The guide is a modal dialog of its own (wizard.py).  Its button ends
-        # the page, and voice_guide_available() decides whether it can be
-        # pressed, so a build without the guide keeps the button visible and
-        # unavailable, which a screen reader announces.
-        guideSizer = wx.BoxSizer(wx.HORIZONTAL)
-        # Translators: label of the button that starts the simple setup guide.
-        self.voiceGuideButton = wx.Button(
-            page, -1, _("Simple setup guide"), name=_("Simple setup guide")
-        )
-        self.voiceGuideButton.Enable(voice_guide_available())
-        self.voiceGuideButton.Bind(wx.EVT_BUTTON, self.onVoiceGuide)
-        guideSizer.Add(self.voiceGuideButton, 0, wx.ALL, 5)
-        sizer.Add(guideSizer, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        sizer.Add(
-            # Translators: what the simple setup guide will do, under its button.
-            wx.StaticText(page, -1, _(
-                "The simple setup guide asks one question about each of these eight "
-                "controls, and sets them as you answer."
-            )),
-            0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10,
-        )
-        page.SetSizer(sizer)
-
-    def _build_basic_option(self, page: Any, sizer: Any, option: Any) -> None:
-        """Build one control of the basic page, plus the line about its sound."""
-        from .basicPage import CHECK, THEME
-
-        # The label and the line together are the control's name, so a screen
-        # reader says what the option will sound like when it lands on it; the
-        # line is also added below as visible text, so a sighted reader sees
-        # the same thing a screen reader user hears.
-        spoken = option.spoken_name
-        if option.kind == CHECK:
-            control = wx.CheckBox(page, -1, option.label, name=spoken)
-            control.Bind(
-                wx.EVT_CHECKBOX,
-                lambda event, o=option: self._on_basic_check_changed(o, event),
-            )
-            sizer.Add(control, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 5)
-        elif option.kind == THEME:
-            row = wx.BoxSizer(wx.HORIZONTAL)
-            row.Add(
-                wx.StaticText(page, -1, option.label),
-                0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 10,
-            )
-            control = wx.Choice(page, -1, name=spoken)
-            control.Bind(
-                wx.EVT_CHOICE,
-                lambda event, o=option: self._on_basic_theme_changed(o, event),
-            )
-            row.Add(control, 1, wx.EXPAND)
-            sizer.Add(row, 0, wx.EXPAND | wx.ALL, 5)
-        else:
-            row = wx.BoxSizer(wx.HORIZONTAL)
-            row.Add(
-                wx.StaticText(page, -1, option.label),
-                0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 10,
-            )
-            control = wx.Slider(page, -1, minValue=0, maxValue=100, name=spoken)
-            control.Bind(
-                wx.EVT_SLIDER,
-                lambda event, o=option: self._on_basic_volume_changed(o, event),
-            )
-            # The slider speaks its own value as a percentage while it moves.
-            _announce_slider_value(control, lambda slider=control: "%d%%" % slider.GetValue())
-            row.Add(control, 1, wx.EXPAND)
-            sizer.Add(row, 0, wx.EXPAND | wx.ALL, 5)
-        setattr(self, option.attribute, control)
-        sizer.Add(
-            wx.StaticText(page, -1, option.description),
-            0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 5,
-        )
-
-    def _on_basic_check_changed(self, option: Any, event: Any) -> None:
-        """A switch on the basic page: move the advanced control, then act."""
-        source = getattr(self, option.mirror)
-        source.SetValue(event.IsChecked())
-        self._run_basic_side_effect(option)
-
-    def _on_basic_theme_changed(self, option: Any, event: Any) -> None:
-        """A theme chosen on the basic page: the advanced choice follows it."""
-        self.installedThemesChoice.SetSelection(self.basicThemeChoice.GetSelection())
-        # The advanced control's own handler enables About/Remove and plays the
-        # theme's preview sound, so a theme picked here is heard at once.
-        self.onThemeSelectionChanged(None)
-
-    def _on_basic_volume_changed(self, option: Any, event: Any) -> None:
-        self.volumeSlider.SetValue(self.basicVolumeSlider.GetValue())
-
-    def _run_basic_side_effect(self, option: Any) -> None:
-        """Run what the advanced control's own handler would have run.
-
-        Setting the advanced control's value does not fire its event, so the
-        few handlers that keep the dialog's other controls in step are called
-        here, exactly as that control would have called them.
-        """
-        if option.mirror == "enableThemesCheckbox":
-            self._on_enable_themes_changed(
-                DummyEvent(self.enableThemesCheckbox.IsChecked())
-            )
-        elif option.mirror == "typingSoundsCheckbox":
-            self._update_typing_controls()
-        elif option.mirror == "mouseSoundsCheckbox":
-            self._update_mouse_controls()
-
-    def _sync_basic_from_general(self) -> None:
-        """Show on the basic page what the advanced controls hold now."""
-        from .basicPage import THEME, basic_options
-
-        self._refresh_basic_theme_choice()
-        for option in basic_options():
-            if option.kind == THEME:
-                # Handled by _refresh_basic_theme_choice: the theme list itself
-                # has to be rebuilt, not only its selection.
-                continue
-            control = getattr(self, option.attribute, None)
-            source = getattr(self, option.mirror, None)
-            if control is None or source is None:
-                continue
-            control.SetValue(source.GetValue())
-        self._update_volume_enabled()
-
-    def _refresh_basic_theme_choice(self) -> None:
-        """Rebuild the basic theme choice from the list the advanced tab holds."""
-        choice = getattr(self, "basicThemeChoice", None)
-        if choice is None:
-            return
-        choice.Clear()
-        for theme in self.audio_themes:
-            choice.Append(theme.name)
-        index = self.installedThemesChoice.GetSelection()
-        if index != wx.NOT_FOUND and 0 <= index < len(self.audio_themes):
-            choice.SetSelection(index)
-
-    def _update_volume_enabled(self) -> None:
-        """One switch decides whether either volume slider can be moved."""
-        enabled = not self.useSynthVolumeCheckbox.IsChecked()
-        self.volumeSlider.Enable(enabled)
-        basic = getattr(self, "basicVolumeSlider", None)
-        if basic is not None:
-            basic.Enable(enabled)
-
-    def onVoiceGuide(self, event: Any) -> None:
-        """Open the first-time setup guide.
-
-        The guide writes the same configuration keys this panel edits, so the
-        page's own controls are re-read afterwards and show what it changed.
-        """
-        from .wizard import open_wizard
-
-        open_wizard(self)
-        try:
-            self._sync_basic_from_general()
-        except Exception:
-            log.debug("AudioThemes: could not refresh the basic page after the guide", exc_info=True)
 
     def setupGeneralPage(self, page: Any) -> None:
         # Translators: label for the checkbox to enable or disable audio themes
@@ -607,12 +356,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.speakRoleCheckbox = wx.CheckBox(
             themePanel, -1, _("Speak roles such as button, edit box, link, etc.")
         )
-        # Translators: label for a checkbox that keeps role names and theme sounds going during say all
-        # Same wording as the Basic tab: the key gates role names and theme
-        # sounds together (handler.py:2574, unspoken/__init__.py:1287), so a
-        # label naming only one of them was wrong in both places.
+        # Translators: label for a checkbox to toggle the use of audio themes during say all
         self.useInSayAllCheckbox = wx.CheckBox(
-            themePanel, -1, _("Keep roles and theme sounds during say all")
+            themePanel, -1, _("Speak roles during say all")
         )
         # Translators: label for a checkbox to toggle whether the volume of this add-on should follow the synthesizer volume
         self.useSynthVolumeCheckbox = wx.CheckBox(
@@ -788,8 +534,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressContainerCheckbox = wx.CheckBox(themePanel, -1, _("Silence theme sounds for container elements (documents, panes, windows)"))
         # Translators: checkbox to reload a theme sound when its file changes on disk
         self.themeWatchCheckbox = wx.CheckBox(themePanel, -1, _("Reload a theme sound when its file changes on disk"))
-        # Translators: checkbox to decode a theme's sounds in the background after it loads
-        self.themePrefetchCheckbox = wx.CheckBox(themePanel, -1, _("Prepare theme sounds in the background after a theme is loaded"))
         # Translators: checkbox to play a sound for every role inside documents and web pages
         self.documentRoleSoundsCheckbox = wx.CheckBox(themePanel, -1, _("Play a sound for every role inside documents and web pages"))
         # Translators: checkbox to convert theme sounds that need FFmpeg into WAV or FLAC files on disk
@@ -817,7 +561,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
             (self.suppressSelectingCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.suppressContainerCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.themeWatchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
-            (self.themePrefetchCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.documentRoleSoundsCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
             (self.autoConvertCheckbox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10),
         ])
@@ -942,7 +685,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         )
         self.Bind(
             wx.EVT_CHECKBOX,
-            lambda e: self._update_volume_enabled(),
+            lambda e: self.volumeSlider.Enable(not e.IsChecked()),
             self.useSynthVolumeCheckbox,
         )
         self.Bind(
@@ -1114,11 +857,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     except Exception:
                         player = None
                 if player is not None:
-                    # The report lists which roles have a sound, and the scan
-                    # already knows that without decoding one: an eager load
-                    # here decoded all 83 files (127-165 ms) on the main thread
-                    # to answer a question about file names.
-                    theme.load(player, lazy=True)
+                    theme.load(player)
             except Exception:
                 log.debug("AudioThemes: could not load the theme for preview", exc_info=True)
             sounds = getattr(theme, "sounds", {}) or {}
@@ -1407,7 +1146,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 _("WAV (compatible with everything)"),
                 _("FLAC (lossless, smaller)"),
             ],
-            name=_("Target format:"),
         )
         self.convertTargetChoice.SetSelection(0)
         targetSizer.Add(targetLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
@@ -1708,7 +1446,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._roleFormats: dict[Any, Any] = {}
         self._roleListData: dict[Any, Any] = {}
         
-        self.roleListCtrl = wx.ListCtrl(self.speechOrderPage, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.BORDER_SIMPLE, name=_("Roles"))
+        self.roleListCtrl = wx.ListCtrl(self.speechOrderPage, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.BORDER_SIMPLE)
         self.roleListCtrl.AppendColumn(_("Role"), width=200)
         self.roleListCtrl.AppendColumn(_("Format"), width=200)
         self.roleListCtrl.SetMinSize((-1, 200))
@@ -1716,7 +1454,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer = self.speechOrderPage.GetSizer()
         sizer.Add(self.roleListCtrl, 1, wx.EXPAND | wx.ALL, 5)
         
-        self.roleFormatChoice = wx.Choice(self.speechOrderPage, -1, choices=self._gridFormatNames, name=_("Format"))
+        self.roleFormatChoice = wx.Choice(self.speechOrderPage, -1, choices=self._gridFormatNames)
         self.roleFormatChoice.Enable(False)
         sizer.Add(self.roleFormatChoice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
         sizer.Layout()
@@ -1790,21 +1528,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer.Add(self.appProfilesList, 1, wx.EXPAND | wx.ALL, 10)
         overridesLabel = wx.StaticText(page, label=_("Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"))
         sizer.Add(overridesLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.appSoundOverridesEdit = wx.TextCtrl(
-            page,
-            style=wx.TE_MULTILINE,
-            size=(-1, 80),
-            name=_("Per-app sound overrides (JSON: {app: {sound_key: target_key_or_name}})"),
-        )
+        self.appSoundOverridesEdit = wx.TextCtrl(page, style=wx.TE_MULTILINE, size=(-1, 80))
         sizer.Add(self.appSoundOverridesEdit, 0, wx.EXPAND | wx.ALL, 10)
         saveAppsLabel = wx.StaticText(page, label=_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"))
         sizer.Add(saveAppsLabel, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.saveSoundAppsEdit = wx.TextCtrl(
-            page,
-            style=wx.TE_MULTILINE,
-            size=(-1, 60),
-            name=_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"),
-        )
+        self.saveSoundAppsEdit = wx.TextCtrl(page, style=wx.TE_MULTILINE, size=(-1, 60))
         sizer.Add(self.saveSoundAppsEdit, 0, wx.EXPAND | wx.ALL, 10)
         reportBtn = wx.Button(page, label=_("Report roles/states without a sound"))
         sizer.Add(reportBtn, 0, wx.ALL, 10)
@@ -2040,22 +1768,22 @@ class AudioThemesSettingsPanel(SettingsPanel):
         sizer.Add(bnBox, 0, wx.EXPAND | wx.ALL, 10)
 
         # --- Navigation Layer group ---
-        navLayerBox = wx.StaticBoxSizer(wx.VERTICAL, page, _("Navigation Layer (NVDA+Windows+N)"))
+        navLayerBox = wx.StaticBoxSizer(wx.VERTICAL, page, _("Navigation Layer (NVDA+Windows+N)") if "_" in globals() else "Navigation Layer (NVDA+Windows+N)")
 
         # Pass-through Unknown Keys
-        self.navLayerPassThroughCheckbox = wx.CheckBox(page, -1, _("Pass-through unknown keys (Auto-exit on typing)"))
+        self.navLayerPassThroughCheckbox = wx.CheckBox(page, -1, _("Pass-through unknown keys (Auto-exit on typing)") if "_" in globals() else "Pass-through unknown keys (Auto-exit on typing)")
         navLayerBox.Add(self.navLayerPassThroughCheckbox, 0, wx.ALL, 5)
 
         # Auto-Exit Timeout
-        self.navLayerTimeoutCheckbox = wx.CheckBox(page, -1, _("Auto-exit layer after 10 seconds of inactivity"))
+        self.navLayerTimeoutCheckbox = wx.CheckBox(page, -1, _("Auto-exit layer after 10 seconds of inactivity") if "_" in globals() else "Auto-exit layer after 10 seconds of inactivity")
         navLayerBox.Add(self.navLayerTimeoutCheckbox, 0, wx.ALL, 5)
 
         # Play Sounds
-        self.navLayerPlaySoundsCheckbox = wx.CheckBox(page, -1, _("Play sounds for layer actions"))
+        self.navLayerPlaySoundsCheckbox = wx.CheckBox(page, -1, _("Play sounds for layer actions") if "_" in globals() else "Play sounds for layer actions")
         navLayerBox.Add(self.navLayerPlaySoundsCheckbox, 0, wx.ALL, 5)
 
         # Available Modes
-        modeLabel = wx.StaticText(page, -1, _("Active Navigation Modes:"))
+        modeLabel = wx.StaticText(page, -1, _("Active Navigation Modes:") if "_" in globals() else "Active Navigation Modes:")
         navLayerBox.Add(modeLabel, 0, wx.TOP | wx.LEFT | wx.RIGHT, 5)
         
         from .navLayer import NavLayerMixin
@@ -3022,7 +2750,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressSelectingCheckbox.SetValue(_b(conf.get("suppress_sounds_while_selecting", True)))
         self.suppressContainerCheckbox.SetValue(_b(conf.get("suppress_container_role_sounds", True)))
         self.themeWatchCheckbox.SetValue(_b(conf.get("theme_folder_watch", True)))
-        self.themePrefetchCheckbox.SetValue(_b(conf.get("theme_prefetch", True)))
         self.documentRoleSoundsCheckbox.SetValue(_b(conf.get("document_role_sounds", False)))
         self.autoConvertCheckbox.SetValue(_b(conf.get("auto_convert_non_native", False)))
         self._update_mouse_controls()
@@ -3250,77 +2977,27 @@ class AudioThemesSettingsPanel(SettingsPanel):
             self.downloadFFmpegButton.Enable(True)
 
     def onDownloadFFmpeg(self, event: Any) -> None:
-        """Download FFmpeg off the UI thread, saying where it is.
-
-        The download is ~110 MB over urllib and used to run on the UI thread:
-        the dialog stopped responding for the whole download, and the only
-        feedback was a static text and a button label, neither of which a
-        screen reader announces when they change.  A blind user pressed the
-        button and heard nothing at all until it was over.
-        """
-        if getattr(self, "_ffmpeg_downloading", False):
-            return
-        self._ffmpeg_downloading = True
         self.downloadFFmpegButton.Enable(False)
         self.downloadFFmpegButton.SetLabel(_("Downloading..."))
+        import wx
         from .unspoken import ffmpeg_utils
-
-        ui.message(_("Downloading FFmpeg. This can take a few minutes."))
-        announced = {"percent": 0}
-
-        def say(message: str) -> None:
-            # ui.message is not thread-safe: the worker posts it to the main
-            # thread, the same way the status text is posted.
-            wx.CallAfter(ui.message, message)
-
         def cb(progress: Any, msg: Any) -> None:
-            def update() -> None:
-                try:
-                    self.ffmpegStatusText.SetLabel(msg)
-                    if progress >= 0:
-                        self.downloadFFmpegButton.SetLabel(
-                            _("Downloading... {percent}%").format(percent=progress)
-                        )
-                except Exception:
-                    log.debug("AudioThemes: could not update the FFmpeg status")
-
-            wx.CallAfter(update)
-            if progress < 0:
-                # The failure text from the downloader, said once.
-                say(msg)
-                return
-            if progress >= announced["percent"] + 10:
-                announced["percent"] = progress
-                say(_("FFmpeg download: {percent}%").format(percent=progress))
-
-        def worker() -> None:
-            try:
-                result = ffmpeg_utils.download_ffmpeg(progress_callback=cb)
-            except Exception:
-                log.debug("AudioThemes: the FFmpeg download raised", exc_info=True)
-                result = None
-            wx.CallAfter(self._onFFmpegDownloadDone, bool(result))
-
-        threading.Thread(target=worker, daemon=True).start()
-
-    def _onFFmpegDownloadDone(self, ok: bool) -> None:
-        """Put the button back and say how the download ended."""
-        self._ffmpeg_downloading = False
-        try:
-            self.downloadFFmpegButton.SetLabel(_("&Download and Install FFmpeg"))
-            self.downloadFFmpegButton.Enable(not ok)
-        except Exception:
-            log.debug("AudioThemes: could not restore the FFmpeg button")
-        if ok:
-            self._updateFFmpegStatus()
-            ui.message(_("FFmpeg is installed."))
-            return
-        try:
-            self.ffmpegStatusText.SetLabel(_("FFmpeg download failed."))
-            self.downloadFFmpegButton.Enable(True)
-        except Exception:
-            log.debug("AudioThemes: could not report the failed FFmpeg download")
-        ui.message(_("The FFmpeg download failed. Check the internet connection and try again."))
+            wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(msg))
+            if progress >= 0:
+                wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
+                    _(f"Downloading... {progress}%")))
+            else:
+                wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
+                wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
+                    _("&Download and Install FFmpeg")))
+        result = ffmpeg_utils.download_ffmpeg(progress_callback=cb)
+        if result:
+            wx.CallAfter(self._updateFFmpegStatus)
+        else:
+            wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(_("FFmpeg download failed.")))
+            wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
+            wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
+                _("&Download and Install FFmpeg")))
 
     def _selected_convert_target(self) -> str:
         """Return the selected target format as a plain extension string."""
@@ -3486,7 +3163,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                         _handler_config._cached_config["convert_target"] = target
                     except Exception:
                         log.debug("AudioThemes: swallowed Exception in settings._onConvertDone")
-            _handler.notify_theme_changed("settings: conversion finished")
+            _handler.audiotheme_changed.notify()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in settings._onConvertDone")
 
@@ -3494,14 +3171,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         show = event.IsChecked()
         self.themePanel.Show(show)
         self.innerPanel.GetSizer().Layout()
-        # Every other control stays operable while the master switch is off
-        # (only the theme panel is hidden), so a user could spend a while on
-        # switches that do nothing and never be told why.
-        if not show and not getattr(self, "_suppress_state_speech", False):
-            ui.message(_(
-                "Audio themes are off. The other settings have no effect until you "
-                "turn them on."
-            ))
 
     def _on_ducking_changed(self, event: Any) -> None:
         self._set_ducking_controls_visibility(event.IsChecked())
@@ -3598,71 +3267,24 @@ class AudioThemesSettingsPanel(SettingsPanel):
         for theme in self.audio_themes:
             if theme.folder == conf_str(config.conf["audiothemes"], "active_theme", "Default"):
                 self.installedThemesChoice.SetStringSelection(theme.name)
-        self._suppress_state_speech = True
-        try:
-            self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
-        finally:
-            self._suppress_state_speech = False
+        self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
+        self.volumeSlider.Enable(not self.useSynthVolumeCheckbox.IsChecked())
         self._suppressPreview = True
         self.onThemeSelectionChanged(None)
         self._suppressPreview = False
         if hasattr(self, "appProfilesList"):
             self._updateAppProfilesList()
-        # The basic page mirrors these controls, so it is refreshed after the
-        # theme list and the volume switch above have settled.
-        self._sync_basic_from_general()
-
-    def _announce_lazy_tab(self, message: str) -> None:
-        """Say what a tab that builds itself is doing.
-
-        Three tabs replace their empty page after the notebook has already
-        switched to it, so a user landed on a page with nothing on it and the
-        content appeared later in silence.
-        """
-        try:
-            ui.message(message)
-        except Exception:
-            log.debug("AudioThemes: could not announce a lazy tab", exc_info=True)
-
-    def _loading_message(self, title: str) -> str:
-        return _("Loading the {tab} tab. It opens in a moment.").format(tab=title)
-
-    def _ready_message(self, title: str) -> str:
-        return _("The {tab} tab is ready.").format(tab=title)
 
     def _onLazyLoadTab(self, event: Any) -> None:
         event.Skip()
         idx = event.GetSelection()
         page = self.notebook.GetPage(idx)
-        if page is self.basicPage:
-            # The advanced tabs own the values; show their current state
-            # whenever the basic page comes into view.
-            self._sync_basic_from_general()
-        elif page is self.rulesPage and not self._rulesLoaded:
-            self._announce_lazy_tab(self._loading_message(_("Earcons & Speech Rules")))
+        if page is self.rulesPage and not self._rulesLoaded:
             wx.CallAfter(self._loadRulesPage)
         elif page is self.quickJumpPage and not self._quickJumpLoaded:
-            self._announce_lazy_tab(self._loading_message(_("QuickSearch & Bookmarks")))
             wx.CallAfter(self._loadQuickJumpPage)
         elif page is self.speechOrderPage and not self._speechOrderLoaded:
-            self._announce_lazy_tab(self._loading_message(_("Speech Order")))
             wx.CallAfter(self._loadSpeechOrderPage)
-        elif page is self.audioFormatsPage:
-            self._announce_ffmpeg_status()
-
-    def _announce_ffmpeg_status(self) -> None:
-        """Say whether FFmpeg is installed when the Audio Formats tab opens.
-
-        The state lives in a static text, which Tab never lands on, and the
-        only other signal is a disabled button: a blind user could not tell
-        'FFmpeg is installed' from 'this button is broken'.
-        """
-        try:
-            text = self.ffmpegStatusText.GetLabel()
-        except Exception:
-            return
-        if text:
-            ui.message(text)
 
     def _loadRulesPage(self) -> None:
         if self._rulesLoaded:
@@ -3679,7 +3301,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._rulesLoaded = True
         if self.notebook.GetSelection() != idx:
             self.notebook.SetSelection(idx)
-        self._announce_lazy_tab(self._ready_message(_("Earcons & Speech Rules")))
 
     def _loadQuickJumpPage(self) -> None:
         if self._quickJumpLoaded:
@@ -3696,13 +3317,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._quickJumpLoaded = True
         if self.notebook.GetSelection() != idx:
             self.notebook.SetSelection(idx)
-        self._announce_lazy_tab(self._ready_message(_("QuickSearch & Bookmarks")))
 
     def _loadSpeechOrderPage(self) -> None:
         if self._speechOrderLoaded:
             return
         self._createRoleGrid()
-        self._announce_lazy_tab(self._ready_message(_("Speech Order")))
 
     def _initSpeechOrderFormats(self) -> None:
         conf = config.conf.get("audiothemes", {})
@@ -3727,14 +3346,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def onSave(self) -> None:
         import json
         conf = config.conf["audiothemes"]
-        # The enable flag and the chosen theme belong to the base profile, not
-        # to whichever configuration profile is active: NVDA writes into the
-        # most recently activated profile that has the section, so a triggered
-        # app profile took both keys and every profile switch handed back its
-        # own copy (see utils.write_theme_choice_to_base).
-        _theme_choice("enable_audio_themes", self.enableThemesCheckbox.IsChecked())
+        conf["enable_audio_themes"] = self.enableThemesCheckbox.IsChecked()
         if self.selected_theme is not None:
-            _theme_choice("active_theme", self.selected_theme.folder)
+            conf["active_theme"] = self.selected_theme.folder
         conf["audio3d"] = self.play3dCheckbox.IsChecked()
         conf["beacon_gesture"] = ("nvda+alt+b", "nvda+shift+b", "none")[
             max(0, min(2, self.beaconGestureChoice.GetSelection()))
@@ -3810,7 +3424,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["suppress_sounds_while_selecting"] = self.suppressSelectingCheckbox.GetValue()
         conf["suppress_container_role_sounds"] = self.suppressContainerCheckbox.GetValue()
         conf["theme_folder_watch"] = self.themeWatchCheckbox.GetValue()
-        conf["theme_prefetch"] = self.themePrefetchCheckbox.GetValue()
         conf["document_role_sounds"] = self.documentRoleSoundsCheckbox.GetValue()
         conf["auto_convert_non_native"] = self.autoConvertCheckbox.GetValue()
 
@@ -3905,16 +3518,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
             conf[key] = cb.GetValue()
         conf["emoji_blacklist"] = self.emojiBlacklistCtrl.GetValue()
         conf["emoji_custom_descriptions"] = self.emojiCustomDescCtrl.GetValue()
-
-        # Staged by the optional sounds dialog, so Cancel here drops it.
-        pending_quality = getattr(self, "_pending_optional_quality", None)
-        if pending_quality:
-            from .optional_packs import set_global_quality
-            try:
-                set_global_quality(pending_quality)
-            except ValueError:
-                log.debug("AudioThemes: ignored an unknown optional pack quality")
-            self._pending_optional_quality = None
         pending_categories = getattr(self, "_pending_emoji_per_category", None)
         if pending_categories:
             for _key, _value in pending_categories.items():
@@ -3954,15 +3557,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
             bad_json_fields.append(_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"))
         if bad_json_fields:
             # Kept instead of dropped silently: the previous value stays and the
-            # user is told which field was refused, what happened to the rest of
-            # the settings, and what to do about it.  NVDA closes this dialog as
-            # soon as onSave returns, so the sentence has to carry the whole
-            # outcome; the field label alone said nothing about either.
-            ui.message(_(
-                "Error: {fields}. That value is not valid JSON, so the previous "
-                "value was kept and the rest of the settings were saved. Correct "
-                "the field and save again."
-            ).format(fields=", ".join(bad_json_fields)))
+            # user is told which field was refused.
+            ui.message("%s: %s" % (_("Error"), ", ".join(bad_json_fields)))
         
         # Write audio-engine options into the BASE config (nvda.ini) directly.
         # NVDA redirects writes for a section missing from nvda.ini into the
@@ -4094,42 +3690,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         conf["convert_target"] = self._selected_convert_target()
 
     def postSave(self) -> None:
-        """Re-apply the settings, but only when something actually changed.
-
-        NVDA calls this every time the settings dialog is confirmed, and a real
-        user's report showed the configuration being re-applied eight times in
-        three seconds, alternating between "enabled" and "disabled" - each
-        re-application rebuilding what the panel had just written.  Comparing
-        the stored values against the ones the panel opened with makes a save
-        that changed nothing cost nothing.
-        """
-        current = self._settings_signature_now()
-        if current is None:
-            # The section could not be read, so there is nothing to compare:
-            # re-applying on every confirmation (and saying "settings saved")
-            # would be a guess, and it is what made the sentence repeat every
-            # time any panel of NVDA's settings dialog was confirmed.
-            log.debug("AudioThemes: could not read the settings signature; not re-applying")
-            return
-        if current == getattr(self, "_settings_signature", None):
-            log.debug("AudioThemes: the panel saved nothing new; not re-applying")
-            return
-        self._settings_signature = current
-        notify_theme_changed("settings: panel saved")
-        # Only when this panel really changed something: postSave runs for
-        # every panel of NVDA's settings dialog, so a sentence about audio
-        # themes after a keyboard-layout change would be a lie.
-        ui.message(_("Advanced Audio Themes settings saved."))
-
-    @staticmethod
-    def _settings_signature_now() -> Any:
-        """Every stored value this panel owns, as a comparable snapshot."""
-        try:
-            section = config.conf["audiothemes"]
-            return tuple(sorted((str(key), repr(value)) for key, value in dict(section).items()))
-        except Exception:
-            log.debug("AudioThemes: could not read the settings signature", exc_info=True)
-            return None
+        audiotheme_changed.notify()
 
     def onDiscard(self) -> None:
         if self._rulesLoaded and hasattr(self._rulesPage, "onDiscard"):
@@ -4191,17 +3752,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
 
     def onOptionalPacksClicked(self, event: Any) -> None:
         from .optional_packs_gui import OptionalPacksDialog
-        # The quality chosen there is staged, not written: this dialog has a
-        # Cancel button and that one has none, so writing it straight away would
-        # leave Cancel unable to undo it.  onSave writes it.
-        dlg = OptionalPacksDialog(self, defer_quality_save=True)
+        dlg = OptionalPacksDialog(self)
         try:
             dlg.ShowModal()
         finally:
             dlg.Destroy()
-        chosen = getattr(dlg, "chosen_quality", None)
-        if chosen:
-            self._pending_optional_quality = chosen
 
     def onStoreClicked(self, event: Any) -> None:
         from .studio.themes_store import ThemesStoreDialog
@@ -4246,19 +3801,9 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # Deleting a theme that is not the active one must not switch the
             # active theme: only a vanished active theme is replaced.
             if new_active and new_active != active:
-                _theme_choice("active_theme", new_active)
-                notify_theme_changed("settings: theme removed")
+                config.conf["audiothemes"]["active_theme"] = new_active
+                audiotheme_changed.notify()
             self._maintain_state()
-            if removed:
-                # A successful removal said nothing: only the failure had a
-                # sentence, so the user confirmed a permanent delete and heard
-                # the list refresh in silence.
-                message = _("Audio theme {name} was removed.").format(name=theme.name)
-                if new_active and new_active != active:
-                    message += " " + _("The active theme is now {name}.").format(
-                        name=new_active
-                    )
-                ui.message(message)
 
     def onAdd(self, event: wx.CommandEvent) -> None:
         dlg = wx.Dialog(self, title=_("Add Audio Theme"))
@@ -4311,7 +3856,6 @@ class AudioThemesSettingsPanel(SettingsPanel):
         
         if dlg.ShowModal() == wx.ID_OK and hasattr(dlg, 'result') and dlg.result:
             action, path = dlg.result
-            before = {theme.folder for theme in self.audio_themes}
             if action == "zip":
                 ok = AudioThemesHandler.install_audio_themePackage(path)
             else:
@@ -4321,30 +3865,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     _("The selected file could not be installed as an audio theme.\nIt may be corrupted, unsafe, or not a valid theme package."),
                     _("Error"), style=wx.ICON_ERROR
                 )
-            else:
-                skipped = getattr(AudioThemesHandler, "last_dropped_files", ())
-                if skipped:
-                    ui.message(
-                        _(
-                            "Skipped {count} unreadable sound file(s); they are in {folder}."
-                        ).format(
-                            count=len(skipped),
-                            folder=getattr(AudioThemesHandler, "last_dropped_folder", ""),
-                        )
-                    )
             self._maintain_state()
-            if ok:
-                # The failure had a message box; the success had none, so a
-                # blind user could not tell an installed theme from a cancelled
-                # one without walking back to the list.
-                added = [
-                    theme.name for theme in self.audio_themes
-                    if theme.folder not in before
-                ]
-                if added:
-                    ui.message(_("Audio theme {name} was added.").format(name=", ".join(added)))
-                else:
-                    ui.message(_("The theme was installed."))
         dlg.Destroy()
 
     def onThemeSelectionChanged(self, event: Any) -> None:
@@ -4460,13 +3981,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
                         files = zipf.namelist()
                         # 1. Rules
                         if "earconsAndSpeechRules.json" in files:
-                            # Validate, back up and write atomically: a damaged
-                            # rules file inside a package must never replace
-                            # the rules that work.
+                            # Write through the ZipFile API (no zip-slip, size capped by validate_archive).
+                            _rules_bytes = zipf.read("earconsAndSpeechRules.json")
                             _rules_dest = os.path.join(os.path.dirname(rulesFileName), "earconsAndSpeechRules.json")
-                            _replace_rules_file_from_package(
-                                zipf.read("earconsAndSpeechRules.json"), _rules_dest
-                            )
+                            with open(_rules_dest, "wb") as _rf:
+                                _rf.write(_rules_bytes)
                         # 2. Settings
                         if "audiothemes_settings.json" in files:
                             settings_data = json.loads(zipf.read("audiothemes_settings.json"))
@@ -4522,7 +4041,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     reloadRules()
                     self._initialize_at_state()
                     self._maintain_state()
-                    notify_theme_changed("settings: configuration imported")
+                    audiotheme_changed.notify()
                     wx.MessageBox(_("Comprehensive import completed successfully!"), _("Success"), style=wx.ICON_INFORMATION)
                 except Exception as e:
                     wx.MessageBox(_("Error importing configuration:\n{}").format(str(e)), _("Error"), style=wx.ICON_ERROR)

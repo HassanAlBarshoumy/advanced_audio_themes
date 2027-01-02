@@ -23,10 +23,12 @@ import nvda_stubs
 import support
 
 # relative path -> why this module cannot be imported here.
-# Nothing is exempt: prepareDefaultConfig.py used to read the developer's own
-# NVDA config at import time and raise when it was absent, which is a defect of
-# that module and not a reason to keep it out of this test.
-EXEMPT: dict = {}
+EXEMPT = {
+    # A one-off generator for the bundled rules file: it reads the developer's
+    # own NVDA config from %USERPROFILE% and rewrites defaultEarconsAndSpeechRules.json.
+    # NVDA never imports it, and its output is committed to the repository.
+    "globalPlugins/audiothemes/prepareDefaultConfig.py": "developer utility, not imported by NVDA",
+}
 
 PACKAGE = "globalPlugins"
 

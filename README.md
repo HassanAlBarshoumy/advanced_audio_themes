@@ -67,27 +67,7 @@ You can enable or disable the audio themes feature in NVDA's settings:
 
 ### Settings Tabs Overview
 
-The Advanced Audio Themes settings panel contains several tabs to customize every aspect of the audio experience. The first tab, **Basic**, is described first below; the tabs after it are the advanced tabs of the add-on. Below is a deep dive into every available option:
-
-#### The Basic tab: the first tab
-
-This is the tab the settings dialog opens on. It holds the eight controls most days need, and nothing else; the other thirteen tabs are unchanged and hold everything else. Every control carries one line saying what you will hear, and the controls are grouped by when you hear them, not by the name of the feature behind them.
-
-- **The sound as a whole**
-  - **Enable audio themes:** unchecked, the add-on goes silent and NVDA speaks with its own voice alone.
-  - **Select theme:** the set of sounds that gives every element its own voice.
-  - **Audio themes volume:** how loud the add-on's sounds are, apart from the speech; it does nothing while the sounds follow the speech volume.
-- **What you hear while you move**
-  - **Play a sound for every role inside documents and web pages:** a different sound for each element: button, link, check box, heading.
-  - **Play theme sounds during arrow navigation:** a short tone with every line you move through with the arrow keys.
-  - **Play theme sounds when hovering with the mouse:** a tone when the mouse rests on an element, instead of reading its name.
-- **What you hear while you read and write**
-  - **Speak roles during say all:** theme sounds keep playing while NVDA reads a page straight through.
-  - **Enable typing sounds:** a soft click with every letter, and a different tone for Space and Enter.
-
-The page adds no setting of its own: every control here is the same setting as the one on its advanced tab, with the same configuration key, the same default and the same behaviour. Changing a value here changes it there, and the advanced tab shows what the basic page set.
-
-At the end of the page there is a **Run the voice guide** button. The voice guide is not part of this version yet, so the button is present and unavailable; when the guide ships it will ask three questions and set these eight controls for you.
+The Advanced Audio Themes settings panel contains several tabs to customize every aspect of the audio experience. Below is a deep dive into every available option:
 
 #### 1. General Tab
 - **Enable audio themes:** Master toggle to turn the audio themes engine on or off.

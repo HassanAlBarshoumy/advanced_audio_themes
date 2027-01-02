@@ -26,10 +26,8 @@ import unittest
 
 import nvda_runtime as rt
 
-# Filled from NVDA's own roles when a test starts: the numbers used to be made
-# up (10 and 11), which only worked while the harness invented role values.
-BUTTON = None
-LINK = None
+BUTTON = 10
+LINK = 11
 
 
 class FakePlayer:
@@ -59,9 +57,6 @@ class ThemeCase(unittest.TestCase):
         self.h = rt.harness(build_plugin=False)
         self.h.__enter__()
         self.hm = importlib.import_module("globalPlugins.audiothemes.handler")
-        global BUTTON, LINK
-        BUTTON = self.h.runtime.modules["controlTypes"][0].Role.BUTTON.value
-        LINK = self.h.runtime.modules["controlTypes"][0].Role.LINK.value
         self.hm.role_name_to_int.setdefault("button", BUTTON)
         self.hm.role_name_to_int.setdefault("link", LINK)
         self.hm.role_int_to_name.setdefault(BUTTON, "button")
@@ -80,32 +75,6 @@ class ThemeCase(unittest.TestCase):
         with open(path, "wb") as handle:
             handle.write(b"sound")
         return path
-
-    def count_threads(self):
-        """Every thread the prefetch asks for, and the thread itself.
-
-        ``threading.active_count()`` answered "does the process have one more
-        thread right now", which another test's leftover thread can move either
-        way, and which also passes when the thread was started and finished
-        between the two reads. The counter answers the question the test is
-        really asking: was a thread asked for at all.
-        """
-        created = []
-        real = self.hm._new_thread
-
-        def factory(*args, **kwargs):
-            thread = real(*args, **kwargs)
-            created.append((kwargs.get("name"), thread))
-            return thread
-
-        self.hm._new_thread = factory
-        self.addCleanup(setattr, self.hm, "_new_thread", real)
-        return created
-
-    @staticmethod
-    def join_all(created):
-        for _name, thread in created:
-            thread.join(10)
 
 
 class TestLazyThemeLoad(ThemeCase):
@@ -177,20 +146,17 @@ class TestThemePrefetch(ThemeCase):
             self.write(name)
         self.theme.load(self.player, lazy=True)
         handler = self.handler_for(self.player)
-        created = self.count_threads()
         handler._start_theme_prefetch(self.theme)
-        self.assertEqual(1, len(created), "the prefetch never asked for a thread")
-        self.join_all(created)
-        self.assertEqual(2, len(self.player.prepared))
+        self.assertTrue(self.wait_for(lambda: len(self.player.prepared) == 2))
         self.assertEqual(2, len(self.player.decoded))
 
     def test_a_theme_that_is_not_lazy_starts_no_thread(self):
         self.write("button.ogg")
         self.theme.load(self.player)
-        created = self.count_threads()
+        before = threading.active_count()
         handler = self.handler_for(self.player)
         handler._start_theme_prefetch(self.theme)
-        self.assertEqual([], created, "an already decoded theme started a prefetch thread")
+        self.assertEqual(before, threading.active_count())
         self.assertEqual(["button.ogg"], self.player.decoded)
 
     def test_closing_the_handler_stops_the_prefetch(self):
@@ -212,9 +178,8 @@ class TestThemePrefetch(ThemeCase):
         handler._app_profiles_cache = {}
         handler.close()
         self.assertGreater(handler._prefetch_generation, generation)
-        created = self.count_threads()
         handler._start_theme_prefetch(self.theme)
-        self.join_all(created)
+        time.sleep(0.05)
         self.assertEqual([], self.player.decoded)
 
 

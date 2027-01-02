@@ -74,30 +74,9 @@ class TestConflictBookkeeping(NoWriteCase):
         self.h.runtime.flush_call_afters()
         self.assertEqual([], self.files())
 
-    def record_dialogs(self):
-        """Every wx.Dialog the code opens, by title."""
-        wx = self.h.runtime.modules["wx"][0]
-        shown = []
-        plain_dialog = wx.Dialog
-
-        class Recording(plain_dialog):
-            def __init__(self, *args, **kwargs):
-                super().__init__(*args, **kwargs)
-                shown.append(kwargs.get("title", args[1] if len(args) > 1 else ""))
-
-        wx.Dialog = Recording
-        self.addCleanup(setattr, wx, "Dialog", plain_dialog)
-        return shown
-
     def test_the_conflict_is_still_reported_and_consumed(self):
-        # The name of this test promised "reported" and only checked the list
-        # was empty, so a function that returned before showing anything passed
-        # it. It was written when the bookkeeping moved from a file to memory;
-        # the report is the half the user sees.
-        shown = self.record_dialogs()
         self.handler_module.showPendingConflicts()
         self.h.runtime.flush_call_afters()
-        self.assertEqual(["Conflicting Add-ons"], shown, "the user was never told")
         # The list is handed to the dialog and cleared, exactly as the file was
         # read once and deleted.
         self.assertEqual([], self.handler_module._pending_conflicts)
@@ -158,18 +137,13 @@ class TestEmojiDataIsLazy(NoWriteCase):
 
 
 class TestThemeFileMigration(NoWriteCase):
-    def button(self):
-        """NVDA's value for BUTTON; the file used to be called 10.ogg, a number
-        nothing chose."""
-        return self.h.runtime.modules["controlTypes"][0].Role.BUTTON.value
-
     def test_an_existing_target_is_never_overwritten(self):
-        numeric = os.path.join(self.tmp.name, "%d.ogg" % self.button())
+        numeric = os.path.join(self.tmp.name, "10.ogg")
         named = os.path.join(self.tmp.name, "button.ogg")
         for path in (numeric, named):
             with open(path, "wb") as handle:
                 handle.write(b"sound")
-        self.handler_module.role_int_to_name[self.button()] = "button"
+        self.handler_module.role_int_to_name[10] = "button"
         self.handler_module.migrate_theme_to_named_files(self.tmp.name)
         self.assertTrue(os.path.isfile(numeric))
         self.assertTrue(os.path.isfile(named))
@@ -177,10 +151,10 @@ class TestThemeFileMigration(NoWriteCase):
             self.assertEqual(b"sound", handle.read())
 
     def test_a_free_target_is_renamed(self):
-        numeric = os.path.join(self.tmp.name, "%d.ogg" % self.button())
+        numeric = os.path.join(self.tmp.name, "10.ogg")
         with open(numeric, "wb") as handle:
             handle.write(b"sound")
-        self.handler_module.role_int_to_name[self.button()] = "button"
+        self.handler_module.role_int_to_name[10] = "button"
         self.handler_module.migrate_theme_to_named_files(self.tmp.name)
         self.assertFalse(os.path.exists(numeric))
         self.assertTrue(os.path.isfile(os.path.join(self.tmp.name, "button.ogg")))

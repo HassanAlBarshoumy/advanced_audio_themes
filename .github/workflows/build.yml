@@ -53,12 +53,7 @@ jobs:
         run: python -m compileall -q installTasks.py build_addon.py scripts globalPlugins
 
       - name: Run the repository test suite
-        run: |
-          # tests/test_translation_catalog.py runs the catalogue check, which
-          # needs polib; without it the suite fails on the import, not on a
-          # translation.
-          python -m pip install --quiet polib
-          python -m unittest discover -s tests
+        run: python -m unittest discover -s tests
 
       - name: Lint for real errors (undefined names, syntax, __all__)
         run: |
@@ -170,14 +165,6 @@ jobs:
 
       - name: Syntax-check every Python source
         run: python -m compileall -q installTasks.py build_addon.py scripts globalPlugins
-
-      - name: Install the tools the suite exercises
-        run: |
-          # polib drives the catalogue check, and the conversion tests run
-          # ffmpeg for real: both are requirements of the tests, not of the
-          # add-on, so the runner provides them.
-          python -m pip install --quiet polib
-          choco install --no-progress -y ffmpeg
 
       - name: Run the repository test suite
         run: python -m unittest discover -s tests

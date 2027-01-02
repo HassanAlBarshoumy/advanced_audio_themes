@@ -298,10 +298,7 @@ class TestConvertFile(AudioEngineCase):
         source = self.path("tone.wav")
         samples = [int(12000 * ((index % 40) / 40.0 - 0.5)) for index in range(800)]
         write_wav(source, _pcm16(samples))
-        self.assertEqual(
-            self.audio.convert_file(source, ".flac", delete_original=True),
-            (True, "converted"),
-        )
+        self.assertEqual(self.audio.convert_file(source, ".flac"), (True, "converted"))
         flac_path = self.path("tone.flac")
         self.assertTrue(os.path.isfile(flac_path))
         self.assertFalse(os.path.exists(source))
@@ -313,8 +310,7 @@ class TestConvertFile(AudioEngineCase):
         self.assertEqual(len(flac_samples), len(samples))
 
         self.assertEqual(
-            self.audio.convert_file(flac_path, ".wav", delete_original=True),
-            (True, "converted"),
+            self.audio.convert_file(flac_path, ".wav"), (True, "converted")
         )
         self.assertTrue(os.path.isfile(source))
         self.assertFalse(os.path.exists(flac_path))
@@ -327,14 +323,11 @@ class TestConvertFile(AudioEngineCase):
         self._flac_available()
         first = self.path("dup.wav")
         write_wav(first, _pcm16([0, 4000]))
-        self.assertEqual(
-            self.audio.convert_file(first, ".flac", delete_original=True),
-            (True, "converted"),
-        )
+        self.assertEqual(self.audio.convert_file(first, ".flac"), (True, "converted"))
         second = self.path("dup.wav")
         write_wav(second, _pcm16([0, 4000]))
         self.assertEqual(
-            self.audio.convert_file(second, ".flac", delete_original=True),
+            self.audio.convert_file(second, ".flac"),
             (True, "converted (target already existed)"),
         )
         self.assertFalse(os.path.exists(second))

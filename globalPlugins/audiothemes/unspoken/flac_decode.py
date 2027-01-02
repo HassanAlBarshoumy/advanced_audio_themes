@@ -121,11 +121,6 @@ def _make_error_callback(ctx: _WriteContext) -> Any:
     return _error_cb
 
 
-def available() -> bool:
-    """True when the library this decoder needs is loaded."""
-    return _flac is not None
-
-
 def decode_flac_to_float(path: str) -> tuple[array.array[float], int, int] | None:
     if _flac is None:
         log.error("FLAC decoder unavailable: libFLAC.dll failed to load")
