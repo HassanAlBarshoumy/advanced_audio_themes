@@ -2111,13 +2111,6 @@ class UnspokenPlayer:
 			except Exception as e:
 				log.error(f"AudioThemes Error cleaning up Steam Audio: {e}", exc_info=True)
 
-	def _configured_output_device(self) -> Any:
-		"""The output device NVDA is configured to use right now."""
-		try:
-			return config.conf["speech"].get("outputDevice") or config.conf["audio"].get("outputDevice", None)
-		except Exception:
-			return None
-
 	def refresh_output_device(self) -> bool:
 		"""Reopen the players when the configured output device has changed.
 

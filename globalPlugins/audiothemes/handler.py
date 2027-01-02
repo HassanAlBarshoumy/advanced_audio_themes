@@ -866,14 +866,21 @@ def is_archive_junk(name: Any) -> bool:
 DROPPED_FOLDER_NAME = "dropped"
 
 
-def drop_unreadable_audio(directory: str, decoder: Any = None) -> list:
-    """Move the audio files in *directory* that cannot be decoded aside.
+def drop_unreadable_audio(directory: str, decoder: Any = None, move_aside: bool = True) -> list:
+    """Find the audio files in *directory* that cannot be decoded.
 
     A single corrupt file used to leave the whole pack installed but silent,
-    with nothing said to the user.  Each file is tried on its own here; the
-    failures are moved into a ``dropped`` folder inside the theme (keeping the
-    sub-folder they came from) and their names are returned, so the caller can
-    say how many were skipped and where they went.
+    with nothing said to the user.  Each file is tried on its own here and the
+    names that failed are returned, so the caller can say how many there were.
+
+    ``move_aside`` decides whether a failing file is also moved into a
+    ``dropped`` folder inside the theme (keeping the sub-folder it came from).
+    It stays True for a theme that is already installed: cleaning up a theme
+    the user asked to clean up is the point.  A freshly installed or imported
+    package passes False, because installing a package must hand the user the
+    theme exactly as they imported it: their files are not moved, renamed or
+    hidden behind their back, and a file this build cannot decode may decode
+    in the next one.
     """
     from .utils import decodeSoundToFloat
 
@@ -890,6 +897,12 @@ def drop_unreadable_audio(directory: str, decoder: Any = None) -> list:
                 if decode(path) is None:
                     raise ValueError("the decoder returned nothing")
             except Exception:
+                if not move_aside:
+                    # The user imported this file a moment ago: report it, keep
+                    # it exactly where the package put it.
+                    log.warning("AudioThemes: unreadable sound file left in place: %s", path)
+                    dropped.append(name)
+                    continue
                 log.warning("AudioThemes: unreadable sound file moved aside: %s", path)
                 target_dir = os.path.join(directory, DROPPED_FOLDER_NAME)
                 relative = os.path.relpath(root, directory)
@@ -4700,9 +4713,11 @@ class AudioThemesHandler:
             cls._discard_extraction(identified_path)
             return False
         # One corrupt file must not leave a silently incomplete theme: the
-        # files that cannot be decoded are dropped here and counted, so the
-        # caller can tell the user instead of saying nothing.
-        dropped = drop_unreadable_audio(identified_path)
+        # files that cannot be decoded are counted here, so the caller can tell
+        # the user instead of saying nothing.  They are not moved: this is the
+        # install path, and installing a package must not rearrange the files
+        # the user just imported.
+        dropped = drop_unreadable_audio(identified_path, move_aside=False)
         cls.last_dropped_files = tuple(dropped)
         cls.last_dropped_folder = (
             os.path.join(identified_path, DROPPED_FOLDER_NAME) if dropped else ""
