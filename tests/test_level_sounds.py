@@ -99,13 +99,14 @@ class TestTheMovement(MovementCase):
 
 
 class TestOneSoundPerPress(unittest.TestCase):
-    """The two paths that sound an element never sound it twice in one press.
+    """The two paths that sound an element never sound it twice.
 
     The speech levels collect the element the press landed on, and the
     arrow-navigation dispatch plays the object under the virtual caret.  Both
-    are the same element, so one of them has to give way - and the one switch
-    has to silence both.  Every sound reaches the player as one queued task, so
-    the tasks queued for a press are the sounds the user hears.
+    are the same element, wrapped differently, so the guard is the element
+    itself - role and name - over a window far shorter than the gap between two
+    presses.  Every sound reaches the player as one queued task, so the tasks
+    queued for a press are the sounds the user hears.
     """
 
     def setUp(self):
@@ -184,10 +185,21 @@ class TestOneSoundPerPress(unittest.TestCase):
         self.press(self.control.Role.BUTTON, "Send")
         self.assertEqual(1, len(self.sounds()), self.sounds())
 
-    def test_the_next_press_sounds_the_element_again(self):
+    def test_two_different_elements_both_sound(self):
         self.press(self.control.Role.LINK, "Home")
-        # A press a moment later: the per-press guards are behind us.
-        self.levels._claim = None
+        self.h.runtime.thread_tasks = []
+        self.plugin._last_play_time = 0
+        self.press(self.control.Role.BUTTON, "Send")
+        self.assertEqual(1, len(self.sounds()), self.sounds())
+        self.assertEqual(
+            getattr(self.control.Role.BUTTON, "value", self.control.Role.BUTTON),
+            self.sounds()[0].get("role"),
+        )
+
+    def test_the_same_element_sounds_again_after_the_window(self):
+        self.press(self.control.Role.LINK, "Home")
+        # A press a moment later: the guard's window is behind us.
+        self.levels._last_claim = None
         self.plugin._last_play_time = 0
         self.plugin._last_dedup_obj = None
         self.frenzy._last_role_sound = (None, None, None, 0.0)

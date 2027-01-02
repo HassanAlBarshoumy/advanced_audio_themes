@@ -1210,7 +1210,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             if last_qn and now - last_qn < 0.3:
                 return
             self._last_play_time = now
-            # The speech-level path sounds the same element for the same press;
+            # The speech-level path sounds the same element a moment earlier;
             # whichever path gets here first is the one the user hears.
             if not level_sounds.claim(
                 level_sounds.element_key(

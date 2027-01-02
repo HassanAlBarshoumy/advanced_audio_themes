@@ -58,6 +58,7 @@ class HookCase(unittest.TestCase):
     def setUp(self):
         self.frenzy._last_role_sound = (None, None, None, 0.0)
         self.frenzy._last_role_sound_attrs = None
+        importlib.import_module("globalPlugins.audiothemes.level_sounds").reset()
         self.engine_on = False
         self.frenzy.isPhoneticPunctuationEnabled = lambda: self.engine_on
         self.frenzy.original_getControlFieldSpeech = lambda *a, **k: []
@@ -220,6 +221,7 @@ class TestPluginPath(unittest.TestCase):
     def setUp(self):
         self.h = rt.harness()
         self.h.__enter__()
+        importlib.import_module("globalPlugins.audiothemes.level_sounds").reset()
         self.plugin = self.h.plugin
         self.handler = self.h.handler
         self.control = self.h.runtime.modules["controlTypes"][0]

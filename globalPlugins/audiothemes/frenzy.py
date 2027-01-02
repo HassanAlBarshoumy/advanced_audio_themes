@@ -1769,8 +1769,8 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any, reason: Any = None) -
                 if not level_sounds.claim(
                     level_sounds.element_key(role_val, attrs.get("name"))
                 ):
-                    # The arrow-navigation path already sounded this element in
-                    # this press: one element, one sound.
+                    # The arrow-navigation path already sounded this element a
+                    # moment ago: one element, one sound.
                     return
                 if not level_sounds.add(
                     (role_val, heading_level, first_or_last, attrs.get("indexInGroup"),
