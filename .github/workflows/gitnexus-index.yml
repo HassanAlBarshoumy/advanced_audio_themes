@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GITNEXUS_VERSION: 1.6.12
+      GITNEXUS_VERSION: 1.6.13-rc.260
       GITNEXUS_LBUG_EXTENSION_INSTALL: auto
       TAG: codemap-index
     steps:
@@ -53,10 +53,27 @@ jobs:
       - name: Install GitNexus
         run: npm install --no-save --no-audit --no-fund "gitnexus@${GITNEXUS_VERSION}"
 
+      # The process-detection caps are the difference between a sample and the
+      # whole graph. 1.6.12 hard-codes them (branching 4, depth 10, a 200
+      # candidate pool, max(20, symbols/10) flows) and exposes no flag, no env
+      # var and no .gitnexusrc key, so its index always reports dropped entry
+      # points and skipped callees. 1.6.13-rc.260 exposes all four, and these
+      # values are what covers a repository of this size; the run prints the
+      # truncation record, and anything left is visible there instead of silent.
       - name: Analyze (full, with embeddings)
+        env:
+          GITNEXUS_MAX_ENTRY_POINT_CANDIDATES: '5000'
+          GITNEXUS_MAX_PROCESSES: '2000'
+          GITNEXUS_MAX_PROCESS_BRANCHING: '24'
+          GITNEXUS_MAX_PROCESS_TRACE_DEPTH: '32'
         run: |
           set -euo pipefail
-          npx --no-install gitnexus analyze --embeddings --skip-agents-md --skip-skills .
+          npx --no-install gitnexus analyze --embeddings --skip-agents-md --skip-skills \
+            --max-entry-point-candidates 5000 \
+            --max-processes 2000 \
+            --max-process-branching 24 \
+            --max-process-trace-depth 32 \
+            .
           npx --no-install gitnexus status || true
 
       - name: Pack the index and its manifest
