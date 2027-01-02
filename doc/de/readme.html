@@ -106,53 +106,6 @@ Dieses Add-on profitierte stark von der Zusammenführung und Entwicklung früher
 <ul>
 <li><strong>Über ein Theme:</strong> Klicken Sie auf die Schaltfläche &quot;Über&quot;, um Informationen zum ausgewählten Theme anzuzeigen.</li>
 </ul>
-<h3>Was ist neu</h3>
-<h3>Version 10.0 bis 10.22</h3>
-
-<ul>
-<li><strong>Version 10.22 bis 10.15:</strong> Das Add-on schluckt keine Taste mehr und blockiert nicht mehr im Tastatur-Hook: NVDA entscheidet selbst, und das zweite Tab in einem Dialog kommt wieder an. Der Patch, der NVDAs Gesten-Handler zurückholt, ist mit repariert.</li>
-<li><strong>Version 10.14:</strong> Ein Update löscht Ihre Arbeit nicht mehr: Die Deinstallationsroutine, die bei jedem Upgrade lief, entfernte den ganzen Audio-Themes-Ordner, also auch selbst gebaute oder heruntergeladene Themes und importierte Pakete. Themes, Soundpakete und Einstellungen bleiben jetzt, wo sie sind.</li>
-<li><strong>Version 10.13:</strong> Der Reiter „Allgemein“ in den Einstellungen öffnet wieder. Anleitung und Seite speicherten den Rückgabewert von addonHandler.initTranslation(), also None, statt der Funktion, die es einrichtet; jede Textabfrage warf deshalb TypeError.</li>
-<li><strong>Version 10.12:</strong> Die Einrichtungsanleitung passt auf kleine Bildschirme und bei großer Schrift: Der Text einer Schrittfolge scrollt, die Schaltflächen bleiben darunter, „Fertig“ ist immer erreichbar.</li>
-<li><strong>Version 10.11:</strong> Der Download ist wieder kleiner: Das Paket enthält nicht mehr die Werkzeugskripte des Repositories; das installierte Add-on ist unverändert.</li>
-<li><strong>Version 10.10:</strong> Die Einrichtungsanleitung spricht jeden Schritt erst nach dem Fokuswechsel, Begrüßung und Zusammenfassung werden nicht mehr nach der ersten Zeile abgeschnitten, und ein fehlgeschlagenes Speichern lässt Sie bei der Zusammenfassung statt mitten in den Fragen.</li>
-<li><strong>Version 10.9:</strong> Eine veröffentlichte Version wird nie neu gebaut; die Prüfsumme, die der Add-on-Store prüft, passt damit immer zur veröffentlichten Datei.</li>
-<li><strong>Version 10.8:</strong> Die Ordnerüberwachung, die ein Theme bei geänderten Klängen neu lädt, bemerkt auch unter Windows einen neuen oder entfernten Klang.</li>
-<li><strong>Version 10.7:</strong> Eine neue Einrichtungsanleitung geht die acht Steuerelemente des Reiters „Allgemein“ Frage für Frage in Ihren Worten durch: Jede Antwort gilt sofort und Sie hören den Klang dazu, die Tastatur genügt, Escape setzt alles zurück, und eine Zusammenfassung am Ende sagt, was eingestellt wurde.</li>
-<li><strong>Version 10.3:</strong> Ausschalten oder Neuladen des Add-ons lässt NVDA nicht mehr mit Tastatur oder Sprache ohne Antwort zurück: Jeder Patch wird einzeln zurückgenommen, und ein Patch, der sich nicht zurücknehmen lässt, wird gemeldet.</li>
-<li><strong>Version 10.2:</strong> „Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen“ funktioniert jetzt auch bei eingeschalteter Engine für Earcons und Sprachregeln; eine Änderung wirkt beim nächsten Element, ohne NVDA neu zu starten.</li>
-<li><strong>Version 10.1:</strong> Die Audiokonvertierung ist bittreu: Eine FLAC-Datei, die über 1,0 ausgesteuert war, wird wieder im gültigen Bereich geschrieben, und der Verlust einer Stufe pro konvertierter Datei ist weg.</li>
-<li><strong>Version 10.0:</strong> Die Audio-Engine wird aus dem Steam-Audio-Quelltext nur mit den hier genutzten Funktionen gebaut: phonon.dll schrumpft von 50,50 MiB auf 5,56 MiB, der Klang bleibt gleich.</li>
-</ul>
-<h3>Version 9.33</h3>
-<ul>
-<li><strong>Emoji-Engine:</strong> Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.</li>
-<li><strong>Zwischenablage-Benachrichtigungen:</strong> Akustische Benachrichtigungen beim Kopieren, Ausschneiden und Einfügen.</li>
-<li><strong>Neues Theme HAS Future Sound:</strong> Ein brandneues Audio-Theme mit futuristischen Klängen.</li>
-<li><strong>ZIP-Import-Fix:</strong> Behebung eines Fehlers beim Importieren von Themes aus ZIP-Dateien.</li>
-<li><strong>Systemstatus-Härtung:</strong> Verbesserte Stabilität und Zuverlässigkeit der Systemstatus-Überwachung.</li>
-<li><strong>Leistung:</strong> Allgemeine Leistungsoptimierungen für schnellere Reaktionszeiten.</li>
-<li><strong>Eingabegesten:</strong> Verbesserte Eingabegesten-Zuordnung und -Verwaltung.</li>
-</ul>
-<h3>Version 9.32</h3>
-<ul>
-<li><strong>Systemstatus-Töne:</strong> Einführung einer umfassenden Systemüberwachung für Akku, USB, Netzwerk und Stromversorgung.</li>
-<li><strong>DSP-Verbesserungen:</strong> Komplett überarbeitete Bass Boost- und Noise Gate-Filter.</li>
-<li><strong>3D-Audio:</strong> Behebung von Verzögerungen bei Fortschrittsbalken.</li>
-</ul>
-<h3>Version 9.30 - 9.31</h3>
-<ul>
-<li><strong>Erstes/Letztes Element:</strong> Universelle Erkennung für erstes/letztes Element.</li>
-</ul>
-<h3>Version 9.27 - 9.28</h3>
-<ul>
-<li><strong>Fallback-Töne:</strong> Fallback-Töne hinzugefügt.</li>
-<li><strong>Überschriften:</strong> Unterstützung für Überschriftenebenen 7, 8 und 9.</li>
-</ul>
-<h3>Version 9.23 - 9.26</h3>
-<ul>
-<li><strong>Fehlerbehebungen:</strong> Fehler bei Satznavigation und NVDA 2026.2-Kompatibilität behoben.</li>
-</ul>
 <h2>Übersicht der Einstellungs-Tabs</h2>
 <p>Das Einstellungsfeld &quot;Erweiterte Audio-Themes&quot; enthält mehrere Reiter (Tabs), um jeden Aspekt des Audioerlebnisses anzupassen. Im Folgenden finden Sie einen tiefen Einblick in jede verfügbare Option:</p>
 <h4>Der Tab „Grundlagen“: der erste Tab</h4>
@@ -597,40 +550,24 @@ Um diese Funktion zu nutzen:</p>
 <p>You can view the source code, report issues, or contribute to the project on GitHub:
 <a href="https://github.com/HassanAlBarshoumy/advanced_audio_themes">Advanced Audio Themes Repository</a></p>
 <h2>Change Log</h2>
-<h3>Version 9.33</h3>
+
+<h3>Version 10.0 bis 10.22</h3>
+
 <ul>
-<li><strong>Emoji-Engine:</strong> Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.</li>
-<li><strong>Zwischenablage-Benachrichtigungen:</strong> Akustische Benachrichtigungen beim Kopieren, Ausschneiden und Einfügen.</li>
-<li><strong>Neues Theme HAS Future Sound:</strong> Ein brandneues Audio-Theme mit futuristischen Klängen.</li>
-<li><strong>ZIP-Import-Fix:</strong> Behebung eines Fehlers beim Importieren von Themes aus ZIP-Dateien.</li>
-<li><strong>Systemstatus-Härtung:</strong> Verbesserte Stabilität und Zuverlässigkeit der Systemstatus-Überwachung.</li>
-<li><strong>Leistung:</strong> Allgemeine Leistungsoptimierungen für schnellere Reaktionszeiten.</li>
-<li><strong>Eingabegesten:</strong> Verbesserte Eingabegesten-Zuordnung und -Verwaltung.</li>
+<li><strong>Version 10.22 bis 10.15:</strong> Das Add-on schluckt keine Taste mehr und blockiert nicht mehr im Tastatur-Hook: NVDA entscheidet selbst, und das zweite Tab in einem Dialog kommt wieder an. Der Patch, der NVDAs Gesten-Handler zurückholt, ist mit repariert.</li>
+<li><strong>Version 10.14:</strong> Ein Update löscht Ihre Arbeit nicht mehr: Die Deinstallationsroutine, die bei jedem Upgrade lief, entfernte den ganzen Audio-Themes-Ordner, also auch selbst gebaute oder heruntergeladene Themes und importierte Pakete. Themes, Soundpakete und Einstellungen bleiben jetzt, wo sie sind.</li>
+<li><strong>Version 10.13:</strong> Der Reiter „Allgemein“ in den Einstellungen öffnet wieder. Anleitung und Seite speicherten den Rückgabewert von addonHandler.initTranslation(), also None, statt der Funktion, die es einrichtet; jede Textabfrage warf deshalb TypeError.</li>
+<li><strong>Version 10.12:</strong> Die Einrichtungsanleitung passt auf kleine Bildschirme und bei großer Schrift: Der Text einer Schrittfolge scrollt, die Schaltflächen bleiben darunter, „Fertig“ ist immer erreichbar.</li>
+<li><strong>Version 10.11:</strong> Der Download ist wieder kleiner: Das Paket enthält nicht mehr die Werkzeugskripte des Repositories; das installierte Add-on ist unverändert.</li>
+<li><strong>Version 10.10:</strong> Die Einrichtungsanleitung spricht jeden Schritt erst nach dem Fokuswechsel, Begrüßung und Zusammenfassung werden nicht mehr nach der ersten Zeile abgeschnitten, und ein fehlgeschlagenes Speichern lässt Sie bei der Zusammenfassung statt mitten in den Fragen.</li>
+<li><strong>Version 10.9:</strong> Eine veröffentlichte Version wird nie neu gebaut; die Prüfsumme, die der Add-on-Store prüft, passt damit immer zur veröffentlichten Datei.</li>
+<li><strong>Version 10.8:</strong> Die Ordnerüberwachung, die ein Theme bei geänderten Klängen neu lädt, bemerkt auch unter Windows einen neuen oder entfernten Klang.</li>
+<li><strong>Version 10.7:</strong> Eine neue Einrichtungsanleitung geht die acht Steuerelemente des Reiters „Allgemein“ Frage für Frage in Ihren Worten durch: Jede Antwort gilt sofort und Sie hören den Klang dazu, die Tastatur genügt, Escape setzt alles zurück, und eine Zusammenfassung am Ende sagt, was eingestellt wurde.</li>
+<li><strong>Version 10.3:</strong> Ausschalten oder Neuladen des Add-ons lässt NVDA nicht mehr mit Tastatur oder Sprache ohne Antwort zurück: Jeder Patch wird einzeln zurückgenommen, und ein Patch, der sich nicht zurücknehmen lässt, wird gemeldet.</li>
+<li><strong>Version 10.2:</strong> „Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen“ funktioniert jetzt auch bei eingeschalteter Engine für Earcons und Sprachregeln; eine Änderung wirkt beim nächsten Element, ohne NVDA neu zu starten.</li>
+<li><strong>Version 10.1:</strong> Die Audiokonvertierung ist bittreu: Eine FLAC-Datei, die über 1,0 ausgesteuert war, wird wieder im gültigen Bereich geschrieben, und der Verlust einer Stufe pro konvertierter Datei ist weg.</li>
+<li><strong>Version 10.0:</strong> Die Audio-Engine wird aus dem Steam-Audio-Quelltext nur mit den hier genutzten Funktionen gebaut: phonon.dll schrumpft von 50,50 MiB auf 5,56 MiB, der Klang bleibt gleich.</li>
 </ul>
-<h3>Version 9.32</h3>
-<ul>
-<li><strong>Systemstatus-Töne:</strong> Added a completely new module to monitor and play sounds for system-level events (USB plug/unplug, AC power changes, battery status, network connectivity, and system wake/sleep) using native Windows notifications for zero lag.</li>
-<li><strong>Audio DSP Enhancements:</strong> Completely rewrote the Bass Boost (Low-shelf filter) and Noise Gate algorithms to support correct attack/release times and improved sound quality. Added a full UI in the settings panel to control these DSP effects.</li>
-<li><strong>3D Spatial Audio Fixes:</strong> Resolved an issue causing lag in 3D audio playback for progress bars.</li>
-</ul>
-<h3>Version 9.30 - 9.31</h3>
-<ul>
-<li><strong>Universal First/Last Item Detection:</strong> Added support for first/last item detection for <em>all</em> NVDA roles, instead of just lists and menus.</li>
-<li><strong>Advanced Detection Modes:</strong> Introduced 3 detection modes (smart, strict, any_sibling) with multi-hop traversal to guarantee accurate detection of the first and last elements even in complex web layouts.</li>
-</ul>
-<h3>Version 9.27 - 9.28</h3>
-<ul>
-<li><strong>Role vs State Sounds Priority:</strong> Fixed an issue where state sounds (like &quot;checked&quot;) were wrongly suppressing role sounds (like &quot;checkbox&quot;).</li>
-<li><strong>Fallback Behaviors:</strong> Added custom fallback settings for first/last item sounds, allowing users to select custom sounds or bypass missing roles.</li>
-<li><strong>Heading Support:</strong> Added support for Heading levels 7, 8, and 9.</li>
-</ul>
-<h3>Version 9.23 - 9.26</h3>
-<ul>
-<li><strong>Sentence Navigation Fixes:</strong> Fixed a bug causing NVDA to endlessly repeat sentences when reading Arabic text in VirtualBuffers.</li>
-<li><strong>NVDA 2026.2 Compatibility:</strong> Migrated to the new <code>NVDAHelper.localLib.generateBeep</code> API to resolve deprecation warnings and ensure stability on future NVDA versions.</li>
-<li><strong>Auto-Update Fix:</strong> Resolved a critical freeze in NVDA during the auto-update download process.</li>
-</ul>
-<h2>Was ist neu</h2>
 <h3>Version 9.33</h3>
 <ul>
 <li><strong>Emoji-Engine:</strong> Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.</li>

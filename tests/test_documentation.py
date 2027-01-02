@@ -89,6 +89,28 @@ class TestDocumentation(unittest.TestCase):
                     problems.append("%s/readme.html shows %r" % (language, leftover))
         self.assertEqual([], problems, "\n".join(problems))
 
+    def test_no_manual_repeats_a_version(self):
+        """A manual that lists the same release twice is two histories in one.
+
+        The German manual carried three copies of "Version 9.33" and two change
+        log sections, one of them headed "Was ist neu", so a reader scrolling to
+        the history met the same release again and again.
+        """
+        problems = []
+        for language in LANGUAGES:
+            for name in ("readme.md", "readme.html"):
+                text = support.read_text("doc/%s/%s" % (language, name))
+                headings = re.findall(
+                    r"^(?:###\s+(Version .*)|<h3>(Version .*)</h3>)$", text, re.M
+                )
+                versions = [markdown or html_heading for markdown, html_heading in headings]
+                repeated = sorted(
+                    version for version in set(versions) if versions.count(version) > 1
+                )
+                if repeated:
+                    problems.append("%s/%s repeats %s" % (language, name, repeated))
+        self.assertEqual([], problems, "\n".join(problems))
+
     def test_manual_tags_are_balanced(self):
         german = support.read_text("doc/de/readme.html")
         for tag in ("ul", "ol", "li", "p", "table", "th", "td", "strong"):
