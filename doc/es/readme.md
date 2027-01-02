@@ -399,6 +399,22 @@ You can view the source code, report issues, or contribute to the project on Git
 
 ## Change Log
 
+### Version 10.0 a 10.22
+
+- **Versión 10.22 a 10.15:** El complemento ya no se traga una tecla ni se bloquea dentro del enganche del teclado: la decisión de NVDA pasa, y el segundo Tabulador de un cuadro de diálogo vuelve a llegar. El parche que recupera el gestor de gestos de NVDA va arreglado con ello.
+- **Versión 10.14:** Una actualización ya no borra tu trabajo: la tarea de desinstalación que se ejecutaba en cada actualización eliminaba toda la carpeta de temas de audio, y con ella los temas creados o descargados y los paquetes importados. Tus temas, paquetes de sonido y ajustes se quedan donde están.
+- **Versión 10.13:** La pestaña «General» de los ajustes vuelve a abrirse. La guía y la página guardaban el valor que devuelve addonHandler.initTranslation(), que es None, en lugar de la función que instala, así que pedir un texto lanzaba TypeError.
+- **Versión 10.12:** La guía de configuración cabe en una pantalla pequeña o con el texto muy ampliado: el texto de cada paso se desplaza y los botones quedan debajo, así que «Listo» siempre se alcanza.
+- **Versión 10.11:** La descarga vuelve a ser más pequeña: el paquete ya no lleva los scripts de herramientas del repositorio, y el complemento instalado no cambia.
+- **Versión 10.10:** La guía de configuración lee cada paso después de que el foco se haya movido, así que la bienvenida y el resumen ya no se cortan tras su primera línea, y un guardado fallido te deja en el resumen en vez de en medio de las preguntas.
+- **Versión 10.9:** Una versión publicada nunca se reconstruye, así que la suma de comprobación que verifica la tienda de complementos siempre coincide con el archivo publicado.
+- **Versión 10.8:** La vigilancia de la carpeta que recarga un tema cuando cambian sus sonidos ahora también detecta en Windows un sonido nuevo o eliminado.
+- **Versión 10.7:** Una nueva guía de configuración recorre los ocho controles de la pestaña «General» pregunta a pregunta, con tus palabras: cada respuesta se aplica al momento y oyes el sonido que produce, el teclado basta, Escape devuelve cada ajuste a su sitio y un resumen al final dice qué quedó configurado.
+- **Versión 10.3:** Desactivar o recargar el complemento ya no deja a NVDA con el teclado o el habla sin responder: cada parche se retira por separado, y un parche que no se puede restaurar se informa.
+- **Versión 10.2:** «Reproducir un sonido para cada rol dentro de documentos y páginas web» funciona ahora con el motor de Earcons y Reglas de Voz encendido o apagado, y un cambio surte efecto en el siguiente elemento sin reiniciar NVDA.
+- **Versión 10.1:** La conversión de audio es fiel bit a bit: un archivo FLAC que llegaba por encima de 1,0 se escribe de nuevo dentro del rango válido, y se acabó la pérdida de un paso en cada archivo convertido.
+- **Versión 10.0:** El motor de audio se compila desde el código de Steam Audio solo con las funciones que usa este complemento: phonon.dll baja de 50,50 MiB a 5,56 MiB, y el sonido no cambia.
+
 ### Version 9.33
 - **Motor de Emoji:** Nuevo motor de procesamiento de emojis para mejorar la pronunciación y el manejo de emojis.
 - **Anuncios del Portapapeles:** Señales de audio al copiar, cortar o pegar contenido.

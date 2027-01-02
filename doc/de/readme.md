@@ -68,6 +68,22 @@ Sie können die Audio-Themes-Funktion in den NVDA-Einstellungen aktivieren oder 
 
 ### Was ist neu
 
+### Version 10.0 bis 10.22
+
+- **Version 10.22 bis 10.15:** Das Add-on schluckt keine Taste mehr und blockiert nicht mehr im Tastatur-Hook: NVDA entscheidet selbst, und das zweite Tab in einem Dialog kommt wieder an. Der Patch, der NVDAs Gesten-Handler zurückholt, ist mit repariert.
+- **Version 10.14:** Ein Update löscht Ihre Arbeit nicht mehr: Die Deinstallationsroutine, die bei jedem Upgrade lief, entfernte den ganzen Audio-Themes-Ordner, also auch selbst gebaute oder heruntergeladene Themes und importierte Pakete. Themes, Soundpakete und Einstellungen bleiben jetzt, wo sie sind.
+- **Version 10.13:** Der Reiter „Allgemein“ in den Einstellungen öffnet wieder. Anleitung und Seite speicherten den Rückgabewert von addonHandler.initTranslation(), also None, statt der Funktion, die es einrichtet; jede Textabfrage warf deshalb TypeError.
+- **Version 10.12:** Die Einrichtungsanleitung passt auf kleine Bildschirme und bei großer Schrift: Der Text einer Schrittfolge scrollt, die Schaltflächen bleiben darunter, „Fertig“ ist immer erreichbar.
+- **Version 10.11:** Der Download ist wieder kleiner: Das Paket enthält nicht mehr die Werkzeugskripte des Repositories; das installierte Add-on ist unverändert.
+- **Version 10.10:** Die Einrichtungsanleitung spricht jeden Schritt erst nach dem Fokuswechsel, Begrüßung und Zusammenfassung werden nicht mehr nach der ersten Zeile abgeschnitten, und ein fehlgeschlagenes Speichern lässt Sie bei der Zusammenfassung statt mitten in den Fragen.
+- **Version 10.9:** Eine veröffentlichte Version wird nie neu gebaut; die Prüfsumme, die der Add-on-Store prüft, passt damit immer zur veröffentlichten Datei.
+- **Version 10.8:** Die Ordnerüberwachung, die ein Theme bei geänderten Klängen neu lädt, bemerkt auch unter Windows einen neuen oder entfernten Klang.
+- **Version 10.7:** Eine neue Einrichtungsanleitung geht die acht Steuerelemente des Reiters „Allgemein“ Frage für Frage in Ihren Worten durch: Jede Antwort gilt sofort und Sie hören den Klang dazu, die Tastatur genügt, Escape setzt alles zurück, und eine Zusammenfassung am Ende sagt, was eingestellt wurde.
+- **Version 10.3:** Ausschalten oder Neuladen des Add-ons lässt NVDA nicht mehr mit Tastatur oder Sprache ohne Antwort zurück: Jeder Patch wird einzeln zurückgenommen, und ein Patch, der sich nicht zurücknehmen lässt, wird gemeldet.
+- **Version 10.2:** „Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen“ funktioniert jetzt auch bei eingeschalteter Engine für Earcons und Sprachregeln; eine Änderung wirkt beim nächsten Element, ohne NVDA neu zu starten.
+- **Version 10.1:** Die Audiokonvertierung ist bittreu: Eine FLAC-Datei, die über 1,0 ausgesteuert war, wird wieder im gültigen Bereich geschrieben, und der Verlust einer Stufe pro konvertierter Datei ist weg.
+- **Version 10.0:** Die Audio-Engine wird aus dem Steam-Audio-Quelltext nur mit den hier genutzten Funktionen gebaut: phonon.dll schrumpft von 50,50 MiB auf 5,56 MiB, der Klang bleibt gleich.
+
 ### Version 9.33
 - **Emoji-Engine:** Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.
 - **Zwischenablage-Benachrichtigungen:** Akustische Benachrichtigungen beim Kopieren, Ausschneiden und Einfügen.
