@@ -98,7 +98,42 @@ class BatchShapeCase(unittest.TestCase):
         self.two_states_and_a_role(False)
         self.assertNotEqual(first, self.requests[0][0]["batch"])
 
-    def test_a_batch_is_capped(self):
+    def test_the_role_sound_keeps_its_slot_when_the_states_fill_the_batch(self):
+        states = [
+            self.control.State.CHECKED.value,
+            self.control.State.FOCUSED.value,
+            self.control.State.SELECTED.value,
+            self.control.State.UNAVAILABLE.value,
+            self.control.State.PRESSED.value,
+            self.control.State.EXPANDED.value,
+            self.control.State.COLLAPSED.value,
+            self.control.State.HALFCHECKED.value,
+            self.control.State.READONLY.value,
+        ]
+        sounds = {state + 10000: "s%d" % state for state in states}
+        role_key = self.control.Role.CHECKBOX.value
+        sounds[role_key] = "role"
+        self.handler._cached_config["state_sounds_suppress_role"] = False
+        self.handler.get_theme_for_app = lambda app: FakeTheme(sounds)
+        addon = importlib.import_module("globalPlugins.audiothemes")
+        self.plugin.playObject(
+            {
+                "role": role_key,
+                "states": frozenset(states),
+                "foreground_app": "app",
+                "name": "busy",
+            }
+        )
+        played = [sound for _info, sound in self.requests]
+        self.assertLessEqual(len(played), addon._MAX_SOUNDS_PER_BATCH)
+        self.assertIn(
+            role_key,
+            played,
+            "the states used the whole batch and the role sound was cut",
+        )
+        self.assertEqual(role_key, played[-1], "the role sound must come last")
+
+    def test_the_cap_still_stops_a_long_batch(self):
         states = [
             self.control.State.CHECKED.value,
             self.control.State.FOCUSED.value,
@@ -125,6 +160,7 @@ class BatchShapeCase(unittest.TestCase):
             }
         )
         self.assertLessEqual(len(self.requests), addon._MAX_SOUNDS_PER_BATCH)
+        self.assertGreater(len(self.requests), 1)
 
 
 class PlayerBatchCase(unittest.TestCase):
