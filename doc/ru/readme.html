@@ -560,40 +560,59 @@
 <li><strong>Версия 10.1:</strong> Преобразование звука стало побитово точным: файл FLAC с пиком выше 1,0 записывается обратно в допустимом диапазоне, и потеря одного шага на каждом преобразованном файле исчезла.</li>
 <li><strong>Версия 10.0:</strong> Звуковой движок собирается из исходников Steam Audio только с теми функциями, которые использует дополнение: phonon.dll уменьшается с 50,50 МиБ до 5,56 МиБ, а звук не меняется.</li>
 </ul>
-<h3>Version 9.33</h3>
+<h3>Версия 9.49</h3>
+
 <ul>
-<li><strong>Движок эмодзи:</strong> Новый движок обработки эмодзи для улучшения произношения и работы с эмодзи.</li>
-<li><strong>Уведомления буфера:</strong> Звуковые сигналы при копировании, вырезании или вставке содержимого.</li>
-<li><strong>Новая тема:</strong> Футуристическая тема HAS Future Sound включена в комплект.</li>
-<li><strong>Исправление ZIP:</strong> Устранена проблема с импортом тем в формате ZIP.</li>
-<li><strong>Укрепление системного статуса:</strong> Повышена стабильность звуков состояния системы.</li>
-<li><strong>Производительность:</strong> Общие улучшения производительности и оптимизация звукового движка.</li>
-<li><strong>Жесты ввода:</strong> Новые жесты ввода и улучшения в назначении горячих клавиш.</li>
+<li><strong>Версия 9.49:</strong> Безопасность и стабильность: загрузка FFmpeg проверяет архив перед распаковкой, выключение отменяет всю запланированную работу, звуки тем, буфера обмена, ввода и состояния системы сами создают свой проигрыватель, а при включённой фонетической пунктуации проход речи больше не вызывает ошибку.</li>
 </ul>
-<h3>Version 9.32</h3>
+
+<h3>Версия 9.48</h3>
+
 <ul>
-<li><strong>Звуки состояния системы:</strong> Added a completely new module to monitor and play sounds for system-level events (USB plug/unplug, AC power changes, battery status, network connectivity, and system wake/sleep) using native Windows notifications for zero lag.</li>
-<li><strong>Audio DSP Enhancements:</strong> Completely rewrote the Bass Boost (Low-shelf filter) and Noise Gate algorithms to support correct attack/release times and improved sound quality. Added a full UI in the settings panel to control these DSP effects.</li>
-<li><strong>3D Spatial Audio Fixes:</strong> Resolved an issue causing lag in 3D audio playback for progress bars.</li>
+<li><strong>Версия 9.48:</strong> Установка исправлена: каждая установка и каждое обновление срывались, потому что установщик проверял свойство, которого NVDA не даёт дополнениям (<code>isPendingRemove</code>). Перенос тем при установке защищён, а предупреждение о конфликтующих дополнениях вместе с кнопкой «Удалить выбранные» снова работает.</li>
 </ul>
-<h3>Version 9.30 - 9.31</h3>
+
+<h3>Версия 9.46</h3>
+
 <ul>
-<li><strong>Universal First/Last Item Detection:</strong> Added support for first/last item detection for <em>all</em> NVDA roles, instead of just lists and menus.</li>
-<li><strong>Advanced Detection Modes:</strong> Introduced 3 detection modes (smart, strict, any_sibling) with multi-hop traversal to guarantee accurate detection of the first and last elements even in complex web layouts.</li>
+<li><strong>Версия 9.46:</strong> Чистка: исправлены устаревший шаблон в фонетической пунктуации и сравнение версий, которое читало <code>9.46-beta</code> как самую старую; удалены более пятидесяти неиспользуемых импортов, переменных и никогда не выполнявшихся ветвей, а поставляемые значения по умолчанию соответствуют спецификации.</li>
 </ul>
-<h3>Version 9.27 - 9.28</h3>
+
+<h3>Версия 9.45</h3>
+
 <ul>
-<li><strong>Role vs State Sounds Priority:</strong> Fixed an issue where state sounds (like &quot;checked&quot;) were wrongly suppressing role sounds (like &quot;checkbox&quot;).</li>
-<li><strong>Fallback Behaviors:</strong> Added custom fallback settings for first/last item sounds, allowing users to select custom sounds or bypass missing roles.</li>
-<li><strong>Heading Support:</strong> Added support for Heading levels 7, 8, and 9.</li>
+<li><strong>Версия 9.45:</strong> Исправлены ошибки работы: импорт папки в студии, включение из меню или с панели задач и открытие с сохранением настроек, которое молча возвращало пять настроек к значениям по умолчанию. Пакет стал на 51,7 % меньше, а 3D-сонар больше не занимает звуковой поток.</li>
 </ul>
-<h3>Version 9.23 - 9.26</h3>
+
+<h3>Версия 9.44</h3>
+
 <ul>
-<li><strong>Sentence Navigation Fixes:</strong> Fixed a bug causing NVDA to endlessly repeat sentences when reading Arabic text in VirtualBuffers.</li>
-<li><strong>NVDA 2026.2 Compatibility:</strong> Migrated to the new <code>NVDAHelper.localLib.generateBeep</code> API to resolve deprecation warnings and ensure stability on future NVDA versions.</li>
-<li><strong>Auto-Update Fix:</strong> Resolved a critical freeze in NVDA during the auto-update download process.</li>
+<li><strong>Версия 9.44:</strong> Звук и импорт: звуки тем и ввода декодируются нативно при любой частоте и разрядности, поддерживается FLAC, реверберация больше не теряет стереопозицию, звуки быстрой навигации соответствуют элементу, на котором оказалась навигация, звуки играют во время «Читать всё», а импорт защищён от обхода путей и zip-бомб.</li>
 </ul>
-<h2>Что нового</h2>
+
+<h3>Версия 9.40</h3>
+
+<ul>
+<li><strong>Версия 9.40:</strong> Запуск и скорость: исправлен обработчик событий, который мог регистрироваться несколько раз за сеанс, а состояние системы, речь и звуки читают настройки из кеша, а не из файла при каждом событии.</li>
+</ul>
+
+<h3>Версия 9.39</h3>
+
+<ul>
+<li><strong>Версия 9.39:</strong> Слой команд и падения: F1 открывает справку на языке пользователя, H перечисляет все команды слоя, исправлены три падения в наборах правил и незакрытый дескриптор файла у фонетических волновых файлов, а звуки ввода зазвучали быстрее.</li>
+</ul>
+
+<h3>Версия 9.38</h3>
+
+<ul>
+<li><strong>Версия 9.38:</strong> Совместимость: решён конфликт с NVDAExtensionGlobalPlugin, правило ПУСТАЯ СТРОКА работает и при навигации стрелками, стрелка вверх в режиме предложения снова двигает, а у эмодзи и буфера обмена появились свои сочетания (NVDA+Alt+E и NVDA+Alt+C).</li>
+</ul>
+
+<h3>Версия 9.34</h3>
+
+<ul>
+<li><strong>Версия 9.34:</strong> Сочетания клавиш: после открытия и закрытия жестов ввода терялись все назначенные пользователем сочетания; теперь нет. В этом руководстве у слоя навигации появились таблица всех клавиш и список всех 27 режимов.</li>
+</ul>
 <h3>Версия 9.33</h3>
 <ul>
 <li><strong>Движок эмодзи:</strong> Новый движок обработки эмодзи.</li>

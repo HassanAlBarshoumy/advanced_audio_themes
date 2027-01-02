@@ -415,6 +415,42 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Versione 10.1:** La conversione audio è fedele bit per bit: un file FLAC che superava 1,0 viene riscritto nel range valido, e la perdita di un passo su ogni file convertito è sparita.
 - **Versione 10.0:** Il motore audio è compilato dal codice di Steam Audio con le sole funzioni usate da questo componente: phonon.dll scende da 50,50 MiB a 5,56 MiB e il suono resta identico.
 
+### Versione 9.49
+
+- **Versione 9.49:** Sicurezza e stabilità: il download di FFmpeg controlla l'archivio prima di estrarlo, disattivare il componente annulla tutto il lavoro programmato, i suoni di temi, appunti, digitazione e stato del sistema creano da soli il proprio lettore, e con la punteggiatura fonetica attiva un passaggio di voce non solleva più un errore.
+
+### Versione 9.48
+
+- **Versione 9.48:** Installazione riparata: ogni installazione e ogni aggiornamento falliva perché l'installer controllava una proprietà che NVDA non fornisce ai componenti (`isPendingRemove`). La migrazione dei temi durante l'installazione è protetta, e l'avviso sui componenti in conflitto con il pulsante «Rimuovi selezionati» funziona di nuovo.
+
+### Versione 9.46
+
+- **Versione 9.46:** Pulizia: corretti un modello obsoleto nella punteggiatura fonetica e un confronto di versioni che leggeva `9.46-beta` come la più vecchia; rimossi oltre cinquanta importazioni, variabili e rami mai eseguiti, e i valori predefiniti inclusi corrispondono alla specifica.
+
+### Versione 9.45
+
+- **Versione 9.45:** Errori d'uso corretti: l'importazione di cartelle nello Studio, l'attivazione dal menu o dalla tray e l'apertura e il salvataggio delle impostazioni, che riportava cinque impostazioni ai valori predefiniti senza dirlo. Il pacchetto è il 51,7 % più piccolo e il sonar 3D non occupa più il thread del suono.
+
+### Versione 9.44
+
+- **Versione 9.44:** Suono e importazione: i suoni dei temi e della digitazione si decodificano in modo nativo a qualsiasi frequenza e profondità di bit, è supportato FLAC, il riverbero non perde più la posizione stereo, i suoni di navigazione rapida corrispondono all'elemento su cui si atterra, i suoni suonano durante «Leggi tutto», e le importazioni sono protette da percorsi malevoli e bombe zip.
+
+### Versione 9.40
+
+- **Versione 9.40:** Avvio e velocità: corretto un gestore di eventi che poteva registrarsi più di una volta per sessione, e stato del sistema, voce e suoni leggono le impostazioni dalla cache invece di toccare il file a ogni evento.
+
+### Versione 9.39
+
+- **Versione 9.39:** Livello comandi e arresti anomali: F1 apre la guida nella lingua dell'utente, H elenca tutti i comandi del livello, corretti tre errori nelle raccolte di regole e un descrittore di file lasciato aperto con le onde fonetiche, e la digitazione suona più rapida.
+
+### Versione 9.38
+
+- **Versione 9.38:** Convivenza: risolto il conflitto con NVDAExtensionGlobalPlugin, la regola RIGA VUOTA funziona anche con la navigazione a frecce, la freccia su nella modalità frase si muove di nuovo, ed Emoji e Appunti hanno scorciatoie proprie (NVDA+Alt+E e NVDA+Alt+C).
+
+### Versione 9.34
+
+- **Versione 9.34:** Scorciatoie: aprendo e chiudendo i gesti di immissione si perdevano tutte le scorciatoie assegnate dall'utente; ora no. Il livello di navigazione ha in questo manuale la tabella di tutti i tasti e l'elenco dei 27 modi.
+
 ### Version 9.33
 - **Motore Emoji:** Nuovo motore di elaborazione emoji per migliorare la pronuncia e la gestione degli emoji.
 - **Annunci Appunti:** Segnali audio durante le operazioni di copia, taglio e incollaggio.
@@ -442,32 +478,6 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Sentence Navigation Fixes:** Fixed a bug causing NVDA to endlessly repeat sentences when reading Arabic text in VirtualBuffers.
 - **NVDA 2026.2 Compatibility:** Migrated to the new `NVDAHelper.localLib.generateBeep` API to resolve deprecation warnings and ensure stability on future NVDA versions.
 - **Auto-Update Fix:** Resolved a critical freeze in NVDA during the auto-update download process.
-
-## Novità
-
-### Versione 9.33
-- **Motore Emoji:** Nuovo motore di elaborazione emoji.
-- **Annunci Appunti:** Segnali audio per le operazioni degli appunti.
-- **Nuovo Tema:** HAS Future Sound incluso di serie.
-- **Correzione ZIP:** Risolto problema di importazione temi ZIP.
-- **Rafforzamento stato sistema:** Maggiore stabilità dello stato del sistema.
-- **Prestazioni:** Ottimizzazione generale del motore audio.
-- **Gesti di input:** Nuovi gesti di input.
-
-### Versione 9.32
-- **Suoni di stato del sistema:** Nuovo motore di monitoraggio per batteria, USB, rete e alimentazione.
-- **Miglioramenti DSP:** Filtri Bass Boost e Noise Gate riscritti.
-- **Audio 3D:** Risolti i ritardi nelle barre di avanzamento.
-
-### Versione 9.30 - 9.31
-- **Identificazione universale:** Rilevazione del primo/ultimo elemento per tutti i ruoli.
-
-### Versione 9.27 - 9.28
-- **Suoni di riserva:** Aggiunti suoni di riserva.
-- **Intestazioni:** Supporto per intestazioni di livello 7, 8 e 9.
-
-### Versione 9.23 - 9.26
-- **Correzioni:** Correzione di bug nella navigazione e compatibilità con NVDA 2026.2.
 
 ### Versione 9.21 - 9.22
 - **Miglioramenti dell'Importazione:** Aggiunto il supporto per l'importazione di cartelle non compresse come temi e una finestra di dialogo per scegliere tra l'importazione di una cartella o di un file ZIP/.atp.

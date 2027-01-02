@@ -418,6 +418,42 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Version 10.1:** Die Audiokonvertierung ist bittreu: Eine FLAC-Datei, die über 1,0 ausgesteuert war, wird wieder im gültigen Bereich geschrieben, und der Verlust einer Stufe pro konvertierter Datei ist weg.
 - **Version 10.0:** Die Audio-Engine wird aus dem Steam-Audio-Quelltext nur mit den hier genutzten Funktionen gebaut: phonon.dll schrumpft von 50,50 MiB auf 5,56 MiB, der Klang bleibt gleich.
 
+### Version 9.49
+
+- **Version 9.49:** Sicherheit und Stabilität: Der FFmpeg-Download prüft das Archiv vor dem Entpacken, Ausschalten bricht alle geplanten Arbeiten ab, Themen-, Zwischenablage-, Tipp- und Systemstatusklänge erzeugen ihren Player selbst, und bei aktiver phonetischer Zeichensetzung löst ein Sprachdurchlauf keinen Fehler mehr aus.
+
+### Version 9.48
+
+- **Version 9.48:** Installation repariert: Jede Installation und jedes Update brach ab, weil der Installer eine Eigenschaft prüfte, die NVDA bei Add-ons nicht liefert (`isPendingRemove`). Die Themenübernahme beim Installieren ist abgesichert, und die Warnung vor Konflikt-Add-ons samt Schaltfläche „Ausgewählte entfernen“ funktioniert wieder.
+
+### Version 9.46
+
+- **Version 9.46:** Aufräumen: Ein veraltetes Muster in der phonetischen Zeichensetzung und ein Versionsvergleich, der `9.46-beta` als älteste Version las, sind behoben; über fünfzig ungenutzte Importe, Variablen und nie ausgeführte Zweige sind entfernt, und die mitgelieferten Standardeinstellungen entsprechen der Spezifikation.
+
+### Version 9.45
+
+- **Version 9.45:** Bedienfehler behoben: Der Ordnerimport im Studio, das Einschalten über Menü oder Taskleiste und das Öffnen und Speichern der Einstellungen sind repariert — das Speichern setzte fünf Einstellungen still auf ihre Standardwerte zurück. Das Paket ist 51,7 % kleiner, und der 3D-Sonar belegt keinen Klang-Thread mehr.
+
+### Version 9.44
+
+- **Version 9.44:** Klang und Import: Themen- und Tippklänge werden in jeder Samplerate und Bittiefe nativ dekodiert, FLAC wird unterstützt, Hall verliert die Stereoposition nicht mehr, die Schnellnavigationsklänge passen zum Element, auf dem die Navigation landet, Themenklänge laufen während „Alles vorlesen“, und Importe sind gegen Pfadmanipulation und Zip-Bomben geschützt.
+
+### Version 9.40
+
+- **Version 9.40:** Start und Tempo: Ein Ereignis-Handler, der sich mehrfach pro Sitzung anmelden konnte, ist behoben, und Systemstatus, Sprache und Klänge lesen ihre Einstellungen aus dem Cache statt bei jedem Ereignis aus der Datei.
+
+### Version 9.39
+
+- **Version 9.39:** Befehlsebene und Abstürze: F1 öffnet die Hilfe in der eigenen Sprache, H listet alle Befehle der Ebene, drei Abstürze bei den Regelsammlungen und ein offenes Dateihandle bei phonetischen Wave-Dateien sind behoben, und die Tippklänge kommen schneller.
+
+### Version 9.38
+
+- **Version 9.38:** Zusammenarbeit: Der Konflikt mit NVDAExtensionGlobalPlugin ist gelöst, die LEERZEILE-Regel greift auch bei Pfeilnavigation, die Oben-Taste im Satzmodus der Navigationsebene bewegt wieder, und Emoji und Zwischenablage haben eigene Kurzbefehle (NVDA+Alt+E und NVDA+Alt+C).
+
+### Version 9.34
+
+- **Version 9.34:** Tastenkürzel: Nach dem Öffnen und Schließen der Eingabegesten gingen alle selbst vergebenen Kurzbefehle verloren; das ist behoben. Die Navigationsebene hat in diesem Handbuch jetzt die Tabelle aller Tasten und die Liste aller 27 Modi.
+
 ### Version 9.33
 - **Emoji-Engine:** Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.
 - **Zwischenablage-Benachrichtigungen:** Akustische Benachrichtigungen beim Kopieren, Ausschneiden und Einfügen.

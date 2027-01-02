@@ -415,35 +415,41 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Версия 10.1:** Преобразование звука стало побитово точным: файл FLAC с пиком выше 1,0 записывается обратно в допустимом диапазоне, и потеря одного шага на каждом преобразованном файле исчезла.
 - **Версия 10.0:** Звуковой движок собирается из исходников Steam Audio только с теми функциями, которые использует дополнение: phonon.dll уменьшается с 50,50 МиБ до 5,56 МиБ, а звук не меняется.
 
-### Version 9.33
-- **Движок эмодзи:** Новый движок обработки эмодзи для улучшения произношения и работы с эмодзи.
-- **Уведомления буфера:** Звуковые сигналы при копировании, вырезании или вставке содержимого.
-- **Новая тема:** Футуристическая тема HAS Future Sound включена в комплект.
-- **Исправление ZIP:** Устранена проблема с импортом тем в формате ZIP.
-- **Укрепление системного статуса:** Повышена стабильность звуков состояния системы.
-- **Производительность:** Общие улучшения производительности и оптимизация звукового движка.
-- **Жесты ввода:** Новые жесты ввода и улучшения в назначении горячих клавиш.
+### Версия 9.49
 
-### Version 9.32
-- **Звуки состояния системы:** Added a completely new module to monitor and play sounds for system-level events (USB plug/unplug, AC power changes, battery status, network connectivity, and system wake/sleep) using native Windows notifications for zero lag.
-- **Audio DSP Enhancements:** Completely rewrote the Bass Boost (Low-shelf filter) and Noise Gate algorithms to support correct attack/release times and improved sound quality. Added a full UI in the settings panel to control these DSP effects.
-- **3D Spatial Audio Fixes:** Resolved an issue causing lag in 3D audio playback for progress bars.
+- **Версия 9.49:** Безопасность и стабильность: загрузка FFmpeg проверяет архив перед распаковкой, выключение отменяет всю запланированную работу, звуки тем, буфера обмена, ввода и состояния системы сами создают свой проигрыватель, а при включённой фонетической пунктуации проход речи больше не вызывает ошибку.
 
-### Version 9.30 - 9.31
-- **Universal First/Last Item Detection:** Added support for first/last item detection for *all* NVDA roles, instead of just lists and menus.
-- **Advanced Detection Modes:** Introduced 3 detection modes (smart, strict, any_sibling) with multi-hop traversal to guarantee accurate detection of the first and last elements even in complex web layouts.
+### Версия 9.48
 
-### Version 9.27 - 9.28
-- **Role vs State Sounds Priority:** Fixed an issue where state sounds (like "checked") were wrongly suppressing role sounds (like "checkbox").
-- **Fallback Behaviors:** Added custom fallback settings for first/last item sounds, allowing users to select custom sounds or bypass missing roles.
-- **Heading Support:** Added support for Heading levels 7, 8, and 9.
+- **Версия 9.48:** Установка исправлена: каждая установка и каждое обновление срывались, потому что установщик проверял свойство, которого NVDA не даёт дополнениям (`isPendingRemove`). Перенос тем при установке защищён, а предупреждение о конфликтующих дополнениях вместе с кнопкой «Удалить выбранные» снова работает.
 
-### Version 9.23 - 9.26
-- **Sentence Navigation Fixes:** Fixed a bug causing NVDA to endlessly repeat sentences when reading Arabic text in VirtualBuffers.
-- **NVDA 2026.2 Compatibility:** Migrated to the new `NVDAHelper.localLib.generateBeep` API to resolve deprecation warnings and ensure stability on future NVDA versions.
-- **Auto-Update Fix:** Resolved a critical freeze in NVDA during the auto-update download process.
+### Версия 9.46
 
-## Что нового
+- **Версия 9.46:** Чистка: исправлены устаревший шаблон в фонетической пунктуации и сравнение версий, которое читало `9.46-beta` как самую старую; удалены более пятидесяти неиспользуемых импортов, переменных и никогда не выполнявшихся ветвей, а поставляемые значения по умолчанию соответствуют спецификации.
+
+### Версия 9.45
+
+- **Версия 9.45:** Исправлены ошибки работы: импорт папки в студии, включение из меню или с панели задач и открытие с сохранением настроек, которое молча возвращало пять настроек к значениям по умолчанию. Пакет стал на 51,7 % меньше, а 3D-сонар больше не занимает звуковой поток.
+
+### Версия 9.44
+
+- **Версия 9.44:** Звук и импорт: звуки тем и ввода декодируются нативно при любой частоте и разрядности, поддерживается FLAC, реверберация больше не теряет стереопозицию, звуки быстрой навигации соответствуют элементу, на котором оказалась навигация, звуки играют во время «Читать всё», а импорт защищён от обхода путей и zip-бомб.
+
+### Версия 9.40
+
+- **Версия 9.40:** Запуск и скорость: исправлен обработчик событий, который мог регистрироваться несколько раз за сеанс, а состояние системы, речь и звуки читают настройки из кеша, а не из файла при каждом событии.
+
+### Версия 9.39
+
+- **Версия 9.39:** Слой команд и падения: F1 открывает справку на языке пользователя, H перечисляет все команды слоя, исправлены три падения в наборах правил и незакрытый дескриптор файла у фонетических волновых файлов, а звуки ввода зазвучали быстрее.
+
+### Версия 9.38
+
+- **Версия 9.38:** Совместимость: решён конфликт с NVDAExtensionGlobalPlugin, правило ПУСТАЯ СТРОКА работает и при навигации стрелками, стрелка вверх в режиме предложения снова двигает, а у эмодзи и буфера обмена появились свои сочетания (NVDA+Alt+E и NVDA+Alt+C).
+
+### Версия 9.34
+
+- **Версия 9.34:** Сочетания клавиш: после открытия и закрытия жестов ввода терялись все назначенные пользователем сочетания; теперь нет. В этом руководстве у слоя навигации появились таблица всех клавиш и список всех 27 режимов.
 
 ### Версия 9.33
 - **Движок эмодзи:** Новый движок обработки эмодзи.
