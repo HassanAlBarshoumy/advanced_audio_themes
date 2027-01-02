@@ -105,6 +105,11 @@ if _vorbisfile_lib is not None:
 def ov_clear(vf_buffer: ctypes.Array[ctypes.c_char]) -> int:
     return cast(ctypes.CDLL, _vorbisfile_lib).ov_clear(vf_buffer)
 
+def available() -> bool:
+	"""True when every library this decoder needs is loaded."""
+	return _vorbisfile_lib is not None and _vorbis_lib is not None and _ogg_lib is not None
+
+
 # --- Public API ---
 
 def decode_ogg_to_float(path: str) -> tuple[array.array[float], int, int] | None:

@@ -56,6 +56,11 @@ if _mpg123 is not None:
     _mpg123.mpg123_getformat.restype = ctypes.c_int
 
 
+def available() -> bool:
+    """True when the library this decoder needs is loaded."""
+    return _mpg123 is not None
+
+
 def decode_mp3_to_float(path: str) -> tuple[array.array[float], int, int] | None:
     if _mpg123 is None:
         log.error("MP3 decoder unavailable: libmpg123-0.dll failed to load")

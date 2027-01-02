@@ -22,7 +22,13 @@ import config
 import controlTypes
 import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
-from .unspoken import UnspokenPlayer, unspoken_config_defaults
+from . import unspoken as _unspoken_module
+from .unspoken import (
+    NATIVE_DECODER_FORMATS,
+    UnspokenPlayer,
+    native_decoder_available,
+    unspoken_config_defaults,
+)
 from . import diagnostics
 from . import typing_pack_storage
 import globalVars
@@ -1061,10 +1067,14 @@ def _drop_unspoken_sound_cache_entry(path: str) -> None:
     ``UnspokenPlayer.make_sound_object`` caches by path only, so a file that was
     replaced on disk would otherwise keep playing the old samples.
     """
+    # The module is bound at import time, never imported here: this runs on the
+    # theme prefetch thread, and a thread that imports a submodule for the first
+    # time can deadlock against the main thread's own import (Round 96).  The
+    # harness purges the package between tests, which makes that first import
+    # happen on this thread for real.
     try:
-        from . import unspoken as _unspoken_mod
-        with _unspoken_mod.sounds_lock:
-            _unspoken_mod.sounds.pop(path, None)
+        with _unspoken_module.sounds_lock:
+            _unspoken_module.sounds.pop(path, None)
     except Exception:
         log.debug("AudioThemes: swallowed Exception dropping the unspoken sound cache entry")
 
@@ -1472,6 +1482,7 @@ def scan_theme_sounds(
         "missing_core": [],
         "unsupported": [],
         "unreadable": [],
+        "missing_decoders": [],
         "unmatched": [],
         "shadowed": [],
     }
@@ -1607,7 +1618,72 @@ def scan_theme_sounds(
             result["unreadable"].append(used_name)
     result["missing"] = missing_staple_roles(sounds)
     result["missing_core"] = missing_core_roles(sounds)
+    # Which of the files that failed belong to a format whose native decoder is
+    # not available at all: that is one problem for the theme, not one per file.
+    # The lookups go through globals() because this function is also compiled on
+    # its own by the test harness (support.load_parts), where the module's other
+    # names are not present.
+    formats = globals().get("NATIVE_DECODER_FORMATS") or ()
+    available = globals().get("native_decoder_available")
+    counts: dict[str, int] = {}
+    if available is not None:
+        for entry in result["unreadable"]:
+            name = entry[0] if isinstance(entry, (tuple, list)) else entry
+            ext = os.path.splitext(str(name))[1].lstrip(".").lower()
+            if ext not in formats:
+                continue
+            try:
+                if available(ext):
+                    continue
+            except Exception:
+                continue
+            counts[ext] = counts.get(ext, 0) + 1
+    result["missing_decoders"] = sorted(counts.items())
     return result
+
+
+#: Human names for the native decoders, used in the one sentence a missing
+#: decoder produces.
+DECODER_DISPLAY_NAMES = {
+    "ogg": "Ogg Vorbis",
+    "mp3": "MP3",
+    "flac": "FLAC",
+    "wav": "WAV",
+}
+
+
+def missing_decoders_in(unreadable: Any) -> list:
+    """[(extension, file count)] for files whose native decoder is not available.
+
+    A library that failed to load fails every file of its format, so the theme
+    has one problem - "the Ogg decoder is not there" - and not eighty-three
+    problems.  The count is kept so the sentence can say how much is missing.
+    """
+    counts: dict[str, int] = {}
+    for entry in unreadable or ():
+        name = entry[0] if isinstance(entry, (tuple, list)) else entry
+        ext = os.path.splitext(str(name))[1].lstrip(".").lower()
+        if ext not in NATIVE_DECODER_FORMATS:
+            continue
+        if native_decoder_available(ext):
+            continue
+        counts[ext] = counts.get(ext, 0) + 1
+    return sorted(counts.items())
+
+
+def missing_decoders_message(theme_name: str, missing_decoders: Any, limit: int = 5) -> str:
+    """User-facing sentence about sound formats this build cannot decode, or ''."""
+    if not missing_decoders:
+        return ""
+    names = [
+        _("{count} {format} files").format(
+            count=count, format=DECODER_DISPLAY_NAMES.get(ext, ext.upper())
+        )
+        for ext, count in missing_decoders[:limit]
+    ]
+    return _(
+        "Audio theme {name}: the decoder for {formats} is not available, so those files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio Themes settings."
+    ).format(name=theme_name, formats=", ".join(names))
 
 
 def _join_names(names: Any, limit: int) -> str:
@@ -2028,10 +2104,21 @@ class AudioTheme:
         # Spoken: the roles that shape navigation, plus any file this build
         # cannot play and any file it could not decode.  Every gap, including
         # the optional system sounds, is in the log.
+        missing_decoders = result.get("missing_decoders") or []
+        # Files whose decoder is missing are one sentence, not one name each.
+        decoder_message = globals().get("missing_decoders_message")
+        unreadable = [
+            entry
+            for entry in (result.get("unreadable") or ())
+            if os.path.splitext(
+                str(entry[0] if isinstance(entry, (tuple, list)) else entry)
+            )[1].lstrip(".").lower() not in {ext for ext, _count in missing_decoders}
+        ]
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
+            decoder_message(self.name, missing_decoders) if decoder_message else "",
             unsupported_formats_message(self.name, result["unsupported"]),
-            unreadable_files_message(self.name, result["unreadable"]),
+            unreadable_files_message(self.name, unreadable),
         ]
         if result["missing"]:
             # A short summary, not a wall of role names: this line is read by a
@@ -2067,10 +2154,20 @@ class AudioTheme:
         it cannot read is discovered late.  This rebuilds the sentence the
         user hears without repeating any of the logging.
         """
+        missing_decoders = result.get("missing_decoders") or []
+        decoder_message = globals().get("missing_decoders_message")
+        unreadable = [
+            entry
+            for entry in (result.get("unreadable") or ())
+            if os.path.splitext(
+                str(entry[0] if isinstance(entry, (tuple, list)) else entry)
+            )[1].lstrip(".").lower() not in {ext for ext, _count in missing_decoders}
+        ]
         messages = [
             missing_roles_message(self.name, result["missing_core"]),
+            decoder_message(self.name, missing_decoders) if decoder_message else "",
             unsupported_formats_message(self.name, result["unsupported"]),
-            unreadable_files_message(self.name, result["unreadable"]),
+            unreadable_files_message(self.name, unreadable),
         ]
         self.gap_message = " ".join(message for message in messages if message)
 
@@ -3786,6 +3883,17 @@ class AudioThemesHandler:
             refreshQjOutputDevice()
         except Exception:
             log.debug("AudioThemes: swallowed Exception in handler.configure")
+        # The theme player holds its own wave players, opened on the device that
+        # was configured when they were created.  They are not NVDA's players, so
+        # nothing else moves them when the user changes the output device; the
+        # beeper and quickJump above already re-read it, and this is the same
+        # rule for the player that carries every role and navigation sound.
+        try:
+            player = self.player
+            if player is not None and hasattr(player, "refresh_output_device"):
+                player.refresh_output_device()
+        except Exception:
+            log.debug("AudioThemes: swallowed Exception refreshing the theme output device")
         try:
             from . import utils
             utils._set_cached_output_mode(self._cached_config.get("output_mode", "stereo"))
@@ -4157,10 +4265,10 @@ class AudioThemesHandler:
         try:
             self.player.play_file(
                 sound_path,
-                volume=self._cached_config.get("volume", 20),
                 audio3d=bool(angle_x or angle_y),
                 angle_x=angle_x,
-                angle_y=angle_y
+                angle_y=angle_y,
+                theme_sound=True,
             )
         except Exception:
             return False

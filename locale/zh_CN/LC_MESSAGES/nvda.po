@@ -6437,3 +6437,14 @@ msgstr "另一个附加组件"
 #: globalPlugins/audiothemes/settings.py
 msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
 msgstr "已跳过 {count} 个无法读取的声音文件；它们位于 {folder}。"
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Audio theme {name}: the decoder for {formats} is not available, so those "
+"files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
+"Themes settings."
+msgstr "音频主题 {name}：{formats} 的解码器不可用，因此这些文件被跳过。请重新安装插件，或在音频主题设置中启用 FFmpeg。"
+
+#: globalPlugins/audiothemes/handler.py
+msgid "{count} {format} files"
+msgstr "{count} 个 {format} 文件"

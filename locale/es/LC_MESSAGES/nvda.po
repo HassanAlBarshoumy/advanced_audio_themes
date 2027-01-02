@@ -6950,3 +6950,17 @@ msgstr "otro complemento"
 #: globalPlugins/audiothemes/settings.py
 msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
 msgstr "Se omitieron {count} archivos de audio ilegibles; están en {folder}."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Audio theme {name}: the decoder for {formats} is not available, so those "
+"files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
+"Themes settings."
+msgstr ""
+"Tema de audio {name}: el decodificador de {formats} no está disponible, así "
+"que esos archivos se omiten. Reinstala el complemento o activa FFmpeg en la "
+"configuración de Temas de audio."
+
+#: globalPlugins/audiothemes/handler.py
+msgid "{count} {format} files"
+msgstr "{count} archivos {format}"

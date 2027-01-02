@@ -6630,3 +6630,16 @@ msgstr "إضافة أخرى"
 #: globalPlugins/audiothemes/settings.py
 msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
 msgstr "تم تخطّي {count} من ملفات الصوت غير المقروءة، وهي موجودة في {folder}."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Audio theme {name}: the decoder for {formats} is not available, so those "
+"files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
+"Themes settings."
+msgstr ""
+"ثيم الصوت {name}: مفكك ترميز {formats} غير متاح، لذلك تُتخطى هذه الملفات. "
+"أعد تثبيت الإضافة، أو فعّل FFmpeg من إعدادات ثيم الصوت."
+
+#: globalPlugins/audiothemes/handler.py
+msgid "{count} {format} files"
+msgstr "{count} ملف {format}"

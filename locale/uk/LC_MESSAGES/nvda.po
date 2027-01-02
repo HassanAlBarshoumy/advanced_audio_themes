@@ -6732,3 +6732,17 @@ msgstr "інший додаток"
 #: globalPlugins/audiothemes/settings.py
 msgid "Skipped {count} unreadable sound file(s); they are in {folder}."
 msgstr "Пропущено нечитних звукових файлів: {count}; вони в {folder}."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Audio theme {name}: the decoder for {formats} is not available, so those "
+"files are skipped. Reinstall the add-on, or enable FFmpeg in the Audio "
+"Themes settings."
+msgstr ""
+"Звукова тема {name}: декодер для {formats} недоступний, тому ці файли "
+"пропускаються. Переінсталюйте додаток або увімкніть FFmpeg у налаштуваннях "
+"звукових тем."
+
+#: globalPlugins/audiothemes/handler.py
+msgid "{count} {format} files"
+msgstr "Файли {format}: {count}"
