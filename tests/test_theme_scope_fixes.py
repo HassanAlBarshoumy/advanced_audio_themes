@@ -394,6 +394,8 @@ class TestRemovalMessage(unittest.TestCase):
             # The theme choice goes into the base profile, not into whichever
             # profile is active; the sandbox records it instead.
             "write_theme_choice_to_base": lambda key, value: self.written.__setitem__(key, value),
+            # The panel reads the active theme from the base profile too.
+            "read_theme_choice": lambda key, default=None: self.written.get(key, default),
             "config": types.SimpleNamespace(
                 conf={"audiothemes": {"active_theme": "Broken"}}
             ),

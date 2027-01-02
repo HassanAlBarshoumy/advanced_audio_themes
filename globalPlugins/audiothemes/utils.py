@@ -259,7 +259,7 @@ class Worker(Thread):
             try:
                 func(*args, **kargs)
             except Exception:
-                log.exception("Error in audio_themes_NG ThreadPool worker")
+                log.exception("Error in the audio themes thread pool worker")
             except (KeyboardInterrupt, SystemExit):
                 raise
             finally:

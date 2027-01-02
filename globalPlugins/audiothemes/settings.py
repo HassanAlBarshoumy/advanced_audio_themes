@@ -834,7 +834,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # Pick the active theme if possible, else the first installed one.
             theme = None
             try:
-                active_folder = config.conf["audiothemes"].get("active_theme", "Default")
+                active_folder = str(read_theme_choice("active_theme", "Default"))
                 for t in themes:
                     if t.folder == active_folder:
                         theme = t
@@ -3266,7 +3266,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         for theme in self.audio_themes:
             self.installedThemesChoice.Append(theme.name, theme)
         for theme in self.audio_themes:
-            if theme.folder == conf_str(config.conf["audiothemes"], "active_theme", "Default"):
+            if theme.folder == str(read_theme_choice("active_theme", "Default")):
                 self.installedThemesChoice.SetStringSelection(theme.name)
         self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
         self.volumeSlider.Enable(not self.useSynthVolumeCheckbox.IsChecked())
@@ -3800,7 +3800,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     ).format(name=theme.name)
                 )
             remaining = [t.folder for t in AudioThemesHandler.get_installed_themes()]
-            active = conf_str(config.conf["audiothemes"], "active_theme", "Default")
+            active = str(read_theme_choice("active_theme", "Default"))
             new_active = active_theme_after_removal(active, removed_folder, remaining)
             # Deleting a theme that is not the active one must not switch the
             # active theme: only a vanished active theme is replaced.

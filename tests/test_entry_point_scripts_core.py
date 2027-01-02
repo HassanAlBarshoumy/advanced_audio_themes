@@ -127,6 +127,19 @@ class ScriptTestCase(unittest.TestCase):
     def message(self):
         return self.runtime.last_message()
 
+    def use_profiles(self):
+        """A base profile and a separate active one, as NVDA hands them over.
+
+        The theme choice belongs to the base profile; the flat section the
+        other tests use cannot tell the two apart, so the shortcuts are checked
+        here against a configuration that can.
+        """
+        self.base = {"audiothemes": {}}
+        self.profile = {"audiothemes": {}}
+        self.h.conf.profiles = [self.base, self.profile]
+        self.h.conf["audiothemes"] = self.profile["audiothemes"]
+        return self.base["audiothemes"], self.profile["audiothemes"]
+
     def no_startfile(self):
         """``os.startfile`` only exists on Windows; record calls instead."""
         calls = []
@@ -284,6 +297,19 @@ class TestToggleAudioThemes(ScriptTestCase):
         self.assertIn("Disable audio themes", self.message())
         self.assertEqual(1, self.handler.configure_calls)
 
+    def test_the_press_stores_the_flag_in_the_base_profile(self):
+        base, profile = self.use_profiles()
+        base["enable_audio_themes"] = True
+        profile["enable_audio_themes"] = True
+        self.press("toggleAudioThemes")
+        self.assertIs(False, base["enable_audio_themes"])
+        self.assertNotIn(
+            "enable_audio_themes",
+            profile,
+            "the flag was left in the profile, where it shadows the base value",
+        )
+        self.assertIn("Disable audio themes", self.message())
+
     def test_the_second_press_toggles_typing_sounds(self):
         self.h.addon.scriptHandler.set_repeat_count(1)
         self.press("toggleAudioThemes")
@@ -313,6 +339,16 @@ class TestThemeCycling(ScriptTestCase):
         self.assertEqual("Forest", self.section("active_theme"))
         self.assertEqual("Forest", self.message())
         self.assertEqual(1, self.handler.configure_calls)
+
+    def test_next_saves_the_theme_in_the_base_profile(self):
+        base, profile = self.use_profiles()
+        base["active_theme"] = "Default"
+        profile["active_theme"] = "Ocean"
+        self.themes("Default", "Forest", "Ocean")
+        self.press("nextAudioTheme")
+        self.assertEqual("Forest", base["active_theme"])
+        self.assertNotIn("active_theme", profile)
+        self.assertEqual("Forest", self.message())
 
     def test_next_wraps_around_at_the_end(self):
         self.themes("Default", "Forest")

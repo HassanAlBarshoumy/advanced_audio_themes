@@ -13,6 +13,7 @@ import types
 import unittest
 
 import nvda_runtime
+import support
 
 
 class FakeAddon:
@@ -197,6 +198,11 @@ class ConflictDialogCase(unittest.TestCase):
             saved = sys.modules.get(name)
             sys.modules[name] = module
             self.addCleanup(self._restore, name, saved)
+        # The handler logs through its own module-level ``log``; the runtime's
+        # logHandler stub never sees those calls, so a test that asserts "the
+        # log says nothing about this add-on" has to read the handler's log.
+        self.log = support.StubLog()
+        self.handler.log = self.log
 
     def _restore(self, name, saved):
         if saved is None:
@@ -251,10 +257,16 @@ class ConflictDialogCase(unittest.TestCase):
         self.handler.showPendingConflicts()
         messages = [
             text
-            for _level, text in sys.modules["logHandler"].log.messages
+            for _level, text in self.log.messages
             if any(name in text for name in ("NVDAExtensionGlobalPlugin", "translate", "WorldVoice"))
         ]
         self.assertEqual([], messages, "the log named an add-on this package does not carry")
+
+    def test_the_log_check_would_notice_a_named_add_on(self):
+        # Without this, the assertion above passes on a log nobody writes to.
+        self.log.warning("AudioThemes: Translate shares the speech functions")
+        named = [text for _level, text in self.log.messages if "Translate" in text]
+        self.assertEqual(1, len(named), "the log stub is not being written to")
 
     def test_the_gate_is_the_code_and_not_the_name(self):
         # The same installed name, with the engine taken out of the package:

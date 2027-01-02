@@ -368,7 +368,7 @@ You can view the source code, report issues, or contribute to the project on Git
 ### Version 9.48
 - **Critical Install Fix:** Fixed a crash that occurred during every installation and update. The installer checked a property that NVDA does not provide on add-ons (`isPendingRemove`), which raised an error. NVDA treats any such error as a failed installation and removes the add-on again, so the add-on could be uninstalled immediately after being installed. The check now uses the supported API and can never abort an install.
 - **Install Robustness:** Theme migration during installation is now fully protected. An unreadable theme folder, a read-only configuration directory or a failure while listing add-ons can no longer make the installation fail and undo itself.
-- **Conflict Detection Restored:** The add-on conflict warning (Navigation Sound Effects, SentenceNav, BrowserNav, Earcons and Speech Rules, and older Audio Themes versions) now works again, including the "Remove selected" button, which had been silently inactive.
+- **Conflict Detection Restored:** The add-on conflict warning now works again, including the "Remove selected" button, which had been silently inactive. It names an add-on only when that add-on's code is really part of this package, and every other installed add-on is left alone.
 - **Cleanup:** Removed an unused import, an unused global declaration and a stray text-formatting prefix. No feature or gesture was removed.
 
 ### Version 9.46
@@ -461,7 +461,7 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Theme Caching:** Cached installed themes to reduce file I/O on startup.
 
 ### Version 9.11 - 9.13
-- **Conflict Detection:** Added a smart startup dialog that detects conflicting NVDA add-ons (like older audio themes plugins) and allows the user to disable or uninstall them safely.
+- **Conflict Detection:** Added a smart startup dialog that detects an NVDA add-on whose code is now part of this one and lets the user uninstall it safely.
 
 ### Version 9.4 - 9.10
 - **Native MP3 Decoding:** Integrated libmpg123 for fast, native MP3 decoding without relying entirely on FFmpeg.

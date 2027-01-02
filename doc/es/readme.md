@@ -355,7 +355,7 @@ You can view the source code, report issues, or contribute to the project on Git
 - **Caché de Temas:** Almacenamiento en caché de temas instalados para reducir la entrada/salida de archivos al inicio.
 
 ### Versión 9.11 - 9.13
-- **Detección de Conflictos:** Se agregó un diálogo de inicio inteligente que detecta complementos de NVDA conflictivos (como plugins de temas de audio más antiguos) y permite al usuario deshabilitarlos o desinstalarlos de manera segura.
+- **Detección de Conflictos:** Se agregó un diálogo de inicio inteligente que detecta un complemento de NVDA cuyo código ahora forma parte de este y permite al usuario desinstalarlo de manera segura.
 
 ### Versión 9.4 - 9.10
 - **Decodificación MP3 Nativa:** Se integró libmpg123 para una decodificación MP3 nativa y rápida sin depender completamente de FFmpeg.

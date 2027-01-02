@@ -24,7 +24,11 @@ from config import post_configSave, post_configReset, post_configProfileSwitch
 from .unspoken import UnspokenPlayer, unspoken_config_defaults
 from . import typing_pack_storage
 from . import bundled
-from .utils import purge_theme_choices_from_disk, read_theme_choice
+from .utils import (
+    purge_theme_choices_from_disk,
+    read_theme_choice,
+    write_theme_choice_to_base,
+)
 import globalVars
 
 import NVDAObjects
@@ -1965,6 +1969,17 @@ def conf_bool(section: Any, key: str, default: bool = False) -> bool:
     return bool(value)
 
 
+def read_theme_choice_bool(key: str, default: bool = True) -> bool:
+    """One of THEME_CHOICE_KEYS as a boolean, read from the base profile only.
+
+    ``bool(read_theme_choice(...))`` is not enough: a value that came from
+    nvda.ini is still the raw string "False", and bool("False") is True - the
+    add-on would run with the sounds a user turned off.  conf_bool knows both
+    forms, so it does the coercion here too.
+    """
+    return conf_bool({key: read_theme_choice(key, default)}, key, default)
+
+
 def conf_str(section: Any, key: str, default: str = "") -> str:
     """Read a string from an NVDA config section, never raising."""
     try:
@@ -2600,19 +2615,15 @@ class AudioThemesHandler:
             )
 
     def get_active_theme(self) -> Any:
-        try:
-            conf = config.conf["audiothemes"]
-        except KeyError:
-            conf = {}
-        if not conf_bool(conf, "enable_audio_themes", True):
+        # Both keys come from the base profile only: a copy an older version
+        # left in an active profile must not decide which theme is loaded, or
+        # whether the sounds are on at all, when a profile is switched.
+        if not read_theme_choice_bool("enable_audio_themes", True):
             log.debug("get_active_theme: themes disabled")
             return
-        theme = self.get_theme_from_folder(conf_str(conf, "active_theme", "Default"))
+        theme = self.get_theme_from_folder(str(read_theme_choice("active_theme", "Default")))
         if not theme:
-            try:
-                conf["active_theme"] = "Default"
-            except Exception:
-                log.debug("AudioThemes: swallowed Exception in get_active_theme")
+            write_theme_choice_to_base("active_theme", "Default")
             theme = self.get_theme_from_folder("Default")
         if not theme:
             log.debug("get_active_theme: no theme found")
@@ -2698,7 +2709,7 @@ class AudioThemesHandler:
             # Base profile only: a copy an older version left in an active
             # profile must not be able to turn the sounds off or change the
             # theme when a profile is switched (utils.read_theme_choice).
-            new_enabled = bool(read_theme_choice("enable_audio_themes", True))
+            new_enabled = read_theme_choice_bool("enable_audio_themes", True)
             new_theme_folder = str(read_theme_choice("active_theme", "Default")) if new_enabled else None
             old_theme_folder = self.active_theme.folder if self.active_theme else None
             theme_changed = (
@@ -3130,7 +3141,7 @@ class AudioThemesHandler:
             "sys_all_usb": user_config.get("sys_all_usb", True),
             "sys_battery_low_threshold": user_config.get("sys_battery_low_threshold", 20),
             "sys_battery_critical_threshold": user_config.get("sys_battery_critical_threshold", 10),
-            "enable_audio_themes": bool(read_theme_choice("enable_audio_themes", True)),
+            "enable_audio_themes": read_theme_choice_bool("enable_audio_themes", True),
             "progress_pan_mode": user_config.get("progress_pan_mode", "progress"),
             "progress_pan_range": user_config.get("progress_pan_range", 180),
             "progress_pitch_shift": user_config.get("progress_pitch_shift", True),
