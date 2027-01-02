@@ -1,4 +1,4 @@
-﻿<html><head><meta charset='utf-8'></head>
+<html><head><meta charset='utf-8'></head>
 <body>
 <h1>高级音效主题 (Advanced Audio Themes)</h1>
 <p>此附加组件通过为各种用户界面事件播放声音，为 NVDA 屏幕阅读器用户提供沉浸式的音频体验。它允许创建、安装和自定义音频主题，从而增强来自用户界面的听觉反馈。</p>
@@ -179,9 +179,16 @@
 <li><strong>音频闪避 (Audio Ducking)：</strong> 在 NVDA 说话时降低背景音频的音量。您可以选择要闪避哪些类别的声音，并设置闪避的音量百分比。</li>
 <li><strong>后备行为 (Fallback behaviors)：</strong> 定义当缺少特定角色或首尾元素的声音时会发生什么（例如，播放静音、播放自定义声音或播放第一个可用声音）。</li>
 <li><strong>状态声音抑制角色声音：</strong> 如果某个元素具有状态声音（例如，复选框已选中），则将阻止播放其角色声音，以避免声音重叠嘈杂。</li>
+<li><strong>为文档和网页中的每个角色播放声音：</strong> 默认关闭。开启后，NVDA 在文档或网页中朗读的每个控件角色都会播放主题声音，而不只是标题。主题中没有对应文件的角色会借用其所属类别的声音（切换按钮播放按钮的声音）；没有类别的角色（如静态文本、表格和区域）保持静音，主题报告会说明有多少个这样的角色。容器元素（文档、段落、章节、文本框、窗格、窗口、应用程序和未知）遵循容器声音的静音设置：该设置默认开启，此时容器不发出声音。列表、表格、组、区域、文章、地标、表单、菜单和对话框不属于容器，保留各自的声音。无论“Earcons and Speech Rules”引擎开启还是关闭，该选项都有效，更改会在下一个元素上生效，无需重启 NVDA。</li>
 <li><strong>应用程序黑名单 (Blacklist)：</strong> 一个以逗号分隔的应用程序可执行文件列表，在这些应用程序中将完全禁用音频主题。您还可以自定义在这些应用程序中抑制哪些特定声音类别。</li>
 <li><strong>打字音效 (Typing Sounds)：</strong> 启用打字机或机械键盘的声音。选项包括：空间打字音效、智能空间映射、将声音限制在编辑框内播放、选择声音包以及调整音量。</li>
 <li><strong>配置管理：</strong> 检查更新、包含测试版发布，并将您的整个配置（包括主题、规则和声音）导出/导入到一个单一的 <code>.atcfg</code> 文件中。</li>
+<li><strong>可选音效:</strong> 打开可为本附加组件下载的可选音效包，并说明有多少个可用。</li>
+<li><strong>音频质量:</strong> 三档声音处理预设之一。<strong>轻量</strong>关闭三维音频、混响、智能音量、平滑包络、噪声门、低音增强和静音裁剪；<strong>中等</strong>开启智能音量、平滑包络和静音裁剪；<strong>完整</strong>全部开启，包括三维音频和混响。</li>
+<li><strong>音频信标快捷键:</strong> 用哪个按键设置音频信标：NVDA+Alt+B（保留 NVDA+Shift+B 用于电池报告）、NVDA+Shift+B（取代电池报告），或没有快捷键，此时由命令层设置信标。</li>
+<li><strong>文件变化时重新加载主题音效:</strong> 在主题文件夹中替换或删除的音效会在几秒内改变或停止，无需重启 NVDA。</li>
+<li><strong>在后台准备主题音效:</strong> 主题加载后立即在独立线程中解码音效，使听到的第一个音效不必等待解码器。</li>
+<li><strong>把需要 FFmpeg 的主题音效转换为 WAV 或 FLAC:</strong> 将只能由 FFmpeg 解码的音效重写到主题文件夹中，之后无需 FFmpeg 即可播放。转换本身仍需要 FFmpeg。</li>
 </ul>
 <h4>2. 音频引擎选项卡 (Audio Engine)</h4>
 <ul>
@@ -208,6 +215,7 @@
 <ul>
 <li><strong>使用 FFmpeg：</strong> 启用对压缩音频格式（如 MP3, FLAC, M4A, OGG）的支持。</li>
 <li><strong>FFmpeg 状态：</strong> 显示是否已安装 FFmpeg。如果没有，提供了一个按钮来自动下载和提取它（约 12MB）。</li>
+<li><strong>转换主题音效:</strong> FFmpeg 下方的三个控件。<strong>目标格式</strong>选择随处可播放的 WAV，或无损失且更小的 FLAC。<strong>立即转换全部主题音效</strong>会重写主题文件夹中每个需要 FFmpeg 的音效。下方文字说明哪些格式原生播放（WAV、OGG、MP3 和 FLAC），哪些需要 FFmpeg（M4A、AAC、OPUS、WMA、MP2 和 AC3）。</li>
 </ul>
 <h4>5. 提示音与语音规则选项卡 (Earcons &amp; Speech Rules)</h4>
 <p>一个强大的规则引擎，用于实现语音重读 (prosody) 和自定义的状态声音。</p>
@@ -231,6 +239,8 @@
 <li><strong>文本导航 (Alt+Shift+方向键)：</strong> 调整纸张摩擦 (crackle) 音量并配置文本结束提示音行为。</li>
 <li><strong>高级浏览器导航 (BrowserNav)：</strong> 调整快速搜索导航期间的摩擦声和蜂鸣声音量，以及“跳过杂乱元素 (Skip Clutter)” 提示音的音量。</li>
 <li><strong>导航层 (NVDA+Win+N)：</strong> 配置自动退出超时、导航层动作音效、直通键 (pass-through keys)，以及开启或关闭特定的导航模式。</li>
+<li><strong>浏览器导航引擎:</strong> 阅读模式音效的触发方式。<strong>事件驱动</strong>（默认）在移动发生时播放音效。<strong>轮询计时器</strong>是较早的方式，按固定间隔检查位置。</li>
+<li><strong>同一元素音效抑制:</strong> 同一元素在多少毫秒内不重复播放其音效（0 表示关闭），适用于会重复播报同一元素的页面。</li>
 </ul>
 <h4>7. 朗读顺序选项卡 (Speech Order)</h4>
 <ul>
@@ -327,10 +337,55 @@
 <ul>
 <li><strong>自动退出 (Timeout)：</strong> 如果闲置 10 秒钟未操作，导航层将发出轻柔的提示音并自动退出，确保您不会被困在其中。</li>
 <li><strong>按键穿透 (Pass-through)：</strong> 按下未绑定到导航层的任何按键将立即退出该层，并将按键操作无缝传递给操作系统。</li>
-<li><strong>完全自定义 (设置选项卡 6)：</strong> 您可以启用或禁用这 27 种模式中的任何一种，以保持模式切换的整洁，调整导航层的超时时间，并配置操作提示音。</li>
+<li><strong>完全自定义（设置中的“杂项”选项卡）：</strong> 您可以启用或禁用这 27 种模式中的任何一种，以保持模式切换的整洁，调整导航层的超时时间，并配置操作提示音。</li>
 </ul>
 </li>
 </ul>
+
+<h4>全部 27 种导航模式</h4>
+
+<p>27 种模式分为两组：<strong>文本模式</strong>（按阅读单位移动）和<strong>网页元素模式</strong>（跳转到特定的 HTML 元素）。用左右方向键在所有已启用的模式之间切换。</p>
+
+<p><strong>文本模式（用上下方向键移动）：</strong></p>
+
+<ol>
+<li><strong>字符</strong> — 逐个字符移动（上下方向键发送左右方向键）</li>
+<li><strong>单词</strong> — 逐词移动</li>
+<li><strong>行</strong> — 逐行移动</li>
+<li><strong>句子</strong> — 逐句移动</li>
+<li><strong>段落</strong> — 逐段移动</li>
+</ol>
+
+<p><strong>网页元素模式（上下方向键发送 NVDA 快速导航的按键）：</strong></p>
+
+<ol start="6">
+<li><strong>标题</strong> (<code>H</code>) — 在所有级别的标题之间跳转</li>
+<li><strong>链接</strong> (<code>K</code>) — 在链接之间跳转</li>
+<li><strong>未访问的链接</strong> (<code>U</code>) — 仅在未访问的链接之间跳转</li>
+<li><strong>已访问的链接</strong> (<code>V</code>) — 仅在已访问的链接之间跳转</li>
+<li><strong>表单区域</strong> (<code>F</code>) — 在表单区域之间跳转（input、select、textarea）</li>
+<li><strong>按钮</strong> (<code>B</code>) — 在按钮之间跳转</li>
+<li><strong>编辑区</strong> (<code>E</code>) — 在编辑区之间跳转</li>
+<li><strong>复选框</strong> (<code>X</code>) — 在复选框之间跳转</li>
+<li><strong>组合框</strong> (<code>C</code>) — 在组合框和下拉列表之间跳转</li>
+<li><strong>单选按钮</strong> (<code>R</code>) — 在单选按钮之间跳转</li>
+<li><strong>图像</strong> (<code>G</code>) — 在图像和图形之间跳转</li>
+<li><strong>列表</strong> (<code>L</code>) — 在 HTML 列表之间跳转</li>
+<li><strong>列表项</strong> (<code>I</code>) — 在各个列表项之间跳转</li>
+<li><strong>表格</strong> (<code>T</code>) — 在 HTML 表格之间跳转</li>
+<li><strong>框架</strong> (<code>M</code>) — 在框架和嵌入框架（iframe）之间跳转</li>
+<li><strong>文章</strong> (<code>A</code>) — 在文章之间跳转</li>
+<li><strong>地标</strong> (<code>D</code>) — 在 ARIA 地标区域之间跳转</li>
+<li><strong>分隔符</strong> (<code>S</code>) — 在分隔符和水平线之间跳转</li>
+<li><strong>引号</strong> (<code>Q</code>) — 在块引用之间跳转</li>
+<li><strong>对象</strong> (<code>O</code>) — 在嵌入对象之间跳转（Flash、Java 等）</li>
+<li><strong>文本块</strong> (<code>N</code>) — 在文本块之间跳转</li>
+<li><strong>搜索</strong> (<code>F3</code>) — 在搜索框和页内查找之间跳转</li>
+</ol>
+
+<blockquote>
+<p><strong>注意:</strong> 选中网页元素模式后，按上下方向键会发送对应的快速导航按键（例如 <code>H</code> 用于标题、<code>K</code> 用于链接），NVDA 会跳到页面中上一个或下一个匹配的元素。这与在 NVDA 浏览模式下按这些键相同，只是不需要按住修饰键。</p>
+</blockquote>
 <h3>2. 音频声纳 (Audio Sonar)</h3>
 <ul>
 <li><strong>快捷键：</strong> <code>NVDA+Alt+R</code> (或 <code>NVDA+Shift+A</code> 然后按 <code>r</code>)</li>
@@ -496,6 +551,76 @@
 <li><strong>操作系统：</strong> Windows 10 或 Windows 11。</li>
 </ul>
 <h2>更新日志</h2>
+<h3>版本 10.0 至 10.22</h3>
+
+<ul>
+<li><strong>版本 10.22 至 10.15:</strong> 附加组件不再吞掉按键，也不再在键盘钩子中卡住：NVDA 自己的判断会照常传递，对话框里第二次按 Tab 又能生效了。同时修复了恢复 NVDA 手势处理程序的补丁。</li>
+<li><strong>版本 10.14:</strong> 更新不再删除您的工作：每次升级都会运行的卸载任务会把整个音频主题文件夹清掉，自己做的、下载的主题和导入的声音包也随之消失。现在主题、声音包和设置都会留在原处。</li>
+<li><strong>版本 10.13:</strong> 设置中的“常规”选项卡又能打开了。指南和页面保存的是 addonHandler.initTranslation() 的返回值，也就是 None，而不是它安装的那个函数，所以每次取文本都会抛出 TypeError。</li>
+<li><strong>版本 10.12:</strong> 设置指南在小屏幕或大字号下也能放得下：每一步的文字可以滚动，按钮留在下方，“完成”始终点得到。</li>
+<li><strong>版本 10.11:</strong> 下载体积又变小了：安装包里不再带仓库自己的工具脚本，已安装的附加组件没有任何变化。</li>
+<li><strong>版本 10.10:</strong> 设置指南在焦点移动之后才朗读每一步，所以欢迎语和摘要不会再被截掉第一行之后的内容，保存失败时也会停在摘要页，而不是卡在问题中间。</li>
+<li><strong>版本 10.9:</strong> 已发布的版本永远不会被重新构建，所以附加组件商店校验的校验和始终与发布的文件一致。</li>
+<li><strong>版本 10.8:</strong> 监视文件夹并在声音变化时重新加载主题的功能，现在在 Windows 上也能发现新增或删除的声音。</li>
+<li><strong>版本 10.7:</strong> 新的设置指南用您自己的说法，一个问题一个问题地走过“常规”选项卡的八个控件：每个回答立即生效，并能听到它对应的声音，只用键盘就够，按 Escape 会把所有设置放回原处，最后的摘要说明设置成了什么。</li>
+<li><strong>版本 10.3:</strong> 停用或重新加载附加组件后，NVDA 的键盘和语音不会再失去响应：每个补丁单独撤回，无法恢复的补丁会被报告出来。</li>
+<li><strong>版本 10.2:</strong> “为文档和网页中的每个角色播放声音”现在无论“提示音与语音规则”引擎开启还是关闭都能工作，更改会在下一个元素上生效，无需重启 NVDA。</li>
+<li><strong>版本 10.1:</strong> 音频转换现在是逐位忠实的：峰值超过 1.0 的 FLAC 文件会被写回有效范围内，每个转换文件损失一个步进的问题也没有了。</li>
+<li><strong>版本 10.0:</strong> 音频引擎从 Steam Audio 源码构建，只保留本附加组件用到的函数：phonon.dll 从 50.50 MiB 降到 5.56 MiB，声音没有变化。</li>
+</ul>
+<h3>版本 9.49</h3>
+
+<ul>
+<li><strong>版本 9.49:</strong> 安全与稳定：FFmpeg 下载在解压前先校验压缩包，关闭附加组件会取消所有已安排的工作，主题、剪贴板、打字和系统状态声音各自创建播放器，开启语音标点规则时朗读不再抛出错误。</li>
+</ul>
+
+<h3>版本 9.48</h3>
+
+<ul>
+<li><strong>版本 9.48:</strong> 安装修复：每次安装和更新都会失败，因为安装程序检查了 NVDA 不会提供给附加组件的属性（<code>isPendingRemove</code>）。安装时的主题迁移已加保护，冲突附加组件警告和“移除所选项”按钮也恢复正常。</li>
+</ul>
+
+<h3>版本 9.46</h3>
+
+<ul>
+<li><strong>版本 9.46:</strong> 清理：修复了语音标点规则里过期的模式，以及把 <code>9.46-beta</code> 当成最旧版本的版本比较；移除五十多个未使用的导入、变量和从未执行的分支，随附的默认设置与规格一致。</li>
+</ul>
+
+<h3>版本 9.45</h3>
+
+<ul>
+<li><strong>版本 9.45:</strong> 使用错误修复：工作室的文件夹导入、从菜单或托盘开启、以及打开并保存设置（会把五项设置悄悄恢复成默认值）都已修好。安装包体积减少 51.7%，三维声纳不再占用声音线程。</li>
+</ul>
+
+<h3>版本 9.44</h3>
+
+<ul>
+<li><strong>版本 9.44:</strong> 声音与导入：主题和打字音效现在能在任意采样率和位深下原生解码，支持 FLAC，混响不再丢失立体声位置，快速导航音效与真正落到的元素一致，主题音效在“连续朗读”时也会播放，导入已能防范路径穿越和 zip 炸弹。</li>
+</ul>
+
+<h3>版本 9.40</h3>
+
+<ul>
+<li><strong>版本 9.40:</strong> 启动与速度：修复了每个会话可能重复注册的事件处理程序，系统状态、语音和声音改为从缓存读取设置，而不是每个事件都去读配置文件。</li>
+</ul>
+
+<h3>版本 9.39</h3>
+
+<ul>
+<li><strong>版本 9.39:</strong> 命令层与崩溃：F1 用用户自己的语言打开帮助，H 列出命令层的全部命令，修复了规则集合的三处崩溃和语音波形文件未关闭的文件句柄，打字音效响应更快。</li>
+</ul>
+
+<h3>版本 9.38</h3>
+
+<ul>
+<li><strong>版本 9.38:</strong> 共存：解决了与 NVDAExtensionGlobalPlugin 的冲突，空行规则在方向键导航时也生效，句子模式里的向上方向键恢复移动，表情和剪贴板有了各自的快捷键（NVDA+Alt+E 和 NVDA+Alt+C）。</li>
+</ul>
+
+<h3>版本 9.34</h3>
+
+<ul>
+<li><strong>版本 9.34:</strong> 快捷键：打开再关闭“输入手势”后，用户自己分配的所有快捷键都会丢失；现已修复。本手册的导航层部分补上了全部按键表和 27 种模式清单。</li>
+</ul>
 <h3>版本 9.33</h3>
 <ul>
 <li><strong>表情引擎：</strong> 全新的表情符号处理引擎，改进了识别和声音反馈。</li>

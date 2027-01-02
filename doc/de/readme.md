@@ -1,4 +1,4 @@
-﻿# Erweiterte Audio-Themes (Advanced Audio Themes)
+# Erweiterte Audio-Themes (Advanced Audio Themes)
 
 Dieses Add-on bietet ein immersives Audio-Erlebnis für Nutzer des NVDA-Screenreaders, indem es Klänge für verschiedene UI-Ereignisse abspielt. Es ermöglicht die Erstellung, Installation und Anpassung von Audio-Themes, was das akustische Feedback der Benutzeroberfläche verbessert.
 
@@ -66,32 +66,6 @@ Sie können die Audio-Themes-Funktion in den NVDA-Einstellungen aktivieren oder 
 
 - **Über ein Theme:** Klicken Sie auf die Schaltfläche "Über", um Informationen zum ausgewählten Theme anzuzeigen.
 
-### Was ist neu
-
-### Version 9.33
-- **Emoji-Engine:** Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.
-- **Zwischenablage-Benachrichtigungen:** Akustische Benachrichtigungen beim Kopieren, Ausschneiden und Einfügen.
-- **Neues Theme HAS Future Sound:** Ein brandneues Audio-Theme mit futuristischen Klängen.
-- **ZIP-Import-Fix:** Behebung eines Fehlers beim Importieren von Themes aus ZIP-Dateien.
-- **Systemstatus-Härtung:** Verbesserte Stabilität und Zuverlässigkeit der Systemstatus-Überwachung.
-- **Leistung:** Allgemeine Leistungsoptimierungen für schnellere Reaktionszeiten.
-- **Eingabegesten:** Verbesserte Eingabegesten-Zuordnung und -Verwaltung.
-
-### Version 9.32
-- **Systemstatus-Töne:** Einführung einer umfassenden Systemüberwachung für Akku, USB, Netzwerk und Stromversorgung.
-- **DSP-Verbesserungen:** Komplett überarbeitete Bass Boost- und Noise Gate-Filter.
-- **3D-Audio:** Behebung von Verzögerungen bei Fortschrittsbalken.
-
-### Version 9.30 - 9.31
-- **Erstes/Letztes Element:** Universelle Erkennung für erstes/letztes Element.
-
-### Version 9.27 - 9.28
-- **Fallback-Töne:** Fallback-Töne hinzugefügt.
-- **Überschriften:** Unterstützung für Überschriftenebenen 7, 8 und 9.
-
-### Version 9.23 - 9.26
-- **Fehlerbehebungen:** Fehler bei Satznavigation und NVDA 2026.2-Kompatibilität behoben.
-
 ## Übersicht der Einstellungs-Tabs
 
 Das Einstellungsfeld "Erweiterte Audio-Themes" enthält mehrere Reiter (Tabs), um jeden Aspekt des Audioerlebnisses anzupassen. Im Folgenden finden Sie einen tiefen Einblick in jede verfügbare Option:
@@ -154,19 +128,30 @@ Gut zu wissen:
 - Hat das aktive Theme keine Datei für den Klang, den eine Vorschau spielen sollte, sagt die Einrichtung das, und die Antwort wird trotzdem übernommen.
 - Lässt sich die Konfiguration nicht speichern, bleibt die Einrichtung bei der Zusammenfassung und sagt, dass nichts geändert wurde.
 
-#### 1. Navigationsschicht (Navigation Layer)
-- **Tastenkürzel:** `NVDA+Win+N`
-- **Beschreibung:** Eine hochoptimierte, isolierte Navigationsumgebung, die das Lesen von Texten und das Surfen im Internet beschleunigt. Sobald Sie sich darin befinden, müssen Sie keine Modifikatortasten wie `Alt` oder `Shift` mehr gedrückt halten. Sie können mühelos nur mit den Pfeiltasten navigieren, was die Finger entlastet.
-- **Bedienung (innerhalb der Schicht):**
-  - **Links / Rechts Pfeiltasten:** Wechseln Sie zwischen **27 verschiedenen Navigationsmodi** (Zeichen, Wort, Zeile, Satz, Absatz und Web-Elemente wie Überschriften, Links, Schaltflächen, Eingabefelder, Tabellen, Listen, Grafiken, Sprungmarken usw.).
-  - **Auf / Ab Pfeiltasten:** Springen Sie basierend auf dem aktuell ausgewählten Modus zum vorherigen oder nächsten Element.
-  - **Drücken Sie `C`:** Kopiert den Text der aktuellen Einheit sofort in die Zwischenablage.
-  - **Drücken Sie `S`:** Buchstabiert den Text der aktuellen Einheit.
-  - **Drücken Sie `Escape`:** Verlässt die Schicht und kehrt zum normalen Betrieb zurück.
-- **Intelligente Funktionen & Anpassung:**
-  - **Automatisches Beenden (Timeout):** Wenn Sie 10 Sekunden lang nichts tun, wird die Schicht automatisch mit einem leisen akustischen Signal beendet.
-  - **Tasten-Passthrough (Durchreichen):** Das Drücken einer Taste, die nicht an die Schicht gebunden ist, beendet die Schicht sofort und leitet den Tastendruck nahtlos an das Betriebssystem weiter.
-  - **Vollständige Anpassung (Einstellungen Tab 6):** Sie können jeden der 27 Modi aktivieren oder deaktivieren, um den Modus-Wechsel übersichtlich zu halten, das Schicht-Timeout anpassen und Aktionssounds konfigurieren.
+#### 1. Reiter Allgemein (General)
+- **Audio-Themes aktivieren:** Der Hauptschalter für die Audio-Engine der Erweiterung.
+- **Thema auswählen:** Eine Liste, aus der das aktive Audio-Thema unter den installierten gewählt wird.
+- **Optionale Klänge:** Öffnet die optionalen Klangpakete zum Herunterladen und nennt, wie viele es gibt.
+- **Audioqualität:** Eine von drei Stufen der Klangbearbeitung. „Leicht“ schaltet 3D-Audio, Hall, intelligente Lautstärke, weiche Hüllkurve, Noise Gate, Bassanhebung und Stillekürzung ab und ist auf langsamen Rechnern am billigsten. „Mittel“ schaltet intelligente Lautstärke, weiche Hüllkurve und Stillekürzung ein. „Voll“ schaltet alles ein, auch 3D-Audio und Hall.
+- **Tastenkürzel für die Schallmarke:** Welche Taste eine Schallmarke setzt: NVDA+Alt+B, wobei NVDA+Shift+B die Akkuansage behält; NVDA+Shift+B anstelle der Akkuansage; oder kein Kürzel, dann setzt die Befehlsebene die Marke.
+- **Über / Entfernen / Neu hinzufügen:** Themen verwalten und ein neues Thema aus einer .atp- oder .zip-Datei installieren.
+- **Themen-Shop:** Öffnet den eingebauten Shop für Themen aus der Gemeinschaft.
+- **Themen-Studio:** Öffnet das Studio, um das gewählte Thema zu bearbeiten oder neu zu mischen.
+- **Vorschau:** Spielt eine Folge von Beispielklängen des aktiven Themas.
+- **Klänge im 3D-Modus abspielen:** Schaltet die räumliche Audiobearbeitung ein.
+- **Rollen ansagen:** Ob NVDA Rollen wie „Schaltfläche“ und „Link“ ansagt.
+- **Rollen beim Vorlesen ansagen:** Ob Rollen beim fortlaufenden Vorlesen angesagt werden; die Schaltfläche „Rollen auswählen…“ bestimmt, welche.
+- **Lautstärke des Sprachsynthesizers verwenden:** Bindet die Lautstärke der Themen an die Sprachlautstärke von NVDA; ohne Haken lässt sie sich von Hand einstellen.
+- **Audio-Ducking:** Senkt die Lautstärke der Themen, während NVDA spricht. Kategorien und Prozentsatz sind einstellbar.
+- **Ersatzverhalten:** Was geschieht, wenn für eine Rolle oder ein erstes/letztes Element kein Klang vorliegt: Stille, ein eigener Klang oder der erste verfügbare Klang.
+- **Zustandsklänge verdrängen den Rollenklang:** Hat ein Element einen Zustandsklang, etwa ein gesetztes Kontrollkästchen, spielt der Rollenklang nicht, damit sich die Klänge nicht häufen.
+- **Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen:** Standardmäßig aus. Wenn an, spielt jede Rolle, die NVDA in einem Dokument oder einer Webseite ansagt, ihren Themenklang, nicht nur Überschriften. Eine Rolle ohne eigene Datei leiht sich den Klang ihrer Familie, eine Umschaltfläche spielt also den Schaltflächenklang; Rollen ohne Familie wie statischer Text, Tabellen und Bereiche bleiben still, und der Themenbericht nennt ihre Anzahl. Behälterrollen wie Dokument, Absatz, Abschnitt, Textrahmen, Bereich, Fenster, Anwendung und unbekannt folgen „Themaklänge für Behälter stummschalten“, das standardmäßig an ist, und bleiben still. Listen, Tabellen, Gruppen, Bereiche, Artikel, Landmarken, Formulare, Menüs und Dialoge sind keine Behälter und behalten ihren Klang. Die Option wirkt mit und ohne die Engine „Earcons and Speech Rules“, und eine Änderung gilt ab dem nächsten Element ohne Neustart von NVDA.
+- **Anwendungssperrliste:** Ausführbare Dateien, durch Kommas getrennt, in denen die Audio-Themes ganz ausgeschaltet sind; auch die dort stummgeschalteten Klangkategorien sind einstellbar.
+- **Einen Themaklang neu laden, wenn sich seine Datei ändert:** Ein Klang, den Sie im Themaordner ersetzen oder löschen, ändert sich oder verstummt innerhalb von Sekunden, ohne NVDA neu zu starten.
+- **Themaklänge im Hintergrund vorbereiten:** Dekodiert die Klänge direkt nach dem Laden in einem eigenen Thread, damit der erste Klang nicht auf den Dekoder wartet.
+- **Themaklänge, die FFmpeg brauchen, in WAV oder FLAC umwandeln:** Schreibt die Klänge, die nur FFmpeg dekodieren kann, als WAV oder FLAC in den Themaordner; danach laufen sie ohne FFmpeg. Die Umwandlung selbst braucht FFmpeg weiterhin.
+- **Tippklänge:** Schreibmaschinen- oder Mechanikklänge: räumliche Tippklänge, intelligente Zuordnung, Beschränkung auf Eingabefelder, Auswahl des Klangpakets und Lautstärke. **Quelle der Tippklänge:** das gewählte Paket (die Vorgabe), die Klänge des Themas selbst, oder erst die Themenklänge und dann das Paket. Importierte Pakete liegen in audio-themes-typing-sounds im NVDA-Konfigurationsordner und überstehen Updates.
+- **Konfigurationsverwaltung:** Nach Aktualisierungen suchen, Vorabversionen einbeziehen und die ganze Konfiguration mit Themen, Regeln und Klängen als eine .atcfg-Datei exportieren und importieren.
 
 ### 2. Reiter "Audio-Engine"
 - **Intelligente Lautstärkenormalisierung:** Passt leise und laute Töne dynamisch an ein konstantes Niveau an.
@@ -190,6 +175,7 @@ Simuliert Umgebungsakustik, damit Klänge wirken, als würden sie in einem physi
 #### 4. Reiter "Audioformate"
 - **FFmpeg verwenden:** Aktiviert die Unterstützung für komprimierte Audioformate wie MP3, FLAC, M4A und OGG.
 - **FFmpeg-Status:** Zeigt an, ob FFmpeg installiert ist. Falls nicht, steht eine Schaltfläche zum automatischen Herunterladen und Extrahieren zur Verfügung (~12MB).
+- **Themaklänge umwandeln:** Die drei Bedienelemente unter FFmpeg. **Zielformat** wählt WAV, das überall läuft, oder FLAC, das verlustfrei und kleiner ist. **Alle Themaklänge jetzt umwandeln** schreibt jeden Klang im Themaordner neu, der FFmpeg braucht. Der Text darunter nennt die Formate, die nativ laufen (WAV, OGG, MP3 und FLAC) und die FFmpeg brauchen (M4A, AAC, OPUS, WMA, MP2 und AC3).
 
 #### 5. Reiter "Earcons & Sprachregeln"
 Eine leistungsstarke Regel-Engine für phonetische Aussprache und benutzerdefinierte Status-Töne.
@@ -208,6 +194,8 @@ Erweiterte Konfiguration für Navigationsmodule.
 - **Textnavigation (Alt+Umschalt+Pfeiltasten):** Knisterlautstärke anpassen und das Verhalten der Signaltöne am Textende konfigurieren.
 - **Erweiterte Browser-Navigation (BrowserNav):** Lautstärke von Knistern und Piepen während der QuickSearch-Navigation anpassen und Lautstärke für das Überspringen von unübersichtlichen Bereichen (Skip Clutter) einstellen.
 - **Navigationsebene (NVDA+Windows+N):** Auto-Exit-Timeouts konfigurieren, Töne für Ebenenaktionen, durchzureichende Tasten (Pass-through) und bestimmte Navigationsmodi ein- oder ausschalten.
+- **Browser-Navigations-Engine:** Wie die Klänge im Lesemodus ausgelöst werden. **Ereignisgesteuert** (die Vorgabe) spielt den Klang, wenn die Bewegung geschieht. **Abfrage-Timer** ist der ältere Weg und prüft die Position in festen Abständen.
+- **Unterdrückung desselben Elements:** Wie lange in Millisekunden dasselbe Element seinen Klang nicht erneut spielt (0 schaltet es ab), für Seiten, die dasselbe Element zweimal ansagen.
 
 #### 7. Reiter "Sprachreihenfolge"
 - **Globale Ansageformat:** Ändern Sie global, wie NVDA Elemente vorliest (z.B. Standard: Name -> Rolle -> Status oder Status -> Rolle -> Name).
@@ -288,6 +276,49 @@ In dieses Add-on ist eine Reihe hochgradig erweiterter Funktionen integriert, di
   - Drücken Sie `S`, um das aktuelle Element zu buchstabieren.
   - Drücken Sie `R`, um beginnend beim aktuellen Element alles vorzulesen.
   - Drücken Sie `Escape`, um die Ebene zu verlassen.
+  - **Automatisches Beenden:** Bleibt die Ebene zehn Sekunden ohne Tastendruck, schließt sie sich mit einem Signalton.
+  - **Tastendurchreichung:** Eine Taste, die nicht zur Ebene gehört, beendet sie und geht an Windows weiter.
+  - **Anpassung:** In den Einstellungen, Reiter „Sonstiges“, lassen sich die Modi ein- und ausschalten sowie Klänge und Zeitlimit einstellen.
+
+#### Alle 27 Navigationsmodi
+
+Die 27 Modi zerfallen in zwei Gruppen: **Textmodi** (Navigation in Leseeinheiten) und **Modi für Webelemente** (Sprung zu bestimmten HTML-Elementen). Mit den Pfeiltasten links und rechts wechseln Sie durch alle aktivierten Modi.
+
+**Textmodi (bewegt mit Pfeil oben und unten):**
+
+1. **Zeichen** — Zeichenweise navigieren (Pfeil oben und unten senden Pfeil links und rechts)
+2. **Wort** — Wortweise navigieren
+3. **Zeilen** — Zeilenweise navigieren
+4. **Satz** — Satzweise navigieren
+5. **Absatz** — Absatzweise navigieren
+
+**Modi für Webelemente (Pfeil oben und unten senden die Taste der Schnellnavigation von NVDA):**
+
+6. **Überschriften** (`H`) — Zwischen Überschriften aller Ebenen springen
+7. **Verweise** (`K`) — Zwischen Verweisen springen
+8. **Unbesuchte Links** (`U`) — Nur zwischen unbesuchten Links springen
+9. **Besuchte Links** (`V`) — Nur zwischen besuchten Links springen
+10. **Formularfelder** (`F`) — Zwischen Formularfeldern springen (input, select, textarea)
+11. **Schaltflächen** (`B`) — Zwischen Schaltflächen springen
+12. **Eingabefelder** (`E`) — Zwischen Eingabefeldern springen
+13. **Kontrollfelder** (`X`) — Zwischen Kontrollfeldern springen
+14. **Ausklapplisten** (`C`) — Zwischen Ausklapplisten und Auswahllisten springen
+15. **Optionsfelder** (`R`) — Zwischen Optionsfeldern springen
+16. **Bilder** (`G`) — Zwischen Bildern und Grafiken springen
+17. **Listen** (`L`) — Zwischen HTML-Listen springen
+18. **Listeneinträge** (`I`) — Zwischen einzelnen Listeneinträgen springen
+19. **Tabellen** (`T`) — Zwischen HTML-Tabellen springen
+20. **Rahmen** (`M`) — Zwischen Rahmen und eingebetteten Frames (iframe) springen
+21. **Artikel** (`A`) — Zwischen Artikeln springen
+22. **Sprungmarken** (`D`) — Zwischen ARIA-Sprungmarken springen
+23. **Trennlinien** (`S`) — Zwischen Trennlinien und horizontalen Linien springen
+24. **Zitate** (`Q`) — Zwischen Blockzitaten springen
+25. **Objekte** (`O`) — Zwischen eingebetteten Objekten springen (Flash, Java usw.)
+26. **Textblöcke** (`N`) — Zwischen Textblöcken springen
+27. **Suchen** (`F3`) — Zwischen Suchfeldern und der Seitensuche springen
+
+> **Hinweis:** Ist ein Modus für Webelemente gewählt, senden die Pfeiltasten oben und unten die entsprechende Taste der Schnellnavigation (zum Beispiel `H` für Überschriften oder `K` für Verweise). NVDA springt dann zum vorigen oder nächsten passenden Element der Seite. Das entspricht dem Drücken dieser Tasten im Lesemodus von NVDA, nur ohne Modifikatortaste.
+
 
 ### 2. Audio-Sonar
 - **Verknüpfung:** `NVDA+Alt+R` (oder `NVDA+Umschalt+A` dann `r`)
@@ -371,35 +402,57 @@ You can view the source code, report issues, or contribute to the project on Git
 
 ## Change Log
 
-### Version 9.33
-- **Emoji-Engine:** Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.
-- **Zwischenablage-Benachrichtigungen:** Akustische Benachrichtigungen beim Kopieren, Ausschneiden und Einfügen.
-- **Neues Theme HAS Future Sound:** Ein brandneues Audio-Theme mit futuristischen Klängen.
-- **ZIP-Import-Fix:** Behebung eines Fehlers beim Importieren von Themes aus ZIP-Dateien.
-- **Systemstatus-Härtung:** Verbesserte Stabilität und Zuverlässigkeit der Systemstatus-Überwachung.
-- **Leistung:** Allgemeine Leistungsoptimierungen für schnellere Reaktionszeiten.
-- **Eingabegesten:** Verbesserte Eingabegesten-Zuordnung und -Verwaltung.
+### Version 10.0 bis 10.22
 
-### Version 9.32
-- **Systemstatus-Töne:** Added a completely new module to monitor and play sounds for system-level events (USB plug/unplug, AC power changes, battery status, network connectivity, and system wake/sleep) using native Windows notifications for zero lag.
-- **Audio DSP Enhancements:** Completely rewrote the Bass Boost (Low-shelf filter) and Noise Gate algorithms to support correct attack/release times and improved sound quality. Added a full UI in the settings panel to control these DSP effects.
-- **3D Spatial Audio Fixes:** Resolved an issue causing lag in 3D audio playback for progress bars.
+- **Version 10.22 bis 10.15:** Das Add-on schluckt keine Taste mehr und blockiert nicht mehr im Tastatur-Hook: NVDA entscheidet selbst, und das zweite Tab in einem Dialog kommt wieder an. Der Patch, der NVDAs Gesten-Handler zurückholt, ist mit repariert.
+- **Version 10.14:** Ein Update löscht Ihre Arbeit nicht mehr: Die Deinstallationsroutine, die bei jedem Upgrade lief, entfernte den ganzen Audio-Themes-Ordner, also auch selbst gebaute oder heruntergeladene Themes und importierte Pakete. Themes, Soundpakete und Einstellungen bleiben jetzt, wo sie sind.
+- **Version 10.13:** Der Reiter „Allgemein“ in den Einstellungen öffnet wieder. Anleitung und Seite speicherten den Rückgabewert von addonHandler.initTranslation(), also None, statt der Funktion, die es einrichtet; jede Textabfrage warf deshalb TypeError.
+- **Version 10.12:** Die Einrichtungsanleitung passt auf kleine Bildschirme und bei großer Schrift: Der Text einer Schrittfolge scrollt, die Schaltflächen bleiben darunter, „Fertig“ ist immer erreichbar.
+- **Version 10.11:** Der Download ist wieder kleiner: Das Paket enthält nicht mehr die Werkzeugskripte des Repositories; das installierte Add-on ist unverändert.
+- **Version 10.10:** Die Einrichtungsanleitung spricht jeden Schritt erst nach dem Fokuswechsel, Begrüßung und Zusammenfassung werden nicht mehr nach der ersten Zeile abgeschnitten, und ein fehlgeschlagenes Speichern lässt Sie bei der Zusammenfassung statt mitten in den Fragen.
+- **Version 10.9:** Eine veröffentlichte Version wird nie neu gebaut; die Prüfsumme, die der Add-on-Store prüft, passt damit immer zur veröffentlichten Datei.
+- **Version 10.8:** Die Ordnerüberwachung, die ein Theme bei geänderten Klängen neu lädt, bemerkt auch unter Windows einen neuen oder entfernten Klang.
+- **Version 10.7:** Eine neue Einrichtungsanleitung geht die acht Steuerelemente des Reiters „Allgemein“ Frage für Frage in Ihren Worten durch: Jede Antwort gilt sofort und Sie hören den Klang dazu, die Tastatur genügt, Escape setzt alles zurück, und eine Zusammenfassung am Ende sagt, was eingestellt wurde.
+- **Version 10.3:** Ausschalten oder Neuladen des Add-ons lässt NVDA nicht mehr mit Tastatur oder Sprache ohne Antwort zurück: Jeder Patch wird einzeln zurückgenommen, und ein Patch, der sich nicht zurücknehmen lässt, wird gemeldet.
+- **Version 10.2:** „Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen“ funktioniert jetzt auch bei eingeschalteter Engine für Earcons und Sprachregeln; eine Änderung wirkt beim nächsten Element, ohne NVDA neu zu starten.
+- **Version 10.1:** Die Audiokonvertierung ist bittreu: Eine FLAC-Datei, die über 1,0 ausgesteuert war, wird wieder im gültigen Bereich geschrieben, und der Verlust einer Stufe pro konvertierter Datei ist weg.
+- **Version 10.0:** Die Audio-Engine wird aus dem Steam-Audio-Quelltext nur mit den hier genutzten Funktionen gebaut: phonon.dll schrumpft von 50,50 MiB auf 5,56 MiB, der Klang bleibt gleich.
 
-### Version 9.30 - 9.31
-- **Universal First/Last Item Detection:** Added support for first/last item detection for *all* NVDA roles, instead of just lists and menus.
-- **Advanced Detection Modes:** Introduced 3 detection modes (smart, strict, any_sibling) with multi-hop traversal to guarantee accurate detection of the first and last elements even in complex web layouts.
+### Version 9.49
 
-### Version 9.27 - 9.28
-- **Role vs State Sounds Priority:** Fixed an issue where state sounds (like "checked") were wrongly suppressing role sounds (like "checkbox").
-- **Fallback Behaviors:** Added custom fallback settings for first/last item sounds, allowing users to select custom sounds or bypass missing roles.
-- **Heading Support:** Added support for Heading levels 7, 8, and 9.
+- **Version 9.49:** Sicherheit und Stabilität: Der FFmpeg-Download prüft das Archiv vor dem Entpacken, Ausschalten bricht alle geplanten Arbeiten ab, Themen-, Zwischenablage-, Tipp- und Systemstatusklänge erzeugen ihren Player selbst, und bei aktiver phonetischer Zeichensetzung löst ein Sprachdurchlauf keinen Fehler mehr aus.
 
-### Version 9.23 - 9.26
-- **Sentence Navigation Fixes:** Fixed a bug causing NVDA to endlessly repeat sentences when reading Arabic text in VirtualBuffers.
-- **NVDA 2026.2 Compatibility:** Migrated to the new `NVDAHelper.localLib.generateBeep` API to resolve deprecation warnings and ensure stability on future NVDA versions.
-- **Auto-Update Fix:** Resolved a critical freeze in NVDA during the auto-update download process.
+### Version 9.48
 
-## Was ist neu
+- **Version 9.48:** Installation repariert: Jede Installation und jedes Update brach ab, weil der Installer eine Eigenschaft prüfte, die NVDA bei Add-ons nicht liefert (`isPendingRemove`). Die Themenübernahme beim Installieren ist abgesichert, und die Warnung vor Konflikt-Add-ons samt Schaltfläche „Ausgewählte entfernen“ funktioniert wieder.
+
+### Version 9.46
+
+- **Version 9.46:** Aufräumen: Ein veraltetes Muster in der phonetischen Zeichensetzung und ein Versionsvergleich, der `9.46-beta` als älteste Version las, sind behoben; über fünfzig ungenutzte Importe, Variablen und nie ausgeführte Zweige sind entfernt, und die mitgelieferten Standardeinstellungen entsprechen der Spezifikation.
+
+### Version 9.45
+
+- **Version 9.45:** Bedienfehler behoben: Der Ordnerimport im Studio, das Einschalten über Menü oder Taskleiste und das Öffnen und Speichern der Einstellungen sind repariert — das Speichern setzte fünf Einstellungen still auf ihre Standardwerte zurück. Das Paket ist 51,7 % kleiner, und der 3D-Sonar belegt keinen Klang-Thread mehr.
+
+### Version 9.44
+
+- **Version 9.44:** Klang und Import: Themen- und Tippklänge werden in jeder Samplerate und Bittiefe nativ dekodiert, FLAC wird unterstützt, Hall verliert die Stereoposition nicht mehr, die Schnellnavigationsklänge passen zum Element, auf dem die Navigation landet, Themenklänge laufen während „Alles vorlesen“, und Importe sind gegen Pfadmanipulation und Zip-Bomben geschützt.
+
+### Version 9.40
+
+- **Version 9.40:** Start und Tempo: Ein Ereignis-Handler, der sich mehrfach pro Sitzung anmelden konnte, ist behoben, und Systemstatus, Sprache und Klänge lesen ihre Einstellungen aus dem Cache statt bei jedem Ereignis aus der Datei.
+
+### Version 9.39
+
+- **Version 9.39:** Befehlsebene und Abstürze: F1 öffnet die Hilfe in der eigenen Sprache, H listet alle Befehle der Ebene, drei Abstürze bei den Regelsammlungen und ein offenes Dateihandle bei phonetischen Wave-Dateien sind behoben, und die Tippklänge kommen schneller.
+
+### Version 9.38
+
+- **Version 9.38:** Zusammenarbeit: Der Konflikt mit NVDAExtensionGlobalPlugin ist gelöst, die LEERZEILE-Regel greift auch bei Pfeilnavigation, die Oben-Taste im Satzmodus der Navigationsebene bewegt wieder, und Emoji und Zwischenablage haben eigene Kurzbefehle (NVDA+Alt+E und NVDA+Alt+C).
+
+### Version 9.34
+
+- **Version 9.34:** Tastenkürzel: Nach dem Öffnen und Schließen der Eingabegesten gingen alle selbst vergebenen Kurzbefehle verloren; das ist behoben. Die Navigationsebene hat in diesem Handbuch jetzt die Tabelle aller Tasten und die Liste aller 27 Modi.
 
 ### Version 9.33
 - **Emoji-Engine:** Neue Emoji-Verarbeitungs-Engine für verbesserte Erkennung und akustisches Feedback.

@@ -6524,6 +6524,62 @@ msgstr ""
 msgid "Stop recording key presses"
 msgstr ""
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "BrowserNav navigates by {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "Cannot parse attribute: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "Copy current unit."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr "Downloading... {progress}%"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "Enter New Name"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "Error creating audio rule: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "Exit navigation layer."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "Move to next unit in navigation layer."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "Move to previous unit in navigation layer."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "Next navigation mode."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "Please enter a new name:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "Previous navigation mode."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "Select a directory and enter a filename"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "Spell current unit."
+
 #: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"

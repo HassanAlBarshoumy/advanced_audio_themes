@@ -1,6 +1,10 @@
 #
 msgid ""
 msgstr ""
+
+#: globalPlugins/audiothemes/clipboard.py
+msgid ""
+msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -11,10 +15,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -1568,7 +1568,7 @@ msgstr "Lettere minuscole (senza spazi):"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match all sites (domain field ignored) "
-msgstr "Corrisponde a tutti i siti (campo dominio ignorato)"
+msgstr "Corrisponde a tutti i siti (campo dominio ignorato) "
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Match domain and its subdomains"
@@ -2282,7 +2282,7 @@ msgstr "Script"
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script compilation failed "
-msgstr "Compilazione dello script fallita"
+msgstr "Compilazione dello script fallita "
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py
 msgid "Script: runs a custom Python script"
@@ -6716,6 +6716,62 @@ msgstr "&Interrompi la registrazione dei tasti"
 #: globalPlugins/audiothemes/__init__.py
 msgid "Stop recording key presses"
 msgstr "Interrompe la registrazione dei tasti premuti"
+
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "BrowserNav naviga per {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "Impossibile analizzare l'attributo: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "Copia l'unità corrente."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr "Download in corso... {progress}%"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "Immettere nuovo nome"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "Errore durante la creazione di una regola audio: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "Esci dal livello di navigazione."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "Passa all'unità successiva nel livello di navigazione."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "Passa all'unità precedente nel livello di navigazione."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "Modalità di navigazione successiva."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "Immettere un nuovo nome:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "Modalità di navigazione precedente."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "Selezionare una cartella e immettere un nome di file"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "Compita l'unità corrente."
 
 #: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""

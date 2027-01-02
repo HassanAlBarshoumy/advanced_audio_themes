@@ -2729,7 +2729,7 @@ class EditBookmarkDialog(wx.Dialog):
                 for attr in self.attributesTextCtrl.GetValue().strip().split()
             ]
         except ValueError as e:
-            errorMsg = _(f'Cannot parse attribute: {e}')
+            errorMsg = _("Cannot parse attribute: {error}").format(error=e)
             gui.messageBox(errorMsg, _("Bookmark Entry Error"), wx.OK|wx.ICON_WARNING, self)
             self.attributesTextCtrl.SetFocus()
             return
@@ -3465,7 +3465,7 @@ class EditSiteDialog(wx.Dialog):
             return
         file_dialog = wx.FileDialog(
             self,
-            message="Select a directory and enter a filename",
+            message=_("Select a directory and enter a filename"),
             defaultDir="C:",
             defaultFile=f"{site.name}",
             wildcard="BrowserNav website (*.browsernav-website)|*.browsernav-website",
@@ -3664,8 +3664,8 @@ def importImpl(self: Any, sites: Any, site: Any) -> Any:
             while True:
                 dialog = wx.TextEntryDialog(
                     self,
-                    "Please enter a new name:",
-                    "Enter New Name",
+                    _("Please enter a new name:"),
+                    _("Enter New Name"),
                     name,
                 )
                 try:
@@ -3916,7 +3916,7 @@ class SettingsDialog(SettingsPanel):
         sites = list(self.config.sites)
         file_dialog = wx.FileDialog(
             self,
-            message="Select a directory and enter a filename",
+            message=_("Select a directory and enter a filename"),
             defaultDir="C:",
             wildcard="BrowserNav website (*.browsernav-website)|*.browsernav-website",
             #style=wx.FD_OPEN | wx.FD_CREATE_DIR | wx.FD_OVERWRITE_PROMPT

@@ -6643,6 +6643,62 @@ msgstr "&Остановить запись нажатий"
 msgid "Stop recording key presses"
 msgstr "Остановить запись нажатий клавиш"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "BrowserNav переходит по: {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "Не удалось разобрать атрибут: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "Копировать текущий элемент."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr "Загрузка... {progress}%"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "Ввод нового имени"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "Ошибка при создании звукового правила: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "Выйти из слоя навигации."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "Перейти к следующему элементу в слое навигации."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "Перейти к предыдущему элементу в слое навигации."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "Следующий режим навигации."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "Введите новое имя:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "Предыдущий режим навигации."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "Выберите папку и введите имя файла"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "Произнести текущий элемент по буквам."
+
 #: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"

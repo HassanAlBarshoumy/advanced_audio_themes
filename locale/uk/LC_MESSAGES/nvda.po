@@ -6678,6 +6678,62 @@ msgstr "&Зупинити запис натискань"
 msgid "Stop recording key presses"
 msgstr "Зупинити запис натискань клавіш"
 
+#: globalPlugins/audiothemes/browserNavEngine/__init__.py
+msgid "BrowserNav navigates by {mode}"
+msgstr "BrowserNav переміщується за: {mode}"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Cannot parse attribute: {error}"
+msgstr "Не вдалося розібрати атрибут: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Copy current unit."
+msgstr "Копіювати поточний елемент."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {progress}%"
+msgstr "Завантаження... {progress}%"
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Enter New Name"
+msgstr "Введення нового імені"
+
+#: globalPlugins/audiothemes/phoneticPunctuationGui.py
+msgid "Error creating audio rule: {error}"
+msgstr "Помилка під час створення звукового правила: {error}"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Exit navigation layer."
+msgstr "Вийти з шару навігації."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to next unit in navigation layer."
+msgstr "Перейти до наступного елемента в шарі навігації."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Move to previous unit in navigation layer."
+msgstr "Перейти до попереднього елемента в шарі навігації."
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Next navigation mode."
+msgstr "Наступний режим навігації."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Please enter a new name:"
+msgstr "Введіть нове ім'я:"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Previous navigation mode."
+msgstr "Попередній режим навігації."
+
+#: globalPlugins/audiothemes/browserNavEngine/quickJump.py
+msgid "Select a directory and enter a filename"
+msgstr "Виберіть теку та введіть ім'я файлу"
+
+#: globalPlugins/audiothemes/navLayer.py
+msgid "Spell current unit."
+msgstr "Промовити поточний елемент по буквах."
+
 #: globalPlugins/audiothemes/phoneticPunctuation.py
 msgid ""
 "Some speech rules filter on the address of the page, and it could not be read, so those rules are off until NVDA restarts.\n"

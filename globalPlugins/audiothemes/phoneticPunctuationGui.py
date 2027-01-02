@@ -636,7 +636,7 @@ class AudioRuleDialog(wx.Dialog):
             log.error(f"Could not add Audio Rule: {e}")
             # Translators: This is an error message to let the user know that the Audio rule is not valid.
             gui.messageBox(
-                _(f"Error creating audio rule: {e}"),
+                _("Error creating audio rule: {error}").format(error=e),
                 _("Audio rule Error"),
                 wx.OK|wx.ICON_WARNING, self
             )
