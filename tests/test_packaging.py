@@ -8,8 +8,11 @@ translator .po sources and the markdown manuals: none of them is read by NVDA at
 runtime, and all of them inflate every download.
 """
 
+import hashlib
 import os
+import tempfile
 import unittest
+import zipfile
 
 import support
 
@@ -124,6 +127,77 @@ class TestPackageContents(unittest.TestCase):
 
     def test_package_ships_the_help_file(self):
         self.assertIn("doc/en/readme.html", self.entries)
+
+
+class TestReproduciblePackage(unittest.TestCase):
+    """The same sources must always produce the same bytes.
+
+    The v10.4 release published a package with one SHA-256, and a re-run of
+    release.yml on the same commit produced a different one, so the release
+    guard refused to touch the published package and the run failed. Nothing in
+    the package had changed: the archive carried each file's modification time
+    (a fresh checkout sets that to "now") and listed the files in the order the
+    filesystem happened to hand them out.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.build_addon = load_build_addon()
+        cls.make_entry = staticmethod(cls.build_addon["make_entry"])
+        cls.write_package = staticmethod(cls.build_addon["write_package"])
+        cls.package_entries = staticmethod(cls.build_addon["package_entries"])
+
+    def test_every_entry_has_the_same_fixed_metadata(self):
+        entry = self.make_entry("globalPlugins/audiothemes/__init__.py")
+        # 1980-01-01 00:00:00: the earliest time a ZIP entry can store.
+        self.assertEqual(entry.date_time, (1980, 1, 1, 0, 0, 0))
+        # Recorded as Unix with mode 0644 whatever platform runs the build.
+        self.assertEqual(entry.create_system, 3)
+        self.assertEqual(entry.external_attr, 0o100644 << 16)
+        self.assertEqual(entry.compress_type, zipfile.ZIP_LZMA)
+
+    def test_the_package_lists_its_files_in_sorted_order(self):
+        names = [name for name, _ in self.package_entries()]
+        self.assertEqual(names, sorted(names))
+        self.assertEqual(len(names), len(set(names)), "duplicate entry in the package")
+
+    def test_two_builds_of_the_same_files_are_byte_identical(self):
+        contents = {
+            "manifest.ini": b"[addon]\nname = demo\n",
+            "doc/readme.html": b"<html><body>demo</body></html>",
+            "globalPlugins/demo/__init__.py": b"import globalPluginHandler\n",
+        }
+        packages = []
+        # The same files, written twice with deliberately different modification
+        # times: the second copy is what a later checkout would look like.
+        for stamp in (946684800, 1735689600):
+            with tempfile.TemporaryDirectory() as root:
+                for name, data in contents.items():
+                    path = os.path.join(root, name)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as handle:
+                        handle.write(data)
+                    os.utime(path, (stamp, stamp))
+                output = os.path.join(root, "demo.nvda-addon")
+                entries = [(name, os.path.join(root, name)) for name in sorted(contents)]
+                self.write_package(output, entries)
+                with open(output, "rb") as handle:
+                    packages.append(hashlib.sha256(handle.read()).hexdigest())
+        self.assertEqual(
+            packages[0],
+            packages[1],
+            "the same files built twice produced two different packages",
+        )
+
+    def test_the_archive_keeps_the_order_it_is_given(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "b.txt")
+            with open(path, "wb") as handle:
+                handle.write(b"b")
+            output = os.path.join(root, "demo.nvda-addon")
+            self.write_package(output, [("z/b.txt", path), ("a.txt", path)])
+            with zipfile.ZipFile(output) as package:
+                self.assertEqual(package.namelist(), ["z/b.txt", "a.txt"])
 
 
 if __name__ == "__main__":
