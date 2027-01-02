@@ -361,39 +361,91 @@ rulesFileName = os.path.join(globalVars.appArgs.configPath, "earconsAndSpeechRul
 ppRulesFileName = os.path.join(globalVars.appArgs.configPath, "phoneticPunctuationRules.json")
 defaultRulesFileName = os.path.join(os.path.dirname(__file__), "defaultEarconsAndSpeechRules.json")
 _rules_lock = threading.Lock()
+#: Set once the damaged rules file has been reported, so one bad file cannot
+#: put a dialog on the screen on every reload.
+_rules_error_reported = False
+
+
+def _report_rules_file_error() -> None:
+    """Say, once per session, that the rules file could not be read."""
+    global _rules_error_reported
+    if _rules_error_reported:
+        return
+    _rules_error_reported = True
+    try:
+        wx.CallAfter(
+            gui.messageBox,
+            _("File does not contain a valid rules list"),
+            _("Earcons and Speech Rules"),
+            wx.OK | wx.ICON_WARNING,
+        )
+    except Exception:
+        log.debug("AudioThemes: could not report the damaged rules file", exc_info=True)
+
+
 def reloadRules() -> Any:
+    """Load the rules file into memory; True when the rules were loaded.
+
+    A damaged file used to raise JSONDecodeError out of every caller: the
+    settings panel could not be built at all, and at start-up the rules stayed
+    empty for the rest of the session with nothing said. The file is now
+    reported once, the rules already in memory are kept, and False is returned
+    so the caller knows the file still needs fixing.
+    """
     global rulesByFrenzy, characterRules, allProsodies, cached_passThrough_regex
     if not os.path.exists(rulesFileName):
-        if os.path.exists(ppRulesFileName):
-            # Copy, never rename: the user's old rules file stays exactly where
-            # it is (the add-on does not move or rename a user's file), and the
-            # migration cannot repeat because rulesFileName now exists.
-            shutil.copy(ppRulesFileName, rulesFileName)
-            wx.CallAfter(
-                gui.messageBox,
-                _(
-                    "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
-                    "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
-                    "Please feel free to explore add-on settings to discover new features.\n"
-                ),
-                _("Earcons and Speech Rules add-on"),
-                wx.OK|wx.ICON_INFORMATION,
-            )
-        else:
-            shutil.copy(defaultRulesFileName, rulesFileName)
-        
+        try:
+            if os.path.exists(ppRulesFileName):
+                # Copy, never rename: the user's old rules file stays exactly where
+                # it is (the add-on does not move or rename a user's file), and the
+                # migration cannot repeat because rulesFileName now exists.
+                shutil.copy(ppRulesFileName, rulesFileName)
+                wx.CallAfter(
+                    gui.messageBox,
+                    _(
+                        "Phonetic punctuation add-on has been renamed to Earcons and Speech Rules.\n"
+                        "We have automatically migrated all your phonetic punctuation rules to Earcons and Speech Rules add-on, so no further action is required.\n"
+                        "Please feel free to explore add-on settings to discover new features.\n"
+                    ),
+                    _("Earcons and Speech Rules add-on"),
+                    wx.OK|wx.ICON_INFORMATION,
+                )
+            else:
+                shutil.copy(defaultRulesFileName, rulesFileName)
+        except OSError:
+            # No permission in the config folder, a full disk, a locked file:
+            # there is nothing to load and nothing to overwrite.
+            log.error("AudioThemes: could not create the rules file", exc_info=True)
+            _report_rules_file_error()
+            return False
+
     try:
         with open(rulesFileName, "r", encoding="utf-8") as f:
             rulesConfig = f.read()
     except (OSError, IOError):
-        return
+        log.error("AudioThemes: could not read the rules file", exc_info=True)
+        _report_rules_file_error()
+        return False
+    try:
+        rulesList = json.loads(rulesConfig)
+    except ValueError as error:
+        log.error("AudioThemes: the rules file is not valid JSON: %s", error, exc_info=True)
+        _report_rules_file_error()
+        return False
+    if not isinstance(rulesList, list):
+        log.error(
+            "AudioThemes: the rules file holds %s, not a list of rules",
+            type(rulesList).__name__,
+        )
+        _report_rules_file_error()
+        return False
     newRulesByFrenzy: dict[Any, Any] = {
         frenzy: []
         for frenzy in FrenzyType
     }
     newAllProsodies = set()
     errors = []
-    for ruleDict in json.loads(rulesConfig):
+    for ruleDict in rulesList:
         try:
             rule = AudioRule(**ruleDict)
         except Exception as e:
@@ -448,6 +500,7 @@ def reloadRules() -> Any:
     _prosody_setting_cache.clear()
 
     frenzy.updateRules()
+    return True
 
 #: Whether the start-up work (rules + extension-plugin hooks) has run yet.
 _rules_loaded_once = False
@@ -474,12 +527,18 @@ def _ensure_startup_work(createRulesFile: bool = True) -> None:
     global _rules_loaded_once
     if not _rules_loaded_once:
         # Deferred reloadRules from module-level __init__ to avoid blocking startup.
+        loaded = True
         if createRulesFile or os.path.exists(rulesFileName):
             try:
-                reloadRules()
+                loaded = reloadRules() is not False
             except Exception:
+                loaded = False
                 log.error("AudioThemes: Failed to reload rules at startup", exc_info=True)
-        _rules_loaded_once = True
+        # Only a load that worked counts as done: a damaged or unreadable file
+        # is retried on the next call (the settings panel reloads it too)
+        # instead of leaving the rules empty for the whole session.
+        if loaded:
+            _rules_loaded_once = True
         if rulesByFrenzy and any([len(rule.urlRegex) > 0 for rule in rulesByFrenzy.get(FrenzyType.TEXT, [])]) and not isURLResolutionAvailable():
             log.warning("BrowserNav not available; text rules with URL filter will be disabled")
             wx.CallAfter(

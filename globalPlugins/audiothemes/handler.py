@@ -4262,6 +4262,11 @@ class AudioThemesHandler:
         except OSError:
             return []
         for folder in entries:
+            if folder.startswith("."):
+                # Our own staging and replaced-copy folders: a theme the user
+                # installs never starts with a dot (_sanitize_folder_name
+                # strips leading dots), so these are never listed as themes.
+                continue
             try:
                 theme = cls.get_theme_from_folder(folder)
             except Exception:
@@ -4341,6 +4346,54 @@ class AudioThemesHandler:
             log.debug("AudioThemes: swallowed Exception cleaning a theme install")
 
     @classmethod
+    def _swap_into_place(cls, staged_path: str, target_path: str) -> bool:
+        """Put a fully staged theme or pack at target_path, keeping the old one.
+
+        The installed copy is renamed aside first, the staged copy takes its
+        place, and the old copy is deleted only after that second move worked.
+        A failure at any point puts the old copy back, so an interrupted or
+        refused replace leaves the user with what they had instead of nothing.
+        The backup lives beside the target (same volume, so the rename is a
+        move and not a copy) under a dot name the theme and pack listings skip.
+        """
+        backup = os.path.join(
+            os.path.dirname(target_path), ".replaced-" + uuid4().hex[:8]
+        )
+        moved_old = False
+        try:
+            if os.path.exists(target_path):
+                os.rename(target_path, backup)
+                moved_old = True
+            os.rename(staged_path, target_path)
+        except OSError:
+            log.warning(
+                "AudioThemes: could not put the new copy at %s; keeping what was there",
+                target_path,
+                exc_info=True,
+            )
+            if moved_old and not os.path.exists(target_path):
+                try:
+                    os.rename(backup, target_path)
+                except OSError:
+                    log.error(
+                        "AudioThemes: could not restore %s; its previous copy is at %s",
+                        target_path,
+                        backup,
+                        exc_info=True,
+                    )
+            return False
+        if moved_old:
+            try:
+                shutil.rmtree(backup)
+            except OSError:
+                log.warning(
+                    "AudioThemes: could not delete the replaced copy %s",
+                    backup,
+                    exc_info=True,
+                )
+        return True
+
+    @classmethod
     def install_audio_themePackage(cls, theme_pack: Any, display_name: str | None = None) -> bool:
         """Install a theme package.
 
@@ -4390,20 +4443,9 @@ class AudioThemesHandler:
             # The user kept what they had: drop our own extraction and stop.
             cls._discard_extraction(identified_path)
             return False
-        if os.path.isdir(target_path):
-            try:
-                shutil.rmtree(target_path)
-            except OSError:
-                log.warning("AudioThemes: could not replace the theme folder %s", target_path)
-                cls._discard_extraction(identified_path)
-                return False
-        if safe_name != os.path.basename(identified_path):
-            try:
-                os.rename(identified_path, target_path)
-            except OSError:
-                log.warning("AudioThemes: could not move the theme into %s", target_path)
-                cls._discard_extraction(identified_path)
-                return False
+        if not cls._swap_into_place(identified_path, target_path):
+            cls._discard_extraction(identified_path)
+            return False
         info_path = os.path.join(target_path, INFO_FILE_NAME)
         if not str(theme_info.get("name") or "").strip():
             # Keep the name the theme was installed under, so the list does not
@@ -4469,6 +4511,7 @@ class AudioThemesHandler:
     @classmethod
     def install_audio_themeFolder(cls, source_path: str) -> bool:
         cls._invalidate_themes_cache()
+        staging = None
         try:
             folder_name = os.path.basename(os.path.normpath(source_path))
             safe_name = cls._sanitize_folder_name(folder_name)
@@ -4477,10 +4520,15 @@ class AudioThemesHandler:
                 return False
             if not cls._confirm_replace(target_path):
                 return False
-            if os.path.isdir(target_path):
-                shutil.rmtree(target_path)
-            if not cls._copy_theme_folder(source_path, target_path):
-                cls._discard_extraction(target_path)
+            # Copy into our own staging folder first: the installed theme is
+            # only touched once the new copy is complete, so a full disk or a
+            # locked file can no longer take the old theme with it.
+            staging = os.path.join(THEMES_DIR, ".staging-" + uuid4().hex[:8])
+            if not cls._copy_theme_folder(source_path, staging):
+                cls._discard_extraction(staging)
+                return False
+            if not cls._swap_into_place(staging, target_path):
+                cls._discard_extraction(staging)
                 return False
             info_file = os.path.join(target_path, INFO_FILE_NAME)
             if not os.path.isfile(info_file):
@@ -4489,11 +4537,14 @@ class AudioThemesHandler:
             return True
         except Exception as e:
             log.warning(f"AudioThemes: theme folder rejected ({e})")
+            if staging is not None:
+                cls._discard_extraction(staging)
             return False
 
     @classmethod
     def install_typing_soundPackage(cls, pack_path: Any) -> bool:
         pack_name = "Imported_" + uuid4().hex[:8]
+        staging = None
         try:
             with ZipFile(pack_path, "r") as pack:
                 infolist = validate_archive(pack)
@@ -4534,21 +4585,27 @@ class AudioThemesHandler:
 
                 if not cls._confirm_replace(typing_dir):
                     return False
-                if os.path.exists(typing_dir):
-                    shutil.rmtree(typing_dir)
-                os.makedirs(typing_dir)
-                safe_extract_archive(pack, typing_dir)
+                # Extract into a staging folder and swap it in: the pack that
+                # is installed now stays until the new one is complete.
+                staging = os.path.join(typing_root, ".staging-" + uuid4().hex[:8])
+                os.makedirs(staging)
+                safe_extract_archive(pack, staging)
 
-                contents = os.listdir(typing_dir)
+                contents = os.listdir(staging)
                 if len(contents) == 1:
-                    inner_path = os.path.join(typing_dir, contents[0])
+                    inner_path = os.path.join(staging, contents[0])
                     if os.path.isdir(inner_path):
                         for item in os.listdir(inner_path):
-                            shutil.move(os.path.join(inner_path, item), typing_dir)
+                            shutil.move(os.path.join(inner_path, item), staging)
                         os.rmdir(inner_path)
+                if not cls._swap_into_place(staging, typing_dir):
+                    cls._discard_extraction(staging)
+                    return False
             return True
         except Exception as e:
             log.warning(f"AudioThemes: typing sound package rejected ({e})")
+            if staging is not None:
+                cls._discard_extraction(staging)
             return False
 
     @classmethod
