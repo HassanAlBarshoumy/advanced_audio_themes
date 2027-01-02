@@ -257,7 +257,11 @@ class TestTheWriteIsGone(unittest.TestCase):
             "    def unload(self):", 1
         )[0]
         self.assertIn('result["missing_core"]', report)
-        self.assertIn('result["missing"]', report)
+        self.assertNotIn(
+            'result["missing"]',
+            report,
+            "a role the theme has no sound for must not be reported at all",
+        )
 
     def test_load_reports_gaps_instead_of_copying(self):
         text = support.read_text(HANDLER)
@@ -267,6 +271,103 @@ class TestTheWriteIsGone(unittest.TestCase):
         self.assertNotIn("shutil.copy", load)
         self.assertIn("scan_theme_sounds(", load)
         self.assertIn("missing_roles", load)
+
+
+class TestNoGapWarnings(unittest.TestCase):
+    """The log says nothing about a theme's missing sounds or stray files.
+
+    A theme with no sound for a role, or a file that matches no sound key, is
+    normal: the user trimmed the theme, or dropped a file in with another name.
+    The warnings were written on every load of the same folder, so the log
+    filled with the same two lines and neither said anything a user could act
+    on.  The spoken report in the theme dialog stays; the log lines are gone.
+    """
+
+    GONE = (
+        "has no sound for",
+        "match no sound key",
+    )
+
+    def source(self):
+        text = support.read_text(HANDLER)
+        return text.split("    def report_theme_sound_gaps", 1)[1].split(
+            "    def unload(self):", 1
+        )[0]
+
+    def test_the_two_warnings_are_not_in_the_code_at_all(self):
+        report = self.source()
+        for phrase in self.GONE:
+            self.assertNotIn(phrase, report, "%r is still reported" % phrase)
+
+    def test_they_are_not_written_at_any_other_log_level(self):
+        report = self.source()
+        for line in report.splitlines():
+            for phrase in self.GONE:
+                self.assertNotIn(phrase, line, "still reported: %s" % line.strip())
+
+    def test_the_spoken_sentence_is_still_built(self):
+        report = self.source()
+        self.assertIn("gap_message", report)
+        self.assertIn("missing_roles_message(", report)
+
+
+class TestTheGapReportRunsOnce(unittest.TestCase):
+    """load() runs several times per theme; the log must not repeat itself."""
+
+    def setUp(self):
+        import nvda_runtime as rt
+
+        self.h = rt.harness(build_plugin=False)
+        self.h.__enter__()
+        self.handler_module = __import__(
+            "globalPlugins.audiothemes.handler", fromlist=["handler"]
+        )
+        self.theme = self.handler_module.AudioTheme(
+            name="Forest", directory="/tmp/Forest", author="", summary=""
+        )
+        self.theme._gap_report_key = None
+        self.log = support.StubLog()
+        self.saved_log = self.handler_module.log
+        self.handler_module.log = self.log
+
+    def tearDown(self):
+        self.handler_module.log = self.saved_log
+        self.h.__exit__(None, None, None)
+
+    def result(self, **overrides):
+        base = {
+            "unreadable": [],
+            "shadowed": [],
+            "unsupported": [],
+            "missing": [],
+            "missing_core": [],
+            "unmatched": [],
+            "loaded": {},
+            "sounds": {},
+            "available": set(),
+        }
+        base.update(overrides)
+        return base
+
+    def warnings(self):
+        return [text for level, text in self.log.messages if level == "warning"]
+
+    def test_a_missing_role_and_a_stray_file_log_nothing(self):
+        self.theme.report_theme_sound_gaps(
+            self.result(missing=[1, 2, 3], unmatched=["stray.ogg"])
+        )
+        self.assertEqual([], self.warnings())
+
+    def test_the_same_result_is_not_logged_twice(self):
+        result = self.result(unreadable=["broken.ogg"])
+        self.theme.report_theme_sound_gaps(result)
+        self.theme.report_theme_sound_gaps(result)
+        self.assertEqual(1, len(self.warnings()), self.warnings())
+
+    def test_a_changed_result_is_logged_again(self):
+        self.theme.report_theme_sound_gaps(self.result(unreadable=["a.ogg"]))
+        self.theme.report_theme_sound_gaps(self.result(unreadable=["b.ogg"]))
+        self.assertEqual(2, len(self.warnings()), self.warnings())
 
 
 if __name__ == "__main__":

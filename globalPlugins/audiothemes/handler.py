@@ -1716,12 +1716,25 @@ class AudioTheme:
         return folder_file_signatures(self.directory)
 
     def report_theme_sound_gaps(self, result: Any) -> None:
-        """Record and log what this theme cannot play (see load())."""
-        if result["unmatched"]:
-            log.warning(
-                "AudioThemes: theme audio files that match no sound key (ignored): "
-                + ", ".join(sorted(result["unmatched"]))
-            )
+        """Record what this theme cannot play, and log the rest once (see load()).
+
+        Nothing is logged about a role the theme cannot voice, or about a sound
+        file that belongs to no role: both are normal in a theme a user trimmed,
+        and neither line said anything a user could act on.  The user-facing
+        sentences stay in ``gap_message`` for the theme report.
+
+        load() runs several times for one theme (configure, the prefetch, a
+        settings save), so an unchanged result is not logged twice.
+        """
+        key = (
+            tuple(sorted(result["unreadable"])),
+            tuple(sorted(result.get("shadowed") or ())),
+            tuple(sorted(name for name, _ext in result["unsupported"])),
+        )
+        if key == getattr(self, "_gap_report_key", None):
+            self.gap_message = self._gap_message_for(result)
+            return
+        self._gap_report_key = key
         if result["unreadable"]:
             log.warning(
                 "AudioThemes: theme audio files that could not be decoded: "
@@ -1740,21 +1753,7 @@ class AudioTheme:
                 )
             )
         # Spoken: the roles that shape navigation (plus any file this build
-        # cannot play).  Every gap, including the optional system sounds, is
-        # in the log.
-        messages = [
-            missing_roles_message(self.name, result["missing_core"]),
-            unsupported_formats_message(self.name, result["unsupported"]),
-        ]
-        if result["missing"]:
-            log.warning(
-                "AudioThemes: theme %s has no sound for %d roles: %s"
-                % (
-                    self.folder,
-                    len(result["missing"]),
-                    ", ".join(role_display_name(role) for role in result["missing"]),
-                )
-            )
+        # cannot play).  The rest is logged once above, never per load.
         if result["unsupported"]:
             log.warning(
                 "AudioThemes: theme %s has %d files in a format this build cannot "
@@ -1765,7 +1764,15 @@ class AudioTheme:
                     ", ".join(name for name, _ext in result["unsupported"]),
                 )
             )
-        self.gap_message = " ".join(message for message in messages if message)
+        self.gap_message = self._gap_message_for(result)
+
+    def _gap_message_for(self, result: Any) -> str:
+        """The spoken sentence for this result (empty when there is no gap)."""
+        messages = [
+            missing_roles_message(self.name, result["missing_core"]),
+            unsupported_formats_message(self.name, result["unsupported"]),
+        ]
+        return " ".join(message for message in messages if message)
 
     def unload(self) -> None:
         with self._lock:
