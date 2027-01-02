@@ -1,4 +1,4 @@
-﻿<html><head><meta charset='utf-8'></head>
+<html><head><meta charset='utf-8'></head>
 <body>
 <h1>高级音效主题 (Advanced Audio Themes)</h1>
 <p>此附加组件通过为各种用户界面事件播放声音，为 NVDA 屏幕阅读器用户提供沉浸式的音频体验。它允许创建、安装和自定义音频主题，从而增强来自用户界面的听觉反馈。</p>
@@ -182,6 +182,12 @@
 <li><strong>应用程序黑名单 (Blacklist)：</strong> 一个以逗号分隔的应用程序可执行文件列表，在这些应用程序中将完全禁用音频主题。您还可以自定义在这些应用程序中抑制哪些特定声音类别。</li>
 <li><strong>打字音效 (Typing Sounds)：</strong> 启用打字机或机械键盘的声音。选项包括：空间打字音效、智能空间映射、将声音限制在编辑框内播放、选择声音包以及调整音量。</li>
 <li><strong>配置管理：</strong> 检查更新、包含测试版发布，并将您的整个配置（包括主题、规则和声音）导出/导入到一个单一的 <code>.atcfg</code> 文件中。</li>
+<li><strong>可选音效:</strong> 打开可为本附加组件下载的可选音效包，并说明有多少个可用。</li>
+<li><strong>音频质量:</strong> 三档声音处理预设之一。<strong>轻量</strong>关闭三维音频、混响、智能音量、平滑包络、噪声门、低音增强和静音裁剪；<strong>中等</strong>开启智能音量、平滑包络和静音裁剪；<strong>完整</strong>全部开启，包括三维音频和混响。</li>
+<li><strong>音频信标快捷键:</strong> 用哪个按键设置音频信标：NVDA+Alt+B（保留 NVDA+Shift+B 用于电池报告）、NVDA+Shift+B（取代电池报告），或没有快捷键，此时由命令层设置信标。</li>
+<li><strong>文件变化时重新加载主题音效:</strong> 在主题文件夹中替换或删除的音效会在几秒内改变或停止，无需重启 NVDA。</li>
+<li><strong>在后台准备主题音效:</strong> 主题加载后立即在独立线程中解码音效，使听到的第一个音效不必等待解码器。</li>
+<li><strong>把需要 FFmpeg 的主题音效转换为 WAV 或 FLAC:</strong> 将只能由 FFmpeg 解码的音效重写到主题文件夹中，之后无需 FFmpeg 即可播放。转换本身仍需要 FFmpeg。</li>
 </ul>
 <h4>2. 音频引擎选项卡 (Audio Engine)</h4>
 <ul>
@@ -208,6 +214,7 @@
 <ul>
 <li><strong>使用 FFmpeg：</strong> 启用对压缩音频格式（如 MP3, FLAC, M4A, OGG）的支持。</li>
 <li><strong>FFmpeg 状态：</strong> 显示是否已安装 FFmpeg。如果没有，提供了一个按钮来自动下载和提取它（约 12MB）。</li>
+<li><strong>转换主题音效:</strong> FFmpeg 下方的三个控件。<strong>目标格式</strong>选择随处可播放的 WAV，或无损失且更小的 FLAC。<strong>立即转换全部主题音效</strong>会重写主题文件夹中每个需要 FFmpeg 的音效。下方文字说明哪些格式原生播放（WAV、OGG、MP3 和 FLAC），哪些需要 FFmpeg（M4A、AAC、OPUS、WMA、MP2 和 AC3）。</li>
 </ul>
 <h4>5. 提示音与语音规则选项卡 (Earcons &amp; Speech Rules)</h4>
 <p>一个强大的规则引擎，用于实现语音重读 (prosody) 和自定义的状态声音。</p>
@@ -231,6 +238,8 @@
 <li><strong>文本导航 (Alt+Shift+方向键)：</strong> 调整纸张摩擦 (crackle) 音量并配置文本结束提示音行为。</li>
 <li><strong>高级浏览器导航 (BrowserNav)：</strong> 调整快速搜索导航期间的摩擦声和蜂鸣声音量，以及“跳过杂乱元素 (Skip Clutter)” 提示音的音量。</li>
 <li><strong>导航层 (NVDA+Win+N)：</strong> 配置自动退出超时、导航层动作音效、直通键 (pass-through keys)，以及开启或关闭特定的导航模式。</li>
+<li><strong>浏览器导航引擎:</strong> 阅读模式音效的触发方式。<strong>事件驱动</strong>（默认）在移动发生时播放音效。<strong>轮询计时器</strong>是较早的方式，按固定间隔检查位置。</li>
+<li><strong>同一元素音效抑制:</strong> 同一元素在多少毫秒内不重复播放其音效（0 表示关闭），适用于会重复播报同一元素的页面。</li>
 </ul>
 <h4>7. 朗读顺序选项卡 (Speech Order)</h4>
 <ul>

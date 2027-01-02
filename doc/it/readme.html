@@ -1,4 +1,4 @@
-﻿<html><head><meta charset='utf-8'></head>
+<html><head><meta charset='utf-8'></head>
 <body>
 <h1>Temi Audio Avanzati (Advanced Audio Themes)</h1>
 <p>Questo componente aggiuntivo offre un'esperienza audio immersiva per gli utenti dello screen reader NVDA riproducendo suoni per vari eventi dell'interfaccia utente. Consente la creazione, l'installazione e la personalizzazione di temi audio, migliorando il feedback uditivo dell'interfaccia utente.</p>
@@ -210,6 +210,7 @@ Questo componente aggiuntivo ha beneficiato notevolmente della fusione e dello s
 <ul>
 <li><strong>Usa FFmpeg:</strong> Abilita il supporto per formati audio compressi come MP3, FLAC, M4A e OGG.</li>
 <li><strong>Stato FFmpeg:</strong> Mostra se FFmpeg è installato. In caso contrario, viene fornito un pulsante per scaricarlo ed estrarlo automaticamente (~12 MB).</li>
+<li><strong>Converti i suoni del tema:</strong> I tre controlli sotto FFmpeg. <strong>Formato di destinazione</strong> sceglie WAV, che suona ovunque, o FLAC, senza perdita e più piccolo. <strong>Converti ora tutti i suoni del tema</strong> riscrive ogni suono della cartella che richiede FFmpeg. Il testo sotto elenca i formati nativi (WAV, OGG, MP3 e FLAC) e quelli che richiedono FFmpeg (M4A, AAC, OPUS, WMA, MP2 e AC3).</li>
 </ul>
 <h4>5. Scheda Earcons &amp; Regole di Pronuncia</h4>
 <p>Un potente motore di regole per la pronuncia fonetica e i suoni di stato personalizzati.</p>
@@ -233,6 +234,8 @@ Questo componente aggiuntivo ha beneficiato notevolmente della fusione e dello s
 <li><strong>Navigazione del testo (Alt+Maiusc+Frecce):</strong> Regola il volume del crepitio e configura i comportamenti del segnale acustico di fine testo.</li>
 <li><strong>Navigazione web avanzata (BrowserNav):</strong> Regola il volume del crepitio e dei segnali acustici durante la navigazione QuickSearch, e imposta il volume del segnale per saltare il disordine (Skip Clutter).</li>
 <li><strong>Livello di navigazione (NVDA+Win+N):</strong> Configura i timeout di uscita automatica, i suoni delle azioni del livello, i tasti pass-through (ignora tasto) e attiva o disattiva modalità di navigazione specifiche.</li>
+<li><strong>Motore di navigazione del browser:</strong> Come vengono attivati i suoni della modalità lettura. <strong>Basato su eventi</strong> (predefinito) suona quando avviene lo spostamento. <strong>Timer di polling</strong> è il modo precedente e controlla la posizione a intervalli.</li>
+<li><strong>Soppressione dello stesso elemento:</strong> Per quanti millisecondi lo stesso elemento non riproduce il suo suono (0 disattiva), per le pagine che annunciano due volte lo stesso elemento.</li>
 </ul>
 <h4>7. Scheda Ordine di Lettura</h4>
 <ul>

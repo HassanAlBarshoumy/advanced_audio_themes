@@ -1,4 +1,4 @@
-﻿# Temi Audio Avanzati (Advanced Audio Themes)
+# Temi Audio Avanzati (Advanced Audio Themes)
 
 Questo componente aggiuntivo offre un'esperienza audio immersiva per gli utenti dello screen reader NVDA riproducendo suoni per vari eventi dell'interfaccia utente. Consente la creazione, l'installazione e la personalizzazione di temi audio, migliorando il feedback uditivo dell'interfaccia utente.
 
@@ -164,6 +164,7 @@ Simula l'acustica ambientale per far sembrare i suoni riprodotti in una stanza f
 #### 4. Scheda Formati Audio
 - **Usa FFmpeg:** Abilita il supporto per formati audio compressi come MP3, FLAC, M4A e OGG.
 - **Stato FFmpeg:** Mostra se FFmpeg è installato. In caso contrario, viene fornito un pulsante per scaricarlo ed estrarlo automaticamente (~12 MB).
+- **Converti i suoni del tema:** I tre controlli sotto FFmpeg. **Formato di destinazione** sceglie WAV, che suona ovunque, o FLAC, senza perdita e più piccolo. **Converti ora tutti i suoni del tema** riscrive ogni suono della cartella che richiede FFmpeg. Il testo sotto elenca i formati nativi (WAV, OGG, MP3 e FLAC) e quelli che richiedono FFmpeg (M4A, AAC, OPUS, WMA, MP2 e AC3).
 
 #### 5. Scheda Earcons & Regole di Pronuncia
 Un potente motore di regole per la pronuncia fonetica e i suoni di stato personalizzati.
@@ -182,6 +183,8 @@ Configurazione avanzata per i moduli di navigazione.
 - **Navigazione del testo (Alt+Maiusc+Frecce):** Regola il volume del crepitio e configura i comportamenti del segnale acustico di fine testo.
 - **Navigazione web avanzata (BrowserNav):** Regola il volume del crepitio e dei segnali acustici durante la navigazione QuickSearch, e imposta il volume del segnale per saltare il disordine (Skip Clutter).
 - **Livello di navigazione (NVDA+Win+N):** Configura i timeout di uscita automatica, i suoni delle azioni del livello, i tasti pass-through (ignora tasto) e attiva o disattiva modalità di navigazione specifiche.
+- **Motore di navigazione del browser:** Come vengono attivati i suoni della modalità lettura. **Basato su eventi** (predefinito) suona quando avviene lo spostamento. **Timer di polling** è il modo precedente e controlla la posizione a intervalli.
+- **Soppressione dello stesso elemento:** Per quanti millisecondi lo stesso elemento non riproduce il suo suono (0 disattiva), per le pagine che annunciano due volte lo stesso elemento.
 
 #### 7. Scheda Ordine di Lettura
 - **Formato di annuncio globale:** Cambia il modo in cui NVDA legge gli elementi a livello globale (es. Predefinito: Nome -> Ruolo -> Stato, o Stato -> Ruolo -> Nome).

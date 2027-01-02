@@ -1,4 +1,4 @@
-﻿<html><head><meta charset='utf-8'></head>
+<html><head><meta charset='utf-8'></head>
 <body>
 <h1>Temas de Audio Avanzados (Advanced Audio Themes)</h1>
 <p>Este complemento proporciona una experiencia de audio inmersiva para los usuarios del lector de pantalla NVDA mediante la reproducción de sonidos para diversos eventos de la interfaz de usuario. Permite la creación, instalación y personalización de temas de audio, mejorando la retroalimentación auditiva de la interfaz.</p>
@@ -210,6 +210,7 @@ Este complemento se ha beneficiado enormemente de la fusión y el desarrollo de 
 <ul>
 <li><strong>Usar FFmpeg:</strong> Activa el soporte para formatos de audio comprimidos como MP3, FLAC, M4A y OGG.</li>
 <li><strong>Estado de FFmpeg:</strong> Muestra si FFmpeg está instalado. Si no, se proporciona un botón para descargarlo y extraerlo automáticamente (~12MB).</li>
+<li><strong>Convertir los sonidos del tema:</strong> Los tres controles bajo FFmpeg. <strong>Formato de destino</strong> elige WAV, que suena en todas partes, o FLAC, sin pérdidas y más pequeño. <strong>Convertir ahora todos los sonidos del tema</strong> reescribe cada sonido de la carpeta del tema que necesite FFmpeg. El texto de debajo indica qué formatos suenan de forma nativa (WAV, OGG, MP3 y FLAC) y cuáles necesitan FFmpeg (M4A, AAC, OPUS, WMA, MP2 y AC3).</li>
 </ul>
 <h4>5. Pestaña Earcons y Reglas de Voz</h4>
 <p>Un potente motor de reglas para la pronunciación fonética y sonidos de estado personalizados.</p>
@@ -233,6 +234,8 @@ Este complemento se ha beneficiado enormemente de la fusión y el desarrollo de 
 <li><strong>Navegación de texto (Alt+Shift+Flechas):</strong> Ajusta el volumen de crujido y configura los comportamientos de los timbres al final del texto.</li>
 <li><strong>Navegación avanzada en el navegador (BrowserNav):</strong> Ajusta los volúmenes de crujidos y pitidos durante la navegación de QuickSearch, y el volumen del timbre para omitir el desorden (Skip Clutter).</li>
 <li><strong>Capa de navegación (NVDA+Win+N):</strong> Configura el tiempo de espera para salida automática, sonidos de acciones de capa, teclas de paso (pass-through) y activa o desactiva modos de navegación específicos.</li>
+<li><strong>Motor de navegación del navegador:</strong> Cómo se disparan los sonidos del modo lectura. <strong>Por eventos</strong> (lo predeterminado) suena cuando ocurre el movimiento. <strong>Temporizador de sondeo</strong> es la forma anterior y comprueba la posición cada cierto tiempo.</li>
+<li><strong>Supresión del mismo elemento:</strong> Cuántos milisegundos se impide que el mismo elemento vuelva a sonar (0 lo desactiva), para páginas que anuncian dos veces el mismo elemento.</li>
 </ul>
 <h4>7. Pestaña Orden de Voz</h4>
 <ul>

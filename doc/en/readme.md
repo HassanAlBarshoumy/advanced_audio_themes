@@ -130,6 +130,9 @@ Worth knowing:
 #### 1. General Tab
 - **Enable audio themes:** Master toggle to turn the audio themes engine on or off.
 - **Select theme:** Dropdown to choose the active audio theme from installed themes.
+- **Optional sounds:** Opens the optional sound packs that can be downloaded for this add-on, and says how many are available.
+- **Audio quality:** One of three presets for the processing a theme's sounds go through. **Light** turns 3D audio, reverb, smart volume, smooth envelope, noise gate, bass boost and silence trimming off, which is the lightest on a slow machine. **Medium** turns smart volume, smooth envelope and silence trimming on. **Full** turns everything on, including 3D audio and reverb.
+- **Audio beacon shortcut:** Which key sets an audio beacon: NVDA+Alt+B, which keeps NVDA+Shift+B for NVDA's battery report; NVDA+Shift+B, which replaces the battery report; or no shortcut, in which case the command layer sets the beacon.
 - **About / Remove / Add New:** Manage your themes. You can install new themes from `.atp` or `.zip` files.
 - **Theme Store:** Opens the built-in store to download community-created themes.
 - **Theme Studio:** Opens the studio to edit or remix the currently selected theme.
@@ -143,6 +146,9 @@ Worth knowing:
 - **State sounds suppress the role sound:** If an element has a state sound (e.g., checked box), it will prevent the role sound from playing to avoid audio clutter.
 - **Play a sound for every role inside documents and web pages:** Off by default. When it is on, every control role NVDA announces inside a document or a web page plays its theme sound, not only headings. A role the theme has no file for borrows its family's sound (a toggle button plays the button sound); roles with no family, such as static text, tables and regions, stay silent, and the theme report says how many there are. The container roles (document, paragraph, section, text frame, pane, window, application and unknown) follow "Silence theme sounds for container elements": with that option on, which is the default, they make no sound. Lists, tables, groups, regions, articles, landmarks, forms, menus and dialogs are not containers and keep their own sound. The option works whether the "Earcons and Speech Rules" engine is on or off, and a change takes effect on the next element without restarting NVDA.
 - **Application Blacklist:** A comma-separated list of application executables where audio themes should be completely disabled. You can also customize which specific sound categories are suppressed in these apps.
+- **Reload a theme sound when its file changes on disk:** A sound you replace or delete in the theme folder stops or changes within a couple of seconds, without restarting NVDA.
+- **Prepare theme sounds in the background after a theme is loaded:** Decodes the theme's sounds right after the theme loads, on its own thread, so the first sound you hear does not wait for the decoder.
+- **Convert theme sounds that need FFmpeg into WAV or FLAC files on disk:** Rewrites the sounds in the theme folder that only FFmpeg can decode into WAV or FLAC, so they play without FFmpeg from then on. The conversion itself still needs FFmpeg.
 - **Typing Sounds:** Enable typewriter or mechanical keyboard sounds. Options include spatial typing (simulating physical keyboard positions), smart spatial mapping, restricting sounds to edit boxes, selecting sound packs, and adjusting volume. **Typing sound source:** pick what plays: the selected pack (the default), the theme's own typing sounds, or theme sounds first with the pack filling the rest. Imported packs are stored in `audio-themes-typing-sounds` inside your NVDA configuration folder, so they survive add-on updates.
 - **Configuration Management:** Check for updates, include beta releases, and Export/Import your entire configuration (including themes, rules, and sounds) to a single `.atcfg` file.
 
@@ -155,7 +161,7 @@ Worth knowing:
 - **Noise Gate:** Eliminates low-level background hiss from poorly recorded audio themes. Includes Threshold, Attack, and Release sliders.
 - **Bass Boost:** Enhances low frequencies to give sounds more punch. Includes Gain and Cutoff frequency sliders.
 - **Audio Output Mode:** Switch between full 3D Spatial (Stereo) and Centered (Mono) audio.
-- **Progress Bar Spatial Audio:** Choose whether progress bars pan from left to right based on their progress percentage, or based on their physical location on the screen. Also includes a toggle to shift the pitch higher as the progress increases.
+- **Progress Bar Spatial Audio:** Choose whether progress bars pan from left to right based on their progress percentage, or based on their physical location on the screen. Also includes a toggle to shift the pitch higher as the progress increases, and a **pan range** slider that sets how far the sound travels across the stereo field.
 
 #### 3. Reverb Tab
 Simulates environmental acoustics to make sounds feel like they are played in a physical room.
@@ -168,6 +174,7 @@ Simulates environmental acoustics to make sounds feel like they are played in a 
 #### 4. Audio Formats Tab
 - **Use FFmpeg:** Enables support for compressed audio formats like MP3, FLAC, M4A, and OGG.
 - **FFmpeg Status:** Shows if FFmpeg is installed. If not, a button is provided to automatically download and extract it (~110MB).
+- **Convert theme sounds:** The three controls under FFmpeg. **Target format** chooses WAV, which plays everywhere, or FLAC, which is lossless and smaller. **Convert all theme sounds now** rewrites every sound in the theme folder that needs FFmpeg. The text under them says which formats play natively (WAV, OGG, MP3 and FLAC) and which need FFmpeg (M4A, AAC, OPUS, WMA, MP2 and AC3), and that a converted file is rewritten inside its theme folder, so FFmpeg is no longer needed for it.
 
 #### 5. Earcons & Speech Rules Tab
 A powerful rules engine for phonetic pronunciation and custom state sounds.
@@ -185,6 +192,8 @@ Advanced configuration for navigation modules.
 - **Sentence Navigation (Alt+Arrows):** Adjust chime volumes for paragraph boundaries, toggle formatting announcements, configure Wikipedia reference skipping, adjust sentence reconstruction across paragraphs, and define custom sentence/phrase breaking punctuation characters.
 - **Text Navigation (Alt+Shift+Arrows):** Adjust crackle volume and configure end-of-text chime behaviors.
 - **Advanced Browser Navigation (BrowserNav):** Adjust crackling and beeping volumes during QuickSearch navigation, and skip clutter chime volume.
+- **Browser navigation engine:** How the sounds of Browse mode are triggered. **Event-driven** plays the sound when the move happens, and is the default. **Polling timer** is the older way, which checks the position on a timer.
+- **Same-element sound suppression:** How long, in milliseconds, the same element is kept from playing its sound again (0 turns it off), for a page that announces the same element twice.
 - **Navigation Layer (NVDA+Windows+N):** Configure auto-exit timeouts, layer action sounds, pass-through keys, and toggle specific navigation modes on or off.
 
 #### 7. Speech Order Tab

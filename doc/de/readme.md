@@ -1,4 +1,4 @@
-﻿# Erweiterte Audio-Themes (Advanced Audio Themes)
+# Erweiterte Audio-Themes (Advanced Audio Themes)
 
 Dieses Add-on bietet ein immersives Audio-Erlebnis für Nutzer des NVDA-Screenreaders, indem es Klänge für verschiedene UI-Ereignisse abspielt. Es ermöglicht die Erstellung, Installation und Anpassung von Audio-Themes, was das akustische Feedback der Benutzeroberfläche verbessert.
 
@@ -190,6 +190,7 @@ Simuliert Umgebungsakustik, damit Klänge wirken, als würden sie in einem physi
 #### 4. Reiter "Audioformate"
 - **FFmpeg verwenden:** Aktiviert die Unterstützung für komprimierte Audioformate wie MP3, FLAC, M4A und OGG.
 - **FFmpeg-Status:** Zeigt an, ob FFmpeg installiert ist. Falls nicht, steht eine Schaltfläche zum automatischen Herunterladen und Extrahieren zur Verfügung (~12MB).
+- **Themaklänge umwandeln:** Die drei Bedienelemente unter FFmpeg. **Zielformat** wählt WAV, das überall läuft, oder FLAC, das verlustfrei und kleiner ist. **Alle Themaklänge jetzt umwandeln** schreibt jeden Klang im Themaordner neu, der FFmpeg braucht. Der Text darunter nennt die Formate, die nativ laufen (WAV, OGG, MP3 und FLAC) und die FFmpeg brauchen (M4A, AAC, OPUS, WMA, MP2 und AC3).
 
 #### 5. Reiter "Earcons & Sprachregeln"
 Eine leistungsstarke Regel-Engine für phonetische Aussprache und benutzerdefinierte Status-Töne.
@@ -208,6 +209,8 @@ Erweiterte Konfiguration für Navigationsmodule.
 - **Textnavigation (Alt+Umschalt+Pfeiltasten):** Knisterlautstärke anpassen und das Verhalten der Signaltöne am Textende konfigurieren.
 - **Erweiterte Browser-Navigation (BrowserNav):** Lautstärke von Knistern und Piepen während der QuickSearch-Navigation anpassen und Lautstärke für das Überspringen von unübersichtlichen Bereichen (Skip Clutter) einstellen.
 - **Navigationsebene (NVDA+Windows+N):** Auto-Exit-Timeouts konfigurieren, Töne für Ebenenaktionen, durchzureichende Tasten (Pass-through) und bestimmte Navigationsmodi ein- oder ausschalten.
+- **Browser-Navigations-Engine:** Wie die Klänge im Lesemodus ausgelöst werden. **Ereignisgesteuert** (die Vorgabe) spielt den Klang, wenn die Bewegung geschieht. **Abfrage-Timer** ist der ältere Weg und prüft die Position in festen Abständen.
+- **Unterdrückung desselben Elements:** Wie lange in Millisekunden dasselbe Element seinen Klang nicht erneut spielt (0 schaltet es ab), für Seiten, die dasselbe Element zweimal ansagen.
 
 #### 7. Reiter "Sprachreihenfolge"
 - **Globale Ansageformat:** Ändern Sie global, wie NVDA Elemente vorliest (z.B. Standard: Name -> Rolle -> Status oder Status -> Rolle -> Name).

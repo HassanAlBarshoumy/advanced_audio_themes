@@ -1,4 +1,4 @@
-﻿# Temas de Audio Avanzados (Advanced Audio Themes)
+# Temas de Audio Avanzados (Advanced Audio Themes)
 
 Este complemento proporciona una experiencia de audio inmersiva para los usuarios del lector de pantalla NVDA mediante la reproducción de sonidos para diversos eventos de la interfaz de usuario. Permite la creación, instalación y personalización de temas de audio, mejorando la retroalimentación auditiva de la interfaz.
 
@@ -164,6 +164,7 @@ Simula la acústica ambiental para hacer que los sonidos parezcan reproducidos e
 #### 4. Pestaña Formatos de Audio
 - **Usar FFmpeg:** Activa el soporte para formatos de audio comprimidos como MP3, FLAC, M4A y OGG.
 - **Estado de FFmpeg:** Muestra si FFmpeg está instalado. Si no, se proporciona un botón para descargarlo y extraerlo automáticamente (~12MB).
+- **Convertir los sonidos del tema:** Los tres controles bajo FFmpeg. **Formato de destino** elige WAV, que suena en todas partes, o FLAC, sin pérdidas y más pequeño. **Convertir ahora todos los sonidos del tema** reescribe cada sonido de la carpeta del tema que necesite FFmpeg. El texto de debajo indica qué formatos suenan de forma nativa (WAV, OGG, MP3 y FLAC) y cuáles necesitan FFmpeg (M4A, AAC, OPUS, WMA, MP2 y AC3).
 
 #### 5. Pestaña Earcons y Reglas de Voz
 Un potente motor de reglas para la pronunciación fonética y sonidos de estado personalizados.
@@ -182,6 +183,8 @@ Configuración avanzada para módulos de navegación.
 - **Navegación de texto (Alt+Shift+Flechas):** Ajusta el volumen de crujido y configura los comportamientos de los timbres al final del texto.
 - **Navegación avanzada en el navegador (BrowserNav):** Ajusta los volúmenes de crujidos y pitidos durante la navegación de QuickSearch, y el volumen del timbre para omitir el desorden (Skip Clutter).
 - **Capa de navegación (NVDA+Win+N):** Configura el tiempo de espera para salida automática, sonidos de acciones de capa, teclas de paso (pass-through) y activa o desactiva modos de navegación específicos.
+- **Motor de navegación del navegador:** Cómo se disparan los sonidos del modo lectura. **Por eventos** (lo predeterminado) suena cuando ocurre el movimiento. **Temporizador de sondeo** es la forma anterior y comprueba la posición cada cierto tiempo.
+- **Supresión del mismo elemento:** Cuántos milisegundos se impide que el mismo elemento vuelva a sonar (0 lo desactiva), para páginas que anuncian dos veces el mismo elemento.
 
 #### 7. Pestaña Orden de Voz
 - **Formato de anuncio global:** Cambia la forma en que NVDA lee los elementos globalmente (p. ej., Predeterminado: Nombre -> Rol -> Estado, o Estado -> Rol -> Nombre).
