@@ -1766,12 +1766,13 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any, reason: Any = None) -
                 if not level_sounds.add(
                     (role_val, heading_level, first_or_last, attrs.get("indexInGroup"),
                      attrs.get("similarItemsInGroup"), attrs.get("name")),
-                    level_sounds.ASSUMED_SECONDS,
                     play,
                 ):
-                    # Outside a movement (no speech frame around this call), the
-                    # sound plays straight away, as it always did.
-                    play(None)
+                    # Either the movement already has its one sound (a second
+                    # level in the same press is refused), or there is no
+                    # movement at all and the sound plays straight away.
+                    if level_sounds.current() is None:
+                        play(None)
     except Exception:
         log.debug("AudioThemes: swallowed Exception in frenzy._play_role_sound_for_field")
 

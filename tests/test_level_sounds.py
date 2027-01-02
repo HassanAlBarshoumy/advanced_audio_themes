@@ -1,10 +1,11 @@
 # -*- coding: UTF-8 -*-
-"""One movement, several levels, each sound in its own line.
+"""One arrow press, one sound.
 
-A movement is one utterance.  NVDA calls the control-field hook for every level
-the movement enters, from the outer wrapper inwards, so stepping into a list
-must sound the list, then the item, then the link inside it - in that order,
-one after the other, each heard to its end, and never one cutting the next.
+A movement is one utterance, and NVDA calls the control-field hook for every
+level it enters, from the outer wrapper inwards.  Only the first of them is
+heard: the level the press arrived at.  The levels inside it are reached by the
+presses that follow, so the sequence list, item, link comes out over three
+presses - never two sounds in one.
 """
 
 import importlib
@@ -36,77 +37,50 @@ class MovementCase(unittest.TestCase):
 
 
 class TestTheMovement(MovementCase):
-    def test_the_levels_are_released_in_the_order_they_were_entered(self):
+    def test_only_the_first_level_of_a_movement_sounds(self):
         movement = self.levels.begin()
-        for tag in ("list", "item", "link"):
-            self.levels.add(tag, 0.1, self.play(tag))
+        self.assertTrue(self.levels.add("list", self.play("list")))
+        self.assertFalse(self.levels.add("item", self.play("item")))
+        self.assertFalse(self.levels.add("link", self.play("link")))
         self.assertEqual([], self.played, "a level played before the movement ended")
         self.levels.close(movement)
-        self.assertEqual(["list", "item", "link"], [tag for tag, _batch in self.played])
+        self.assertEqual(["list"], [tag for tag, _batch in self.played])
 
-    def test_every_sound_of_a_movement_carries_one_batch_id(self):
+    def test_the_sound_carries_the_movement_id(self):
         movement = self.levels.begin()
-        for tag in ("list", "item", "link"):
-            self.levels.add(tag, 0.1, self.play(tag))
+        self.levels.add("list", self.play("list"))
         self.levels.close(movement)
-        batches = {batch for _tag, batch in self.played}
-        self.assertEqual(1, len(batches), batches)
-        self.assertTrue(batches.pop())
+        self.assertEqual(1, len(self.played))
+        self.assertTrue(self.played[0][1])
 
     def test_two_movements_get_two_batch_ids(self):
         first = self.levels.begin()
-        self.levels.add("list", 0.1, self.play("a"))
+        self.levels.add("list", self.play("a"))
         self.levels.close(first)
         second = self.levels.begin()
-        self.levels.add("list", 0.1, self.play("b"))
+        self.levels.add("item", self.play("b"))
         self.levels.close(second)
+        self.assertEqual(["a", "b"], [tag for tag, _batch in self.played])
         self.assertNotEqual(self.played[0][1], self.played[1][1])
 
-    def test_the_same_level_twice_in_one_movement_plays_once(self):
-        movement = self.levels.begin()
-        self.assertTrue(self.levels.add("item", 0.1, self.play("item")))
-        self.assertFalse(self.levels.add("item", 0.1, self.play("item")))
-        self.levels.close(movement)
-        self.assertEqual(1, len(self.played))
+    def test_the_next_press_sounds_the_next_level(self):
+        # The sequence the user described: list on one press, item on the next,
+        # link on the one after.
+        for tag in ("list", "item", "link"):
+            movement = self.levels.begin()
+            self.levels.add(tag, self.play(tag))
+            self.levels.close(movement)
+        self.assertEqual(["list", "item", "link"], [tag for tag, _batch in self.played])
 
-    def test_a_sound_recorded_with_no_movement_plays_straight_away(self):
-        self.assertFalse(self.levels.add("item", 0.1, self.play("item")))
+    def test_a_sound_recorded_with_no_movement_is_refused(self):
+        self.assertFalse(self.levels.add("item", self.play("item")))
         self.assertEqual([], self.played)
 
     def test_an_unfinished_movement_is_released_by_the_next_one(self):
         self.levels.begin()
-        self.levels.add("stale", 0.1, self.play("stale"))
+        self.levels.add("stale", self.play("stale"))
         self.levels.begin()
         self.assertEqual(["stale"], [tag for tag, _batch in self.played])
-
-
-class TestTheMovementCap(MovementCase):
-    def fill(self, count, seconds=0.1):
-        movement = self.levels.begin()
-        for index in range(count):
-            self.levels.add("level%d" % index, seconds, self.play("level%d" % index))
-        self.levels.close(movement)
-        return [tag for tag, _batch in self.played]
-
-    def test_no_more_than_six_levels(self):
-        played = self.fill(9)
-        self.assertLessEqual(len(played), 6, played)
-
-    def test_the_innermost_levels_are_the_ones_kept(self):
-        # Six by count, and the half-second budget trims the outer one as well:
-        # the level the cursor landed on always survives.
-        played = self.fill(9)
-        self.assertIn("level8", played, played)
-        self.assertNotIn("level0", played, played)
-        self.assertEqual(played, sorted(played), "the order was not kept")
-
-    def test_the_time_budget_stops_the_outer_levels(self):
-        # 0.2 s each: only two fit inside the half-second budget, and they are
-        # the innermost two.
-        played = self.fill(6, seconds=0.2)
-        self.assertLessEqual(len(played), 3, played)
-        self.assertEqual("level5", played[-1], played)
-        self.assertNotIn("level0", played, played)
 
 
 class TestTheQueue(unittest.TestCase):
