@@ -231,6 +231,21 @@ jobs:
           PY
           exit 1
 
+      - name: Describe the package
+        run: |
+          python - <<'PY'
+          import glob, hashlib, os, zipfile
+          name = glob.glob("*.nvda-addon")[0]
+          entries = zipfile.ZipFile(name).infolist()
+          print("entries:", len(entries))
+          print("uncompressed total:", sum(entry.file_size for entry in entries))
+          print("compressed total:", sum(entry.compress_size for entry in entries))
+          print("package size:", os.path.getsize(name))
+          print("input fingerprint:", hashlib.sha256(
+              "\n".join("%s %08x" % (entry.filename, entry.CRC) for entry in entries).encode()
+          ).hexdigest())
+          PY
+
       - name: Keep the checksum for the Windows job
         if: always()
         uses: actions/upload-artifact@v7
@@ -258,22 +273,31 @@ jobs:
         with:
           python-version: "3.13"
 
+      # Both builds are unpacked from the repository with the same line endings
+      # the Linux job sees. A Windows checkout converts text files to CRLF, and
+      # that is a property of the checkout, not of the packager: comparing it
+      # would measure git's configuration, not build_addon.py.
       - name: Build the package
         shell: pwsh
         run: |
+          git -c core.autocrlf=false -c core.eol=lf archive HEAD -o "$env:RUNNER_TEMP\source.tar"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\first" | Out-Null
+          tar -xf "$env:RUNNER_TEMP\source.tar" -C "$env:RUNNER_TEMP\first"
+          Push-Location "$env:RUNNER_TEMP\first"
           python build_addon.py
           (Get-FileHash *.nvda-addon -Algorithm SHA256).Hash |
             Set-Content "$env:RUNNER_TEMP\first.txt"
+          Pop-Location
 
       - name: Build the same commit again from a second copy
         shell: pwsh
         run: |
-          git archive HEAD -o "$env:RUNNER_TEMP\source.tar"
-          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\rebuild" | Out-Null
-          tar -xf "$env:RUNNER_TEMP\source.tar" -C "$env:RUNNER_TEMP\rebuild"
-          Get-ChildItem "$env:RUNNER_TEMP\rebuild" -Recurse -File |
+          git -c core.autocrlf=false -c core.eol=lf archive HEAD -o "$env:RUNNER_TEMP\source2.tar"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\second" | Out-Null
+          tar -xf "$env:RUNNER_TEMP\source2.tar" -C "$env:RUNNER_TEMP\second"
+          Get-ChildItem "$env:RUNNER_TEMP\second" -Recurse -File |
             ForEach-Object { $_.LastWriteTime = Get-Date "2000-01-01 00:00:00" }
-          Push-Location "$env:RUNNER_TEMP\rebuild"
+          Push-Location "$env:RUNNER_TEMP\second"
           python build_addon.py
           (Get-FileHash *.nvda-addon -Algorithm SHA256).Hash |
             Set-Content "$env:RUNNER_TEMP\second.txt"
@@ -291,6 +315,25 @@ jobs:
             exit 1
           }
           Write-Output "Reproducible on Windows: $first"
+
+      - name: Describe the package
+        shell: pwsh
+        run: |
+          @'
+          import glob, hashlib, os, zipfile
+          name = glob.glob("*.nvda-addon")[0]
+          entries = zipfile.ZipFile(name).infolist()
+          print("entries:", len(entries))
+          print("uncompressed total:", sum(entry.file_size for entry in entries))
+          print("compressed total:", sum(entry.compress_size for entry in entries))
+          print("package size:", os.path.getsize(name))
+          print("input fingerprint:", hashlib.sha256(
+              "\n".join("%s %08x" % (entry.filename, entry.CRC) for entry in entries).encode()
+          ).hexdigest())
+          '@ | Out-File -Encoding utf8 "$env:RUNNER_TEMP\describe.py"
+          Push-Location "$env:RUNNER_TEMP\first"
+          python "$env:RUNNER_TEMP\describe.py"
+          Pop-Location
 
       - name: Download the Linux checksum
         uses: actions/download-artifact@v8
@@ -310,6 +353,9 @@ jobs:
           } else {
             # Reported, not fatal: a release is cut on Linux only, so this does
             # not break a published package - but it does mean the two platforms
-            # disagree, and pinning the toolchain is the next step.
-            Write-Output "::warning::The package differs between Linux and Windows ($linux, $windows): something in the archive still depends on the platform that wrote it."
+            # disagree. Compare the "Describe the package" lines of both jobs
+            # first: an identical input fingerprint with a different package size
+            # means the compressed stream itself differs, which is the LZMA
+            # encoder the platform ships, not the packager.
+            Write-Output "::warning::The package differs between Linux and Windows ($linux, $windows): compare the two 'Describe the package' outputs to see whether the inputs or the compressed stream differ."
           }
