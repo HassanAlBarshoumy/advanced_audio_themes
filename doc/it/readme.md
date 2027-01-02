@@ -277,6 +277,46 @@ In questo componente aggiuntivo sono integrate una serie di funzionalità altame
   - **Passaggio dei tasti:** Un tasto che non appartiene al livello lo chiude e passa a Windows.
   - **Personalizzazione:** Nelle impostazioni, scheda «Varie», si attivano o disattivano i modi e si regolano suoni e tempo limite.
 
+#### Tutti e 27 i modi di navigazione
+
+I 27 modi sono divisi in due gruppi: **modi di testo** (si naviga per unità di lettura) e **modi per elementi web** (si salta a elementi HTML specifici). Con le frecce sinistra e destra si passa tra tutti i modi attivi.
+
+**Modi di testo (con le frecce):**
+
+1. **Carattere** — Spostarsi carattere per carattere (frecce sinistra e destra)
+2. **Parola** — Spostarsi parola per parola
+3. **Righe** — Spostarsi riga per riga
+4. **Frase** — Spostarsi frase per frase
+5. **Paragrafo** — Spostarsi paragrafo per paragrafo
+
+**Modi per elementi web (con un solo tasto tramite la navigazione rapida di NVDA):**
+
+6. **Intestazioni** (`H`) — Saltare tra le intestazioni di ogni livello
+7. **Link** (`K`) — Saltare tra i link
+8. **Link non visitati** (`U`) — Saltare solo tra i link non visitati
+9. **Link visitati** (`V`) — Saltare solo tra i link visitati
+10. **Campi modulo** (`F`) — Saltare tra i campi modulo (input, select, textarea)
+11. **Pulsanti** (`B`) — Saltare tra i pulsanti
+12. **Campi di modifica** (`E`) — Saltare tra i campi di modifica
+13. **Caselle di controllo** (`X`) — Saltare tra le caselle di controllo
+14. **Caselle combinate** (`C`) — Saltare tra le caselle combinate e gli elenchi a discesa
+15. **Pulsanti di opzione** (`R`) — Saltare tra i pulsanti di opzione
+16. **Immagini** (`G`) — Saltare tra immagini e grafica
+17. **Elenchi** (`L`) — Saltare tra gli elenchi HTML
+18. **Elementi elenco** (`I`) — Saltare tra i singoli elementi elenco
+19. **Tabelle** (`T`) — Saltare tra le tabelle HTML
+20. **Frame** (`M`) — Saltare tra i frame e i frame incorporati (iframe)
+21. **Articoli** (`A`) — Saltare tra gli articoli
+22. **Punti di riferimento** (`D`) — Saltare tra i punti di riferimento ARIA
+23. **Separatori** (`S`) — Saltare tra separatori e linee orizzontali
+24. **Virgolette** (`Q`) — Saltare tra le citazioni in blocco
+25. **Oggetti** (`O`) — Saltare tra gli oggetti incorporati (Flash, Java ecc.)
+26. **Blocchi di testo** (`N`) — Saltare tra i blocchi di testo
+27. **Ricerche** (`F3`) — Saltare tra i campi di ricerca e la ricerca nella pagina
+
+> **Nota:** Quando è selezionato un modo per elementi web, le frecce su e giù inviano il tasto di navigazione rapida corrispondente (per esempio `H` per le intestazioni o `K` per i link) e NVDA salta all'elemento precedente o successivo corrispondente nella pagina. È come premere quegli stessi tasti nella modalità esplorazione di NVDA, ma senza bisogno di un tasto modificatore.
+
+
 ### 2. Sonar Audio
 - **Scorciatoia:** `NVDA+Alt+R` (o `NVDA+Maiusc+A` poi `r`)
 - **Descrizione:** Una funzione incredibile che analizza l'intera finestra attiva, raccoglie tutti i controlli al suo interno (pulsanti, elenchi, testi) e riproduce rapidamente i loro suoni associati da sinistra a destra nello spazio 3D. Questo ti dà una "immagine" sonora del layout della finestra e di quanto è popolata!

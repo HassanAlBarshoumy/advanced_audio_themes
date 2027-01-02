@@ -306,6 +306,46 @@ In dieses Add-on ist eine Reihe hochgradig erweiterter Funktionen integriert, di
   - **Tastendurchreichung:** Eine Taste, die nicht zur Ebene gehört, beendet sie und geht an Windows weiter.
   - **Anpassung:** In den Einstellungen, Reiter „Sonstiges“, lassen sich die Modi ein- und ausschalten sowie Klänge und Zeitlimit einstellen.
 
+#### Alle 27 Navigationsmodi
+
+Die 27 Modi zerfallen in zwei Gruppen: **Textmodi** (Navigation in Leseeinheiten) und **Modi für Webelemente** (Sprung zu bestimmten HTML-Elementen). Mit den Pfeiltasten links und rechts wechseln Sie durch alle aktivierten Modi.
+
+**Textmodi (über die Pfeiltasten):**
+
+1. **Zeichen** — Zeichenweise navigieren (Pfeil links und rechts)
+2. **Wort** — Wortweise navigieren
+3. **Zeilen** — Zeilenweise navigieren
+4. **Satz** — Satzweise navigieren
+5. **Absatz** — Absatzweise navigieren
+
+**Modi für Webelemente (über einzelne Tasten der Schnellnavigation von NVDA):**
+
+6. **Überschriften** (`H`) — Zwischen Überschriften aller Ebenen springen
+7. **Verweise** (`K`) — Zwischen Verweisen springen
+8. **Unbesuchte Links** (`U`) — Nur zwischen unbesuchten Links springen
+9. **Besuchte Links** (`V`) — Nur zwischen besuchten Links springen
+10. **Formularfelder** (`F`) — Zwischen Formularfeldern springen (input, select, textarea)
+11. **Schaltflächen** (`B`) — Zwischen Schaltflächen springen
+12. **Eingabefelder** (`E`) — Zwischen Eingabefeldern springen
+13. **Kontrollfelder** (`X`) — Zwischen Kontrollfeldern springen
+14. **Ausklapplisten** (`C`) — Zwischen Ausklapplisten und Auswahllisten springen
+15. **Optionsfelder** (`R`) — Zwischen Optionsfeldern springen
+16. **Bilder** (`G`) — Zwischen Bildern und Grafiken springen
+17. **Listen** (`L`) — Zwischen HTML-Listen springen
+18. **Listeneinträge** (`I`) — Zwischen einzelnen Listeneinträgen springen
+19. **Tabellen** (`T`) — Zwischen HTML-Tabellen springen
+20. **Rahmen** (`M`) — Zwischen Rahmen und eingebetteten Frames (iframe) springen
+21. **Artikel** (`A`) — Zwischen Artikeln springen
+22. **Sprungmarken** (`D`) — Zwischen ARIA-Sprungmarken springen
+23. **Trennlinien** (`S`) — Zwischen Trennlinien und horizontalen Linien springen
+24. **Zitate** (`Q`) — Zwischen Blockzitaten springen
+25. **Objekte** (`O`) — Zwischen eingebetteten Objekten springen (Flash, Java usw.)
+26. **Textblöcke** (`N`) — Zwischen Textblöcken springen
+27. **Suchen** (`F3`) — Zwischen Suchfeldern und der Seitensuche springen
+
+> **Hinweis:** Ist ein Modus für Webelemente gewählt, senden die Pfeiltasten oben und unten die entsprechende Taste der Schnellnavigation (zum Beispiel `H` für Überschriften oder `K` für Verweise). NVDA springt dann zum vorigen oder nächsten passenden Element der Seite. Das entspricht dem Drücken dieser Tasten im Lesemodus von NVDA, nur ohne Modifikatortaste.
+
+
 ### 2. Audio-Sonar
 - **Verknüpfung:** `NVDA+Alt+R` (oder `NVDA+Umschalt+A` dann `r`)
 - **Beschreibung:** Eine unglaubliche Funktion, die das gesamte aktive Fenster abtastet, alle darin enthaltenen Steuerelemente (Schaltflächen, Listen, Texte) sammelt und ihre zugehörigen Klänge schnell von links nach rechts im 3D-Raum abspielt. Dies gibt Ihnen ein klangliches "Bild" vom Layout des Fensters und davon, wie stark es gefüllt ist!
