@@ -1131,20 +1131,29 @@ class UnspokenPlayer:
 		return clamp(base_vol, 0.0, 1.5)
 
 	def _play_audio_data(self, audio_bytes: bytes) -> None:
-		"""Queue processed audio data for the persistent worker thread"""
+		"""Queue processed audio data for the persistent worker thread.
+
+		The sounds of a movement are heard one after another, in order, and a
+		new movement does not cut what is left of the old one: they queue.  When
+		the queue is full the oldest waiting sound goes, not the new one - the
+		sound being requested now is the one that describes where the user is -
+		and nothing is written to the log about it: this is normal under a held
+		arrow key, not a fault.
+		"""
 		with self._generation_lock:
 			gen = self._generation
-		try:
-			self._audio_queue.put_nowait((self.wave_player, audio_bytes, gen))
-			self._last_queue_time = time.monotonic()
-		except queue.Full:
-			# The single audio worker cannot keep up (or playback is stalled): the
-			# buffer is dropped.  Report it at WARNING so this never stays invisible.
+		item = (self.wave_player, audio_bytes, gen)
+		while True:
 			try:
-				from .. import utils as _at_utils
-				_at_utils.report_dropped_task("AudioThemes audio queue", None, self._audio_queue)
-			except Exception:
-				log.debug("AudioThemes: swallowed Exception in unspoken._play_audio_data")
+				self._audio_queue.put_nowait(item)
+				break
+			except queue.Full:
+				try:
+					self._audio_queue.get_nowait()
+					self._audio_queue.task_done()
+				except (queue.Empty, ValueError):
+					break
+		self._last_queue_time = time.monotonic()
 
 	def play(self, obj_info: dict[str, Any], sound: dict[str, Any]) -> None:
 		"""
@@ -1373,10 +1382,11 @@ class UnspokenPlayer:
 			self._last_gate = "no-player"
 			return
 		try:
-			# A new element stops what is playing; the sounds of one element (a
-			# batch) queue in order instead, so the role sound is heard after the
-			# state sounds rather than cutting them off.
-			if not same_batch:
+			# A level sound (a document movement) is never cut: the sounds queue
+			# in order and each one is heard to its end, across movements as
+			# well as inside one.  Anything else keeps the old behaviour, where a
+			# new element stops what is playing.
+			if not same_batch and not obj_info.get("level_sound"):
 				self.wave_player.stop()
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken.play")

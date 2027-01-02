@@ -27,7 +27,7 @@ class FakePlugin:
         self.handler = type("H", (), {})()
         self.handler._cached_config = {"document_role_sounds": document_role_sounds}
 
-    def _unspoken_play_role(self, role_val, states, heading_level=None):
+    def _unspoken_play_role(self, role_val, states, heading_level=None, batch=None, first_or_last=None):
         self.played.append((role_val, heading_level))
 
 
@@ -65,7 +65,7 @@ class TestStartFieldTypes(HeadingSoundCase):
             with self.subTest(field_type=field_type):
                 self.frenzy._last_role_sound = (None, None, None, 0.0)
                 self.assertEqual(
-                    (getattr(heading, "value", heading), 2),
+                    (getattr(heading, "value", heading), 2, None),
                     self.decision(self.attrs(heading, 2), field_type),
                 )
 
@@ -87,13 +87,13 @@ class TestHeadingLevels(HeadingSoundCase):
     def test_the_level_travels_with_the_heading(self):
         heading = self.control.Role.HEADING
         self.assertEqual(
-            (getattr(heading, "value", heading), 4),
+            (getattr(heading, "value", heading), 4, None),
             self.decision(self.attrs(heading, 4), "start_addedToControlFieldStack"),
         )
 
     def test_a_heading_without_a_level_still_plays(self):
         heading = self.control.Role.HEADING
-        role, level = self.decision(self.attrs(heading), "start_addedToControlFieldStack")
+        role, level, _edge = self.decision(self.attrs(heading), "start_addedToControlFieldStack")
         self.assertEqual(getattr(heading, "value", heading), role)
         self.assertIsNone(level)
 
@@ -118,7 +118,7 @@ class TestOtherRoles(HeadingSoundCase):
             self.attrs(self.control.Role.BUTTON), "start_addedToControlFieldStack", plugin
         )
         self.assertEqual(
-            (getattr(self.control.Role.BUTTON, "value", self.control.Role.BUTTON), None),
+            (getattr(self.control.Role.BUTTON, "value", self.control.Role.BUTTON), None, None),
             decision,
         )
 
@@ -160,7 +160,8 @@ class TestHookWiring(unittest.TestCase):
         self.frenzy.isPhoneticPunctuationEnabled = lambda: False
         self.played = []
         self.plugin._unspoken_play_role = (
-            lambda role, states, heading_level=None: self.played.append((role, heading_level))
+            lambda role, states, heading_level=None, batch=None, first_or_last=None:
+            self.played.append((role, heading_level))
         )
 
     def tearDown(self):

@@ -2181,7 +2181,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             # One call is one batch.  Every request in it gets a name of its own
             # and the batch id, so the player can tell "the second sound of this
             # element" from "the same element again a moment later".
-            batch = "b%d" % next(_play_batch_serial)
+            # The movement's own id when the caller has one (a document level
+            # sound), so every sound of one movement queues together; otherwise
+            # this call is its own batch.
+            batch = obj_info.get("batch") or "b%d" % next(_play_batch_serial)
             requests: list[int] = []
 
             def play_in_batch(sound_key: Any, suffix: str, reserve: int = 0) -> None:
@@ -2275,12 +2278,28 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
             play_in_batch(snd, "role")
 
+            # The group's edge sound sits beside the element's own sound, never
+            # in place of it: a first list item is a list item and also the
+            # first one, and the user hears both, in that order.
+            edge = obj_info.get("first_or_last")
+            if edge == "first":
+                play_in_batch(SpecialProps.first, "first")
+            elif edge == "last":
+                play_in_batch(SpecialProps.last, "last")
+
         except Exception as e:
             log.warning(f"playObject failed (theme sound dropped): {e}")
             return
 
-    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None) -> Any:
-        """Play a sound for a role encountered during speech output."""
+    def _unspoken_play_role(self, role_val: Any, states: Any, heading_level: Any=None,
+                            batch: Any=None, first_or_last: Any=None) -> Any:
+        """Play a sound for a level encountered during speech output.
+
+        batch is the movement the sound belongs to: every sound of one
+        movement carries the same id, so the player queues them in order
+        instead of cutting one with the next.  first_or_last adds the group
+        edge sound beside the element's own sound, never instead of it.
+        """
         if getattr(self, "_terminated", False):
             return
         try:
@@ -2305,6 +2324,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 "name": "role:%s:%d" % (role_val, next(_role_sound_serial)),
                 # This request is a role sound only (see playObject).
                 "from_role_sound": True,
+                # A level sound: the player queues it, never cuts it.
+                "level_sound": True,
+                "batch": batch,
+                "first_or_last": first_or_last,
             }
             utils.threadPool.add_task(self.playObject, obj_info)
         except Exception as e:

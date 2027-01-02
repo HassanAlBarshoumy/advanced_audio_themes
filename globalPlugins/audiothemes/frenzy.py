@@ -19,6 +19,7 @@ from logHandler import log
 import re
 import speech
 import speech.commands
+from . import level_sounds
 import textInfos
 import threading
 import time
@@ -841,6 +842,12 @@ def new_getTextInfoSpeech(
         onlyInitialFields: Any = False,
         suppressBlanks: Any = False
 ) -> Any:
+    # One call to this function is one movement: it builds the whole block of
+    # speech for an arrow press, a caret move or a focus change, and NVDA calls
+    # the control-field hook for every level the movement enters while it runs.
+    # The level sounds are collected here and released together at the end, so
+    # they are heard in order instead of one over the other.
+    movement = level_sounds.begin()
     try:
         yield from _new_getTextInfoSpeech_inner(
             info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks
@@ -850,6 +857,10 @@ def new_getTextInfoSpeech(
             yield from original_getTextInfoSpeech(
                 info, useCache, formatConfig, unit, reason, _prefixSpeechCommand, onlyInitialFields, suppressBlanks
             )
+    finally:
+        # Released even when building the speech failed: a movement that got
+        # as far as recording a sound must not lose it.
+        level_sounds.close(movement)
 
 def _new_getTextInfoSpeech_inner(
         info: Any,
@@ -1584,11 +1595,16 @@ def set_role_sound_plugin(plugin: Any) -> None:
 
 
 def _document_role_sounds(plugin: Any) -> bool:
-    """Whether role sounds inside documents were switched on (off by default)."""
+    """Whether level sounds inside documents are on.
+
+    This is the one switch for the whole path.  It defaults to on in this
+    build: the sounds of the levels a movement enters are the feature being
+    tried, and an off default would leave it invisible.
+    """
     try:
-        return bool(plugin.handler._cached_config.get("document_role_sounds", False))
+        return bool(plugin.handler._cached_config.get("document_role_sounds", True))
     except Exception:
-        return False
+        return True
 
 
 def _container_role_sounds_suppressed(plugin: Any) -> bool:
@@ -1639,20 +1655,32 @@ def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
     return True
 
 
-def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any) -> Any:
-    """(role, heading level) to play for this control field, or None.
+def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any, reason: Any = None) -> Any:
+    """(role, heading level, first/last) to play for this field, or None.
 
     A heading always plays - a heading sound was always meant to play, and its
-    level picks heading1..heading6.  Every other role inside a document is new
-    sound, so it waits for the "document_role_sounds" option (off by default).
+    level picks heading1..heading6.  Every other level inside a document
+    follows the one switch.
+
+    Wrappers (document, paragraph, section, text frame, pane, window,
+    application, unknown) are structure, not levels the cursor stops on, so
+    they never sound on this path.  The focus path keeps its own rule, where a
+    window and an application still sound.
     """
     if getattr(fieldType, "value", fieldType) not in _START_FIELD_TYPES:
         return None
+    # A speech call that only fills the cache says nothing; counting it would
+    # open a movement and swallow the real one that follows.
+    try:
+        if reason is not None and reason == controlTypes.OutputReason.ONLYCACHE:
+            return None
+    except Exception:
+        log.debug("AudioThemes: could not compare the speech reason", exc_info=True)
     role = attrs.get("role")
     if role is None:
         return None
     role_val = getattr(role, "value", role)
-    if role_val in _IGNORED_ROLES and _container_role_sounds_suppressed(plugin):
+    if role_val in _IGNORED_ROLES:
         return None
     heading_value = getattr(controlTypes.Role.HEADING, "value", controlTypes.Role.HEADING)
     is_heading = role == controlTypes.Role.HEADING or role_val == heading_value
@@ -1662,14 +1690,51 @@ def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any) -> Any:
             heading_level = int(attrs.get("level", 0) or 0) or None
         except (ValueError, TypeError):
             heading_level = None
+    # Say all is a wall of levels passing by: only a heading is worth a sound,
+    # or the reading turns into a stream of clicks over the speech.
+    if not is_heading and _say_all_running():
+        return None
     if not is_heading and not _document_role_sounds(plugin):
         return None
     if not _role_sound_allowed(attrs, role_val, heading_level):
         return None
-    return (role_val, heading_level)
+    return (role_val, heading_level, _first_or_last(attrs))
 
 
-def _play_role_sound_for_field(attrs: Any, fieldType: Any) -> None:
+def _first_or_last(attrs: Any) -> Any:
+    """First or last item of a group, from the field's own numbering.
+
+    The field carries where it sits in its group and how many the group holds,
+    which is exactly what the object path has to read a parent and two
+    siblings to learn.  No numbers, no first/last: the sound is added beside
+    the element's own sound, never in place of it.
+    """
+    try:
+        index = attrs.get("indexInGroup")
+        total = attrs.get("similarItemsInGroup")
+        if index is None or total is None:
+            return None
+        index = int(index)
+        total = int(total)
+    except (ValueError, TypeError, AttributeError):
+        return None
+    if total <= 1:
+        return None
+    if index == 1:
+        return "first"
+    if index == total:
+        return "last"
+    return None
+
+
+def _say_all_running() -> bool:
+    try:
+        return bool(utils.say_all_running())
+    except Exception:
+        return False
+
+
+def _play_role_sound_for_field(attrs: Any, fieldType: Any, reason: Any = None) -> None:
     """Play the role sound for a control field, whatever the rules engine does.
 
     This used to sit inside the ``not isPhoneticPunctuationEnabled()`` branch
@@ -1688,11 +1753,25 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any) -> None:
                     plugin = candidate
                     break
         if plugin is not None:
-            decision = _control_field_role_sound(attrs, fieldType, plugin)
+            decision = _control_field_role_sound(attrs, fieldType, plugin, reason)
             if decision is not None:
-                plugin._unspoken_play_role(
-                    decision[0], attrs.get("states", set()), heading_level=decision[1]
-                )
+                role_val, heading_level, first_or_last = decision
+                states = attrs.get("states", set())
+
+                def play(batch: Any, _role=role_val, _states=states,
+                         _level=heading_level, _fl=first_or_last) -> None:
+                    plugin._unspoken_play_role(
+                        _role, _states, heading_level=_level, batch=batch, first_or_last=_fl
+                    )
+                if not level_sounds.add(
+                    (role_val, heading_level, first_or_last, attrs.get("indexInGroup"),
+                     attrs.get("similarItemsInGroup"), attrs.get("name")),
+                    level_sounds.ASSUMED_SECONDS,
+                    play,
+                ):
+                    # Outside a movement (no speech frame around this call), the
+                    # sound plays straight away, as it always did.
+                    play(None)
     except Exception:
         log.debug("AudioThemes: swallowed Exception in frenzy._play_role_sound_for_field")
 
@@ -1705,7 +1784,7 @@ def _new_getControlFieldSpeech_inner(
     extraDetail: Any = False,
     reason: Any = None,
 ) -> Any:
-    _play_role_sound_for_field(attrs, fieldType)
+    _play_role_sound_for_field(attrs, fieldType, reason)
     if not isPhoneticPunctuationEnabled():
         return original_getControlFieldSpeech(attrs, ancestorAttrs, fieldType, formatConfig, extraDetail, reason)
         

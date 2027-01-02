@@ -39,7 +39,7 @@ class FakePlugin:
             "suppress_container_role_sounds": suppress_container,
         }
 
-    def _unspoken_play_role(self, role_val, states, heading_level=None):
+    def _unspoken_play_role(self, role_val, states, heading_level=None, batch=None, first_or_last=None):
         self.played.append((role_val, heading_level))
 
 
@@ -86,7 +86,7 @@ class TestTheRulesEngineNoLongerSilencesTheOption(HookCase):
         source = support.read_text("globalPlugins/audiothemes/frenzy.py")
         body = source.split("def _new_getControlFieldSpeech_inner(", 1)[1]
         body = body.split("\n    if not isPhoneticPunctuationEnabled()", 1)[0]
-        self.assertIn("_play_role_sound_for_field(attrs, fieldType)", body)
+        self.assertIn("_play_role_sound_for_field(attrs, fieldType", body)
 
     def test_a_button_plays_with_the_engine_on(self):
         plugin = FakePlugin()
@@ -159,8 +159,11 @@ class TestContainersFollowTheOption(HookCase):
             self.decision(self.attrs(self.control.Role.DOCUMENT), FakePlugin(suppress_container=True))
         )
 
-    def test_a_document_plays_when_container_sounds_are_allowed(self):
-        self.assertIsNotNone(
+    def test_a_document_never_sounds_on_the_level_path(self):
+        # A wrapper is structure, not a level the cursor stops on: on the level
+        # path it is silent whatever the container option says.  The option
+        # still decides on the focus path (see test_container_role_sound).
+        self.assertIsNone(
             self.decision(self.attrs(self.control.Role.DOCUMENT), FakePlugin(suppress_container=False))
         )
 
