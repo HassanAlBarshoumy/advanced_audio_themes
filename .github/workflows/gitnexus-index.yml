@@ -53,6 +53,22 @@ jobs:
       - name: Install GitNexus
         run: npm install --no-save --no-audit --no-fund "gitnexus@${GITNEXUS_VERSION}"
 
+      # The pin is an exact version, never a tag: a release candidate can be
+      # unpublished or re-resolved, and an index built by a different version
+      # is not the index this workflow claims to publish. If the exact version
+      # is not what got installed, the job stops here with a sentence a reader
+      # can act on, instead of indexing with something else.
+      - name: Verify the pinned version is the one installed
+        run: |
+          set -euo pipefail
+          installed="$(npx --no-install gitnexus --version)"
+          echo "pinned:    ${GITNEXUS_VERSION}"
+          echo "installed: ${installed}"
+          if [ "${installed}" != "${GITNEXUS_VERSION}" ]; then
+            echo "::error::GitNexus ${GITNEXUS_VERSION} could not be installed (got '${installed}'). Not indexing with a different version."
+            exit 1
+          fi
+
       # The process-detection caps are the difference between a sample and the
       # whole graph. 1.6.12 hard-codes them (branching 4, depth 10, a 200
       # candidate pool, max(20, symbols/10) flows) and exposes no flag, no env
