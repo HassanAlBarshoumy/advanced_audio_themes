@@ -365,6 +365,7 @@ class TestRemovalMessage(unittest.TestCase):
     def run_on_remove(self, removed):
         self.spoken = []
         self.boxes = []
+        self.written = {}
         case = self
         theme = types.SimpleNamespace(
             folder="Broken", name="Broken", directory="/tmp/Broken"
@@ -390,6 +391,11 @@ class TestRemovalMessage(unittest.TestCase):
             "_": lambda text: text,
             "log": support.StubLog(),
             "ui": _PanelUi(self),
+            # The theme choice goes into the base profile, not into whichever
+            # profile is active; the sandbox records it instead.
+            "write_theme_choice_to_base": lambda key, value: self.written.__setitem__(key, value),
+            # The panel reads the active theme from the base profile too.
+            "read_theme_choice": lambda key, default=None: self.written.get(key, default),
             "config": types.SimpleNamespace(
                 conf={"audiothemes": {"active_theme": "Broken"}}
             ),

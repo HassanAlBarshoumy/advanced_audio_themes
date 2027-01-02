@@ -23,6 +23,12 @@ import extensionPoints
 from config import post_configSave, post_configReset, post_configProfileSwitch
 from .unspoken import UnspokenPlayer, unspoken_config_defaults
 from . import typing_pack_storage
+from . import bundled
+from .utils import (
+    purge_theme_choices_from_disk,
+    read_theme_choice,
+    write_theme_choice_to_base,
+)
 import globalVars
 
 import NVDAObjects
@@ -1812,6 +1818,7 @@ def migrate_theme_to_named_files(theme_directory: str) -> None:
 # it is a value held in memory, so the add-on never writes a file to say what it
 # found in RAM.
 _pending_conflicts: list[Any] = []
+_theme_choices_purged = False
 
 
 def _isPendingRemove(addon: Any) -> bool:
@@ -1834,14 +1841,11 @@ def _isPendingRemove(addon: Any) -> bool:
 def showPendingConflicts() -> None:
     if config.conf["audiothemes"].get("dont_show_conflicts", False):
         return
-    conflicting_ids = {
-        "navSounds": "Navigation Sound Effects",
-        "SentenceNav": "SentenceNav",
-        "browserNav": "BrowserNav",
-        "phoneticPunctuation": "Earcons and Speech Rules",
-        "audiothemes": "Audio Themes (legacy)",
-        "audio_themes_NG": "Audio Themes NG (legacy)",
-    }
+    # Only an add-on whose code is really part of this package is named, and
+    # the check proves it from the files the package carries rather than from a
+    # list of names.  Every other installed add-on is not mentioned at all - no
+    # dialog, no warning, no log line.  See bundled.py.
+    conflicting_ids = bundled.bundled_ids()
     try:
         found = [
             addon.name for addon in addonHandler.getAvailableAddons()
@@ -1894,9 +1898,13 @@ def showPendingConflicts() -> None:
         dlg.SetSize((500, 400))
         dlg.CenterOnScreen()
         dlg.Raise()
-        if dlg.ShowModal() == wx.ID_OK:
-            if dont_show.IsChecked():
-                config.conf["audiothemes"]["dont_show_conflicts"] = True
+        result = dlg.ShowModal()
+        # The box is read whatever closed the dialog, "Skip" included: a user
+        # who ticks it and presses the button that is there must not meet the
+        # dialog again on every start.
+        if dont_show.IsChecked():
+            config.conf["audiothemes"]["dont_show_conflicts"] = True
+        if result == wx.ID_OK:
             removed = 0
             for i, name in enumerate(found_ids):
                 if conflict_list.IsItemChecked(i):
@@ -1959,6 +1967,17 @@ def conf_bool(section: Any, key: str, default: bool = False) -> bool:
         # forcing every toggle off.
         return bool(default)
     return bool(value)
+
+
+def read_theme_choice_bool(key: str, default: bool = True) -> bool:
+    """One of THEME_CHOICE_KEYS as a boolean, read from the base profile only.
+
+    ``bool(read_theme_choice(...))`` is not enough: a value that came from
+    nvda.ini is still the raw string "False", and bool("False") is True - the
+    add-on would run with the sounds a user turned off.  conf_bool knows both
+    forms, so it does the coercion here too.
+    """
+    return conf_bool({key: read_theme_choice(key, default)}, key, default)
 
 
 def conf_str(section: Any, key: str, default: str = "") -> str:
@@ -2596,19 +2615,15 @@ class AudioThemesHandler:
             )
 
     def get_active_theme(self) -> Any:
-        try:
-            conf = config.conf["audiothemes"]
-        except KeyError:
-            conf = {}
-        if not conf_bool(conf, "enable_audio_themes", True):
+        # Both keys come from the base profile only: a copy an older version
+        # left in an active profile must not decide which theme is loaded, or
+        # whether the sounds are on at all, when a profile is switched.
+        if not read_theme_choice_bool("enable_audio_themes", True):
             log.debug("get_active_theme: themes disabled")
             return
-        theme = self.get_theme_from_folder(conf_str(conf, "active_theme", "Default"))
+        theme = self.get_theme_from_folder(str(read_theme_choice("active_theme", "Default")))
         if not theme:
-            try:
-                conf["active_theme"] = "Default"
-            except Exception:
-                log.debug("AudioThemes: swallowed Exception in get_active_theme")
+            write_theme_choice_to_base("active_theme", "Default")
             theme = self.get_theme_from_folder("Default")
         if not theme:
             log.debug("get_active_theme: no theme found")
@@ -2674,6 +2689,15 @@ class AudioThemesHandler:
             normalize_config_section(section, spec)
 
     def configure(self, *args: Any, **kwargs: Any) -> None:
+        # Once per load: a profile file that still carries the enable flag or the
+        # theme shadows the base value the moment that profile is activated.
+        global _theme_choices_purged
+        if not _theme_choices_purged:
+            _theme_choices_purged = True
+            try:
+                purge_theme_choices_from_disk()
+            except Exception:
+                log.warning("AudioThemes: could not clean the profile files", exc_info=True)
         self._normalize_config_types()
         self._migrate_config()
         new_active_theme = None
@@ -2682,8 +2706,11 @@ class AudioThemesHandler:
                 user_config = config.conf["audiothemes"]
             except KeyError:
                 user_config = {}
-            new_enabled = conf_bool(user_config, "enable_audio_themes", True)
-            new_theme_folder = conf_str(user_config, "active_theme", "Default") if new_enabled else None
+            # Base profile only: a copy an older version left in an active
+            # profile must not be able to turn the sounds off or change the
+            # theme when a profile is switched (utils.read_theme_choice).
+            new_enabled = read_theme_choice_bool("enable_audio_themes", True)
+            new_theme_folder = str(read_theme_choice("active_theme", "Default")) if new_enabled else None
             old_theme_folder = self.active_theme.folder if self.active_theme else None
             theme_changed = (
                 new_enabled != self.enabled or
@@ -3114,7 +3141,7 @@ class AudioThemesHandler:
             "sys_all_usb": user_config.get("sys_all_usb", True),
             "sys_battery_low_threshold": user_config.get("sys_battery_low_threshold", 20),
             "sys_battery_critical_threshold": user_config.get("sys_battery_critical_threshold", 10),
-            "enable_audio_themes": user_config.get("enable_audio_themes", True),
+            "enable_audio_themes": read_theme_choice_bool("enable_audio_themes", True),
             "progress_pan_mode": user_config.get("progress_pan_mode", "progress"),
             "progress_pan_range": user_config.get("progress_pan_range", 180),
             "progress_pitch_shift": user_config.get("progress_pitch_shift", True),

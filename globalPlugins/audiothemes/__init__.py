@@ -56,10 +56,10 @@ from .handler import (
     showPendingConflicts,
     STATE_OFFSET,
     state_sort_key,
-    conf_bool,
     conf_str,
     conf_int,
     conf_toggle,
+    read_theme_choice_bool,
 )
 from .settings import AudioThemesSettingsPanel
 from .studio import AudioThemesStudioStartupDialog
@@ -68,6 +68,7 @@ from .update_checker import check_for_updates_auto
 from . import phoneticPunctuation as pp
 from .phoneticPunctuation import is_emoji_suppress_role_flag_set
 from . import utils
+from .utils import write_theme_choice_to_base, read_theme_choice
 from .utils import is_sound_suppressed
 from . import frenzy
 from .clipboard import ClipboardManager
@@ -606,7 +607,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
-        config.conf["audiothemes"]["enable_audio_themes"] = state
+        write_theme_choice_to_base("enable_audio_themes", state)
         self.handler.configure()
         if hasattr(self, '_tray_toggle_item') and self._tray_toggle_item:
             self._tray_toggle_item.Check(state)
@@ -644,7 +645,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                 _("Enable Audio Themes"),
                 _("Toggle audio themes on or off")
             )
-            self._tray_toggle_item.Check(conf_bool(config.conf["audiothemes"], "enable_audio_themes", True))
+            self._tray_toggle_item.Check(read_theme_choice_bool("enable_audio_themes", True))
             tray.Bind(wx.EVT_MENU, self._on_toggle_from_menu, self._tray_toggle_item)
         except Exception:
             import logHandler
@@ -1440,7 +1441,10 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         wx.CallAfter(do_open)
 
     def on_toggle_item_clicked(self, event: Any) -> None:
-        enabled = conf_toggle(config.conf["audiothemes"], "enable_audio_themes", True)
+        # The tray toggle writes the base profile, like the shortcut: the
+        # message must match what the add-on does after a profile switch.
+        enabled = not read_theme_choice_bool("enable_audio_themes", True)
+        write_theme_choice_to_base("enable_audio_themes", enabled)
         self.handler.configure()
         if enabled:
             ui.message(_("Audio themes enabled"))
@@ -1924,11 +1928,13 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     def script_nextAudioTheme(self, gesture: Any) -> Any:
         themes = self.handler.get_installed_themes()
         if not themes: return
-        current_folder = config.conf["audiothemes"].get("active_theme", "Default")
+        # The base profile holds the theme choice: a profile switch must not
+        # change what this shortcut reads or where it writes.
+        current_folder = str(read_theme_choice("active_theme", "Default"))
         idx = next((i for i, t in enumerate(themes) if t.folder == current_folder), -1)
         next_idx = (idx + 1) % len(themes)
         new_theme = themes[next_idx]
-        config.conf["audiothemes"]["active_theme"] = new_theme.folder
+        write_theme_choice_to_base("active_theme", new_theme.folder)
         self.handler.configure()
         ui.message(new_theme.name)
 
@@ -1936,11 +1942,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
     def script_previousAudioTheme(self, gesture: Any) -> Any:
         themes = self.handler.get_installed_themes()
         if not themes: return
-        current_folder = config.conf["audiothemes"].get("active_theme", "Default")
+        current_folder = str(read_theme_choice("active_theme", "Default"))
         idx = next((i for i, t in enumerate(themes) if t.folder == current_folder), -1)
         prev_idx = (idx - 1) % len(themes)
         new_theme = themes[prev_idx]
-        config.conf["audiothemes"]["active_theme"] = new_theme.folder
+        write_theme_choice_to_base("active_theme", new_theme.folder)
         self.handler.configure()
         ui.message(new_theme.name)
 
@@ -1966,7 +1972,11 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         import ui
         isSameScript = getLastScriptRepeatCount()
         if isSameScript == 0:
-            enabled = conf_toggle(config.conf["audiothemes"], "enable_audio_themes", True)
+            # Read the base value and write the opposite into the base: the
+            # message has to say what the add-on will actually do after a
+            # profile switch, and that is the base value alone.
+            enabled = not read_theme_choice_bool("enable_audio_themes", True)
+            write_theme_choice_to_base("enable_audio_themes", enabled)
             if hasattr(self, '_tray_toggle_item') and self._tray_toggle_item:
                 self._tray_toggle_item.Check(enabled)
             self.handler.configure()
@@ -2461,7 +2471,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         # made the shortcut announce a theme it never activated: a name with a
         # space, or in another script, is not the folder it lives in, and every
         # theme in the store is named that way.
-        current = conf_str(config.conf["audiothemes"], "active_theme", "Default")
+        current = str(read_theme_choice("active_theme", "Default"))
         folders = [t.folder for t in themes]
         try:
             current_idx = folders.index(current)
@@ -2471,7 +2481,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         next_idx = (current_idx + 1) % len(themes)
         next_theme = themes[next_idx]
 
-        config.conf["audiothemes"]["active_theme"] = next_theme.folder
+        write_theme_choice_to_base("active_theme", next_theme.folder)
         self.handler.configure()
         ui.message(_("Audio theme: {theme}").format(theme=next_theme.name))
 

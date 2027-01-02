@@ -52,12 +52,31 @@ def _writeConflictFile(found):
 		log.debug("AudioThemes: could not write the pending conflict file", exc_info=True)
 
 
+def _bundledIds():
+	"""The add-ons whose code this package carries, from the files it ships.
+
+	installTasks runs before the package is imported, so bundled.py is loaded by
+	path.  The evidence is the same one the plugin uses: the engine's own file is
+	here and carries a line only that engine has.  An add-on this package does
+	not carry is never named - not here, not in the dialog, not in the log.
+	"""
+	import importlib.util
+
+	package_dir = os.path.join(os.path.dirname(__file__), "globalPlugins", "audiothemes")
+	path = os.path.join(package_dir, "bundled.py")
+	try:
+		spec = importlib.util.spec_from_file_location("audiothemes_bundled", path)
+		module = importlib.util.module_from_spec(spec)
+		spec.loader.exec_module(module)
+		return module.bundled_ids(package_dir)
+	except Exception:
+		log.debug("AudioThemes: could not check which add-ons are bundled", exc_info=True)
+		return {}
+
+
 def _checkConflictingAddons():
 	try:
-		conflicting_ids = (
-			"navSounds", "SentenceNav", "browserNav",
-			"phoneticPunctuation", "audiothemes", "audio_themes_NG",
-		)
+		conflicting_ids = _bundledIds()
 		found = [
 			addon.name for addon in addonHandler.getAvailableAddons()
 			if addon.name in conflicting_ids and not _isPendingRemove(addon)

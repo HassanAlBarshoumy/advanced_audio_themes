@@ -38,6 +38,7 @@ from .handler import (
 )
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
+from .utils import read_theme_choice, write_theme_choice_to_base
 log = logging.getLogger(__name__)
 
 import addonHandler
@@ -833,7 +834,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # Pick the active theme if possible, else the first installed one.
             theme = None
             try:
-                active_folder = config.conf["audiothemes"].get("active_theme", "Default")
+                active_folder = str(read_theme_choice("active_theme", "Default"))
                 for t in themes:
                     if t.folder == active_folder:
                         theme = t
@@ -2551,7 +2552,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
             except (ValueError, TypeError): return d
 
         conf = config.conf["audiothemes"]
-        self.enableThemesCheckbox.SetValue(_b(conf.get("enable_audio_themes", True)))
+        self.enableThemesCheckbox.SetValue(_b(read_theme_choice("enable_audio_themes", True)))
         self.play3dCheckbox.SetValue(_b(conf.get("audio3d", False)))
         _beacon = str(conf.get("beacon_gesture", "nvda+alt+b")).strip().lower()
         self.beaconGestureChoice.SetSelection(
@@ -3265,7 +3266,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         for theme in self.audio_themes:
             self.installedThemesChoice.Append(theme.name, theme)
         for theme in self.audio_themes:
-            if theme.folder == conf_str(config.conf["audiothemes"], "active_theme", "Default"):
+            if theme.folder == str(read_theme_choice("active_theme", "Default")):
                 self.installedThemesChoice.SetStringSelection(theme.name)
         self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
         self.volumeSlider.Enable(not self.useSynthVolumeCheckbox.IsChecked())
@@ -3346,9 +3347,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def onSave(self) -> None:
         import json
         conf = config.conf["audiothemes"]
-        conf["enable_audio_themes"] = self.enableThemesCheckbox.IsChecked()
+        # The enable flag and the chosen theme belong to the base profile, not
+        # to whichever configuration profile is active (see
+        # utils.write_theme_choice_to_base).
+        write_theme_choice_to_base("enable_audio_themes", self.enableThemesCheckbox.IsChecked())
         if self.selected_theme is not None:
-            conf["active_theme"] = self.selected_theme.folder
+            write_theme_choice_to_base("active_theme", self.selected_theme.folder)
         conf["audio3d"] = self.play3dCheckbox.IsChecked()
         conf["beacon_gesture"] = ("nvda+alt+b", "nvda+shift+b", "none")[
             max(0, min(2, self.beaconGestureChoice.GetSelection()))
@@ -3796,12 +3800,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     ).format(name=theme.name)
                 )
             remaining = [t.folder for t in AudioThemesHandler.get_installed_themes()]
-            active = conf_str(config.conf["audiothemes"], "active_theme", "Default")
+            active = str(read_theme_choice("active_theme", "Default"))
             new_active = active_theme_after_removal(active, removed_folder, remaining)
             # Deleting a theme that is not the active one must not switch the
             # active theme: only a vanished active theme is replaced.
             if new_active and new_active != active:
-                config.conf["audiothemes"]["active_theme"] = new_active
+                write_theme_choice_to_base("active_theme", new_active)
                 audiotheme_changed.notify()
             self._maintain_state()
 

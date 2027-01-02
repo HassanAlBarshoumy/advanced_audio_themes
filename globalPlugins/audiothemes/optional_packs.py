@@ -582,7 +582,10 @@ def remove(pack_id: str) -> None:
     pack = pack_entry(pack_id) or {}
     if pack.get("kind") == "theme":
         try:
-            active = config.conf["audiothemes"].get("active_theme") or ""
+            # The base profile holds the theme choice; a profile's own copy is
+            # not the theme the add-on is playing.
+            from .utils import read_theme_choice
+            active = str(read_theme_choice("active_theme", "") or "")
         except Exception:
             active = ""
         if active and os.path.basename(state["path"]) == active:
