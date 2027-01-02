@@ -1535,13 +1535,25 @@ def apply_quality_level(level: Any, audio_conf: Any, unspoken_conf: Any) -> list
 
 
 def _theme_folder_stat(directory: Any) -> Any:
-    """``(mtime_ns, size)`` of a folder itself, or None: one stat, no listing.
+    """A cheap fingerprint of a folder's entries, or None: no per-file stat.
 
-    Adding, deleting or renaming a file inside the folder updates this;
-    replacing a file in place does not, which is why the folder watch still
-    runs the full listing now and then (see theme_folder_changed).
+    On POSIX the folder's own ``(mtime_ns, size)`` changes whenever an entry is
+    added, deleted or renamed, so one stat answers the question for a few
+    microseconds. Windows does not keep that promise: NTFS writes a folder's
+    last-write time lazily, and a folder's ``st_size`` is 0 there anyway.
+    Measured on windows-2022 (2027-01-02): a file created in a fresh temp folder
+    left the folder's ``st_mtime_ns`` untouched for the whole five seconds it
+    was watched, and deleting a file changed nothing either, so a stat there
+    answers "nothing changed" for a folder the user has just dropped a sound
+    into. The cheapest reliable answer on Windows is one directory read of the
+    names; that still costs less than the full listing, which builds a per-file
+    ``(mtime_ns, size)`` map and stats every file on POSIX. Neither signal
+    notices a file replaced in place, which is why the folder watch still runs
+    the full listing now and then (see theme_folder_changed).
     """
     try:
+        if os.name == "nt":
+            return tuple(sorted(os.listdir(directory)))
         stat_result = os.stat(directory)
     except OSError:
         return None
@@ -2882,9 +2894,12 @@ class AudioThemesHandler:
 
         Two stages, because the full answer reads and stats every file in the
         folder (0.22 ms for the 90-file default theme, ~2760 stats a minute at
-        the watch's 2 s cadence).  One stat of the folder answers "was a file
-        added, deleted or renamed?" for a few microseconds, so the listing only
-        runs when that answer changed or when the slow stage is due.
+        the watch's 2 s cadence).  One cheap look at the folder answers "was a
+        file added, deleted or renamed?" for a fraction of that - one stat on
+        POSIX, one directory read of the names on Windows, where a folder's own
+        timestamp is not written promptly enough to be trusted (see
+        _theme_folder_stat) - so the listing only runs when that answer changed
+        or when the slow stage is due.
         """
         global _last_theme_folder_stat, _last_theme_full_check
         theme = self.active_theme
