@@ -128,19 +128,30 @@ Da sapere:
 - Se il tema attivo non ha il file per il suono che un'anteprima dovrebbe riprodurre, la guida lo dice, e la risposta viene applicata lo stesso.
 - Se la configurazione non si può salvare, la guida resta sul riepilogo e dice che non è cambiato nulla.
 
-#### 1. Livello di navigazione (Navigation Layer)
-- **Scorciatoia:** `NVDA+Win+N`
-- **Descrizione:** Un ambiente di navigazione altamente ottimizzato e isolato progettato per accelerare la lettura del testo e la navigazione web. Una volta entrato, non è più necessario tenere premuti i tasti modificatori come `Alt` o `Shift`. Puoi navigare comodamente usando solo i tasti freccia.
-- **Come usare (mentre sei nel livello):**
-  - **Frecce Sinistra / Destra:** Passa tra **27 diverse modalità di navigazione** (Carattere, Parola, Riga, Frase, Paragrafo e elementi web come Intestazioni, Link, Pulsanti, Campi di modifica, Tabelle, Elenchi, Grafica, Punti di riferimento e altro).
-  - **Frecce Su / Giù:** Salta all'elemento precedente o successivo in base alla modalità attualmente selezionata.
-  - **Premi `C`:** Copia istantaneamente il testo dell'unità corrente negli appunti.
-  - **Premi `S`:** Compita il testo dell'unità corrente.
-  - **Premi `Escape`:** Esce dal livello e torna al normale funzionamento.
-- **Funzioni intelligenti e personalizzazione:**
-  - **Uscita automatica (Timeout):** Se lasciato inattivo per 10 secondi, il livello si disattiva automaticamente con un leggero segnale acustico in modo da non rimanere mai bloccati all'interno.
-  - **Pass-through dei tasti:** Premendo un tasto non associato al livello si uscirà immediatamente dal livello e l'input verrà passato al sistema operativo senza interruzioni.
-  - **Personalizzazione completa (Scheda impostazioni 6):** Puoi abilitare o disabilitare ciascuna delle 27 modalità per mantenere pulita la tua navigazione, regolare il timeout del livello e configurare i suoni delle azioni.
+#### 1. Scheda Generale
+- **Attiva i temi audio:** L'interruttore principale del motore dei temi audio.
+- **Seleziona tema:** Un elenco per scegliere il tema audio attivo tra quelli installati.
+- **Suoni opzionali:** Apre i pacchetti sonori opzionali scaricabili per questo componente e indica quanti sono disponibili.
+- **Qualità audio:** Uno di tre gradi di elaborazione. «Leggera» disattiva audio 3D, riverbero, volume intelligente, inviluppo morbido, noise gate, enfasi dei bassi e taglio del silenzio, ed è la più leggera sui computer lenti. «Media» attiva volume intelligente, inviluppo morbido e taglio del silenzio. «Completa» attiva tutto, compresi audio 3D e riverbero.
+- **Scorciatoia del segnale audio:** Quale tasto imposta un segnale: NVDA+Alt+B, che lascia NVDA+Shift+B al rapporto batteria; NVDA+Shift+B al posto di quel rapporto; oppure nessuna scorciatoia, e allora lo imposta il livello comandi.
+- **Informazioni / Rimuovi / Aggiungi nuovo:** Gestisci i temi e installane uno nuovo da un file .atp o .zip.
+- **Negozio dei temi:** Apre il negozio integrato per scaricare i temi della comunità.
+- **Studio dei temi:** Apre lo studio per modificare o rimescolare il tema selezionato.
+- **Anteprima:** Riproduce una sequenza di suoni di esempio del tema attivo.
+- **Riproduci i suoni in modalità 3D:** Attiva l'elaborazione spaziale dell'audio.
+- **Annuncia i ruoli:** Se NVDA annuncia ruoli come «pulsante» e «collegamento».
+- **Annuncia i ruoli durante la lettura continua:** Se i ruoli vengono annunciati durante la lettura continua; il pulsante «Seleziona ruoli...» decide quali.
+- **Usa il volume del sintetizzatore vocale:** Collega il volume dei temi a quello della voce di NVDA; senza la spunta si regola a mano.
+- **Attenuazione audio:** Abbassa il volume dei temi mentre NVDA parla. Puoi scegliere le categorie e la percentuale.
+- **Comportamento alternativo:** Che cosa succede quando manca il suono per un ruolo o per il primo o ultimo elemento: silenzio, un suono proprio o il primo suono disponibile.
+- **I suoni di stato sopprimono il suono del ruolo:** Se un elemento ha un suono di stato, come una casella selezionata, il suono del ruolo non viene riprodotto, per non accumulare suoni.
+- **Riproduci un suono per ogni ruolo dentro documenti e pagine web:** Disattivato per impostazione predefinita. Se attivo, ogni ruolo che NVDA annuncia dentro un documento o una pagina web riproduce il suo suono del tema, non solo le intestazioni. Un ruolo senza file proprio prende il suono della sua famiglia, quindi un pulsante di attivazione suona come pulsante; i ruoli senza famiglia, come il testo statico, le tabelle e le regioni, restano silenziosi, e il rapporto del tema dice quanti sono. I ruoli contenitore, come documento, paragrafo, sezione, cornice di testo, riquadro, finestra, applicazione e sconosciuto, seguono «Silenzia i suoni del tema per gli elementi contenitore», attivo per impostazione predefinita, e non suonano. Elenchi, tabelle, gruppi, regioni, articoli, punti di riferimento, moduli, menu e finestre di dialogo non sono contenitori e mantengono il loro suono. L'opzione funziona con il motore Earcons and Speech Rules attivo o disattivo, e la modifica vale dal successivo elemento senza riavviare NVDA.
+- **Elenco delle applicazioni disattivate:** Nomi di eseguibili separati da virgole in cui i temi audio sono del tutto spenti; puoi anche scegliere quali categorie di suono silenziare lì.
+- **Ricarica un suono del tema quando il file cambia:** Un suono sostituito o eliminato nella cartella del tema cambia o si ferma in un paio di secondi, senza riavviare NVDA.
+- **Prepara i suoni del tema in background:** Decodifica i suoni subito dopo il caricamento del tema, su un thread dedicato, così il primo suono non attende il decodificatore.
+- **Converti in WAV o FLAC i suoni che richiedono FFmpeg:** Riscrive nella cartella del tema i suoni che solo FFmpeg può decodificare, così dopo suonano senza FFmpeg. La conversione stessa richiede ancora FFmpeg.
+- **Suoni di digitazione:** Suoni di macchina da scrivere o di tastiera meccanica: digitazione spaziale, mappatura intelligente, limitazione ai campi di modifica, scelta del pacchetto e volume. **Origine dei suoni di digitazione:** il pacchetto scelto (predefinito), i suoni del tema stesso, oppure prima i suoni del tema e poi il pacchetto. I pacchetti importati sono salvati in audio-themes-typing-sounds nella cartella di configurazione di NVDA e sopravvivono agli aggiornamenti.
+- **Gestione della configurazione:** Cerca aggiornamenti, includi le versioni beta ed esporta o importa tutta la configurazione, temi, regole e suoni, in un unico file .atcfg.
 
 ### 2. Scheda Motore Audio
 - **Normalizzazione intelligente del volume:** Regola dinamicamente i suoni deboli e forti a un livello costante.
@@ -261,6 +272,10 @@ In questo componente aggiuntivo sono integrate una serie di funzionalità altame
   - Premi `S` per sillabare l'elemento corrente.
   - Premi `R` per leggere tutto partendo dall'elemento corrente.
   - Premi `Esc` per uscire dal livello.
+
+  - **Uscita automatica:** Se il livello resta dieci secondi senza tasti, si chiude con un avviso sonoro.
+  - **Passaggio dei tasti:** Un tasto che non appartiene al livello lo chiude e passa a Windows.
+  - **Personalizzazione:** Nelle impostazioni, scheda «Varie», si attivano o disattivano i modi e si regolano suoni e tempo limite.
 
 ### 2. Sonar Audio
 - **Scorciatoia:** `NVDA+Alt+R` (o `NVDA+Maiusc+A` poi `r`)

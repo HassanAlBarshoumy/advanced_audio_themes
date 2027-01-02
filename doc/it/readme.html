@@ -164,26 +164,31 @@ Questo componente aggiuntivo ha beneficiato notevolmente della fusione e dello s
 <li>Se il tema attivo non ha il file per il suono che un'anteprima dovrebbe riprodurre, la guida lo dice, e la risposta viene applicata lo stesso.</li>
 <li>Se la configurazione non si può salvare, la guida resta sul riepilogo e dice che non è cambiato nulla.</li>
 </ul>
-<h4>1. Livello di navigazione (Navigation Layer)</h4>
+<h4>1. Scheda Generale</h4>
 <ul>
-<li><strong>Scorciatoia:</strong> <code>NVDA+Win+N</code></li>
-<li><strong>Descrizione:</strong> Un ambiente di navigazione altamente ottimizzato e isolato progettato per accelerare la lettura del testo e la navigazione web. Una volta entrato, non è più necessario tenere premuti i tasti modificatori come <code>Alt</code> o <code>Shift</code>. Puoi navigare comodamente usando solo i tasti freccia.</li>
-<li><strong>Come usare (mentre sei nel livello):</strong>
-<ul>
-<li><strong>Frecce Sinistra / Destra:</strong> Passa tra <strong>27 diverse modalità di navigazione</strong> (Carattere, Parola, Riga, Frase, Paragrafo e elementi web come Intestazioni, Link, Pulsanti, Campi di modifica, Tabelle, Elenchi, Grafica, Punti di riferimento e altro).</li>
-<li><strong>Frecce Su / Giù:</strong> Salta all'elemento precedente o successivo in base alla modalità attualmente selezionata.</li>
-<li><strong>Premi <code>C</code>:</strong> Copia istantaneamente il testo dell'unità corrente negli appunti.</li>
-<li><strong>Premi <code>S</code>:</strong> Compita il testo dell'unità corrente.</li>
-<li><strong>Premi <code>Escape</code>:</strong> Esce dal livello e torna al normale funzionamento.</li>
-</ul>
-</li>
-<li><strong>Funzioni intelligenti e personalizzazione:</strong>
-<ul>
-<li><strong>Uscita automatica (Timeout):</strong> Se lasciato inattivo per 10 secondi, il livello si disattiva automaticamente con un leggero segnale acustico in modo da non rimanere mai bloccati all'interno.</li>
-<li><strong>Pass-through dei tasti:</strong> Premendo un tasto non associato al livello si uscirà immediatamente dal livello e l'input verrà passato al sistema operativo senza interruzioni.</li>
-<li><strong>Personalizzazione completa (Scheda impostazioni 6):</strong> Puoi abilitare o disabilitare ciascuna delle 27 modalità per mantenere pulita la tua navigazione, regolare il timeout del livello e configurare i suoni delle azioni.</li>
-</ul>
-</li>
+<li><strong>Attiva i temi audio:</strong> L'interruttore principale del motore dei temi audio.</li>
+<li><strong>Seleziona tema:</strong> Un elenco per scegliere il tema audio attivo tra quelli installati.</li>
+<li><strong>Suoni opzionali:</strong> Apre i pacchetti sonori opzionali scaricabili per questo componente e indica quanti sono disponibili.</li>
+<li><strong>Qualità audio:</strong> Uno di tre gradi di elaborazione. «Leggera» disattiva audio 3D, riverbero, volume intelligente, inviluppo morbido, noise gate, enfasi dei bassi e taglio del silenzio, ed è la più leggera sui computer lenti. «Media» attiva volume intelligente, inviluppo morbido e taglio del silenzio. «Completa» attiva tutto, compresi audio 3D e riverbero.</li>
+<li><strong>Scorciatoia del segnale audio:</strong> Quale tasto imposta un segnale: NVDA+Alt+B, che lascia NVDA+Shift+B al rapporto batteria; NVDA+Shift+B al posto di quel rapporto; oppure nessuna scorciatoia, e allora lo imposta il livello comandi.</li>
+<li><strong>Informazioni / Rimuovi / Aggiungi nuovo:</strong> Gestisci i temi e installane uno nuovo da un file .atp o .zip.</li>
+<li><strong>Negozio dei temi:</strong> Apre il negozio integrato per scaricare i temi della comunità.</li>
+<li><strong>Studio dei temi:</strong> Apre lo studio per modificare o rimescolare il tema selezionato.</li>
+<li><strong>Anteprima:</strong> Riproduce una sequenza di suoni di esempio del tema attivo.</li>
+<li><strong>Riproduci i suoni in modalità 3D:</strong> Attiva l'elaborazione spaziale dell'audio.</li>
+<li><strong>Annuncia i ruoli:</strong> Se NVDA annuncia ruoli come «pulsante» e «collegamento».</li>
+<li><strong>Annuncia i ruoli durante la lettura continua:</strong> Se i ruoli vengono annunciati durante la lettura continua; il pulsante «Seleziona ruoli...» decide quali.</li>
+<li><strong>Usa il volume del sintetizzatore vocale:</strong> Collega il volume dei temi a quello della voce di NVDA; senza la spunta si regola a mano.</li>
+<li><strong>Attenuazione audio:</strong> Abbassa il volume dei temi mentre NVDA parla. Puoi scegliere le categorie e la percentuale.</li>
+<li><strong>Comportamento alternativo:</strong> Che cosa succede quando manca il suono per un ruolo o per il primo o ultimo elemento: silenzio, un suono proprio o il primo suono disponibile.</li>
+<li><strong>I suoni di stato sopprimono il suono del ruolo:</strong> Se un elemento ha un suono di stato, come una casella selezionata, il suono del ruolo non viene riprodotto, per non accumulare suoni.</li>
+<li><strong>Riproduci un suono per ogni ruolo dentro documenti e pagine web:</strong> Disattivato per impostazione predefinita. Se attivo, ogni ruolo che NVDA annuncia dentro un documento o una pagina web riproduce il suo suono del tema, non solo le intestazioni. Un ruolo senza file proprio prende il suono della sua famiglia, quindi un pulsante di attivazione suona come pulsante; i ruoli senza famiglia, come il testo statico, le tabelle e le regioni, restano silenziosi, e il rapporto del tema dice quanti sono. I ruoli contenitore, come documento, paragrafo, sezione, cornice di testo, riquadro, finestra, applicazione e sconosciuto, seguono «Silenzia i suoni del tema per gli elementi contenitore», attivo per impostazione predefinita, e non suonano. Elenchi, tabelle, gruppi, regioni, articoli, punti di riferimento, moduli, menu e finestre di dialogo non sono contenitori e mantengono il loro suono. L'opzione funziona con il motore Earcons and Speech Rules attivo o disattivo, e la modifica vale dal successivo elemento senza riavviare NVDA.</li>
+<li><strong>Elenco delle applicazioni disattivate:</strong> Nomi di eseguibili separati da virgole in cui i temi audio sono del tutto spenti; puoi anche scegliere quali categorie di suono silenziare lì.</li>
+<li><strong>Ricarica un suono del tema quando il file cambia:</strong> Un suono sostituito o eliminato nella cartella del tema cambia o si ferma in un paio di secondi, senza riavviare NVDA.</li>
+<li><strong>Prepara i suoni del tema in background:</strong> Decodifica i suoni subito dopo il caricamento del tema, su un thread dedicato, così il primo suono non attende il decodificatore.</li>
+<li><strong>Converti in WAV o FLAC i suoni che richiedono FFmpeg:</strong> Riscrive nella cartella del tema i suoni che solo FFmpeg può decodificare, così dopo suonano senza FFmpeg. La conversione stessa richiede ancora FFmpeg.</li>
+<li><strong>Suoni di digitazione:</strong> Suoni di macchina da scrivere o di tastiera meccanica: digitazione spaziale, mappatura intelligente, limitazione ai campi di modifica, scelta del pacchetto e volume. <strong>Origine dei suoni di digitazione:</strong> il pacchetto scelto (predefinito), i suoni del tema stesso, oppure prima i suoni del tema e poi il pacchetto. I pacchetti importati sono salvati in audio-themes-typing-sounds nella cartella di configurazione di NVDA e sopravvivono agli aggiornamenti.</li>
+<li><strong>Gestione della configurazione:</strong> Cerca aggiornamenti, includi le versioni beta ed esporta o importa tutta la configurazione, temi, regole e suoni, in un unico file .atcfg.</li>
 </ul>
 <h3>2. Scheda Motore Audio</h3>
 <ul>
@@ -320,6 +325,9 @@ Per utilizzare questa funzione:</p>
 </ul>
 </li>
 </ul>
+<li><strong>Uscita automatica:</strong> Se il livello resta dieci secondi senza tasti, si chiude con un avviso sonoro.</li>
+<li><strong>Passaggio dei tasti:</strong> Un tasto che non appartiene al livello lo chiude e passa a Windows.</li>
+<li><strong>Personalizzazione:</strong> Nelle impostazioni, scheda «Varie», si attivano o disattivano i modi e si regolano suoni e tempo limite.</li>
 <h3>2. Sonar Audio</h3>
 <ul>
 <li><strong>Scorciatoia:</strong> <code>NVDA+Alt+R</code> (o <code>NVDA+Maiusc+A</code> poi <code>r</code>)</li>
