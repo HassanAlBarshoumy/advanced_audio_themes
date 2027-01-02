@@ -154,19 +154,30 @@ Gut zu wissen:
 - Hat das aktive Theme keine Datei für den Klang, den eine Vorschau spielen sollte, sagt die Einrichtung das, und die Antwort wird trotzdem übernommen.
 - Lässt sich die Konfiguration nicht speichern, bleibt die Einrichtung bei der Zusammenfassung und sagt, dass nichts geändert wurde.
 
-#### 1. Navigationsschicht (Navigation Layer)
-- **Tastenkürzel:** `NVDA+Win+N`
-- **Beschreibung:** Eine hochoptimierte, isolierte Navigationsumgebung, die das Lesen von Texten und das Surfen im Internet beschleunigt. Sobald Sie sich darin befinden, müssen Sie keine Modifikatortasten wie `Alt` oder `Shift` mehr gedrückt halten. Sie können mühelos nur mit den Pfeiltasten navigieren, was die Finger entlastet.
-- **Bedienung (innerhalb der Schicht):**
-  - **Links / Rechts Pfeiltasten:** Wechseln Sie zwischen **27 verschiedenen Navigationsmodi** (Zeichen, Wort, Zeile, Satz, Absatz und Web-Elemente wie Überschriften, Links, Schaltflächen, Eingabefelder, Tabellen, Listen, Grafiken, Sprungmarken usw.).
-  - **Auf / Ab Pfeiltasten:** Springen Sie basierend auf dem aktuell ausgewählten Modus zum vorherigen oder nächsten Element.
-  - **Drücken Sie `C`:** Kopiert den Text der aktuellen Einheit sofort in die Zwischenablage.
-  - **Drücken Sie `S`:** Buchstabiert den Text der aktuellen Einheit.
-  - **Drücken Sie `Escape`:** Verlässt die Schicht und kehrt zum normalen Betrieb zurück.
-- **Intelligente Funktionen & Anpassung:**
-  - **Automatisches Beenden (Timeout):** Wenn Sie 10 Sekunden lang nichts tun, wird die Schicht automatisch mit einem leisen akustischen Signal beendet.
-  - **Tasten-Passthrough (Durchreichen):** Das Drücken einer Taste, die nicht an die Schicht gebunden ist, beendet die Schicht sofort und leitet den Tastendruck nahtlos an das Betriebssystem weiter.
-  - **Vollständige Anpassung (Einstellungen Tab 6):** Sie können jeden der 27 Modi aktivieren oder deaktivieren, um den Modus-Wechsel übersichtlich zu halten, das Schicht-Timeout anpassen und Aktionssounds konfigurieren.
+#### 1. Reiter Allgemein (General)
+- **Audio-Themes aktivieren:** Der Hauptschalter für die Audio-Engine der Erweiterung.
+- **Thema auswählen:** Eine Liste, aus der das aktive Audio-Thema unter den installierten gewählt wird.
+- **Optionale Klänge:** Öffnet die optionalen Klangpakete zum Herunterladen und nennt, wie viele es gibt.
+- **Audioqualität:** Eine von drei Stufen der Klangbearbeitung. „Leicht“ schaltet 3D-Audio, Hall, intelligente Lautstärke, weiche Hüllkurve, Noise Gate, Bassanhebung und Stillekürzung ab und ist auf langsamen Rechnern am billigsten. „Mittel“ schaltet intelligente Lautstärke, weiche Hüllkurve und Stillekürzung ein. „Voll“ schaltet alles ein, auch 3D-Audio und Hall.
+- **Tastenkürzel für die Schallmarke:** Welche Taste eine Schallmarke setzt: NVDA+Alt+B, wobei NVDA+Shift+B die Akkuansage behält; NVDA+Shift+B anstelle der Akkuansage; oder kein Kürzel, dann setzt die Befehlsebene die Marke.
+- **Über / Entfernen / Neu hinzufügen:** Themen verwalten und ein neues Thema aus einer .atp- oder .zip-Datei installieren.
+- **Themen-Shop:** Öffnet den eingebauten Shop für Themen aus der Gemeinschaft.
+- **Themen-Studio:** Öffnet das Studio, um das gewählte Thema zu bearbeiten oder neu zu mischen.
+- **Vorschau:** Spielt eine Folge von Beispielklängen des aktiven Themas.
+- **Klänge im 3D-Modus abspielen:** Schaltet die räumliche Audiobearbeitung ein.
+- **Rollen ansagen:** Ob NVDA Rollen wie „Schaltfläche“ und „Link“ ansagt.
+- **Rollen beim Vorlesen ansagen:** Ob Rollen beim fortlaufenden Vorlesen angesagt werden; die Schaltfläche „Rollen auswählen…“ bestimmt, welche.
+- **Lautstärke des Sprachsynthesizers verwenden:** Bindet die Lautstärke der Themen an die Sprachlautstärke von NVDA; ohne Haken lässt sie sich von Hand einstellen.
+- **Audio-Ducking:** Senkt die Lautstärke der Themen, während NVDA spricht. Kategorien und Prozentsatz sind einstellbar.
+- **Ersatzverhalten:** Was geschieht, wenn für eine Rolle oder ein erstes/letztes Element kein Klang vorliegt: Stille, ein eigener Klang oder der erste verfügbare Klang.
+- **Zustandsklänge verdrängen den Rollenklang:** Hat ein Element einen Zustandsklang, etwa ein gesetztes Kontrollkästchen, spielt der Rollenklang nicht, damit sich die Klänge nicht häufen.
+- **Für jede Rolle in Dokumenten und Webseiten einen Klang abspielen:** Standardmäßig aus. Wenn an, spielt jede Rolle, die NVDA in einem Dokument oder einer Webseite ansagt, ihren Themenklang, nicht nur Überschriften. Eine Rolle ohne eigene Datei leiht sich den Klang ihrer Familie, eine Umschaltfläche spielt also den Schaltflächenklang; Rollen ohne Familie wie statischer Text, Tabellen und Bereiche bleiben still, und der Themenbericht nennt ihre Anzahl. Behälterrollen wie Dokument, Absatz, Abschnitt, Textrahmen, Bereich, Fenster, Anwendung und unbekannt folgen „Themaklänge für Behälter stummschalten“, das standardmäßig an ist, und bleiben still. Listen, Tabellen, Gruppen, Bereiche, Artikel, Landmarken, Formulare, Menüs und Dialoge sind keine Behälter und behalten ihren Klang. Die Option wirkt mit und ohne die Engine „Earcons and Speech Rules“, und eine Änderung gilt ab dem nächsten Element ohne Neustart von NVDA.
+- **Anwendungssperrliste:** Ausführbare Dateien, durch Kommas getrennt, in denen die Audio-Themes ganz ausgeschaltet sind; auch die dort stummgeschalteten Klangkategorien sind einstellbar.
+- **Einen Themaklang neu laden, wenn sich seine Datei ändert:** Ein Klang, den Sie im Themaordner ersetzen oder löschen, ändert sich oder verstummt innerhalb von Sekunden, ohne NVDA neu zu starten.
+- **Themaklänge im Hintergrund vorbereiten:** Dekodiert die Klänge direkt nach dem Laden in einem eigenen Thread, damit der erste Klang nicht auf den Dekoder wartet.
+- **Themaklänge, die FFmpeg brauchen, in WAV oder FLAC umwandeln:** Schreibt die Klänge, die nur FFmpeg dekodieren kann, als WAV oder FLAC in den Themaordner; danach laufen sie ohne FFmpeg. Die Umwandlung selbst braucht FFmpeg weiterhin.
+- **Tippklänge:** Schreibmaschinen- oder Mechanikklänge: räumliche Tippklänge, intelligente Zuordnung, Beschränkung auf Eingabefelder, Auswahl des Klangpakets und Lautstärke. **Quelle der Tippklänge:** das gewählte Paket (die Vorgabe), die Klänge des Themas selbst, oder erst die Themenklänge und dann das Paket. Importierte Pakete liegen in audio-themes-typing-sounds im NVDA-Konfigurationsordner und überstehen Updates.
+- **Konfigurationsverwaltung:** Nach Aktualisierungen suchen, Vorabversionen einbeziehen und die ganze Konfiguration mit Themen, Regeln und Klängen als eine .atcfg-Datei exportieren und importieren.
 
 ### 2. Reiter "Audio-Engine"
 - **Intelligente Lautstärkenormalisierung:** Passt leise und laute Töne dynamisch an ein konstantes Niveau an.
@@ -291,6 +302,9 @@ In dieses Add-on ist eine Reihe hochgradig erweiterter Funktionen integriert, di
   - Drücken Sie `S`, um das aktuelle Element zu buchstabieren.
   - Drücken Sie `R`, um beginnend beim aktuellen Element alles vorzulesen.
   - Drücken Sie `Escape`, um die Ebene zu verlassen.
+  - **Automatisches Beenden:** Bleibt die Ebene zehn Sekunden ohne Tastendruck, schließt sie sich mit einem Signalton.
+  - **Tastendurchreichung:** Eine Taste, die nicht zur Ebene gehört, beendet sie und geht an Windows weiter.
+  - **Anpassung:** In den Einstellungen, Reiter „Sonstiges“, lassen sich die Modi ein- und ausschalten sowie Klänge und Zeitlimit einstellen.
 
 ### 2. Audio-Sonar
 - **Verknüpfung:** `NVDA+Alt+R` (oder `NVDA+Umschalt+A` dann `r`)
