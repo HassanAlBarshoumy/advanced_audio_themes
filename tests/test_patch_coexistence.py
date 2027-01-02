@@ -575,5 +575,116 @@ class SpeechPatchNoticeCase(CoexistenceCase):
         self.assertFalse([t for t in self.warnings() if "wrapped by" in t])
 
 
+class OurOwnHookOnTopCase(SpeechPatchNoticeCase):
+    """Our own speech hook is not "another add-on", and a finding is logged once.
+
+    In the real boot order frenzy.monkeyPatch() runs first and the plugin's
+    deferred configure() then puts its own hook over getPropertiesSpeech, so the
+    attribute the health check reads is a method of this package.  A user's log
+    carried "wrapped by another add-on" for it on every five-second health
+    check, for the whole session, about an add-on that was never there.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.frenzy._announced.clear()
+        self.frenzy._reported_on_top.clear()
+
+    def ownHook(self):
+        class Handler:
+            def hook(self, *args, **kwargs):
+                return []
+
+        Handler.hook.__module__ = "globalPlugins.audiothemes.handler"
+        return Handler().hook
+
+    def test_our_own_hook_on_top_is_not_another_add_on(self):
+        self.frenzy.monkeyPatch()
+        self.speech.speech.getPropertiesSpeech = self.ownHook()
+        for _check in range(5):
+            self.frenzy.notice_if_wrapped_on_top()
+        self.assertEqual([], self.spoken, "our own hook was announced as another add-on")
+        self.assertFalse(
+            [text for text in self.warnings() if "wrapped by" in text],
+            "our own hook filled the log with a wrapper warning",
+        )
+
+    def test_the_plugins_own_speech_hook_is_recognised(self):
+        # The real class, not a stand-in: this is the method configure() puts
+        # over speech.speech.getPropertiesSpeech in the real boot order.
+        handler = importlib.import_module("globalPlugins.audiothemes.handler")
+        hook = handler.AudioThemesHandler._hook_getSpeechTextForProperties
+        self.assertEqual("globalPlugins.audiothemes.handler", hook.__module__)
+        self.assertTrue(self.frenzy._is_ours(hook))
+        self.assertEqual("", self.frenzy._foreign_add_on(hook))
+
+    def test_a_foreign_wrapper_that_stays_is_logged_once(self):
+        self.frenzy.monkeyPatch()
+        self.speech.speech.getTextInfoSpeech = self.foreignGetTextInfoSpeech()
+        for _check in range(5):
+            self.frenzy.notice_if_wrapped_on_top()
+        # One finding writes the function-level line once and speaks once; the
+        # point is that five health checks do not multiply either.
+        named = [text for text in self.warnings() if "was wrapped by OtherAddon" in text]
+        self.assertEqual(
+            1,
+            len(named),
+            "the health check logged the same wrapper on every tick: %r" % (named,),
+        )
+        self.assertEqual(1, len(self.spoken), "the user was told more than once")
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOurOwnWrapperIsNotAnotherAddOn(unittest.TestCase):
+    """The add-on must never report itself as a competing add-on.
+
+    A report from a real machine carried both lines: "getPropertiesSpeech was
+    already wrapped by audiothemes" and "Another add-on works on the same speech
+    functions as Advanced Audio Themes: audiothemes".  This package *is*
+    globalPlugins.audiothemes.
+    """
+
+    def setUp(self):
+        import importlib
+        import nvda_runtime as rt
+
+        self.h = rt.harness(build_plugin=False)
+        self.h.__enter__()
+        self.addCleanup(self.h.__exit__, None, None, None)
+        self.frenzy = importlib.import_module("globalPlugins.audiothemes.frenzy")
+
+    def wrapper_from(self, module):
+        def wrapped():
+            return None
+
+        wrapped.__module__ = module
+        return wrapped
+
+    def test_a_module_of_this_package_is_not_a_foreign_add_on(self):
+        for module in (
+            "globalPlugins.audiothemes.frenzy",
+            "globalPlugins.audiothemes.unspoken",
+            "globalPlugins.audiothemes.browserNavEngine.quickJump",
+        ):
+            self.assertEqual("", self.frenzy._foreign_add_on(self.wrapper_from(module)), module)
+
+    def test_another_add_on_is_still_named(self):
+        self.assertEqual(
+            "instantTranslate", self.frenzy._foreign_add_on(self.wrapper_from("globalPlugins.instantTranslate.something"))
+        )
+        self.assertEqual(
+            "audio_themes_NG", self.frenzy._foreign_add_on(self.wrapper_from("globalPlugins.audio_themes_NG"))
+        )
+
+    def test_a_module_that_merely_mentions_our_name_is_still_foreign(self):
+        # A different add-on with "audiothemes" further down its path is not us.
+        self.assertEqual(
+            "something", self.frenzy._foreign_add_on(self.wrapper_from("globalPlugins.something.audiothemes"))
+        )
+
+    def test_a_builtin_or_nvda_module_is_never_named(self):
+        self.assertEqual("", self.frenzy._foreign_add_on(self.wrapper_from("speech.speech")))
+        self.assertEqual("", self.frenzy._foreign_add_on(self.wrapper_from("builtins")))

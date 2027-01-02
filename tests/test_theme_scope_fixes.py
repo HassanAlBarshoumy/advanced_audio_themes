@@ -368,6 +368,7 @@ class TestRemovalMessage(unittest.TestCase):
     def run_on_remove(self, removed):
         self.spoken = []
         self.boxes = []
+        self.written = {}
         case = self
         theme = types.SimpleNamespace(
             folder="Broken", name="Broken", directory="/tmp/Broken"
@@ -399,7 +400,10 @@ class TestRemovalMessage(unittest.TestCase):
             "conf_str": lambda conf, key, default: conf.get(key, default),
             "AudioThemesHandler": Handler,
             "active_theme_after_removal": lambda active, removed_folder, left: "Default",
-            "audiotheme_changed": Changed,
+            "notify_theme_changed": lambda reason: Changed.notify(),
+            # The theme choice goes into the base profile, not into whichever
+            # profile is active; the sandbox records it instead.
+            "_theme_choice": lambda key, value: case.written.__setitem__(key, value),
             "Any": object,
         }
         tree = ast.parse((support.ROOT / SETTINGS).read_text(encoding="utf-8"))
@@ -438,6 +442,7 @@ class TestRemovalMessage(unittest.TestCase):
             ],
             self.run_on_remove(True),
         )
+        self.assertEqual({"active_theme": "Default"}, self.written)
 
 
 class _PanelWx:

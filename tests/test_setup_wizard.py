@@ -48,9 +48,7 @@ class GuideCase(unittest.TestCase):
         self.previews = []
         self.notified = []
         self.module._play_preview_file = lambda path: self.previews.append(path)
-        self.module.audiotheme_changed = type(
-            "Notify", (), {"notify": staticmethod(lambda: self.notified.append(1))}
-        )()
+        self.module.notify_theme_changed = lambda reason: self.notified.append(reason)
 
     def tearDown(self):
         self.h.__exit__(None, None, None)
@@ -800,9 +798,7 @@ class TestWiring(GuideCase):
         self.previews = []
         self.notified = []
         self.module._play_preview_file = lambda path: self.previews.append(path)
-        self.module.audiotheme_changed = type(
-            "Notify", (), {"notify": staticmethod(lambda: self.notified.append(1))}
-        )()
+        self.module.notify_theme_changed = lambda reason: self.notified.append(reason)
 
     def panel(self):
         module = importlib.import_module(PACKAGE + ".settings")

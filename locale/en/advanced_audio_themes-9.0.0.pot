@@ -9,10 +9,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
-
 #: globalPlugins/audiothemes/studio/themes_blender.py
 msgid ""
 "\n"
@@ -614,7 +610,8 @@ msgstr ""
 #: globalPlugins/audiothemes/frenzy.py
 msgid ""
 "Another add-on works on the same speech functions as Advanced Audio Themes: "
-"{addon}. The two may not work together. The NVDA log names each function."
+"{addon}. The two may not work together, and both can stay installed. The "
+"NVDA log names each function."
 msgstr ""
 
 #: globalPlugins/audiothemes/browserNavEngine/quickJump.py

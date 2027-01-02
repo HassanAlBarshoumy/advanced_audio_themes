@@ -75,7 +75,7 @@ except (AttributeError, NameError):
 from .basicPage import basic_options
 from .handler import (
     audiothemes_config_defaults,
-    audiotheme_changed,
+    notify_theme_changed,
     conf_bool,
     conf_int,
     conf_str,
@@ -604,7 +604,7 @@ class SetupGuide:
             log.debug("AudioThemes: the setup guide could not set %s", step, exc_info=True)
             return False
         try:
-            audiotheme_changed.notify()
+            notify_theme_changed("guide: values applied")
         except Exception:
             log.debug("AudioThemes: the setup guide could not reconfigure", exc_info=True)
         return True
@@ -699,7 +699,7 @@ class SetupGuide:
         self.answers = dict(self.snapshot)
         if changed:
             try:
-                audiotheme_changed.notify()
+                notify_theme_changed("guide: values applied")
             except Exception:
                 log.debug("AudioThemes: the setup guide could not reconfigure", exc_info=True)
         return tuple(changed)

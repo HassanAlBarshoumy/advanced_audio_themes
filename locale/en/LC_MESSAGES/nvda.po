@@ -12,10 +12,6 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
-
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
 msgstr " - Copy"
@@ -6787,4 +6783,11 @@ msgstr ""
 
 #: globalPlugins/audiothemes/wizard.py
 msgid "Volume: {degree}"
+msgstr ""
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together, and both can stay installed. The "
+"NVDA log names each function."
 msgstr ""

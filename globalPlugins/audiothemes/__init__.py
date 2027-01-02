@@ -72,6 +72,7 @@ from .phoneticPunctuation import is_emoji_suppress_role_flag_set
 from . import utils
 from . import diagnostics
 from .utils import is_sound_suppressed
+from .utils import write_theme_choice_to_base as _theme_choice
 from . import frenzy
 from .clipboard import ClipboardManager
 
@@ -784,7 +785,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
 
     def _on_toggle_from_menu(self, event: Any) -> Any:
         state = event.IsChecked()
-        config.conf["audiothemes"]["enable_audio_themes"] = state
+        _theme_choice("enable_audio_themes", state)
         self.handler.configure()
         if hasattr(self, '_tray_toggle_item') and self._tray_toggle_item:
             self._tray_toggle_item.Check(state)
@@ -2377,7 +2378,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         idx = next((i for i, t in enumerate(themes) if t.folder == current_folder), -1)
         next_idx = (idx + 1) % len(themes)
         new_theme = themes[next_idx]
-        config.conf["audiothemes"]["active_theme"] = new_theme.folder
+        _theme_choice("active_theme", new_theme.folder)
         self.handler.configure()
         ui.message(new_theme.name)
 
@@ -2389,7 +2390,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         idx = next((i for i, t in enumerate(themes) if t.folder == current_folder), -1)
         prev_idx = (idx - 1) % len(themes)
         new_theme = themes[prev_idx]
-        config.conf["audiothemes"]["active_theme"] = new_theme.folder
+        _theme_choice("active_theme", new_theme.folder)
         self.handler.configure()
         ui.message(new_theme.name)
 
@@ -2985,7 +2986,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
         next_idx = (current_idx + 1) % len(themes)
         next_theme = themes[next_idx]
 
-        config.conf["audiothemes"]["active_theme"] = next_theme.folder
+        _theme_choice("active_theme", next_theme.folder)
         self.handler.configure()
         ui.message(_("Audio theme: {theme}").format(theme=next_theme.name))
 

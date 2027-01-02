@@ -20,7 +20,7 @@ import config
 import nvwave
 import ui
 
-from .handler import AudioThemesHandler, audiotheme_changed, THEMES_DIR, _get_blacklisted_roles, theme_roles, role_int_to_name, SpecialProps, SUPPORTED_FILE_TYPES, conf_str, validate_archive, safe_extract_archive, ARCHIVE_CONFIG_MAX_ENTRIES, ARCHIVE_CONFIG_MAX_TOTAL_BYTES, ARCHIVE_MAX_FILE_BYTES
+from .handler import AudioThemesHandler, notify_theme_changed, THEMES_DIR, _get_blacklisted_roles, theme_roles, role_int_to_name, SpecialProps, SUPPORTED_FILE_TYPES, conf_str, validate_archive, safe_extract_archive, ARCHIVE_CONFIG_MAX_ENTRIES, ARCHIVE_CONFIG_MAX_TOTAL_BYTES, ARCHIVE_MAX_FILE_BYTES
 from .handler import (
 	BUNDLED_TYPING_SOUNDS_DIR,
 	DEFAULT_TYPING_PACK,
@@ -39,6 +39,7 @@ from .handler import (
 )
 from .update_checker import check_for_updates
 from .frenzy import _DEFAULT_DUCKING_CATEGORIES
+from .utils import write_theme_choice_to_base as _theme_choice
 log = logging.getLogger(__name__)
 
 import addonHandler
@@ -3485,7 +3486,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                         _handler_config._cached_config["convert_target"] = target
                     except Exception:
                         log.debug("AudioThemes: swallowed Exception in settings._onConvertDone")
-            _handler.audiotheme_changed.notify()
+            _handler.notify_theme_changed("settings: conversion finished")
         except Exception:
             log.debug("AudioThemes: swallowed Exception in settings._onConvertDone")
 
@@ -3726,9 +3727,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
     def onSave(self) -> None:
         import json
         conf = config.conf["audiothemes"]
-        conf["enable_audio_themes"] = self.enableThemesCheckbox.IsChecked()
+        # The enable flag and the chosen theme belong to the base profile, not
+        # to whichever configuration profile is active: NVDA writes into the
+        # most recently activated profile that has the section, so a triggered
+        # app profile took both keys and every profile switch handed back its
+        # own copy (see utils.write_theme_choice_to_base).
+        _theme_choice("enable_audio_themes", self.enableThemesCheckbox.IsChecked())
         if self.selected_theme is not None:
-            conf["active_theme"] = self.selected_theme.folder
+            _theme_choice("active_theme", self.selected_theme.folder)
         conf["audio3d"] = self.play3dCheckbox.IsChecked()
         conf["beacon_gesture"] = ("nvda+alt+b", "nvda+shift+b", "none")[
             max(0, min(2, self.beaconGestureChoice.GetSelection()))
@@ -4098,11 +4104,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
         that changed nothing cost nothing.
         """
         current = self._settings_signature_now()
-        if current is not None and current == getattr(self, "_settings_signature", None):
+        if current is None:
+            # The section could not be read, so there is nothing to compare:
+            # re-applying on every confirmation (and saying "settings saved")
+            # would be a guess, and it is what made the sentence repeat every
+            # time any panel of NVDA's settings dialog was confirmed.
+            log.debug("AudioThemes: could not read the settings signature; not re-applying")
+            return
+        if current == getattr(self, "_settings_signature", None):
             log.debug("AudioThemes: the panel saved nothing new; not re-applying")
             return
         self._settings_signature = current
-        audiotheme_changed.notify()
+        notify_theme_changed("settings: panel saved")
         # Only when this panel really changed something: postSave runs for
         # every panel of NVDA's settings dialog, so a sentence about audio
         # themes after a keyboard-layout change would be a lie.
@@ -4233,8 +4246,8 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # Deleting a theme that is not the active one must not switch the
             # active theme: only a vanished active theme is replaced.
             if new_active and new_active != active:
-                config.conf["audiothemes"]["active_theme"] = new_active
-                audiotheme_changed.notify()
+                _theme_choice("active_theme", new_active)
+                notify_theme_changed("settings: theme removed")
             self._maintain_state()
             if removed:
                 # A successful removal said nothing: only the failure had a
@@ -4509,7 +4522,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     reloadRules()
                     self._initialize_at_state()
                     self._maintain_state()
-                    audiotheme_changed.notify()
+                    notify_theme_changed("settings: configuration imported")
                     wx.MessageBox(_("Comprehensive import completed successfully!"), _("Success"), style=wx.ICON_INFORMATION)
                 except Exception as e:
                     wx.MessageBox(_("Error importing configuration:\n{}").format(str(e)), _("Error"), style=wx.ICON_ERROR)

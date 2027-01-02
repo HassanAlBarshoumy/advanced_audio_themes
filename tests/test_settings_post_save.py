@@ -21,10 +21,10 @@ class PostSaveCase(unittest.TestCase):
 
         self.settings = settings_module
         self.notifies = []
-        self._real_notify = settings_module.audiotheme_changed.notify
-        settings_module.audiotheme_changed.notify = lambda *a, **k: self.notifies.append(1)
+        self._real_notify = settings_module.notify_theme_changed
+        settings_module.notify_theme_changed = lambda reason: self.notifies.append(reason)
         self.addCleanup(
-            setattr, settings_module.audiotheme_changed, "notify", self._real_notify
+            setattr, settings_module, "notify_theme_changed", self._real_notify
         )
         self.panel = object.__new__(settings_module.AudioThemesSettingsPanel)
         self.panel._settings_signature = self.panel._settings_signature_now()
@@ -49,6 +49,20 @@ class PostSaveCase(unittest.TestCase):
         self.panel._settings_signature = None
         self.panel.postSave()
         self.assertEqual(1, len(self.notifies))
+
+    def test_an_unreadable_signature_does_not_announce_a_save(self):
+        # Nothing can be compared when the section cannot be read, and
+        # re-applying on every confirmation (with "settings saved" spoken each
+        # time) is what a report after 10.23 showed.
+        self.panel._settings_signature_now = lambda: None
+        for _save in range(3):
+            self.panel.postSave()
+        self.assertEqual([], self.notifies)
+
+    def test_the_save_names_the_source_that_caused_it(self):
+        self.h.section()["volume"] = 55
+        self.panel.postSave()
+        self.assertEqual(["settings: panel saved"], self.notifies)
 
 
 if __name__ == "__main__":

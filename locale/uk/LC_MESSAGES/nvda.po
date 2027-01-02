@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
@@ -14,10 +13,6 @@ msgstr ""
 "X-Generator: Poedit 3.10\n"
 "X-Poedit-Basepath: ../advanced_audio_themes/globalPlugins\n"
 "X-Poedit-SearchPath-0: .\n"
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 
 #: globalPlugins/audiothemes/phoneticPunctuationGui.py
 msgid " - Copy"
@@ -6968,3 +6963,13 @@ msgstr ""
 #: globalPlugins/audiothemes/wizard.py
 msgid "Volume: {degree}"
 msgstr "Гучність: {degree}"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together, and both can stay installed. The "
+"NVDA log names each function."
+msgstr ""
+"Інший додаток працює з тими самими мовними функціями, що й Advanced Audio "
+"Themes: {addon}. Можливо, вони не працюватимуть разом, і обидва можуть "
+"залишатися встановленими. Журнал NVDA називає кожну функцію."

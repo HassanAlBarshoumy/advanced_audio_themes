@@ -117,10 +117,11 @@ def report_dropped_task(pool_name: str, func: Any, tasks: Any) -> None:
 # NVDA's config.AggregatedSection.__setitem__ writes through to the MOST
 # recently activated configuration profile that contains the section, and if
 # NO profile contains the section it CREATES it in the most recently activated
-# profile (config/__init__.py _getUpdateSection).  Sections that exist in
-# nvda.ini (e.g. [audiothemes]) always land in nvda.ini, but a section that is
-# missing from nvda.ini (e.g. [browsernav], [unspoken]) is silently redirected
-# into the active configuration profile - and the value disappears again as
+# profile (config/__init__.py _getUpdateSection).  That is true for a section
+# that exists in nvda.ini too, such as [audiothemes], as soon as the active
+# profile carries the section: the base is only the last profile when no other
+# one is active.  A section missing from nvda.ini (e.g. [browsernav],
+# [unspoken]) is always redirected there - and the value disappears again as
 # soon as that profile is deactivated or removed.  This is why the settings
 # dialog's BrowserNav volumes/options did not retain when a profile was
 # active.  write_config_to_base() writes straight into the base (nvda.ini)
@@ -162,6 +163,63 @@ def write_config_to_base(section: str, key: str, value: Any) -> bool:
     except Exception:
         log.debug("AudioThemes: swallowed Exception in utils.write_config_to_base")
     return False
+
+
+def write_theme_choice_to_base(key: str, value: Any) -> bool:
+    """Store a setting that has to be one value for the whole of NVDA.
+
+    ``enable_audio_themes`` and ``active_theme`` are not per-profile: the
+    settings panel, the tray toggle, the theme shortcuts and the repair paths
+    all write them, and the panel offers no per-profile switch for either.
+    NVDA's ``AggregatedSection._getUpdateSection()`` writes into the most
+    recently activated profile that contains the section - a triggered app
+    profile, for one - so both keys were being stored in that profile, and
+    every switch of the profile handed back the profile's own copy.  That is
+    the enable flag and the theme flipping on their own, which a user reported
+    after 10.23.  They go into the base profile instead, and a copy an older
+    version left in another profile is removed so it cannot shadow the base
+    value.  Per-app themes are untouched: they live in ``app_profiles``.
+
+    TODO: the other [audiothemes] keys (volume, the switches on the Audio
+    Engine tab, the app profile table ...) still go through the aggregate
+    section, so they land in the active profile for the same reason.  This
+    add-on does not support per-profile settings, so they all belong here; it
+    is separate work because it touches every write in onSave().
+    """
+    written = write_config_to_base("audiothemes", key, value)
+    if not written:
+        # The base write fell back to the aggregate one, so the value is in the
+        # active profile again and the protection is not in place.  Cleaning the
+        # profiles here could drop the only copy of the value, so it is left
+        # alone - and the user is told, because this is the defect coming back.
+        log.warning(
+            "AudioThemes: could not write %s into the base profile; it stayed in "
+            "the active configuration profile, so a profile switch can still "
+            "change it" % key
+        )
+        return False
+    try:
+        other_profiles = list(config.conf.profiles)[1:]
+    except Exception:
+        log.debug("AudioThemes: could not read the configuration profiles", exc_info=True)
+        return written
+    for profile in other_profiles:
+        try:
+            section = profile.get("audiothemes")
+        except Exception:
+            continue
+        if not section:
+            continue
+        try:
+            if key in section:
+                del section[key]
+                log.debug(
+                    "AudioThemes: removed %s from a configuration profile so the "
+                    "base value applies" % key
+                )
+        except Exception:
+            log.debug("AudioThemes: could not clean %s out of a profile" % key, exc_info=True)
+    return written
 
 
 def read_config_from_base(section: str, key: str, default: Any = None) -> Any:

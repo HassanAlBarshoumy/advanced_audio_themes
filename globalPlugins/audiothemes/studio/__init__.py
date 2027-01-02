@@ -13,7 +13,7 @@ import wx
 from contextlib import contextmanager
 from tempfile import TemporaryDirectory
 from wx.adv import CommandLinkButton
-from ..handler import AudioTheme, AudioThemesHandler, audiotheme_changed
+from ..handler import AudioTheme, AudioThemesHandler, notify_theme_changed
 from .themes_blender import BaseDialog, ThemeBlenderDialog
 
 import addonHandler
@@ -207,4 +207,4 @@ class AudioThemesStudioStartupDialog(BaseDialog):
         with self.audio_theme_muted():
             with dlg:
                 dlg.ShowModal()
-        audiotheme_changed.notify()
+        notify_theme_changed("studio: theme changed")

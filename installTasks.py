@@ -78,16 +78,12 @@ def _checkConflictingAddons():
 		conflicting_ids = (
 			"navSounds", "SentenceNav", "browserNav",
 			"phoneticPunctuation", "audiothemes", "audio_themes_NG",
-			# Wraps speech.speech.speakTextInfo, sayAll's _getTextInfoSpeech and
-			# the speech.speak alias - the same functions this add-on wraps.
-			"NVDAExtensionGlobalPlugin",
-			# Wraps speech._manager.speak and speech.getPropertiesSpeech.
-			"translate",
 		)
-		# Shares the speech functions but works with this add-on in practice:
-		# reported, never removed, because removing an add-on a user relies on
-		# over a conflict that may not show is worse than the conflict.
-		shared_ids = ("WorldVoice",)
+		# Share the speech functions but are not part of this add-on: reported,
+		# never removed, because removing an add-on a user relies on over a
+		# conflict that may not show is worse than the conflict.  Their code is
+		# not in this package, so they are not "included" in it either.
+		shared_ids = ("WorldVoice", "NVDAExtensionGlobalPlugin", "translate")
 		addons = addonHandler.getAvailableAddons()
 		found = [
 			addon.name for addon in addons
@@ -337,6 +333,12 @@ def onInstall():
 		# If the active theme in config doesn't exist, reset to Default
 		active = config.conf.get("audiothemes", {}).get("active_theme", "Default")
 		if active and not os.path.exists(os.path.join(new_path, active)):
+			# A plain aggregate write on purpose: onInstall runs inside NVDA's
+			# installer, where no configuration profile is active, so this lands
+			# in nvda.ini.  Every write the running add-on makes goes through
+			# utils.write_theme_choice_to_base() instead - NVDA's
+			# AggregatedSection._getUpdateSection() would put it in the active
+			# profile otherwise.
 			config.conf["audiothemes"]["active_theme"] = "Default"
 	except Exception:
 		log.debug("AudioThemes: install-time theme migration failed", exc_info=True)

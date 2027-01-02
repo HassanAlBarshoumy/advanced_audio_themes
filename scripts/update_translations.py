@@ -93,6 +93,13 @@ def extract() -> dict[str, list[str]]:
                 continue
             first = node.args[0]
             if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                if not first.value:
+                    # An empty literal is a probe, not a message: clipboard.py
+                    # calls ``_("")`` to find out whether initTranslation() ran.
+                    # It used to become a catalogue entry with an empty msgid,
+                    # which is the one msgid a .po file cannot carry as a
+                    # normal entry - it collides with the header.
+                    continue
                 found.setdefault(first.value, []).append(relative)
     return found
 

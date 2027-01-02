@@ -191,16 +191,46 @@ _announced: set = set()
 #: silently overridden and never a reason to switch the feature off.
 
 
+#: The name of this add-on's own package.  A wrapper that belongs to one of our
+#: own modules is not another add-on, however it ended up in the chain: the
+#: health check and the health report both went as far as telling the user that
+#: "audiothemes" works on the same functions as Advanced Audio Themes.
+_OWN_PACKAGE = "audiothemes"
+
+
+def _is_ours(function: Any) -> bool:
+    """Whether ``function`` is one of this add-on's own hooks.
+
+    A bound method carries the module its function was defined in, so the
+    speech hook the plugin installs in ``configure()`` is recognised as ours
+    however it reached the attribute: it is a method of a class in this
+    package, and telling the user that "another add-on wrapped a speech
+    function" because of our own hook is simply false.
+    """
+    module = getattr(function, "__module__", "") or ""
+    for prefix in ("globalPlugins.", "synthDrivers."):
+        if module.startswith(prefix):
+            # The package's own path, exactly: globalPlugins.audiothemes.  A
+            # different add-on that happens to have "audiothemes" further down
+            # its module path is still a different add-on, and so is one named
+            # audio_themes_NG.
+            return module[len(prefix):].split(".")[0] == _OWN_PACKAGE
+    return False
+
+
 def _foreign_add_on(function: Any) -> str:
     """The add-on a wrapper belongs to, or "" when it is not another add-on.
 
     Only a module under ``globalPlugins`` or ``synthDrivers`` counts: a C
     function, a builtin or an NVDA module is left alone, so this can never name
-    an add-on that is not there.
+    an add-on that is not there.  Neither does one of this add-on's own modules:
+    this package is ``globalPlugins.audiothemes`` and everything under it is us.
     """
     module = getattr(function, "__module__", "") or ""
     for prefix in ("globalPlugins.", "synthDrivers."):
         if module.startswith(prefix):
+            if _is_ours(function):
+                return ""
             return module[len(prefix):].split(".")[0]
     return ""
 
@@ -232,9 +262,16 @@ def note_foreign_origin(functionName: str, original: Any) -> None:
         "foreign-at-install",
         _(
             "Another add-on works on the same speech functions as Advanced Audio Themes: {addon}. "
-            "The two may not work together. The NVDA log names each function."
+            "The two may not work together, and both can stay installed. "
+            "The NVDA log names each function."
         ).format(addon=addon),
     )
+
+
+#: (function, add-on) pairs already reported by notice_if_wrapped_on_top().
+#: The health check runs every few seconds for the whole session, so a wrapper
+#: that is still there must not fill the NVDA log with one WARNING per tick.
+_reported_on_top: set = set()
 
 
 def notice_if_wrapped_on_top() -> None:
@@ -242,6 +279,10 @@ def notice_if_wrapped_on_top() -> None:
 
     Called from the plugin's health check, so the user hears about it while the
     add-on is still running rather than at unload, when it is too late to matter.
+    A hook of this add-on's own is not another add-on: in the real boot order
+    the plugin's deferred configure() puts its speech hook over ours, and
+    announcing that as a foreign wrapper told the user about an add-on that was
+    never there.
     """
     for functionName, (owner, name, patched, original) in list(_installed.items()):
         try:
@@ -250,7 +291,12 @@ def notice_if_wrapped_on_top() -> None:
             continue
         if _same_function(current, patched) or _same_function(current, original):
             continue
+        if _is_ours(current):
+            continue
         addon = _foreign_add_on(current) or _("another add-on")
+        if (functionName, addon) in _reported_on_top:
+            continue
+        _reported_on_top.add((functionName, addon))
         log.warning(
             f"AudioThemes: {functionName} was wrapped by {addon} after this add-on loaded; "
             "its wrapper sits on top of ours"
@@ -497,7 +543,8 @@ def _restore_if_ours(owner: Any, name: str, original: Any, patched: Any) -> None
     if original is None:
         return
     try:
-        if not _same_function(getattr(owner, name, None), patched):
+        current = getattr(owner, name, None)
+        if not _same_function(current, patched) and not _is_ours(current):
             log.warning(
                 f"AudioThemes: {name} was wrapped by another add-on after this one; "
                 "leaving the chain in place"

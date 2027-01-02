@@ -31,6 +31,7 @@ from .unspoken import (
 )
 from . import diagnostics
 from . import typing_pack_storage
+from .utils import write_theme_choice_to_base as _theme_choice
 import globalVars
 
 import NVDAObjects
@@ -291,6 +292,24 @@ def migrate_typing_sound_packs(
 
 # When the active audio theme is being changed
 audiotheme_changed = extensionPoints.Action()
+
+#: Why the last ``audiotheme_changed.notify()`` fired.  Every notifier used to
+#: be reported as the one label "theme changed", so a report that showed twelve
+#: theme changes in twenty seconds could not say which call did it.  A notifier
+#: sets this through notify_theme_changed() and the configure() registration
+#: reads it into the source counter.
+_theme_change_reason = "unspecified"
+
+
+def notify_theme_changed(reason: str) -> None:
+    """Fire ``audiotheme_changed``, naming the caller for the report."""
+    global _theme_change_reason
+    previous = _theme_change_reason
+    _theme_change_reason = reason
+    try:
+        audiotheme_changed.notify()
+    finally:
+        _theme_change_reason = previous
 
 # Configuration spec
 audiothemes_config_defaults = {
@@ -2309,12 +2328,16 @@ def showPendingConflicts() -> None:
         "phoneticPunctuation": "Earcons and Speech Rules",
         "audiothemes": "Audio Themes (legacy)",
         "audio_themes_NG": "Audio Themes NG (legacy)",
+    }
+    # Share the speech functions but are not part of this add-on and work
+    # alongside it in practice: named to the user as a possible conflict,
+    # never offered for removal.  Their code is not in this package, so saying
+    # "now included in Advanced Audio Themes" about them would be untrue.
+    shared_ids = {
+        "WorldVoice": "WorldVoice",
         "NVDAExtensionGlobalPlugin": "NVDAExtensionGlobalPlugin",
         "translate": "Translate",
     }
-    # Shares the speech functions but works alongside this add-on in practice:
-    # named to the user, never offered for removal.
-    shared_ids = {"WorldVoice": "WorldVoice"}
     try:
         addons = addonHandler.getAvailableAddons()
         found = [
@@ -2347,19 +2370,21 @@ def showPendingConflicts() -> None:
         dlg = wx.Dialog(gui.mainFrame, title=_("Conflicting Add-ons"))
         dlg.Name = _("Conflicting Add-ons")
         sizer = wx.BoxSizer(wx.VERTICAL)
-        label = wx.StaticText(dlg, label=_(
-            "The following add-ons are now included in Advanced Audio Themes.\n"
-            "Select the ones you want to remove to prevent conflicts:"
-        ))
-        label.Name = _("The following add-ons are now included in Advanced Audio Themes. Select the ones you want to remove to prevent conflicts:")
-        sizer.Add(label, flag=wx.ALL | wx.EXPAND, border=10)
-        conflict_list = wx.ListView(dlg, style=wx.LC_REPORT | wx.LC_NO_HEADER, name=_("Conflicting add-ons"))
-        conflict_list.EnableCheckBoxes(True)
-        conflict_list.InsertColumn(0, _("Conflicting add-ons"), width=460)
-        for display in display_names:
-            idx = conflict_list.GetItemCount()
-            conflict_list.InsertItem(idx, display)
-        sizer.Add(conflict_list, proportion=1, flag=wx.ALL | wx.EXPAND, border=10)
+        conflict_list = None
+        if found_ids:
+            label = wx.StaticText(dlg, label=_(
+                "The following add-ons are now included in Advanced Audio Themes.\n"
+                "Select the ones you want to remove to prevent conflicts:"
+            ))
+            label.Name = _("The following add-ons are now included in Advanced Audio Themes. Select the ones you want to remove to prevent conflicts:")
+            sizer.Add(label, flag=wx.ALL | wx.EXPAND, border=10)
+            conflict_list = wx.ListView(dlg, style=wx.LC_REPORT | wx.LC_NO_HEADER, name=_("Conflicting add-ons"))
+            conflict_list.EnableCheckBoxes(True)
+            conflict_list.InsertColumn(0, _("Conflicting add-ons"), width=460)
+            for display in display_names:
+                idx = conflict_list.GetItemCount()
+                conflict_list.InsertItem(idx, display)
+            sizer.Add(conflict_list, proportion=1, flag=wx.ALL | wx.EXPAND, border=10)
         if shared_names:
             shared_label = wx.StaticText(dlg, label=_(
                 "These add-ons share the same speech functions and are kept: {addons}.\n"
@@ -2371,20 +2396,29 @@ def showPendingConflicts() -> None:
         dont_show.Name = _("Don't show this dialog again")
         sizer.Add(dont_show, flag=wx.ALL | wx.EXPAND, border=10)
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        ok_btn = wx.Button(dlg, wx.ID_OK, _("Remove selected"))
-        ok_btn.Name = _("Remove selected")
+        # Only a bundled add-on can be removed from here.  When the dialog is
+        # showing nothing but a warning about add-ons that are kept, there is
+        # no removal button to press.
+        if conflict_list is not None:
+            ok_btn = wx.Button(dlg, wx.ID_OK, _("Remove selected"))
+            ok_btn.Name = _("Remove selected")
+            btn_sizer.Add(ok_btn, flag=wx.ALL, border=5)
         cancel_btn = wx.Button(dlg, wx.ID_CANCEL, _("Skip"))
         cancel_btn.Name = _("Skip")
-        btn_sizer.Add(ok_btn, flag=wx.ALL, border=5)
         btn_sizer.Add(cancel_btn, flag=wx.ALL, border=5)
         sizer.Add(btn_sizer, flag=wx.ALIGN_CENTER | wx.ALL, border=10)
         dlg.SetSizer(sizer)
         dlg.SetSize((500, 400))
         dlg.CenterOnScreen()
         dlg.Raise()
-        if dlg.ShowModal() == wx.ID_OK:
-            if dont_show.IsChecked():
-                config.conf["audiothemes"]["dont_show_conflicts"] = True
+        result = dlg.ShowModal()
+        # The box is read whatever closed the dialog.  A dialog that only warns
+        # has no "Remove selected" button, so the only way out of it is "Skip" -
+        # and reading the box inside the ID_OK branch alone left a user who was
+        # only being warned with no way to stop it coming back on every start.
+        if dont_show.IsChecked():
+            config.conf["audiothemes"]["dont_show_conflicts"] = True
+        if result == wx.ID_OK and conflict_list is not None:
             removed = 0
             for i, name in enumerate(found_ids):
                 if conflict_list.IsItemChecked(i):
@@ -2828,7 +2862,10 @@ class AudioThemesHandler:
             self._registered_actions,
             ("config save", "config reset", "profile switch", "theme changed"),
         ):
-            handler = self._configure_from(label)
+            if action is audiotheme_changed:
+                handler = self._configure_from_theme_change()
+            else:
+                handler = self._configure_from(label)
             self._configure_handlers.append(handler)
             action.register(handler)
         self._NVDA_getPropertiesSpeech: Any = getattr(speech.speech, 'getPropertiesSpeech', None)
@@ -3237,7 +3274,7 @@ class AudioThemesHandler:
         theme = self.get_theme_from_folder(folder)
         if not theme:
             try:
-                conf["active_theme"] = "Default"
+                _theme_choice("active_theme", "Default")
             except Exception:
                 log.debug("AudioThemes: swallowed Exception in get_active_theme")
             theme = self.get_theme_from_folder("Default")
@@ -3314,7 +3351,7 @@ class AudioThemesHandler:
         except Exception:
             folder = None
         try:
-            conf["active_theme"] = folder or "Default"
+            _theme_choice("active_theme", folder or "Default")
         except Exception:
             log.debug("AudioThemes: swallowed Exception in _migrate_active_theme_name")
             return
@@ -3368,6 +3405,14 @@ class AudioThemesHandler:
             self.configure(source="startup")
         except Exception as e:
             log.error(f"AudioThemes: failed to configure: {e}", exc_info=True)
+
+    def _configure_from_theme_change(self) -> Any:
+        """A registration that reports who asked for the theme change."""
+
+        def _run(*args: Any, **kwargs: Any) -> Any:
+            self.configure(source="theme changed: " + _theme_change_reason)
+
+        return _run
 
     def _configure_from(self, label: str) -> Any:
         """A registration that remembers which action called configure()."""

@@ -1,10 +1,6 @@
 #
 msgid ""
 msgstr ""
-
-#: globalPlugins/audiothemes/clipboard.py
-msgid ""
-msgstr ""
 "Project-Id-Version: advanced_audio_themes 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-05-24 12:00+0000\n"
@@ -6651,3 +6647,12 @@ msgstr ""
 #: globalPlugins/audiothemes/wizard.py
 msgid "Volume: {degree}"
 msgstr "音量：{degree}"
+
+#: globalPlugins/audiothemes/frenzy.py
+msgid ""
+"Another add-on works on the same speech functions as Advanced Audio Themes: "
+"{addon}. The two may not work together, and both can stay installed. The "
+"NVDA log names each function."
+msgstr ""
+"另一个附加组件与 Advanced Audio Themes 使用相同的语音函数：{addon}。两者可能无法一起工作，但都可以保持安装。NVDA "
+"日志会列出每个函数。"

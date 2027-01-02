@@ -1066,10 +1066,21 @@ class UnspokenPlayer:
 	# Gates that suppress a sound on purpose.  check_playback_health() stays
 	# quiet for these; any other recorded gate means a sound was wanted but
 	# dropped.
+	#: Gates that mean "this silence is the design", so the health check must
+	#: not report them as a stall: no sound was wanted in the first place.
 	_DESIGN_GATES = frozenset({
 		"themes-disabled", "no-sounds", "say-all", "app-disabled",
 		"typing-fast", "preview",
 	})
+
+	#: The gate for "this theme has no file for this role".  It is a fact about
+	#: the theme, not about the audio device: the shipped Default theme has no
+	#: sound for 27 roles, and every one of them used to be reported as "sounds
+	#: are requested but none reached the audio device".  It keeps the check
+	#: quiet only while the device is demonstrably healthy - a missing player or
+	#: a failed feed is still reported, because a lost device is the one thing
+	#: this check exists to catch.
+	_THEME_HAS_NO_SOUND = "missing-sound"
 
 	def _repair_player_if_needed(self) -> None:
 		"""Rebuild the wave players after a failed feed(), or if they are missing.
@@ -1129,20 +1140,30 @@ class UnspokenPlayer:
 		try:
 			if self._terminated:
 				return
-			if self._last_gate in self._DESIGN_GATES:
-				return
 			now = time.monotonic()
-			if now - self._last_request_time > 3.0:
-				return
-			if self._last_queue_time and (now - self._last_queue_time) < 10.0:
-				return
-			if now - self._last_health_warn < 30.0:
-				return
-			self._last_health_warn = now
 			with self._playback_guard:
 				feeding = self._feeding
 				feed_failed = self._feed_failed
 				repairing = self._repairing
+			player_missing = getattr(self, "wave_player", None) is None
+			# The device is gone when there is no player to feed or the last
+			# feed failed.  A role the theme has no sound for says nothing about
+			# either, so it must not be able to hide them.
+			device_lost = player_missing or feed_failed
+			if self._last_gate in self._DESIGN_GATES:
+				return
+			# Nothing has been asked for in the last few seconds, so the silence
+			# is not about the device.
+			if now - self._last_request_time > 3.0:
+				return
+			if self._last_gate == self._THEME_HAS_NO_SOUND and not device_lost:
+				return
+			if not device_lost:
+				if self._last_queue_time and (now - self._last_queue_time) < 10.0:
+					return
+			if now - self._last_health_warn < 30.0:
+				return
+			self._last_health_warn = now
 			try:
 				from speech.sayAll import SayAllHandler
 				say_all = SayAllHandler.isRunning()
