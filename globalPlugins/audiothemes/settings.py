@@ -1099,7 +1099,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
                     except Exception:
                         player = None
                 if player is not None:
-                    theme.load(player)
+                    # The report lists which roles have a sound, and the scan
+                    # already knows that without decoding one: an eager load
+                    # here decoded all 83 files (127-165 ms) on the main thread
+                    # to answer a question about file names.
+                    theme.load(player, lazy=True)
             except Exception:
                 log.debug("AudioThemes: could not load the theme for preview", exc_info=True)
             sounds = getattr(theme, "sounds", {}) or {}
