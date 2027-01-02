@@ -609,6 +609,7 @@ class UnspokenPlayer:
 			)
 		self._last_played_object: dict[str, Any] | None = None
 		self._last_played_time: float = 0.0
+		self._last_batch: str | None = None
 		self._preview_hold = PreviewHold()
 		self._last_played_lock = threading.Lock()
 		self._last_navigator_object = None
@@ -1175,14 +1176,24 @@ class UnspokenPlayer:
 			return
 
 		curtime = time.time()
-		# De-duplicate: skip if same name played < 50ms ago, unless it's a progress bar updating
-		obj_name = obj_info.get("name", "") if isinstance(obj_info, dict) else ""
+		# De-duplicate: skip if the same element played < 50ms ago, unless it is
+		# a progress bar updating.  The name compared here is the element's own
+		# ("dedupe_name"), not the per-request one: the several sounds of one
+		# element are a batch and must all be heard, while a new element that
+		# repeats a name inside 50 ms is exactly the lag this guard stops.
+		obj_name = (obj_info.get("dedupe_name") or obj_info.get("name", "")) if isinstance(obj_info, dict) else ""
+		batch = obj_info.get("batch") if isinstance(obj_info, dict) else None
 		is_progress = "progress_angle" in obj_info if isinstance(obj_info, dict) else False
 		with self._last_played_lock:
-			if not is_progress and self._last_played_object and (curtime - self._last_played_time < 0.05 and obj_name == self._last_played_object.get("name", "")):
+			same_batch = batch is not None and batch == self._last_batch
+			last_name = ""
+			if self._last_played_object is not None:
+				last_name = self._last_played_object.get("dedupe_name") or self._last_played_object.get("name", "")
+			if not same_batch and not is_progress and self._last_played_object and (curtime - self._last_played_time < 0.05 and obj_name == last_name):
 				return
 			self._last_played_object = obj_info
 			self._last_played_time = curtime
+			self._last_batch = batch
 		obj_location = obj_info.get("location") if isinstance(obj_info, dict) else None
 		desktop_loc = obj_info.get("desktop_location") if isinstance(obj_info, dict) else None
 		force_3d = obj_info.get("force_3d", False) if isinstance(obj_info, dict) else False
@@ -1362,7 +1373,11 @@ class UnspokenPlayer:
 			self._last_gate = "no-player"
 			return
 		try:
-			self.wave_player.stop()
+			# A new element stops what is playing; the sounds of one element (a
+			# batch) queue in order instead, so the role sound is heard after the
+			# state sounds rather than cutting them off.
+			if not same_batch:
+				self.wave_player.stop()
 		except Exception:
 			log.debug("AudioThemes: swallowed Exception in unspoken.play")
 		self._play_audio_data(final_audio)

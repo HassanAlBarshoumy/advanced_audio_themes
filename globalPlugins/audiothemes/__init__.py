@@ -105,6 +105,17 @@ _CONTAINER_ROLES = frenzy._CONTAINER_ROLES
 # dedupe: a role sound has no object, so without this every one of them looked
 # like the same sound and all but one within 50 ms were dropped.
 _role_sound_serial = itertools.count(1)
+# One playObject call is one batch: the state sounds and the role sound of the
+# same element belong together and are heard in order.  Each request inside a
+# batch carries a name of its own, so the player's same-name guard does not drop
+# the second one, and the player does not stop the wave player between them.
+# The cap keeps a fast navigation from building a backlog of queued sounds.
+_play_batch_serial = itertools.count(1)
+# The role sound keeps a slot of its own: an element with more matching states
+# than the cap must still end with its role sound, or the cap turns "all state
+# sounds, then the role sound" into "state sounds only".
+_MAX_SOUNDS_PER_BATCH = 8
+_ROLE_SLOT = 1
 
 import api
 import winUser
@@ -2129,6 +2140,27 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
             fl_cfg = getattr(self.handler, '_cached_config', None) or {}
             suppress_role = fl_cfg.get("state_sounds_suppress_role", True)
 
+            # One call is one batch.  Every request in it gets a name of its own
+            # and the batch id, so the player can tell "the second sound of this
+            # element" from "the same element again a moment later".
+            batch = "b%d" % next(_play_batch_serial)
+            requests: list[int] = []
+
+            def play_in_batch(sound_key: Any, suffix: str, reserve: int = 0) -> None:
+                # reserve keeps room for the sounds still to come in this batch
+                # (the role sound), so a long list of states cannot use it up.
+                if len(requests) >= _MAX_SOUNDS_PER_BATCH - reserve:
+                    return
+                request = dict(obj_info)
+                request["name"] = "%s|%s" % (obj_info.get("name", ""), suffix)
+                # The element's own name, which is what the 50 ms guard compares:
+                # a new element repeating a name inside 50 ms is still the lag
+                # that guard exists to stop.
+                request["dedupe_name"] = obj_info.get("name", "")
+                request["batch"] = batch
+                requests.append(sound_key)
+                self.handler.play(request, sound_key, _pre_resolved_theme=theme)
+
             # --- State-based sound ------------------------------------------
             state_played = False
             if theme and current_states:
@@ -2148,7 +2180,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                             state_snd = state + STATE_OFFSET
                             has_state_snd = state_snd in theme_sounds
                             if has_state_snd:
-                                self.handler.play(obj_info, state_snd, _pre_resolved_theme=theme)
+                                play_in_batch(state_snd, "state:%s" % state, reserve=_ROLE_SLOT)
                                 state_played = True
                                 break
                     else:
@@ -2158,7 +2190,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                             state_snd = state + STATE_OFFSET
                             has_state_snd = state_snd in theme_sounds
                             if has_state_snd:
-                                self.handler.play(obj_info, state_snd, _pre_resolved_theme=theme)
+                                play_in_batch(state_snd, "state:%s" % state, reserve=_ROLE_SLOT)
 
             # The documentation has always said a state sound replaces the role
             # sound ("State sounds suppress the role sound"); the role sound used
@@ -2193,7 +2225,7 @@ class GlobalPlugin(SentenceNavMixin, BrowserNavMixin, NavLayerMixin, globalPlugi
                     if not snd and not obj_info.get("force_3d", False):
                         return
 
-            self.handler.play(obj_info, snd, _pre_resolved_theme=theme)
+            play_in_batch(snd, "role")
 
         except Exception as e:
             log.warning(f"playObject failed (theme sound dropped): {e}")
