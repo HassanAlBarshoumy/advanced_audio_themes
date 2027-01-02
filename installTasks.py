@@ -20,6 +20,11 @@ TYPING_SOUNDS_DIR = os.path.join(
 	globalVars.appArgs.configPath, "audio-themes-typing-sounds"
 )
 CONFLICT_PENDING_FILE = os.path.join(THEMES_DIR, ".pending_conflict.json")
+# Written when this install could not put the Default theme in place: the
+# add-on then has no sounds at all, and the only place that can say so is the
+# plugin, on the next start.  onInstall runs inside NVDA's installer, where
+# nothing this add-on says would be heard.
+INSTALL_WARNING_FILE = os.path.join(THEMES_DIR, ".install_warning.json")
 
 
 def _isPendingRemove(addon):
@@ -51,6 +56,21 @@ def _writeConflictFile(found):
 			json.dump(found, f)
 	except Exception:
 		log.debug("AudioThemes: could not write the pending conflict file", exc_info=True)
+
+
+def _writeInstallWarning(reason):
+	"""Leave a note for the plugin to read on the next start.
+
+	Best-effort like the conflict file: a read-only configuration folder must
+	never turn into an onInstall failure, which NVDA answers by rolling the
+	whole add-on back.
+	"""
+	try:
+		os.makedirs(THEMES_DIR, exist_ok=True)
+		with open(INSTALL_WARNING_FILE, "w") as f:
+			json.dump({"reason": reason}, f)
+	except Exception:
+		log.debug("AudioThemes: could not write the install warning", exc_info=True)
 
 
 def _checkConflictingAddons():
@@ -308,6 +328,11 @@ def onInstall():
 					shutil.copytree(addon_default_theme_path, dest_default_theme_path)
 				except (OSError, shutil.Error):
 					log.debug("AudioThemes: could not copy the Default theme", exc_info=True)
+					_writeInstallWarning("default_theme")
+		else:
+			# A package without the Default theme cannot make a sound at all.
+			log.error("AudioThemes: the package carries no Default theme")
+			_writeInstallWarning("default_theme")
 
 		# If the active theme in config doesn't exist, reset to Default
 		active = config.conf.get("audiothemes", {}).get("active_theme", "Default")

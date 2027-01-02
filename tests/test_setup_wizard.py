@@ -720,31 +720,36 @@ class TestOneTime(GuideCase):
     def test_the_flag_is_a_known_configuration_key(self):
         self.assertIn(self.module.SHOWN_KEY, self.spec)
 
-    def test_the_flag_is_written_before_the_dialog_opens(self):
-        opened = []
+    def test_the_flag_is_written_before_the_dialog_is_shown(self):
+        # It used to be written before the dialog was built, so one failure to
+        # build it lost the first-run guide for good.  The flag now goes in
+        # once the window exists and before it is shown: still too early for a
+        # cancel to bring the guide back, late enough that a broken build does
+        # not count as shown.
+        seen = []
         real = self.module.SetupGuideDialog
 
         module = self.module
 
         class Recorder:
             def __init__(self, *args, **kwargs):
-                opened.append(module.should_open())
+                seen.append(("built", module.should_open()))
                 self.saved = False
                 self.outcome = "cancel"
 
             def ShowModal(self):
+                seen.append(("shown", module.should_open()))
                 return 0
 
             def Destroy(self):
                 return None
 
-        module = self.module
         self.module.SetupGuideDialog = Recorder
         try:
             self.module.show_first_run_wizard()
         finally:
             self.module.SetupGuideDialog = real
-        self.assertEqual([False], opened)
+        self.assertEqual([("built", True), ("shown", False)], seen)
 
     def test_a_second_call_does_not_open_it_again(self):
         opened = []

@@ -6343,7 +6343,7 @@ msgstr "هادئ"
 msgid "Say all"
 msgstr "القراءة المتصلة"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Simple setup guide"
 msgstr "مرشد الإعداد البسيط"
 
@@ -6643,3 +6643,160 @@ msgstr ""
 #: globalPlugins/audiothemes/handler.py
 msgid "{count} {format} files"
 msgstr "{count} ملف {format}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Repeat question"
+msgstr "&أعد السؤال"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, in addition to NVDA reading its "
+"name."
+msgstr "نغمة عند وقوف الماوس على عنصر، زيادة على نطق NVDA لاسمه."
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Advanced Audio Themes could not finish setting up its sounds."
+msgstr "تعذّر على Advanced Audio Themes إكمال إعداد أصواته."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Advanced Audio Themes has no sounds: the Default theme could not be copied "
+"when the add-on was installed. Add a theme in the add-on's settings, or "
+"reinstall the add-on."
+msgstr ""
+"لا توجد أصوات في Advanced Audio Themes: تعذّر نسخ ثيم «الافتراضي» عند تثبيت "
+"الإضافة. أضف ثيمًا من إعدادات الإضافة، أو أعد تثبيتها."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are off."
+msgstr "الإضافة Advanced Audio Themes مثبّتة وأصواتها متوقفة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are on."
+msgstr "الإضافة Advanced Audio Themes مثبّتة وأصواتها تعمل."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Advanced Audio Themes settings saved."
+msgstr "تم حفظ إعدادات Advanced Audio Themes."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes setup guide"
+msgstr "مرشد إعداد Advanced Audio Themes"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was added."
+msgstr "أُضيف الثيم الصوتي {name}."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was removed."
+msgstr "حُذف الثيم الصوتي {name}."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Audio themes are off. The other settings have no effect until you turn them "
+"on."
+msgstr "الثيمات الصوتية متوقفة. باقي الإعدادات لا تعمل حتى تشغّلها."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading FFmpeg. This can take a few minutes."
+msgstr "جارٍ تنزيل FFmpeg. قد يستغرق هذا بضع دقائق."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {percent}%"
+msgstr "جارٍ التنزيل... {percent}%"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Error: {fields}. That value is not valid JSON, so the previous value was "
+"kept and the rest of the settings were saved. Correct the field and save "
+"again."
+msgstr ""
+"خطأ: {fields}. القيمة ليست JSON صالحًا، فاحتُفظ بالقيمة السابقة وحُفظت بقية "
+"الإعدادات. صحّح الحقل واحفظ مرة أخرى."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg download: {percent}%"
+msgstr "تنزيل FFmpeg: {percent}%"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg is installed."
+msgstr "تم تثبيت FFmpeg."
+
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
+msgid "Keep roles and theme sounds during say all"
+msgstr "أبقِ الأدوار وأصوات الثيم أثناء القراءة المتصلة"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Loading the {tab} tab. It opens in a moment."
+msgstr "جارٍ تحميل تبويبة {tab}. ستُفتح بعد لحظة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Repeat question"
+msgstr "أعد السؤال"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Role names and element sounds both keep going while NVDA reads a page "
+"straight through."
+msgstr ""
+"أسماء الأدوار وأصوات العناصر تستمر كلتاهما أثناء قراءة NVDA للصفحة قراءة "
+"متصلة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "That answer could not be applied, so nothing was changed."
+msgstr "تعذّر تطبيق هذا الجواب، فلم يتغيّر شيء."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The FFmpeg download failed. Check the internet connection and try again."
+msgstr "فشل تنزيل FFmpeg. تحقّق من اتصال الإنترنت وحاول مرة أخرى."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The active theme is now {name}."
+msgstr "الثيم النشط الآن {name}."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The answer is applied, but the sound could not be played here."
+msgstr "طُبّق الجواب، لكن تعذّر تشغيل الصوت هنا."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The guide is cancelled and every setting is back as it was. You can open it "
+"again from the Basic tab of NVDA's settings, with the Simple setup guide "
+"button."
+msgstr ""
+"أُلغي المرشد ورجع كل إعداد كما كان. يمكنك فتحه مرة أخرى من تبويبة «أساسي» في"
+" إعدادات NVDA، بزر «مرشد الإعداد السريع»."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The settings are saved. You will find the eight controls on the Basic tab of"
+" NVDA's settings."
+msgstr ""
+"تم حفظ الإعدادات. ستجد المفاتيح الثمانية في تبويبة «أساسي» من إعدادات NVDA."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The theme was installed."
+msgstr "تم تثبيت الثيم."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The {tab} tab is ready."
+msgstr "تبويبة {tab} جاهزة."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks {number} short questions about the sounds you will hear. Use"
+" the arrow keys to choose an answer: the answer is applied at once and you "
+"hear the result straight away. Press Enter to move on to the next question. "
+"You can go back to any question with the Back button, and you can press "
+"Escape at any time to cancel the guide and put every setting back as it was."
+msgstr ""
+"يسألك هذا المرشد {number} أسئلة قصيرة عن الأصوات التي ستسمعها. اختر الجواب "
+"بالأسهم: يُطبَّق الجواب فور اختياره وتسمع نتيجته في الحال. اضغط Enter "
+"للانتقال إلى السؤال التالي. يمكنك الرجوع إلى أي سؤال بزر «رجوع»، ويمكنك "
+"الضغط على Escape في أي وقت لإلغاء المرشد وإعادة كل إعداد كما كان."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Volume: {degree}"
+msgstr "الصوت: {degree}"

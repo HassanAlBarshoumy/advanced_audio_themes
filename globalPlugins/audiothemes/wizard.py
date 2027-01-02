@@ -323,14 +323,20 @@ def installed_theme_folders() -> tuple:
     return tuple(folder for folder, _name in installed_themes())
 
 
-def _play_preview_file(path: str) -> None:
-    """Play one preview file through the player the settings dialog uses."""
+def _play_preview_file(path: str) -> bool:
+    """Play one preview file through the player the settings dialog uses.
+
+    False when the player refused or raised: the guide promised a sound, and
+    an answer that is applied in silence has to be reported.
+    """
     try:
         from .settings import _play_preview_audio
 
         _play_preview_audio(path)
     except Exception:
         log.debug("AudioThemes: the setup guide could not play %s", path, exc_info=True)
+        return False
+    return True
 
 
 def _typing_folders() -> list:
@@ -641,7 +647,7 @@ class SetupGuide:
                 missing.append(name)
         return tuple(missing)
 
-    def preview(self, step: str, value: Any) -> None:
+    def preview(self, step: str, value: Any) -> bool:
         """Play the sound the answer produces, one sound after another.
 
         The sounds of a step are spaced by PREVIEW_GAP_MS rather than fired in
@@ -649,11 +655,16 @@ class SetupGuide:
         before it and stops the sound it is playing when the next one starts,
         so three calls in a row were heard as one sound while the guide
         promised three.
+
+        Returns False when the first sound of the step could not be played at
+        all, so the caller can say so; True when the step plays nothing on
+        purpose (the sounds are off, or the answer is the one that turns a
+        sound off and its note does the talking).
         """
         if step != ENABLE_KEY and not self.answers.get(ENABLE_KEY, True):
-            return
+            return True
         if step in BOOLEAN_KEYS and not value:
-            return
+            return True
         players = []
         if step == "typing_sounds":
             for path in _typing_preview_files():
@@ -661,11 +672,16 @@ class SetupGuide:
         else:
             handler = _handler()
             if handler is None:
-                return
+                return False
             for name in PREVIEW_SOUNDS.get(step, ()):
                 players.append(lambda name=name: handler.play_theme_sound(name))
+        played = True
         for position, play in enumerate(players):
-            _play_soon(position * PREVIEW_GAP_MS, play)
+            if position == 0:
+                played = play() is not False
+            else:
+                _play_soon(position * PREVIEW_GAP_MS, play)
+        return played
 
     def restore(self) -> tuple:
         """Put every value back to what it was when the guide opened."""
@@ -746,12 +762,25 @@ class SetupGuide:
     def step_body(self, step: Any = None) -> str:
         step = self.current_step() if step is None else step
         if step == WELCOME:
-            return _(
+            # The first thing a new user hears has to say what this window is
+            # and that the add-on is installed: it opened by itself after a
+            # restart, and the welcome used to start at "this guide asks", so
+            # nothing connected the dialog to the add-on he had just installed.
+            if self.current(ENABLE_KEY):
+                opening = _(
+                    "Advanced Audio Themes is installed and its sounds are on."
+                )
+            else:
+                opening = _(
+                    "Advanced Audio Themes is installed and its sounds are off."
+                )
+            return opening + " " + _(
                 "This guide asks {number} short questions about the sounds you will "
-                "hear. Every answer is applied at once and you hear the result "
-                "straight away. You can go back to any question with the Back "
-                "button, and you can press Escape at any time to cancel the guide "
-                "and put every setting back as it was."
+                "hear. Use the arrow keys to choose an answer: the answer is "
+                "applied at once and you hear the result straight away. Press "
+                "Enter to move on to the next question. You can go back to any "
+                "question with the Back button, and you can press Escape at any "
+                "time to cancel the guide and put every setting back as it was."
             ).format(number=len(self.question_steps()))
         if step == SUMMARY:
             return "\n".join(
@@ -788,7 +817,10 @@ class SetupGuideDialog(wx.Dialog):
     """
 
     def __init__(self, parent: Any = None, guide: Any = None) -> None:
-        super().__init__(parent, title=_("Simple setup guide"))
+        # The window title is the first thing NVDA announces when the guide
+        # opens by itself, so it carries the add-on's name; the button that
+        # reopens the guide keeps its own, shorter label.
+        super().__init__(parent, title=_("Advanced Audio Themes setup guide"))
         self.guide = guide if guide is not None else SetupGuide()
         #: None while the guide is open, "cancel", "done" or "settings" once closed.
         self.outcome: Any = None
@@ -823,6 +855,12 @@ class SetupGuideDialog(wx.Dialog):
 
         self.backButton = wx.Button(self, -1, _("&Back"), name=_("Back"))
         self.nextButton = wx.Button(self, -1, _("&Next"), name=_("Next"))
+        # The words of a step live in a pane that is kept out of the tab order
+        # (see the scroller above), so a user who missed a word had no way to
+        # hear it again: this button says the whole step once more.
+        self.repeatButton = wx.Button(
+            self, -1, _("&Repeat question"), name=_("Repeat question")
+        )
         self.doneButton = wx.Button(self, -1, _("&Done"), name=_("Done"))
         self.settingsButton = wx.Button(self, -1, _("&Open settings"), name=_("Open settings"))
         self.cancelButton = wx.Button(self, -1, _("&Cancel"), name=_("Cancel"))
@@ -834,6 +872,7 @@ class SetupGuideDialog(wx.Dialog):
         for button in (
             self.backButton,
             self.nextButton,
+            self.repeatButton,
             self.doneButton,
             self.settingsButton,
             self.cancelButton,
@@ -844,6 +883,7 @@ class SetupGuideDialog(wx.Dialog):
 
         self.Bind(wx.EVT_BUTTON, self.onBack, self.backButton)
         self.Bind(wx.EVT_BUTTON, self.onNext, self.nextButton)
+        self.Bind(wx.EVT_BUTTON, self.onRepeat, self.repeatButton)
         self.Bind(wx.EVT_BUTTON, self.onDone, self.doneButton)
         self.Bind(wx.EVT_BUTTON, self.onOpenSettings, self.settingsButton)
         self.Bind(wx.EVT_BUTTON, self.onCancel, self.cancelButton)
@@ -979,18 +1019,31 @@ class SetupGuideDialog(wx.Dialog):
         if not 0 <= index < len(options):
             return
         _label, value = options[index]
-        self.guide.apply(step, value)
+        if not self.guide.apply(step, value):
+            # The write itself failed.  The answer is not in effect, and a
+            # preview would have told the user it was: say the failure and play
+            # nothing.
+            ui.message(_("That answer could not be applied, so nothing was changed."))
+            return
         note = self.guide.off_note(step) if step in BOOLEAN_KEYS and not value else ""
         if note:
             ui.message(note)
-        if self.guide.missing_preview_sounds(step):
+        missing = self.guide.missing_preview_sounds(step)
+        if missing:
             ui.message(
                 _(
                     "This theme has no sound for this preview, so you will hear "
                     "nothing. The answer is applied all the same."
                 )
             )
-        self.guide.preview(step, value)
+        if step == VOLUME_KEY:
+            # The four degrees are heard, not read: without the word the user
+            # cannot tell "Quiet" from "Medium" when the preview is the only
+            # difference, and the group only shows a selection.
+            ui.message(_("Volume: {degree}").format(degree=_label))
+        played = self.guide.preview(step, value)
+        if not played and not missing:
+            ui.message(_("The answer is applied, but the sound could not be played here."))
         after = self.guide.preview_note(step, value)
         if after:
             try:
@@ -1001,6 +1054,10 @@ class SetupGuideDialog(wx.Dialog):
     def onNext(self, event: Any = None) -> None:
         if self.guide.advance():
             self.render()
+
+    def onRepeat(self, event: Any = None) -> None:
+        """Say the current step again, in full."""
+        self._announce(self.guide.step_text())
 
     def onBack(self, event: Any = None) -> None:
         if self.guide.go_back():
@@ -1018,6 +1075,14 @@ class SetupGuideDialog(wx.Dialog):
             return
         self.saved = True
         self.outcome = "done"
+        # Said before EndModal, because the window is gone on the next line and
+        # a blind user had no way to tell a saved guide from a cancelled one:
+        # Cancel spoke and Done closed in silence.  The speech queue outlives
+        # the dialog, so the sentence is still heard.
+        ui.message(_(
+            "The settings are saved. You will find the eight controls on the "
+            "Basic tab of NVDA's settings."
+        ))
         self.EndModal(wx.ID_OK)
 
     def onOpenSettings(self, event: Any = None) -> None:
@@ -1038,7 +1103,11 @@ class SetupGuideDialog(wx.Dialog):
             return
         self.guide.restore()
         self.outcome = "cancel"
-        ui.message(_("The guide is cancelled and every setting is back as it was."))
+        ui.message(_(
+            "The guide is cancelled and every setting is back as it was. You can "
+            "open it again from the Basic tab of NVDA's settings, with the Simple "
+            "setup guide button."
+        ))
         self.EndModal(wx.ID_CANCEL)
 
     def onClose(self, event: Any = None) -> None:
@@ -1074,9 +1143,8 @@ def open_settings_panel() -> bool:
         return False
 
 
-def open_wizard(parent: Any = None) -> Any:
-    """Open the guide and return its dialog, or None when it could not open."""
-    standalone = parent is None
+def build_wizard(parent: Any = None) -> Any:
+    """Build the guide's window, or None when it cannot be built."""
     if parent is None:
         try:
             import gui
@@ -1086,10 +1154,14 @@ def open_wizard(parent: Any = None) -> Any:
             log.debug("AudioThemes: no main window for the setup guide", exc_info=True)
             parent = None
     try:
-        dialog = SetupGuideDialog(parent)
+        return SetupGuideDialog(parent)
     except Exception:
         log.debug("AudioThemes: could not build the setup guide", exc_info=True)
         return None
+
+
+def run_wizard(dialog: Any, standalone: bool) -> Any:
+    """Show a guide that was already built, then close it."""
     try:
         dialog.ShowModal()
     except Exception:
@@ -1104,6 +1176,15 @@ def open_wizard(parent: Any = None) -> Any:
         # going to bring the settings dialog up: do it here.
         open_settings_panel()
     return dialog
+
+
+def open_wizard(parent: Any = None) -> Any:
+    """Open the guide and return its dialog, or None when it could not open."""
+    standalone = parent is None
+    dialog = build_wizard(parent)
+    if dialog is None:
+        return None
+    return run_wizard(dialog, standalone)
 
 
 def has_used_the_addon_before(conf: Any = None) -> bool:
@@ -1151,12 +1232,23 @@ def mark_shown(conf: Any = None) -> None:
 
 
 def show_first_run_wizard(parent: Any = None) -> Any:
-    """Open the guide once, on the first start after the add-on was installed."""
+    """Open the guide once, on the first start after the add-on was installed.
+
+    The "already shown" flag is written after the window exists, never before:
+    it used to be written first, so a single failure to build the dialog marked
+    the guide as shown and lost the first run for good, without a word.
+    """
     try:
         if not should_open():
             return None
-        mark_shown()
     except Exception:
         log.debug("AudioThemes: could not read the setup guide flag", exc_info=True)
         return None
-    return open_wizard(parent)
+    dialog = build_wizard(parent)
+    if dialog is None:
+        log.warning(
+            "AudioThemes: the setup guide could not be built; it will open on the next start"
+        )
+        return None
+    mark_shown()
+    return run_wizard(dialog, True)

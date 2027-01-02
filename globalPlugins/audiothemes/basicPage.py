@@ -194,8 +194,13 @@ def basic_page_groups() -> tuple[BasicGroup, ...]:
                     kind=CHECK,
                     mirror="mouseSoundsCheckbox",
                     label=_("Play theme sounds when hovering with the mouse"),
+                    # The add-on only plays a sound here; it never stops NVDA
+                    # from reading the element's name.  The old line promised
+                    # exactly that ("instead of reading its name"), which the
+                    # mouse handler at __init__.py:2306 never does.
                     description=_(
-                        "A tone when the mouse rests on an element, instead of reading its name."
+                        "A tone when the mouse rests on an element, in addition to "
+                        "NVDA reading its name."
                     ),
                 ),
             ),
@@ -209,9 +214,13 @@ def basic_page_groups() -> tuple[BasicGroup, ...]:
                     key="use_in_say_all",
                     kind=CHECK,
                     mirror="useInSayAllCheckbox",
-                    label=_("Speak roles during say all"),
+                    # The setting is one key (use_in_say_all) and it gates both
+                    # halves: role names and theme sounds.  The label named one
+                    # and the line named the other, so neither described it.
+                    label=_("Keep roles and theme sounds during say all"),
                     description=_(
-                        "Theme sounds keep playing while NVDA reads a page straight through."
+                        "Role names and element sounds both keep going while NVDA "
+                        "reads a page straight through."
                     ),
                 ),
                 BasicOption(

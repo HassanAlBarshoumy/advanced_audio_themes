@@ -595,9 +595,12 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.speakRoleCheckbox = wx.CheckBox(
             themePanel, -1, _("Speak roles such as button, edit box, link, etc.")
         )
-        # Translators: label for a checkbox to toggle the use of audio themes during say all
+        # Translators: label for a checkbox that keeps role names and theme sounds going during say all
+        # Same wording as the Basic tab: the key gates role names and theme
+        # sounds together (handler.py:2574, unspoken/__init__.py:1287), so a
+        # label naming only one of them was wrong in both places.
         self.useInSayAllCheckbox = wx.CheckBox(
-            themePanel, -1, _("Speak roles during say all")
+            themePanel, -1, _("Keep roles and theme sounds during say all")
         )
         # Translators: label for a checkbox to toggle whether the volume of this add-on should follow the synthesizer volume
         self.useSynthVolumeCheckbox = wx.CheckBox(
@@ -3235,27 +3238,77 @@ class AudioThemesSettingsPanel(SettingsPanel):
             self.downloadFFmpegButton.Enable(True)
 
     def onDownloadFFmpeg(self, event: Any) -> None:
+        """Download FFmpeg off the UI thread, saying where it is.
+
+        The download is ~110 MB over urllib and used to run on the UI thread:
+        the dialog stopped responding for the whole download, and the only
+        feedback was a static text and a button label, neither of which a
+        screen reader announces when they change.  A blind user pressed the
+        button and heard nothing at all until it was over.
+        """
+        if getattr(self, "_ffmpeg_downloading", False):
+            return
+        self._ffmpeg_downloading = True
         self.downloadFFmpegButton.Enable(False)
         self.downloadFFmpegButton.SetLabel(_("Downloading..."))
-        import wx
         from .unspoken import ffmpeg_utils
+
+        ui.message(_("Downloading FFmpeg. This can take a few minutes."))
+        announced = {"percent": 0}
+
+        def say(message: str) -> None:
+            # ui.message is not thread-safe: the worker posts it to the main
+            # thread, the same way the status text is posted.
+            wx.CallAfter(ui.message, message)
+
         def cb(progress: Any, msg: Any) -> None:
-            wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(msg))
-            if progress >= 0:
-                wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                    _(f"Downloading... {progress}%")))
-            else:
-                wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
-                wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                    _("&Download and Install FFmpeg")))
-        result = ffmpeg_utils.download_ffmpeg(progress_callback=cb)
-        if result:
-            wx.CallAfter(self._updateFFmpegStatus)
-        else:
-            wx.CallAfter(lambda: self.ffmpegStatusText.SetLabel(_("FFmpeg download failed.")))
-            wx.CallAfter(lambda: self.downloadFFmpegButton.Enable(True))
-            wx.CallAfter(lambda: self.downloadFFmpegButton.SetLabel(
-                _("&Download and Install FFmpeg")))
+            def update() -> None:
+                try:
+                    self.ffmpegStatusText.SetLabel(msg)
+                    if progress >= 0:
+                        self.downloadFFmpegButton.SetLabel(
+                            _("Downloading... {percent}%").format(percent=progress)
+                        )
+                except Exception:
+                    log.debug("AudioThemes: could not update the FFmpeg status")
+
+            wx.CallAfter(update)
+            if progress < 0:
+                # The failure text from the downloader, said once.
+                say(msg)
+                return
+            if progress >= announced["percent"] + 10:
+                announced["percent"] = progress
+                say(_("FFmpeg download: {percent}%").format(percent=progress))
+
+        def worker() -> None:
+            try:
+                result = ffmpeg_utils.download_ffmpeg(progress_callback=cb)
+            except Exception:
+                log.debug("AudioThemes: the FFmpeg download raised", exc_info=True)
+                result = None
+            wx.CallAfter(self._onFFmpegDownloadDone, bool(result))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _onFFmpegDownloadDone(self, ok: bool) -> None:
+        """Put the button back and say how the download ended."""
+        self._ffmpeg_downloading = False
+        try:
+            self.downloadFFmpegButton.SetLabel(_("&Download and Install FFmpeg"))
+            self.downloadFFmpegButton.Enable(not ok)
+        except Exception:
+            log.debug("AudioThemes: could not restore the FFmpeg button")
+        if ok:
+            self._updateFFmpegStatus()
+            ui.message(_("FFmpeg is installed."))
+            return
+        try:
+            self.ffmpegStatusText.SetLabel(_("FFmpeg download failed."))
+            self.downloadFFmpegButton.Enable(True)
+        except Exception:
+            log.debug("AudioThemes: could not report the failed FFmpeg download")
+        ui.message(_("The FFmpeg download failed. Check the internet connection and try again."))
 
     def _selected_convert_target(self) -> str:
         """Return the selected target format as a plain extension string."""
@@ -3429,6 +3482,14 @@ class AudioThemesSettingsPanel(SettingsPanel):
         show = event.IsChecked()
         self.themePanel.Show(show)
         self.innerPanel.GetSizer().Layout()
+        # Every other control stays operable while the master switch is off
+        # (only the theme panel is hidden), so a user could spend a while on
+        # switches that do nothing and never be told why.
+        if not show and not getattr(self, "_suppress_state_speech", False):
+            ui.message(_(
+                "Audio themes are off. The other settings have no effect until you "
+                "turn them on."
+            ))
 
     def _on_ducking_changed(self, event: Any) -> None:
         self._set_ducking_controls_visibility(event.IsChecked())
@@ -3525,7 +3586,11 @@ class AudioThemesSettingsPanel(SettingsPanel):
         for theme in self.audio_themes:
             if theme.folder == conf_str(config.conf["audiothemes"], "active_theme", "Default"):
                 self.installedThemesChoice.SetStringSelection(theme.name)
-        self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
+        self._suppress_state_speech = True
+        try:
+            self._on_enable_themes_changed(DummyEvent(self.enableThemesCheckbox.IsChecked()))
+        finally:
+            self._suppress_state_speech = False
         self._suppressPreview = True
         self.onThemeSelectionChanged(None)
         self._suppressPreview = False
@@ -3534,6 +3599,24 @@ class AudioThemesSettingsPanel(SettingsPanel):
         # The basic page mirrors these controls, so it is refreshed after the
         # theme list and the volume switch above have settled.
         self._sync_basic_from_general()
+
+    def _announce_lazy_tab(self, message: str) -> None:
+        """Say what a tab that builds itself is doing.
+
+        Three tabs replace their empty page after the notebook has already
+        switched to it, so a user landed on a page with nothing on it and the
+        content appeared later in silence.
+        """
+        try:
+            ui.message(message)
+        except Exception:
+            log.debug("AudioThemes: could not announce a lazy tab", exc_info=True)
+
+    def _loading_message(self, title: str) -> str:
+        return _("Loading the {tab} tab. It opens in a moment.").format(tab=title)
+
+    def _ready_message(self, title: str) -> str:
+        return _("The {tab} tab is ready.").format(tab=title)
 
     def _onLazyLoadTab(self, event: Any) -> None:
         event.Skip()
@@ -3544,11 +3627,30 @@ class AudioThemesSettingsPanel(SettingsPanel):
             # whenever the basic page comes into view.
             self._sync_basic_from_general()
         elif page is self.rulesPage and not self._rulesLoaded:
+            self._announce_lazy_tab(self._loading_message(_("Earcons & Speech Rules")))
             wx.CallAfter(self._loadRulesPage)
         elif page is self.quickJumpPage and not self._quickJumpLoaded:
+            self._announce_lazy_tab(self._loading_message(_("QuickSearch & Bookmarks")))
             wx.CallAfter(self._loadQuickJumpPage)
         elif page is self.speechOrderPage and not self._speechOrderLoaded:
+            self._announce_lazy_tab(self._loading_message(_("Speech Order")))
             wx.CallAfter(self._loadSpeechOrderPage)
+        elif page is self.audioFormatsPage:
+            self._announce_ffmpeg_status()
+
+    def _announce_ffmpeg_status(self) -> None:
+        """Say whether FFmpeg is installed when the Audio Formats tab opens.
+
+        The state lives in a static text, which Tab never lands on, and the
+        only other signal is a disabled button: a blind user could not tell
+        'FFmpeg is installed' from 'this button is broken'.
+        """
+        try:
+            text = self.ffmpegStatusText.GetLabel()
+        except Exception:
+            return
+        if text:
+            ui.message(text)
 
     def _loadRulesPage(self) -> None:
         if self._rulesLoaded:
@@ -3565,6 +3667,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._rulesLoaded = True
         if self.notebook.GetSelection() != idx:
             self.notebook.SetSelection(idx)
+        self._announce_lazy_tab(self._ready_message(_("Earcons & Speech Rules")))
 
     def _loadQuickJumpPage(self) -> None:
         if self._quickJumpLoaded:
@@ -3581,11 +3684,13 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self._quickJumpLoaded = True
         if self.notebook.GetSelection() != idx:
             self.notebook.SetSelection(idx)
+        self._announce_lazy_tab(self._ready_message(_("QuickSearch & Bookmarks")))
 
     def _loadSpeechOrderPage(self) -> None:
         if self._speechOrderLoaded:
             return
         self._createRoleGrid()
+        self._announce_lazy_tab(self._ready_message(_("Speech Order")))
 
     def _initSpeechOrderFormats(self) -> None:
         conf = config.conf.get("audiothemes", {})
@@ -3832,8 +3937,15 @@ class AudioThemesSettingsPanel(SettingsPanel):
             bad_json_fields.append(_("Apps that play the document-save (Ctrl+S) sound (JSON: {app: true/false})"))
         if bad_json_fields:
             # Kept instead of dropped silently: the previous value stays and the
-            # user is told which field was refused.
-            ui.message("%s: %s" % (_("Error"), ", ".join(bad_json_fields)))
+            # user is told which field was refused, what happened to the rest of
+            # the settings, and what to do about it.  NVDA closes this dialog as
+            # soon as onSave returns, so the sentence has to carry the whole
+            # outcome; the field label alone said nothing about either.
+            ui.message(_(
+                "Error: {fields}. That value is not valid JSON, so the previous "
+                "value was kept and the rest of the settings were saved. Correct "
+                "the field and save again."
+            ).format(fields=", ".join(bad_json_fields)))
         
         # Write audio-engine options into the BASE config (nvda.ini) directly.
         # NVDA redirects writes for a section missing from nvda.ini into the
@@ -3980,6 +4092,10 @@ class AudioThemesSettingsPanel(SettingsPanel):
             return
         self._settings_signature = current
         audiotheme_changed.notify()
+        # Only when this panel really changed something: postSave runs for
+        # every panel of NVDA's settings dialog, so a sentence about audio
+        # themes after a keyboard-layout change would be a lie.
+        ui.message(_("Advanced Audio Themes settings saved."))
 
     @staticmethod
     def _settings_signature_now() -> Any:
@@ -4109,6 +4225,16 @@ class AudioThemesSettingsPanel(SettingsPanel):
                 config.conf["audiothemes"]["active_theme"] = new_active
                 audiotheme_changed.notify()
             self._maintain_state()
+            if removed:
+                # A successful removal said nothing: only the failure had a
+                # sentence, so the user confirmed a permanent delete and heard
+                # the list refresh in silence.
+                message = _("Audio theme {name} was removed.").format(name=theme.name)
+                if new_active and new_active != active:
+                    message += " " + _("The active theme is now {name}.").format(
+                        name=new_active
+                    )
+                ui.message(message)
 
     def onAdd(self, event: wx.CommandEvent) -> None:
         dlg = wx.Dialog(self, title=_("Add Audio Theme"))
@@ -4161,6 +4287,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         
         if dlg.ShowModal() == wx.ID_OK and hasattr(dlg, 'result') and dlg.result:
             action, path = dlg.result
+            before = {theme.folder for theme in self.audio_themes}
             if action == "zip":
                 ok = AudioThemesHandler.install_audio_themePackage(path)
             else:
@@ -4182,6 +4309,18 @@ class AudioThemesSettingsPanel(SettingsPanel):
                         )
                     )
             self._maintain_state()
+            if ok:
+                # The failure had a message box; the success had none, so a
+                # blind user could not tell an installed theme from a cancelled
+                # one without walking back to the list.
+                added = [
+                    theme.name for theme in self.audio_themes
+                    if theme.folder not in before
+                ]
+                if added:
+                    ui.message(_("Audio theme {name} was added.").format(name=", ".join(added)))
+                else:
+                    ui.message(_("The theme was installed."))
         dlg.Destroy()
 
     def onThemeSelectionChanged(self, event: Any) -> None:

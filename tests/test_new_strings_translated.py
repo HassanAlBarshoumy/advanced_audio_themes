@@ -16,6 +16,52 @@ import unittest
 import support
 
 NEW_STRINGS = (
+    # the blind-journey round: every sentence a silent step now says
+    "The settings are saved. You will find the eight controls on the "
+    "Basic tab of NVDA's settings.",
+    "Advanced Audio Themes is installed and its sounds are on.",
+    "Advanced Audio Themes is installed and its sounds are off.",
+    "Advanced Audio Themes setup guide",
+    "&Repeat question",
+    "Repeat question",
+    "Volume: {degree}",
+    "That answer could not be applied, so nothing was changed.",
+    "The answer is applied, but the sound could not be played here.",
+    "The guide is cancelled and every setting is back as it was. You can "
+    "open it again from the Basic tab of NVDA's settings, with the Simple "
+    "setup guide button.",
+    "This guide asks {number} short questions about the sounds you will "
+    "hear. Use the arrow keys to choose an answer: the answer is "
+    "applied at once and you hear the result straight away. Press "
+    "Enter to move on to the next question. You can go back to any "
+    "question with the Back button, and you can press Escape at any "
+    "time to cancel the guide and put every setting back as it was.",
+    "Downloading FFmpeg. This can take a few minutes.",
+    "Downloading... {percent}%",
+    "FFmpeg download: {percent}%",
+    "FFmpeg is installed.",
+    "The FFmpeg download failed. Check the internet connection and try again.",
+    "Error: {fields}. That value is not valid JSON, so the previous "
+    "value was kept and the rest of the settings were saved. Correct "
+    "the field and save again.",
+    "Loading the {tab} tab. It opens in a moment.",
+    "The {tab} tab is ready.",
+    "Audio theme {name} was removed.",
+    "The active theme is now {name}.",
+    "Audio theme {name} was added.",
+    "The theme was installed.",
+    "Advanced Audio Themes settings saved.",
+    "Audio themes are off. The other settings have no effect until you "
+    "turn them on.",
+    "Keep roles and theme sounds during say all",
+    "A tone when the mouse rests on an element, in addition to "
+    "NVDA reading its name.",
+    "Role names and element sounds both keep going while NVDA "
+    "reads a page straight through.",
+    "Advanced Audio Themes has no sounds: the Default theme could not be "
+    "copied when the add-on was installed. Add a theme in the add-on's "
+    "settings, or reinstall the add-on.",
+    "Advanced Audio Themes could not finish setting up its sounds.",
     # phase 2 - the audio beacon shortcut
     "Audio beacon shortcut",
     "Audio beacon shortcut:",

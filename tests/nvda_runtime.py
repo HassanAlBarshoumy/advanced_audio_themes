@@ -573,6 +573,12 @@ class FakeWidget:
     def Center(self, direction=0):
         return True
 
+    def CentreOnParent(self):
+        return True
+
+    def CentreOnScreen(self):
+        return True
+
     def CenterOnScreen(self, direction=0):
         return True
 
@@ -762,6 +768,44 @@ class FakeWidget:
 
     def GetText(self):
         return self.__dict__.get("text", "")
+
+
+class FakeNotebook(FakeWidget):
+    """``wx.Notebook`` with pages: the settings dialog builds one and three of
+    its tabs replace an empty page with a real one after the switch, so the
+    fake has to answer with the page it holds."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pages = []
+        self.selection = 0
+
+    def AddPage(self, page, text="", select=False):
+        self.pages.append((page, text))
+        return True
+
+    def InsertPage(self, index, page, text=""):
+        self.pages.insert(index, (page, text))
+        return True
+
+    def DeletePage(self, index):
+        del self.pages[index]
+        return True
+
+    def GetPage(self, index):
+        return self.pages[index][0]
+
+    def GetPageText(self, index):
+        return self.pages[index][1]
+
+    def GetPageCount(self):
+        return len(self.pages)
+
+    def SetSelection(self, index):
+        self.selection = index
+
+    def GetSelection(self):
+        return self.selection
 
 
 class FakeTrayIcon(FakeWidget):
@@ -1909,6 +1953,7 @@ class Runtime:
             "ToolBar",
         ):
             setattr(wx, widget_name, type(widget_name, (FakeWidget,), {}))
+        wx.Notebook = FakeNotebook
         # Dialog ids, button flags and icon flags are numbers the add-on ors
         # together and reads back. They come from the table with the rest of
         # the constants; a hand-written copy of them was wrong in four places

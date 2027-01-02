@@ -6403,7 +6403,7 @@ msgstr "Тихо"
 msgid "Say all"
 msgstr "Читання суцільно"
 
-#: globalPlugins/audiothemes/settings.py globalPlugins/audiothemes/wizard.py
+#: globalPlugins/audiothemes/settings.py
 msgid "Simple setup guide"
 msgstr "Просте налаштування"
 
@@ -6746,3 +6746,169 @@ msgstr ""
 #: globalPlugins/audiothemes/handler.py
 msgid "{count} {format} files"
 msgstr "Файли {format}: {count}"
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "&Repeat question"
+msgstr "&Повторити питання"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"A tone when the mouse rests on an element, in addition to NVDA reading its "
+"name."
+msgstr ""
+"Звук, коли вказівник миші зупиняється на елементі, додатково до озвучення "
+"його назви NVDA."
+
+#: globalPlugins/audiothemes/handler.py
+msgid "Advanced Audio Themes could not finish setting up its sounds."
+msgstr "Advanced Audio Themes не вдалося завершити налаштування звуків."
+
+#: globalPlugins/audiothemes/handler.py
+msgid ""
+"Advanced Audio Themes has no sounds: the Default theme could not be copied "
+"when the add-on was installed. Add a theme in the add-on's settings, or "
+"reinstall the add-on."
+msgstr ""
+"У Advanced Audio Themes немає звуків: під час встановлення не вдалося "
+"скопіювати тему «Default». Додайте тему в налаштуваннях додатка або "
+"перевстановіть його."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are off."
+msgstr "Advanced Audio Themes встановлено, його звуки вимкнено."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes is installed and its sounds are on."
+msgstr "Advanced Audio Themes встановлено, його звуки увімкнено."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Advanced Audio Themes settings saved."
+msgstr "Налаштування Advanced Audio Themes збережено."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Advanced Audio Themes setup guide"
+msgstr "Майстер налаштування Advanced Audio Themes"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was added."
+msgstr "Звукову тему {name} додано."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Audio theme {name} was removed."
+msgstr "Звукову тему {name} видалено."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Audio themes are off. The other settings have no effect until you turn them "
+"on."
+msgstr ""
+"Звукові теми вимкнено. Інші налаштування не діють, доки ви їх не увімкнете."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading FFmpeg. This can take a few minutes."
+msgstr "Завантаження FFmpeg. Це може тривати кілька хвилин."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Downloading... {percent}%"
+msgstr "Завантаження... {percent} %"
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"Error: {fields}. That value is not valid JSON, so the previous value was "
+"kept and the rest of the settings were saved. Correct the field and save "
+"again."
+msgstr ""
+"Помилка: {fields}. Значення не є допустимим JSON, тому попереднє значення "
+"збережено, а решту налаштувань записано. Виправте поле й збережіть ще раз."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg download: {percent}%"
+msgstr "Завантаження FFmpeg: {percent} %"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "FFmpeg is installed."
+msgstr "FFmpeg встановлено."
+
+#: globalPlugins/audiothemes/basicPage.py
+#: globalPlugins/audiothemes/settings.py
+msgid "Keep roles and theme sounds during say all"
+msgstr "Зберігати ролі та звуки теми під час читання всього тексту"
+
+#: globalPlugins/audiothemes/settings.py
+msgid "Loading the {tab} tab. It opens in a moment."
+msgstr "Завантаження вкладки {tab}. Вона відкриється за мить."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Repeat question"
+msgstr "Повторити питання"
+
+#: globalPlugins/audiothemes/basicPage.py
+msgid ""
+"Role names and element sounds both keep going while NVDA reads a page "
+"straight through."
+msgstr ""
+"Назви ролей і звуки елементів тривають обидва, поки NVDA читає сторінку "
+"поспіль."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "That answer could not be applied, so nothing was changed."
+msgstr "Цю відповідь не вдалося застосувати, тому нічого не змінилося."
+
+#: globalPlugins/audiothemes/settings.py
+msgid ""
+"The FFmpeg download failed. Check the internet connection and try again."
+msgstr ""
+"Не вдалося завантажити FFmpeg. Перевірте з'єднання з інтернетом і спробуйте "
+"ще раз."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The active theme is now {name}."
+msgstr "Активна тема тепер {name}."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "The answer is applied, but the sound could not be played here."
+msgstr "Відповідь застосовано, але звук тут відтворити не вдалося."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The guide is cancelled and every setting is back as it was. You can open it "
+"again from the Basic tab of NVDA's settings, with the Simple setup guide "
+"button."
+msgstr ""
+"Майстер скасовано, усі налаштування повернуто як були. Його можна знову "
+"відкрити на вкладці «Основні» в налаштуваннях NVDA кнопкою «Простий майстер "
+"налаштування»."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"The settings are saved. You will find the eight controls on the Basic tab of"
+" NVDA's settings."
+msgstr ""
+"Налаштування збережено. Вісім елементів містяться на вкладці «Основні» в "
+"налаштуваннях NVDA."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The theme was installed."
+msgstr "Тему встановлено."
+
+#: globalPlugins/audiothemes/settings.py
+msgid "The {tab} tab is ready."
+msgstr "Вкладка {tab} готова."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid ""
+"This guide asks {number} short questions about the sounds you will hear. Use"
+" the arrow keys to choose an answer: the answer is applied at once and you "
+"hear the result straight away. Press Enter to move on to the next question. "
+"You can go back to any question with the Back button, and you can press "
+"Escape at any time to cancel the guide and put every setting back as it was."
+msgstr ""
+"Цей майстер поставить {number} коротких запитань про звуки, які ви почуєте. "
+"Вибирайте відповідь стрілками: відповідь застосовується одразу, і ви відразу"
+" чуєте результат. Натисніть Enter, щоб перейти до наступного питання. "
+"Повернутися до будь-якого питання можна кнопкою «Назад», а клавіша Escape "
+"будь-коли скасовує майстер і повертає всі налаштування як були."
+
+#: globalPlugins/audiothemes/wizard.py
+msgid "Volume: {degree}"
+msgstr "Гучність: {degree}"

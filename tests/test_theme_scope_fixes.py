@@ -427,8 +427,17 @@ class TestRemovalMessage(unittest.TestCase):
     def test_a_failed_delete_is_said_once(self):
         self.assertEqual([self.MESSAGE.format(name="Broken")], self.run_on_remove(False))
 
-    def test_a_successful_delete_says_nothing(self):
-        self.assertEqual([], self.run_on_remove(True))
+    def test_a_successful_delete_is_said_too(self):
+        # It used to say nothing: the user confirmed a permanent delete and
+        # only the list refreshed.  The removal and the theme that is active
+        # now are both spoken.
+        self.assertEqual(
+            [
+                "Audio theme Broken was removed. "
+                "The active theme is now Default."
+            ],
+            self.run_on_remove(True),
+        )
 
 
 class _PanelWx:
