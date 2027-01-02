@@ -2751,7 +2751,7 @@ class AudioThemesSettingsPanel(SettingsPanel):
         self.suppressSelectingCheckbox.SetValue(_b(conf.get("suppress_sounds_while_selecting", True)))
         self.suppressContainerCheckbox.SetValue(_b(conf.get("suppress_container_role_sounds", True)))
         self.themeWatchCheckbox.SetValue(_b(conf.get("theme_folder_watch", True)))
-        self.documentRoleSoundsCheckbox.SetValue(_b(conf.get("document_role_sounds", False)))
+        self.documentRoleSoundsCheckbox.SetValue(_b(conf.get("document_role_sounds", True)))
         self.autoConvertCheckbox.SetValue(_b(conf.get("auto_convert_non_native", False)))
         self._update_mouse_controls()
 

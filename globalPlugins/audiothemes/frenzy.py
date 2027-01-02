@@ -1595,16 +1595,17 @@ def set_role_sound_plugin(plugin: Any) -> None:
 
 
 def _document_role_sounds(plugin: Any) -> bool:
-    """Whether level sounds inside documents are on.
+    """The one switch for the whole document path, on by default.
 
-    This is the one switch for the whole path.  It defaults to on in this
-    build: the sounds of the levels a movement enters are the feature being
-    tried, and an off default would leave it invisible.
+    On: the sounds the levels always made, and the sound of the element the
+    cursor landed on.  Off: the path is silent, headings included - nothing
+    plays at all.
     """
     try:
-        return bool(plugin.handler._cached_config.get("document_role_sounds", True))
+        cached = plugin.handler._cached_config
     except Exception:
         return True
+    return bool(cached.get("document_role_sounds", True))
 
 
 def _container_role_sounds_suppressed(plugin: Any) -> bool:
@@ -1658,9 +1659,9 @@ def _role_sound_allowed(attrs: Any, role_val: Any, heading_level: Any) -> bool:
 def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any, reason: Any = None) -> Any:
     """(role, heading level, first/last) to play for this field, or None.
 
-    A heading always plays - a heading sound was always meant to play, and its
-    level picks heading1..heading6.  Every other level inside a document
-    follows the one switch.
+    The one switch decides whether anything here plays.  With it on, a heading
+    plays its own level sound (heading1..heading6) and every other level plays
+    the element's sound.
 
     Wrappers (document, paragraph, section, text frame, pane, window,
     application, unknown) are structure, not levels the cursor stops on, so
@@ -1690,11 +1691,13 @@ def _control_field_role_sound(attrs: Any, fieldType: Any, plugin: Any, reason: A
             heading_level = int(attrs.get("level", 0) or 0) or None
         except (ValueError, TypeError):
             heading_level = None
+    # One switch, and it covers everything on this path: off means silent,
+    # headings included.
+    if not _document_role_sounds(plugin):
+        return None
     # Say all is a wall of levels passing by: only a heading is worth a sound,
     # or the reading turns into a stream of clicks over the speech.
     if not is_heading and _say_all_running():
-        return None
-    if not is_heading and not _document_role_sounds(plugin):
         return None
     if not _role_sound_allowed(attrs, role_val, heading_level):
         return None
@@ -1768,9 +1771,9 @@ def _play_role_sound_for_field(attrs: Any, fieldType: Any, reason: Any = None) -
                      attrs.get("similarItemsInGroup"), attrs.get("name")),
                     play,
                 ):
-                    # Either the movement already has its one sound (a second
-                    # level in the same press is refused), or there is no
-                    # movement at all and the sound plays straight away.
+                    # Either this level is already recorded in the movement
+                    # (the same element offered twice), or there is no movement
+                    # at all and the sound plays straight away.
                     if level_sounds.current() is None:
                         play(None)
     except Exception:

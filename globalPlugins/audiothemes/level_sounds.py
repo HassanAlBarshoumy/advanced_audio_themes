@@ -1,16 +1,20 @@
 # -*- coding: UTF-8 -*-
-"""One arrow press, one sound: the outermost level the movement entered.
+"""One arrow press, one sound: the level the cursor landed on.
 
 A movement is one utterance: the block of speech NVDA builds for one arrow
 press, one caret move, one focus change.  NVDA calls the control-field hook
 once for every level the movement enters, from the outer wrapper inwards, so
 one press into a list can offer the list and the item together.
 
-The user's rule is one sound per press, so only the first of them is played -
-the outer one, the one that says where you have arrived.  The levels inside it
-are not lost: they are entered by the next press, which is why the sequence
-list, then item, then link comes out over three presses instead of one.  A
-second sound in the same press is refused here.
+The user's rule is one sound per press, so only one of them is played: the
+innermost, the level the cursor landed on.  A link inside a list item is one
+element with two roles, and the user hears the link - the same answer
+NavigationSounds gives, where the focused object's own role is the only role
+considered.
+
+Wrappers (document, paragraph, section, pane, text frame, unknown) never win:
+they are not elements the cursor stops on, so the next level out that is a real
+element takes the sound.  If there is none, the press is silent.
 """
 
 from __future__ import annotations
@@ -22,9 +26,8 @@ from typing import Any, Callable
 
 from logHandler import log
 
-#: One press, one sound.  A movement that enters three levels still speaks
-#: once: the outer level is the one the press arrived at, and the levels inside
-#: it belong to the presses that follow.
+#: One press, one sound.  The movement records what it enters, and the
+#: innermost real element takes the sound; the rest are context.
 MAX_LEVELS = 1
 
 _serial = itertools.count(1)
@@ -44,13 +47,13 @@ class Movement:
 
     # -- collecting --------------------------------------------------------
     def add(self, key: Any, play: Callable[[Any], None]) -> bool:
-        """Record the sound of this movement. Returns False for a second one.
+        """Record a level the movement entered; the last one kept wins.
 
-        The first level accepted in a movement is the sound of that press; the
-        inner levels it also entered are refused, because a second sound in the
-        same press is what the user does not want.
+        Every level is recorded because the innermost is only known once the
+        movement has finished building its speech.  Returns False only when the
+        level is already recorded or the movement is over.
         """
-        if self.closed or key in self.seen or len(self.entries) >= MAX_LEVELS:
+        if self.closed or key in self.seen:
             return False
         self.seen.add(key)
         self.entries.append((key, play))
@@ -58,9 +61,11 @@ class Movement:
 
     # -- releasing ---------------------------------------------------------
     def release(self) -> list[Callable[[Any], None]]:
-        """Close the movement and return the one sound it kept."""
+        """Close the movement and return the one sound it kept: the innermost."""
         self.closed = True
-        return [play for _key, play in self.entries[:MAX_LEVELS]]
+        if not self.entries:
+            return []
+        return [self.entries[-1][1]]
 
 
 def begin() -> Movement:

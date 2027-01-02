@@ -8,8 +8,9 @@ plain "start" for a control field: it passes "start_addedToControlFieldStack",
 "start_relative" and "start_inControlFieldStack" (source/speech/speech.py,
 quoted in nvaccess/nvda#17862), so the branch never ran.
 
-Every other role inside a document is new sound - it never played before - so
-it is behind the "document_role_sounds" option, off by default.
+Every sound on this path - the heading's own level sound and every other
+element's sound - sits behind the one shipped "document_role_sounds" option.
+It is on by default; off means the path is silent, headings included.
 """
 
 import importlib
@@ -21,7 +22,7 @@ import nvda_runtime as rt
 class FakePlugin:
     """Stands in for the global plugin the hook looks for."""
 
-    def __init__(self, document_role_sounds=False):
+    def __init__(self, document_role_sounds=True):
         self.__module__ = "globalPlugins.audiothemes"
         self.played = []
         self.handler = type("H", (), {})()
@@ -97,16 +98,19 @@ class TestHeadingLevels(HeadingSoundCase):
         self.assertEqual(getattr(heading, "value", heading), role)
         self.assertIsNone(level)
 
-    def test_the_heading_role_is_never_behind_the_option(self):
+    def test_the_heading_role_follows_the_option(self):
+        # One switch for the whole path: off means silent, the heading too.
         heading = self.control.Role.HEADING
-        plugin = FakePlugin(document_role_sounds=False)
+        self.assertIsNone(
+            self.decision(self.attrs(heading, 3), "start_relative", FakePlugin(document_role_sounds=False))
+        )
         self.assertIsNotNone(
-            self.decision(self.attrs(heading, 3), "start_relative", plugin)
+            self.decision(self.attrs(heading, 3), "start_relative", FakePlugin(document_role_sounds=True))
         )
 
 
 class TestOtherRoles(HeadingSoundCase):
-    def test_a_button_in_a_document_is_silent_by_default(self):
+    def test_a_button_in_a_document_is_silent_when_the_option_is_off(self):
         plugin = FakePlugin(document_role_sounds=False)
         self.assertIsNone(
             self.decision(self.attrs(self.control.Role.BUTTON), "start_addedToControlFieldStack", plugin)

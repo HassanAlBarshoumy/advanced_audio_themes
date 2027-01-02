@@ -1,11 +1,11 @@
 # -*- coding: UTF-8 -*-
-"""One arrow press, one sound.
+"""One arrow press, one sound: the level the press landed on.
 
 A movement is one utterance, and NVDA calls the control-field hook for every
-level it enters, from the outer wrapper inwards.  Only the first of them is
-heard: the level the press arrived at.  The levels inside it are reached by the
-presses that follow, so the sequence list, item, link comes out over three
-presses - never two sounds in one.
+level it enters, from the outer wrapper inwards.  Every level is recorded, and
+only the innermost of them is heard - the element the cursor landed on.  A link
+inside a list item is one element with two roles, so that press sounds the link
+and nothing else; the list sounds on the press that lands on the list itself.
 """
 
 import importlib
@@ -37,14 +37,29 @@ class MovementCase(unittest.TestCase):
 
 
 class TestTheMovement(MovementCase):
-    def test_only_the_first_level_of_a_movement_sounds(self):
+    def test_only_the_innermost_level_of_a_movement_sounds(self):
         movement = self.levels.begin()
         self.assertTrue(self.levels.add("list", self.play("list")))
-        self.assertFalse(self.levels.add("item", self.play("item")))
-        self.assertFalse(self.levels.add("link", self.play("link")))
+        self.assertTrue(self.levels.add("item", self.play("item")))
+        self.assertTrue(self.levels.add("link", self.play("link")))
         self.assertEqual([], self.played, "a level played before the movement ended")
         self.levels.close(movement)
+        self.assertEqual(["link"], [tag for tag, _batch in self.played])
+
+    def test_the_innermost_level_is_the_one_the_cursor_landed_on(self):
+        # The wrapper comes first, the real element last: the element sounds.
+        movement = self.levels.begin()
+        self.levels.add("document", self.play("document"))
+        self.levels.add("list", self.play("list"))
+        self.levels.close(movement)
         self.assertEqual(["list"], [tag for tag, _batch in self.played])
+
+    def test_a_level_is_recorded_once(self):
+        movement = self.levels.begin()
+        self.assertTrue(self.levels.add("link", self.play("first")))
+        self.assertFalse(self.levels.add("link", self.play("second")))
+        self.levels.close(movement)
+        self.assertEqual(["first"], [tag for tag, _batch in self.played])
 
     def test_the_sound_carries_the_movement_id(self):
         movement = self.levels.begin()

@@ -1,5 +1,5 @@
 # -*- coding: UTF-8 -*-
-"""The "Play a sound for every role inside documents and web pages" option.
+"""The "Sound the element you land on inside documents and web pages" option.
 
 Every test here pins a defect found by measuring the shipped code:
 
@@ -165,6 +165,54 @@ class TestContainersFollowTheOption(HookCase):
         # still decides on the focus path (see test_container_role_sound).
         self.assertIsNone(
             self.decision(self.attrs(self.control.Role.DOCUMENT), FakePlugin(suppress_container=False))
+        )
+
+
+class TestTheOneSwitch(unittest.TestCase):
+    """One shipped option covers the whole path, and it is on by default."""
+
+    def setUp(self):
+        self.h = rt.harness(build_plugin=False)
+        self.h.__enter__()
+        self.frenzy = importlib.import_module("globalPlugins.audiothemes.frenzy")
+        self.control = self.h.runtime.modules["controlTypes"][0]
+
+    def tearDown(self):
+        self.h.__exit__(None, None, None)
+
+    def plugin(self, config):
+        plugin = FakePlugin()
+        plugin.handler._cached_config = config
+        return plugin
+
+    def decision(self, role, config, level=None):
+        attrs = {"role": role, "states": set()}
+        if level is not None:
+            attrs["level"] = level
+        return self.frenzy._control_field_role_sound(
+            attrs, "start_addedToControlFieldStack", self.plugin(config)
+        )
+
+    def test_the_switch_is_on_when_nothing_is_saved(self):
+        self.assertTrue(self.frenzy._document_role_sounds(self.plugin({})))
+
+    def test_off_silences_the_element(self):
+        self.assertIsNone(self.decision(self.control.Role.BUTTON, {"document_role_sounds": False}))
+
+    def test_off_silences_the_heading_too(self):
+        # "When it is off, nothing at all" - the heading is on this path as well.
+        self.assertIsNone(
+            self.decision(self.control.Role.HEADING, {"document_role_sounds": False}, level=2)
+        )
+
+    def test_on_keeps_the_heading_sound(self):
+        self.assertIsNotNone(
+            self.decision(self.control.Role.HEADING, {"document_role_sounds": True}, level=2)
+        )
+
+    def test_on_gives_the_element_its_sound(self):
+        self.assertIsNotNone(
+            self.decision(self.control.Role.BUTTON, {"document_role_sounds": True})
         )
 
 

@@ -313,10 +313,10 @@ audiothemes_config_defaults = {
     "theme_folder_watch": "boolean(default=True)",
     # light / medium / full: one switch for the heavy audio processing.
     "quality_level": "string(default='light')",
-    # Role sounds inside documents and web pages.  Off by default: it is new
-    # sound for every role, not only the headings that were always meant to
-    # play, so the lightest behaviour stays the default.
-    "document_role_sounds": "boolean(default=False)",
+    # One switch for the whole document path: the sounds the levels always
+    # made, and the sound of the element the cursor landed on.  On by default,
+    # and off means the path is silent - nothing plays at all.
+    "document_role_sounds": "boolean(default=True)",
     "mouse_hover_delay": "integer(default=0, min=0, max=2000)",
     "arrow_nav_sounds": "boolean(default=True)",
     # Event-driven browse-mode navigation: "auto" uses the NVDA
@@ -3077,7 +3077,7 @@ class AudioThemesHandler:
             "speak_states": user_config.get("speak_states", True),
             "mouse_sounds_enabled": user_config.get("mouse_sounds_enabled", True),
             "theme_folder_watch": user_config.get("theme_folder_watch", True),
-            "document_role_sounds": user_config.get("document_role_sounds", False),
+            "document_role_sounds": user_config.get("document_role_sounds", True),
             "mouse_hover_delay": user_config.get("mouse_hover_delay", 0),
             "arrow_nav_sounds": user_config.get("arrow_nav_sounds", True),
             "browse_nav_engine": user_config.get("browse_nav_engine", "auto"),
